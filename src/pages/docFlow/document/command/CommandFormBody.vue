@@ -421,6 +421,9 @@
   }
 
   const onChangeStructure = (v) => {
+    // Yagona korxona avto-tanlanib qayta kelsa — tanlangan xodimlar (arizadan/tahrirdan) tozalanmasin.
+    const ids = (list) => (list || []).map((o) => o.id).join(',')
+    if (v?.length && ids(v) === ids(store.payload.organization_id)) return
     store.payload.organization_id = v
     store.workerList = []
     store.workers = []
