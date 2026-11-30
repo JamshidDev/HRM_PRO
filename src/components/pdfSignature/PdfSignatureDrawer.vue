@@ -339,7 +339,8 @@
   const hrDirector = () => ({
     ...store.confirmations?.find((c) => c.type === 'd')?.worker,
     worker_id: store.confirmations?.find((c) => c.type === 'd')?.worker?.id,
-    position: store.confirmations?.find((c) => c.type === 'd')?.position
+    position: store.confirmations?.find((c) => c.type === 'd')?.position,
+    kind_name: store.confirmations?.find((c) => c.type === 'd')?.kind_name
   })
   const onHrPrimary = () => {
     if (hrStage.value === 'new') return openConfirmModal(true)

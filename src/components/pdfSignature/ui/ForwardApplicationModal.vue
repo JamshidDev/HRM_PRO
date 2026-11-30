@@ -124,7 +124,8 @@
     picked.value = items
     sync()
   }
-  const userOf = (item) => userData(item.worker, item.position)
+  // Lavozim o'rniga ishtirokchi turi (Kelishuvchi, Yurist...), bo'lmasa lavozim.
+  const userOf = (item) => userData(item.worker, item.kind_name || item.position)
 
   const onSubmit = () => {
     sync()
@@ -192,7 +193,10 @@
             </div>
             <div class="flex-1 min-w-0 flex items-center gap-2">
               <div class="min-w-0 flex-1">
-                <UIUser :short="false" :data="userData(app.forwardDirector, app.forwardDirector?.position)" />
+                <UIUser
+                  :short="false"
+                  :data="userData(app.forwardDirector, app.forwardDirector?.kind_name || app.forwardDirector?.position)"
+                />
               </div>
               <span
                 v-if="app.directorAnytime"
