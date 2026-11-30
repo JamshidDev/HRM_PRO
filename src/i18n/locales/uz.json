@@ -2143,6 +2143,10 @@
       "act_date": "Dalolatnoma sanasi",
       "responsible": "Mas'ul xodim"
     },
+    "form_82": {
+      "day_off_date": "Dam olish kuni",
+      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."
+    },
     "form_59": {
       "from": "Yuborish sanasi (shu kundan bir oy)",
       "military_office": "Mudofaa ishlari bo‘limi (tuman/shahar)",

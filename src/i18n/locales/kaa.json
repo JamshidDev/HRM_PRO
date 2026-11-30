@@ -2114,6 +2114,10 @@
       "act_date": "Akt sánesi",
       "responsible": "Juwapker xızmetker"
     },
+    "form_82": {
+      "day_off_date": "Dem alıw kúni",
+      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."
+    },
     "form_59": {
       "from": "Jiberiw sánesi (usı kúnnen bir ay)",
       "military_office": "Qorǵanıw isleri bólimi (rayon/qala)",
