@@ -11,7 +11,8 @@
     Delete24Filled,
     ArrowUndo24Filled,
     QuestionCircle16Filled,
-    DocumentArrowLeft16Filled
+    DocumentArrowLeft16Filled,
+    Folder16Filled
   } from '@vicons/fluent'
   import icons from '@/assets/icons'
   import UIChip from './UIChip.vue'
@@ -177,6 +178,13 @@
       type: 'warning',
       // Hujjat + orqaga strelka — «Jarayonda» soati va audit «Tiklandi» ↶ dan farqli.
       icon: DocumentArrowLeft16Filled
+    },
+    // «Qoralama» — kulrang papka (Story e'lonlari / Yangiliklar qoralamasi bilan bir xil); 2 «O'qilgan» ko'zi emas.
+    {
+      id: 19,
+      name: 'Draft',
+      type: 'default',
+      icon: Folder16Filled
     }
   ]
 

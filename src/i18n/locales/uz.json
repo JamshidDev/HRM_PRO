@@ -8535,6 +8535,14 @@
     "title": "Ariza yozish",
     "worker": "Xodim",
     "workerPlaceholder": "F.I.Sh. yoki telefon raqami",
+    "searchMin": "Kamida 3 ta harf kiriting",
+    "fillRequired": "Majburiy maydonlarni to'ldiring",
+    "downloadQr": "QR yuklab olish",
+    "steps": {
+      "worker": "Xodim",
+      "application": "Ariza",
+      "sign": "E-IMZO bilan imzolash"
+    },
     "position": "Lavozim",
     "submit": "Tasdiqlash",
     "unavailable": "Havola ochilmadi",

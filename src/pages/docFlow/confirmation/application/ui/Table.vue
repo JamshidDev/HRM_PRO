@@ -130,12 +130,14 @@
     {
       key: 'worker_application.confirmation',
       title: t('content.status'),
-      width: 140
+      // Eng uzun chip (kaa «Tastıyıqlanǵan») kesilmasin.
+      width: 150
     },
     {
       key: 'worker_application.generate',
       title: t('content.document'),
-      width: 120
+      // «Yaratilmagan» / «In progress» chiplari kesilmasin.
+      width: 150
     },
     {
       key: 'worker_application.created_at',
@@ -177,7 +179,7 @@
     :page="store.params.page"
     :per-page="store.params.per_page"
     :total="store.totalItems"
-    storage-key="docflow-confirmation-application"
+    storage-key="docflow-confirmation-application-v2"
     @change-page="changePage"
   >
     <template #[`cell-worker_application.electronic_number`]="{ row }">

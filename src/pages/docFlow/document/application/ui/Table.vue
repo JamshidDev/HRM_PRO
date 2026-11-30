@@ -89,7 +89,7 @@
     {
       key: 'status',
       title: t('content.status'),
-      width: 130
+      width: 150
     },
     {
       key: 'command',
@@ -99,7 +99,7 @@
     {
       key: 'generate',
       title: t('content.document'),
-      width: 120
+      width: 150
     },
     {
       key: 'created_at',
@@ -136,7 +136,7 @@
     :page="store.params.page"
     :per-page="store.params.per_page"
     :total="store.totalItems"
-    storage-key="hrm-application"
+    storage-key="hrm-application-v2"
     @change-page="changePage"
   >
     <template #cell-type="{ row }">
