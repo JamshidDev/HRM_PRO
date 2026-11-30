@@ -31,7 +31,6 @@ import TurnstileAccessLevelsIcon from '@assets/icons/groups.svg'
 import TurnstileOrgAccessLevelsIcon from '@assets/icons/Organizations.svg'
 import TurnstileHcWorkersIcon from '@assets/icons/Employees.svg'
 import TurnstileHcEventsIcon from '@assets/icons/Events.svg'
-import TurnstileWorkerImageIcon from '@assets/icons/TelegramImages.svg'
 import TurnstileDevicesIcon from '@assets/icons/Devices.svg'
 import TurnstileOthersIcon from '@assets/icons/Additional.svg'
 import TurnstileDutyScheduleIcon from '@assets/icons/DutySchedule.svg'
@@ -329,7 +328,7 @@ export const navigations = withRawIcons([
         path: Utils.routeHrmPathMaker(AppPaths.Med),
         icon: medicalExaminationIcon,
         color: 'bg-success',
-        permission: appPermissions.hrMedRead
+        permission: [appPermissions.hrMedRead, appPermissions.hrSickLeaveRead]
       },
       // {
       //     label: 'reportPage.name',
@@ -371,6 +370,7 @@ export const navigations = withRawIcons([
         color: 'bg-warning',
         permission: [
           appPermissions.hrReportRead,
+          appPermissions.hrPensionersRead,
           appPermissions.hrReportExport,
           appPermissions.hrMonthlyReport,
           appPermissions.hrArchiveRead,
@@ -387,12 +387,12 @@ export const navigations = withRawIcons([
             permission: appPermissions.hrReportRead
           },
           {
-            // Tabli sahifada ham AYNAN shu ruxsat edi — «Plan va Fakt» bilan bitta.
+            // API `hr-pensioners-read` talab qiladi — menyu ham shu ruxsat bilan.
             label: 'pensioner.name', // Pensionerlar
             path: Utils.routeHrmPathMaker(AppPaths.Pensioner),
             icon: pensionaryIcon,
             color: 'bg-secondary',
-            permission: appPermissions.hrReportRead
+            permission: appPermissions.hrPensionersRead
           },
           {
             label: 'reports.tabs.special', // Maxsus hisobot
@@ -606,13 +606,6 @@ export const navigations = withRawIcons([
       //     permission: appPermissions.turnstileBuildingRead,
       // },
       // {
-      //     label: 'turnstile.terminalPage.title',
-      //     path: Utils.routeTurnstilePathMaker(AppPaths.Terminal),
-      //     icon: ScanObject24Filled,
-      //     color: 'bg-secondary',
-      //     permission: appPermissions.turnstileTerminalRead,
-      // },
-      // {
       //     label: 'turnstile.organization.title',
       //     path: Utils.routeTurnstilePathMaker(AppPaths.Organizations),
       //     icon: Organization12Filled,
@@ -682,13 +675,6 @@ export const navigations = withRawIcons([
       //     color: 'bg-success',
       //     permission: appPermissions.turnstileHikCentralSync,
       // },
-      {
-        label: 'workerImage.name', // Telegram rasmlari
-        path: Utils.routeTurnstilePathMaker(AppPaths.WorkerImage),
-        icon: TurnstileWorkerImageIcon,
-        color: 'bg-primary',
-        permission: appPermissions.turnstileWorkerImageRead
-      },
       // {
       //     label: 'hcWorkDuration.name',
       //     path: Utils.routeTurnstilePathMaker(AppPaths.HCWorkDuration),
@@ -708,7 +694,12 @@ export const navigations = withRawIcons([
         path: Utils.routeTurnstilePathMaker(AppPaths.Others),
         icon: TurnstileOthersIcon,
         color: 'bg-primary',
-        permission: appPermissions.turnstileOthers
+        // Sahifa — uchta tab; birortasi ruxsat etilgan bo'lsa ko'rinadi (bo'sh sahifa chiqmasin).
+        permission: [
+          appPermissions.turnstileHikCentralSync,
+          appPermissions.turnstileHikCentralJobRead,
+          appPermissions.turnstileHikCentralTgUserRead
+        ]
       },
       {
         label: 'schedule.name', // Navbatchilik grafigi
@@ -1000,7 +991,12 @@ export const navigations = withRawIcons([
         path: Utils.routeChatPathMaker(AppPaths.Notification),
         icon: ChatNotificationIcon,
         color: 'bg-dark',
-        permission: appPermissions.chatNotification
+        // Sahifa — Push (instructions yoki eski chat-notification) va Telegram tablari.
+        permission: [
+          appPermissions.chatNotification,
+          appPermissions.instructionsRead,
+          appPermissions.chatTelegramBroadcastRead
+        ]
       },
       {
         label: 'newsPage.name', // Yangiliklar
@@ -1225,7 +1221,11 @@ export const navigations = withRawIcons([
         path: Utils.routePathMaker(AppPaths.AdminOther),
         icon: AdminFolderIcon,
         color: 'bg-dark',
-        permission: appPermissions.universitiesRead
+        permission: [
+          appPermissions.universitiesRead,
+          appPermissions.specialitiesRead,
+          appPermissions.languagesRead
+        ]
       },
       {
         label: 'telegramPage.name', // Telegram

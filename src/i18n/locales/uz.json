@@ -254,6 +254,7 @@
     "deviceMobile": "Mobil"
   },
   "content": {
+    "viewPhoto": "Rasmni ko'rish",
     "uiStyle": "Dizayn uslubi",
     "uiStyleDefault": "Standart",
     "uiStyleMinimal": "Minimal",
@@ -814,6 +815,7 @@
     "form": {
       "mobileTab": "Mobil",
       "mobileServices": "Mobil ilova xizmatlari (Turniketlar)",
+      "hrResponsible": "Korxonaning mas'ul HR'i",
       "name": "Role nomi",
       "permissions": "Permission",
       "moduleAccess": "Modul ruxsati",
@@ -2307,10 +2309,15 @@
       "worker": "Xodim",
       "full_position": "Lavozim to'liq nomi (Tashkilot nomi bilan to'liq nomi)",
       "level": "Turi",
-      "position": "Lavozim",
-      "docFullPosition": "To'liq lavozim"
+      "position": "Qisqa lavozim",
+      "docFullPosition": "To'liq lavozim",
+      "kind": "Kelishuvchi turi"
     },
     "docFullPositionPlaceholder": "Masalan: Samarqand temir yo'l masofasi filiali boshlig'i",
+    "positionPlaceholder": "Masalan: Filial boshlig'i",
+    "missingTitle": "Kelishuvchilar to'liq sozlanmagan — yangi hujjat, ariza, tabel va ta'tillar grafigi yaratilmaydi",
+    "missingKinds": "Qo'shilmagan: {kinds}",
+    "missingMore": "… yana {n} ta korxona",
     "docFullPositionHint": "Ariza va bildirgilarda shu matn chiqadi: rahbar uchun sarlavhada ismidan oldin, kelishuvchi uchun imzo qatorida. Bo'sh qolsa — qisqa lavozim (rahbar uchun avtomatik yig'ilgan matn).",
     "positionHint": "Qisqa lavozim: buyruq, shartnoma, qo'shimcha kelishuv va boshqa hujjatlarda imzo qo'yuvchi yonida hamda kelishuv ro'yxatlarida chiqadi.",
     "main": "Asosiy",
@@ -4252,7 +4259,8 @@
     "name": "Rahbariyat",
     "invalidPhone": "Telefon raqami noto'g'ri!",
     "addLeader": "Rahbariyatni qo'shish",
-    "editLeader": "Rahbariyatni tahrirlash"
+    "editLeader": "Rahbariyatni tahrirlash",
+    "addPhone": "Raqam qo'shish"
   },
   "reportPage": {
     "name": "Hisobotlar",
@@ -5833,15 +5841,6 @@
       "asFile": "Faylga yuklash uchun bosing",
       "error": "Xatolik"
     }
-  },
-  "workerImage": {
-    "name": "Telegram rasmlari",
-    "photo": "Rasm",
-    "status": "Holati",
-    "viewPhoto": "Rasmni ko'rish",
-    "createTitle": "Xodim rasmini qo'shish",
-    "requiredCommentForRejection": "Rad qilish uchun izoh kiritib saqlash tugmasini bosing",
-    "updateTitle": "Xodim rasmini tahrirlash"
   },
   "syncLog": {
     "name": "Qayta yuklash",
@@ -8529,5 +8528,45 @@
     "nextMonth": "Keyingi oy",
     "pickMonth": "Oy tanlash",
     "monthPlaceholder": "Oyni tanlang"
+  },
+  "applicationLink": {
+    "title": "Ariza yozish",
+    "worker": "Xodim",
+    "workerPlaceholder": "F.I.Sh. yoki telefon raqami",
+    "position": "Lavozim",
+    "submit": "Tasdiqlash",
+    "unavailable": "Havola ochilmadi",
+    "expired": "Havola muddati tugadi. Kadrlar bo'limidan yangi havola so'rang",
+    "loadError": "Havolani ochib bo'lmadi",
+    "button": "Havola",
+    "modalTitle": "Ariza havolasi",
+    "newTab": "Yangi havola",
+    "linksTab": "Havolalar",
+    "audience": "Kim uchun",
+    "audienceWorker": "Ishchi xodim",
+    "audienceCitizen": "Fuqaro",
+    "audienceWorkerHint": "Shtatda ishlaydigan xodimlar uchun",
+    "audienceCitizenHint": "Pensioner yoki yangi nomzod uchun",
+    "soon": "tez orada",
+    "duration": "Amal qilish muddati",
+    "minutes": "{n} daqiqa",
+    "type": "Ariza turi",
+    "typeAny": "Xodim o'zi tanlaydi",
+    "create": "Havola yaratish",
+    "copy": "Nusxalash",
+    "copied": "Havola nusxalandi",
+    "left": "Qolgan vaqt",
+    "revoke": "Muddatini tugatish",
+    "revokeConfirm": "Havola darhol yopiladi va u orqali ariza yozib bo'lmaydi. Davom etasizmi?",
+    "creator": "Yaratgan",
+    "applications": "Arizalar",
+    "sent": "yuborilgan",
+    "state": {
+      "active": "Faol",
+      "expired": "Muddati tugagan",
+      "revoked": "To'xtatilgan"
+    },
+    "empty": "Hali havola yaratilmagan",
+    "newLink": "Yangi havola yaratildi"
   }
 }

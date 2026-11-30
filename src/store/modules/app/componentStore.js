@@ -106,6 +106,7 @@ export const useComponentStore = defineStore('componentStore', {
     maritalList: [],
     languageList: [],
     confirmationLevels: [],
+    confirmationKinds: [],
 
     structureList: [],
     structureLoading: false,
@@ -281,6 +282,16 @@ export const useComponentStore = defineStore('componentStore', {
     chatEnumLoading: false,
     chatEnums: []
   }),
+  getters: {
+    // Hujjat ro'yxatlari filtri uchun holatlar: enum'da 7 «Muammoli» yo'q, lekin ro'yxat
+    // `confirmation=7` ni qabul qiladi va dashboard «Hujjatlar holati» plitkasi shu id bilan ochadi.
+    // BACKEND: `confirmation_statuses` ga {id: 7, name: «Muammoli»} qo'shilsa, bu qo'shimcha kerak bo'lmaydi.
+    documentStatusList(state) {
+      const list = state.confirmationStatusList || []
+      if (!list.length || list.some((item) => item.id === 7)) return list
+      return [...list, { id: 7, name: t('dashboardPage.documents.problem') }]
+    }
+  },
   actions: {
     fetchChatEnums() {
       this.chatEnumLoading = true
@@ -489,6 +500,7 @@ export const useComponentStore = defineStore('componentStore', {
           this.languageList = res.data.data.languages
           this.militaryStatuses = res.data.data.military_statuses
           this.confirmationLevels = res.data.data.confirmation_worker
+          this.confirmationKinds = res.data.data.confirmation_worker_kind || []
           this.applicationTypes = res.data.data.contract_application_types
           this.workTypes = res.data.data.create_application_types
           this.vacationAdditional = res.data.data.vacation_additional

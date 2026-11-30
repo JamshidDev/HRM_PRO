@@ -12,7 +12,16 @@ export const ACTION_ORDER = ['read', 'write', 'delete']
 // Backend @Permission bilan HAQIQATAN enforce qilinadigan sluglar. write/delete
 // switch faqat shu to'plamda bo'lsa ko'rsatiladi (mutatsiya real API talab qiladi).
 export const ENFORCED = new Set([
+  // 2026-11-26 QA: backend enforce qiladi, lekin rol formasidan berib bo'lmasdi.
+  'hr-report-export-read',
+  'hr-report-export-write',
+  'exam-results-write',
+  'exam-monitoring-read',
+  'hospital-expired-read',
+  'hospital-ticket-read',
+  'hospital-ticket-write',
   'mobile-services',
+  'hr-responsible',
   'activity-logs-read',
   'profile-organization-info-read',
   'signature-history-read',
@@ -25,7 +34,6 @@ export const ENFORCED = new Set([
   'cities-delete',
   'cities-write',
   'confirmation-documents-delete',
-  'confirmation-worker-applications-delete',
   'countries-delete',
   'countries-write',
   'department-location-delete',
@@ -285,7 +293,6 @@ export const ENFORCED = new Set([
   'turnstile-devices-sync',
   // Audit 2026-08-12 — frontend gate qiladigan, lekin rol formasida yashirin qolgan
   // write toggle'lar (oddiy kartada ENFORCED'da bo'lmagani uchun ko'rinmasdi):
-  'turnstile-worker-image-write',
   'hr-vacations-write',
   'hr-business-trip-write',
   'hr-report-write',
@@ -335,7 +342,25 @@ export const ENFORCED = new Set([
 // (haqiqatan ishlatilgan) sluglar birlashmasi. Forma faqat SHU sluglarga switch
 // ko'rsatadi — DB'da bor-u hech qayerda ishlatilmaydigan (spurious) sluglar yashiriladi.
 export const MEANINGFUL = new Set([
+  // 2026-11-26 QA: frontend/backend tekshiradi — rol formasida beriladigan bo'lsin.
+  'exam-monitoring-read',
+  'economist-payment-analysis-read',
+  'economist-payment-analysis-write',
+  'economist-payment-analysis-export',
+  'turnstile-access-levels-sync',
+  'turnstile-hik-central-events-write',
+  'turnstile-sheets-turnstile',
+  'turnstile-sheets-copy',
+  'turnstile-sheets-replace',
+  'turnstile-schedule-check',
+  'hospital-expired-read',
+  'hospital-ticket-read',
+  'hospital-ticket-write',
+  'hr-report-export-read',
+  'hr-report-export-write',
+  'exam-results-write',
   'mobile-services',
+  'hr-responsible',
   'activity-logs',
   'activity-logs-read',
   'signature-history-read',
@@ -363,7 +388,6 @@ export const MEANINGFUL = new Set([
   'confirmation-staffing-approval',
   'confirmation-table',
   'confirmation-worker-applications',
-  'confirmation-worker-applications-delete',
   'countries',
   'countries-delete',
   'countries-read',
@@ -723,7 +747,6 @@ export const MEANINGFUL = new Set([
   'turnstile-organization-access-levels-write',
   'turnstile-organization-read',
   'turnstile-organization-write',
-  'turnstile-others',
   'turnstile-sheets',
   'turnstile-sheets-delete',
   'turnstile-sheets-groups',
@@ -743,7 +766,6 @@ export const MEANINGFUL = new Set([
   'turnstile-terminal-write',
   'turnstile-work-duration',
   'turnstile-work-duration-read',
-  'turnstile-worker-image',
   'turnstile-workers',
   'turnstile-workers-read',
   'turnstile-workers-write',
@@ -862,6 +884,8 @@ export const PERMISSION_GROUPS = [
         ]
       },
       { prefix: 'hr-med', label: 'medPage.name' },
+      // Korxonaning mas'ul HR'i — xodim kartasida HR kontakti sifatida chiqadi.
+      { prefix: 'hr-responsible', label: 'userRole.form.hrResponsible' },
       {
         prefix: 'hr-sick-leave',
         label: 'sickLeave.name',
@@ -975,15 +999,8 @@ export const PERMISSION_GROUPS = [
         label: 'hcEvent.name',
         actions: [
           { slug: 'turnstile-hik-central-events-read', label: "Ko'rish" },
+          { slug: 'turnstile-hik-central-events-write', label: "Mehmon qo'shish / o'chirish" },
           { slug: 'turnstile-absent-workers-export', label: 'Yuklab olish' }
-        ]
-      },
-      {
-        prefix: 'turnstile-worker-image',
-        label: 'workerImage.name',
-        actions: [
-          { slug: 'turnstile-worker-image-read', label: "Ko'rish" },
-          { slug: 'turnstile-worker-image-write', label: 'Tasdiqlash / Rad etish' }
         ]
       },
       {
@@ -1011,9 +1028,7 @@ export const PERMISSION_GROUPS = [
       // (2026-08-13 audit) — grantable bo'lishi uchun guruh (slug'lar ENFORCED'da bor).
       { prefix: 'turnstile-building', label: 'turnstile.buildingPage.title' },
       { prefix: 'turnstile-terminal', label: 'turnstile.terminalPage.title' },
-      // «Qo'shimcha» menyusi — tab-konteyner. Menyu-kirish + har tab alohida karta
-      // (o'z sahifa ruxsatlari bilan): Sinxronizatsiya loglari, HC server, Telegram.
-      { prefix: 'turnstile-others', label: 'additionalPage.name' },
+      // «Qo'shimcha» menyusi tablar ruxsati bilan ochiladi (alohida menyu-kartasi yo'q).
       { prefix: 'turnstile-hik-central-sync', label: 'hcEvent.syncTitle' },
       { prefix: 'turnstile-hik-central-job', label: 'hcServer.name' },
       { prefix: 'turnstile-hik-central-tg-user', label: 'notification.name' },
@@ -1118,6 +1133,16 @@ export const PERMISSION_GROUPS = [
           { slug: 'economist-salary-control-export', label: 'Eksport (Excel)' }
         ]
       },
+      // Asossiz to'lovlarni aniqlash — sahifa bor edi, karta yo'q edi (ruxsatni berib bo'lmasdi).
+      {
+        prefix: 'economist-payment-analysis',
+        label: 'paymentAnalysis.name',
+        actions: [
+          { slug: 'economist-payment-analysis-read', label: "Ko'rish" },
+          { slug: 'economist-payment-analysis-write', label: 'Oq ro\'yxat (qo\'shish/o\'chirish)' },
+          { slug: 'economist-payment-analysis-export', label: 'Eksport (Excel)' }
+        ]
+      },
       // Tarif setkasi — TOR ruxsat (migr 0080/0081). Read/write/delete; bazaviy
       // `tariff-grid-access` (menyu) o'rniga frontend/route `-read` tekshiradi.
       { prefix: 'tariff-grid-access', label: 'tariffGrid.name' },
@@ -1216,7 +1241,15 @@ export const PERMISSION_GROUPS = [
       { prefix: 'schedules', label: 'schedulePage.name' },
       { prefix: 'work-day', label: 'workdayPage.name' },
       { prefix: 'organizations', label: 'organizationPage.name' },
-      { prefix: 'activity-logs', label: 'actionLog.name' },
+      {
+        prefix: 'activity-logs',
+        label: 'actionLog.name',
+        actions: [
+          { slug: 'activity-logs-read', label: "Ko'rish" },
+          // «Kirishlar tarixi» tabi — ilgari kartada yo'q edi.
+          { slug: 'authentication-logs-read', label: 'Kirishlar tarixi' }
+        ]
+      },
       {
         prefix: 'signature-history',
         label: 'signatureHistory.name',

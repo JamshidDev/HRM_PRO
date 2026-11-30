@@ -10,6 +10,9 @@ export const useOrganizationLeaderStore = defineStore('organizationLeaderStore',
     visible: false,
     visibleType: true,
     elementId: null,
+    // Tahrirlanayotgan qator — oynada kim ekanligini ko'rsatish uchun (ism + tashkilot)
+    editRow: null,
+    indexReqId: 0,
     totalItems: 0,
     structureCheck: [],
     params: {
@@ -28,18 +31,22 @@ export const useOrganizationLeaderStore = defineStore('organizationLeaderStore',
   actions: {
     _index() {
       this.loading = true
+      // Eskirgan javob yangisini bosib ketmasin (filtr tez-tez bosilganda)
+      const reqId = ++this.indexReqId
+      // Backend tanlangan tashkilotlarning ichkilarini o'zi qamrab oladi.
       const params = {
         ...this.params,
-        organizations: this.params.organizations.map((v) => v.id).toString() || undefined
+        organizations: this.params.organizations.map((o) => o?.id ?? o).toString() || undefined
       }
       $ApiService.organizationLeaderService
         ._index({ params })
         .then((res) => {
+          if (reqId !== this.indexReqId) return
           this.list = res.data.data.data
           this.totalItems = res.data.data.total
         })
         .finally(() => {
-          this.loading = false
+          if (reqId === this.indexReqId) this.loading = false
         })
     },
     _create() {
@@ -86,6 +93,7 @@ export const useOrganizationLeaderStore = defineStore('organizationLeaderStore',
         })
     },
     resetForm() {
+      this.editRow = null
       this.payload = {
         organization_id: [],
         worker_position_id: null,

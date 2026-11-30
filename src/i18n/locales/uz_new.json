@@ -254,6 +254,7 @@
     "deviceMobile": "Mobil"
   },
   "content": {
+    "viewPhoto": "Rasmni köriş",
     "uiStyle": "Dizayn uslubi",
     "uiStyleDefault": "Standart",
     "uiStyleMinimal": "Minimal",
@@ -814,6 +815,7 @@
     "form": {
       "mobileTab": "Mobil",
       "mobileServices": "Mobil ilova xizmatlari (Turniketlar)",
+      "hrResponsible": "Korxonaning mas'ul HR'i",
       "name": "Role nomi",
       "permissions": "Permission",
       "moduleAccess": "Modul ruxsati",
@@ -2307,10 +2309,15 @@
       "worker": "Xodim",
       "full_position": "Lavozim töliq nomi (Taşkilot nomi bilan töliq nomi)",
       "level": "Turi",
-      "position": "Lavozim",
-      "docFullPosition": "Töliq lavozim"
+      "position": "Qisqa lavozim",
+      "docFullPosition": "Töliq lavozim",
+      "kind": "Kelishuvchi turi"
     },
     "docFullPositionPlaceholder": "Masalan: Samarqand temir yöl masofasi filiali boşliği",
+    "positionPlaceholder": "Masalan: Filial boşliği",
+    "missingTitle": "Kelishuvchilar to'liq sozlanmagan — yangi hujjat, ariza, tabel va ta'tillar grafigi yaratilmaydi",
+    "missingKinds": "Qo'shilmagan: {kinds}",
+    "missingMore": "… yana {n} ta korxona",
     "docFullPositionHint": "Ariza va bildirgilarda şu matn çiqadi: rahbar uçun sarlavhada ismidan oldin, kelişuvçi uçun imzo qatorida. Böş qolsa — qisqa lavozim (rahbar uçun avtomatik yiğilgan matn).",
     "positionHint": "Qisqa lavozim: buyruq, şartnoma, qöşimça kelişuv va boşqa hujjatlarda imzo qöyuvçi yonida hamda kelişuv röyxatlarida çiqadi.",
     "main": "Asosiy",
@@ -4252,7 +4259,8 @@
     "name": "Rahbariyat",
     "invalidPhone": "Telefon raqami notöğri!",
     "addLeader": "Rahbariyatni qöşiş",
-    "editLeader": "Rahbariyatni tahrirlaş"
+    "editLeader": "Rahbariyatni tahrirlaş",
+    "addPhone": "Raqam qöşiş"
   },
   "reportPage": {
     "name": "Hisobotlar",
@@ -5834,15 +5842,6 @@
       "error": "Xatolik"
     }
   },
-  "workerImage": {
-    "name": "Telegram rasmlari",
-    "photo": "Rasm",
-    "status": "Holati",
-    "viewPhoto": "Rasmni köriş",
-    "createTitle": "Xodim rasmini qöşiş",
-    "requiredCommentForRejection": "Rad qiliş uçun izoh kiritib saqlaş tugmasini bosing",
-    "updateTitle": "Xodim rasmini tahrirlaş"
-  },
   "syncLog": {
     "name": "Qayta yuklaş",
     "createTitle": "Terminallar ma'lumotini qayta yuklaş",
@@ -5998,7 +5997,7 @@
   },
   "navigation": {
     "structureGroup": "Tuzilma",
-    "management": "Boshqaruv",
+    "management": "Boşqaruv",
     "hrm": "Kadrlar boşqaruvi",
     "docFlow": "Hujjat aylanişi",
     "myOrg": "Kadr boşqaruvi",
@@ -8529,5 +8528,45 @@
     "nextMonth": "Keyingi oy",
     "pickMonth": "Oy tanlaş",
     "monthPlaceholder": "Oyni tanlang"
+  },
+  "applicationLink": {
+    "title": "Ariza yozish",
+    "worker": "Xodim",
+    "workerPlaceholder": "F.I.Sh. yoki telefon raqami",
+    "position": "Lavozim",
+    "submit": "Tasdiqlash",
+    "unavailable": "Havola ochilmadi",
+    "expired": "Havola muddati tugadi. Kadrlar bo'limidan yangi havola so'rang",
+    "loadError": "Havolani ochib bo'lmadi",
+    "button": "Havola",
+    "modalTitle": "Ariza havolasi",
+    "newTab": "Yangi havola",
+    "linksTab": "Havolalar",
+    "audience": "Kim uchun",
+    "audienceWorker": "Ishchi xodim",
+    "audienceCitizen": "Fuqaro",
+    "audienceWorkerHint": "Shtatda ishlaydigan xodimlar uchun",
+    "audienceCitizenHint": "Pensioner yoki yangi nomzod uchun",
+    "soon": "tez orada",
+    "duration": "Amal qilish muddati",
+    "minutes": "{n} daqiqa",
+    "type": "Ariza turi",
+    "typeAny": "Xodim o'zi tanlaydi",
+    "create": "Havola yaratish",
+    "copy": "Nusxalash",
+    "copied": "Havola nusxalandi",
+    "left": "Qolgan vaqt",
+    "revoke": "Muddatini tugatish",
+    "revokeConfirm": "Havola darhol yopiladi va u orqali ariza yozib bo'lmaydi. Davom etasizmi?",
+    "creator": "Yaratgan",
+    "applications": "Arizalar",
+    "sent": "yuborilgan",
+    "state": {
+      "active": "Faol",
+      "expired": "Muddati tugagan",
+      "revoked": "To'xtatilgan"
+    },
+    "empty": "Hali havola yaratilmagan",
+    "newLink": "Yangi havola yaratildi"
   }
 }

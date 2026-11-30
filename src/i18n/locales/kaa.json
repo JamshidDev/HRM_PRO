@@ -254,6 +254,7 @@
     "deviceMobile": "Mobil"
   },
   "content": {
+    "viewPhoto": "Súwretti kóriw",
     "user": "Paydalanıwshı",
     "title": "Sarlawha",
     "deleted": "Óshirilgen",
@@ -810,6 +811,7 @@
     "form": {
       "mobileTab": "Mobil",
       "mobileServices": "Mobil qosımsha xızmetleri (Turniketler)",
+      "hrResponsible": "Kárxananıń juwapker HR'ı",
       "name": "Rol atı",
       "permissions": "Permission",
       "moduleAccess": "Modul ruqsatı",
@@ -2278,10 +2280,15 @@
       "worker": "Xızmetker",
       "full_position": "Lawazımnıń tolıq atı (Shólkem atı menen tolıq atı)",
       "level": "Túri",
-      "position": "Lawazım",
-      "docFullPosition": "Tolıq lawazım"
+      "position": "Qısqa lawazım",
+      "docFullPosition": "Tolıq lawazım",
+      "kind": "Kelisiwshi túri"
     },
     "docFullPositionPlaceholder": "Mısalı: Samarqand temir jol aralıǵı filialı baslıǵı",
+    "positionPlaceholder": "Mısalı: Filial baslıǵı",
+    "missingTitle": "Kelisiwshiler tolıq sazlanbaǵan — jańa hújjet, arza, tabel hám dem alıs grafigi jaratılmaydı",
+    "missingKinds": "Qosılmaǵan: {kinds}",
+    "missingMore": "… jáne {n} kárxana",
     "docFullPositionHint": "Arza hám bildirgilerde usı tekst shıǵadı: basshı ushın sarlawhada atınan aldın, kelisiwshi ushın qol qatarında. Bos qalsa — qısqa lawazım (basshı ushın avtomat jıynalǵan tekst).",
     "positionHint": "Qısqa lawazım: buyrıq, shártnama, qosımsha kelisim hám basqa hújjetlerde qol qoyıwshı janında hám kelisim dizimlerinde shıǵadı.",
     "main": "Tiykarǵı",
@@ -4120,7 +4127,8 @@
     "name": "Basshılıq",
     "invalidPhone": "Telefon nomeri qáte!",
     "addLeader": "Basshılıqtı qosıw",
-    "editLeader": "Basshılıqtı ózgertiw"
+    "editLeader": "Basshılıqtı ózgertiw",
+    "addPhone": "Nomer qosıw"
   },
   "reportPage": {
     "name": "Esabatlar",
@@ -5701,15 +5709,6 @@
       "asFile": "Faylǵa júklew ushın basıń",
       "error": "Qátelik"
     }
-  },
-  "workerImage": {
-    "name": "Telegram súwretleri",
-    "photo": "Súwret",
-    "status": "Jaǵdayı",
-    "viewPhoto": "Súwretti kóriw",
-    "createTitle": "Xızmetker súwretin qosıw",
-    "requiredCommentForRejection": "Biykarlaw ushın túsindirme kiritip, saqlaw túymesin basıń",
-    "updateTitle": "Xızmetker súwretin ózgertiw"
   },
   "syncLog": {
     "name": "Qayta júklew",
@@ -8397,5 +8396,45 @@
     "nextMonth": "Keyingi ay",
     "pickMonth": "Ay saylaw",
     "monthPlaceholder": "Aydı saylań"
+  },
+  "applicationLink": {
+    "title": "Ariza yozish",
+    "worker": "Xodim",
+    "workerPlaceholder": "F.I.Sh. yoki telefon raqami",
+    "position": "Lavozim",
+    "submit": "Tasdiqlash",
+    "unavailable": "Havola ochilmadi",
+    "expired": "Havola muddati tugadi. Kadrlar bo'limidan yangi havola so'rang",
+    "loadError": "Havolani ochib bo'lmadi",
+    "button": "Havola",
+    "modalTitle": "Ariza havolasi",
+    "newTab": "Yangi havola",
+    "linksTab": "Havolalar",
+    "audience": "Kim uchun",
+    "audienceWorker": "Ishchi xodim",
+    "audienceCitizen": "Fuqaro",
+    "audienceWorkerHint": "Shtatda ishlaydigan xodimlar uchun",
+    "audienceCitizenHint": "Pensioner yoki yangi nomzod uchun",
+    "soon": "tez orada",
+    "duration": "Amal qilish muddati",
+    "minutes": "{n} daqiqa",
+    "type": "Ariza turi",
+    "typeAny": "Xodim o'zi tanlaydi",
+    "create": "Havola yaratish",
+    "copy": "Nusxalash",
+    "copied": "Havola nusxalandi",
+    "left": "Qolgan vaqt",
+    "revoke": "Muddatini tugatish",
+    "revokeConfirm": "Havola darhol yopiladi va u orqali ariza yozib bo'lmaydi. Davom etasizmi?",
+    "creator": "Yaratgan",
+    "applications": "Arizalar",
+    "sent": "yuborilgan",
+    "state": {
+      "active": "Faol",
+      "expired": "Muddati tugagan",
+      "revoked": "To'xtatilgan"
+    },
+    "empty": "Hali havola yaratilmagan",
+    "newLink": "Yangi havola yaratildi"
   }
 }
