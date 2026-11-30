@@ -6117,7 +6117,7 @@
       "onlineDevices": "Onlayn qurilmalar soni",
       "offlineDevices": "Oflayn qurilmalar soni",
       "graphAnalytic": "Grafik bo'yicha tahlil",
-      "withoutScheduleInfo": "Joriy oyda grafikka kiritilmagan faol xodimlar (faol xodimlarga nisbatan)",
+      "withoutScheduleInfo": "Shtatdagi xodimlar: joriy oyning kamida bitta kuni grafiksiz (shu oy ishga kirganlar — kirgan kunidan)",
       "mobileFace": "Mobil qurilmadan o'tganlar",
       "startTime": "Smena vaqti",
       "firstComeToWork": "Ishga kelgan vaqt",

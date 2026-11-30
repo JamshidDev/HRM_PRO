@@ -6071,7 +6071,7 @@
       "onlineDevices": "Online devices",
       "offlineDevices": "Offline devices",
       "graphAnalytic": "Schedule analysis",
-      "withoutScheduleInfo": "Active workers without a schedule this month (share of active)",
+      "withoutScheduleInfo": "Staff workers with at least one day of the current month unscheduled (hired this month — from the hire date)",
       "mobileFace": "Passed via mobile device",
       "startTime": "Shift time",
       "firstComeToWork": "Arrival time",
