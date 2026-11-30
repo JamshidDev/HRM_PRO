@@ -13,8 +13,8 @@
   const store = useTurnstileDashboardStore()
   const emits = defineEmits(['onPreview'])
 
-  const total = computed(() => store.attendance?.total || 0)
-  // Oylik «grafik tuzilmagan» kunlik no_schedule dan farq qiladi — ulush 100% dan oshmasin.
+  // Jami — stats-two qaytargan shtatdagi xodimlar (grafik tuzilmaganlar bilan bir xil asos).
+  const total = computed(() => store.monthlyStaffCount || 0)
   const without = computed(() => store.monthlyTotalWorkerCount || 0)
   const withoutCapped = computed(() => Math.min(without.value, total.value))
   // Grafikka biriktirilganlar = faol xodimlar − grafik tuzilmaganlar.

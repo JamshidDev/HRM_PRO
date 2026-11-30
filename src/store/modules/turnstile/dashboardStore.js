@@ -239,6 +239,7 @@ export const useTurnstileDashboardStore = defineStore('turnstileDashboardStore',
     monthlyList: [],
     monthlyWorkers: [],
     monthlyTotalWorkerCount: 0,
+    monthlyStaffCount: 0,
     monthlyLoading: false,
 
     grandWorkerData: null,
@@ -310,6 +311,7 @@ export const useTurnstileDashboardStore = defineStore('turnstileDashboardStore',
           this.workerDataWithSchedule = data
           this.monthlyList = data?.stats
           this.monthlyTotalWorkerCount = data?.count
+          this.monthlyStaffCount = data?.total || 0
           this.monthlyWorkers = (data?.workerList || []).map((v) => ({
             ...v,
             fullName: Utils.combineFullName(v)

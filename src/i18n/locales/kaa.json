@@ -1967,6 +1967,8 @@
         "yourTurn": "Qol qoyıw gezegi sizde",
         "yourTurnSub": "Hújjet E-IMZO arqalı tastıyıqlanadı",
         "notForYouSub": "Siz hújjetti tek kórip shıǵıwıńız múmkin",
+        "turnWaiting": "Qol qoyıw gezegi sizge kelmegen",
+        "turnWaitingSub": "Aldın kelisiwshiler qol qoyıwı kerek",
         "roles": {
           "hr": "Kadrlar bólimi",
           "w": "Xızmetker",

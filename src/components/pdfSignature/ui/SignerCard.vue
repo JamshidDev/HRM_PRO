@@ -29,6 +29,12 @@
   const isRejected = computed(() => props.item.status?.id === STATUS.rejected)
   // Rahbar kartasi ko'k fonda ajralib turadi.
   const isDirector = computed(() => props.item.type === 'd')
+  // Lavozim o'rniga ishtirokchi turi (Rahbar, Kelishuvchi, Yurist...); lavozim — sichqoncha ustida.
+  const roleLabel = computed(() => {
+    if (props.item.type === 'w') return t('content.worker')
+    if (props.item.type === 'r') return t('applicationPage.forward.roleView')
+    return props.item.kind_name || props.item.position
+  })
   // Hali imzolamagan/rad etmagan kelishuvchi tugunida belgi o'rniga navbat raqami.
   const isDone = computed(() => [STATUS.success, STATUS.rejected].includes(props.item.status?.id))
   const showStep = computed(() => props.step != null && !isDone.value)
@@ -93,10 +99,11 @@
           </template>
           <template #position>
             <n-ellipsis
-              :tooltip="{ style: { maxWidth: '300px' } }"
+              :tooltip="false"
+              :title="item.position || ''"
               class="w-full leading-[1.3] text-textColor3 text-[11px]"
             >
-              {{ item.type === 'w' ? $t('content.worker') : item.position }}
+              {{ roleLabel }}
             </n-ellipsis>
           </template>
         </UIUser>
