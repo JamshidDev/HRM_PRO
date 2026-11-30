@@ -1980,6 +1980,8 @@
         "yourTurn": "It's your turn to sign",
         "yourTurnSub": "The document is approved via E-IMZO",
         "notForYouSub": "You can only view this document",
+        "turnWaiting": "It is not your turn to sign yet",
+        "turnWaitingSub": "Approvers must sign first",
         "roles": {
           "hr": "HR",
           "w": "Employee",

@@ -1996,6 +1996,8 @@
         "yourTurn": "Imzolash navbati sizda",
         "yourTurnSub": "Hujjat E-IMZO orqali tasdiqlanadi",
         "notForYouSub": "Siz hujjatni faqat ko'rib chiqishingiz mumkin",
+        "turnWaiting": "Imzolash navbati sizga kelmagan",
+        "turnWaitingSub": "Avval kelishuvchilar imzolashi kerak",
         "roles": {
           "hr": "Kadrlar bo'limi",
           "w": "Xodim",

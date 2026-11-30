@@ -10,7 +10,8 @@
     Attach20Regular,
     People20Regular,
     ArrowUndo20Regular,
-    LockClosed20Regular
+    LockClosed20Regular,
+    Clock20Regular
   } from '@vicons/fluent'
   import { useMediaQuery } from '@vueuse/core'
   import { useAppBreakpoints } from '@/composables/useBreakpoint.js'
@@ -163,6 +164,8 @@
     if (store.permissions?.canSignature && (!isSigned.value || mineType.value === 'w')) return 'sign'
     if (selfConfirmation.value?.status?.id === 3) return 'signed'
     if (selfConfirmation.value?.status?.id === 4) return 'rejected'
+    // Navbat hali kelmagan (rahbar — kelishuvchilarni, kelishuvchi — oldingilarni kutadi).
+    if (store.permissions?.turnWaiting) return 'waiting'
     return 'none'
   })
   // O'z harakati vaqti (imzolagan / rad etgan) — backend tarixidan.
@@ -198,6 +201,14 @@
           text: 'text-fig-chip-brand-text',
           badge: 'bg-fig-chip-brand text-fig-chip-brand-text',
           border: 'border-fig-blue-100'
+        },
+        waiting: {
+          icon: Clock20Regular,
+          label: 'documentPage.signature.approval.turnWaiting',
+          sub: 'documentPage.signature.approval.turnWaitingSub',
+          text: 'text-fig-orange',
+          badge: 'bg-fig-orange-100 text-fig-orange',
+          border: 'border-fig-orange-100'
         },
         none: {
           icon: Eye20Regular,
@@ -389,6 +400,7 @@
           v.document.confirmation.id !== 3 &&
           (accountRoleName === 'Admin' || accountOrgId === documentOrgId)
         store.permissions.canSignature = v.signature.signature
+        store.permissions.turnWaiting = !!v.signature.turn_waiting
         // Hujjatlar ro'yxatidan ochilganda signatureId kelmaydi — o'z confirmation'im javobdan olinadi.
         if (!v.confirmations?.some((c) => c.id === store.signatureId)) {
           store.signatureId = v.signature?.current_user?.id ?? null

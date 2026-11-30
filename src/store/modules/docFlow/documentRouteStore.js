@@ -17,13 +17,15 @@ export const useDocumentRouteStore = defineStore('documentRouteStore', {
     forwardPrefill: [],
     routeLoading: false,
     approverList: [],
-    approverLoading: false
+    approverLoading: false,
+    // Yangi hujjat: rahbar kelishuvchilardan keyin imzolaydi (backend `director_after_signers`).
+    directorAfterSigners: false
   }),
   getters: {
     // Buyruqda tanishuvchi roli yo'q — faqat kelishuvchilar.
     allowViewers: (state) => state.model !== Utils.documentModels.command,
-    // Rahbar navbatsiz — istalgan paytda imzolaydi (Arizada esa oxirida).
-    directorAnytime: () => true
+    // Eski hujjatda rahbar navbatsiz; yangisida — kelishuvchilardan keyin (Arizadagidek).
+    directorAnytime: (state) => !state.directorAfterSigners
   },
   actions: {
     // Xodim va rahbar marshrutda turmaydi — select'da ko'rinmaydi.
@@ -58,6 +60,7 @@ export const useDocumentRouteStore = defineStore('documentRouteStore', {
           // Buyruq tahrirlanmaydigan holatda (shartnoma asosida, tasdiqlangan...) — modal ochilmaydi.
           if (route?.locked) return onLocked?.(route.locked)
           this.forwardDirector = director
+          this.directorAfterSigners = !!route?.director_after_signers
           this.forwardAction = route?.rejected ? 'resend' : 'edit'
           this.forwardPrefill = route?.items || []
           this.forwardMode = route?.mode || 'parallel'
