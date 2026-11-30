@@ -532,8 +532,9 @@ const documentStatus = {
     id: 15,
     name: t('enum.done')
   },
+  // «Xatolik» — standart xato chipi (8, ⚠ doira); 4 = «Rad etilgan» bilan bir xil ko'rinmasin.
   4: {
-    id: 4,
+    id: 8,
     name: t('enum.bug')
   }
 }
