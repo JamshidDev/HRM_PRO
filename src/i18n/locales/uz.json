@@ -1996,6 +1996,8 @@
         "yourTurn": "Imzolash navbati sizda",
         "yourTurnSub": "Hujjat E-IMZO orqali tasdiqlanadi",
         "notForYouSub": "Siz hujjatni faqat ko'rib chiqishingiz mumkin",
+        "turnWaiting": "Imzolash navbati sizga kelmagan",
+        "turnWaitingSub": "Avval kelishuvchilar imzolashi kerak",
         "roles": {
           "hr": "Kadrlar bo'limi",
           "w": "Xodim",
@@ -6117,7 +6119,7 @@
       "onlineDevices": "Onlayn qurilmalar soni",
       "offlineDevices": "Oflayn qurilmalar soni",
       "graphAnalytic": "Grafik bo'yicha tahlil",
-      "withoutScheduleInfo": "Joriy oyda grafikka kiritilmagan faol xodimlar (faol xodimlarga nisbatan)",
+      "withoutScheduleInfo": "Shtatdagi xodimlar: joriy oyning kamida bitta kuni grafiksiz (shu oy ishga kirganlar — kirgan kunidan)",
       "mobileFace": "Mobil qurilmadan o'tganlar",
       "startTime": "Smena vaqti",
       "firstComeToWork": "Ishga kelgan vaqt",
@@ -8533,6 +8535,14 @@
     "title": "Ariza yozish",
     "worker": "Xodim",
     "workerPlaceholder": "F.I.Sh. yoki telefon raqami",
+    "searchMin": "Kamida 3 ta harf kiriting",
+    "fillRequired": "Majburiy maydonlarni to'ldiring",
+    "downloadQr": "QR yuklab olish",
+    "steps": {
+      "worker": "Xodim",
+      "application": "Ariza",
+      "sign": "E-IMZO bilan imzolash"
+    },
     "position": "Lavozim",
     "submit": "Tasdiqlash",
     "unavailable": "Havola ochilmadi",

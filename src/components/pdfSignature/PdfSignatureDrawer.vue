@@ -10,7 +10,8 @@
     Attach20Regular,
     People20Regular,
     ArrowUndo20Regular,
-    LockClosed20Regular
+    LockClosed20Regular,
+    Clock20Regular
   } from '@vicons/fluent'
   import { useMediaQuery } from '@vueuse/core'
   import { useAppBreakpoints } from '@/composables/useBreakpoint.js'
@@ -163,6 +164,8 @@
     if (store.permissions?.canSignature && (!isSigned.value || mineType.value === 'w')) return 'sign'
     if (selfConfirmation.value?.status?.id === 3) return 'signed'
     if (selfConfirmation.value?.status?.id === 4) return 'rejected'
+    // Navbat hali kelmagan (rahbar — kelishuvchilarni, kelishuvchi — oldingilarni kutadi).
+    if (store.permissions?.turnWaiting) return 'waiting'
     return 'none'
   })
   // O'z harakati vaqti (imzolagan / rad etgan) — backend tarixidan.
@@ -198,6 +201,14 @@
           text: 'text-fig-chip-brand-text',
           badge: 'bg-fig-chip-brand text-fig-chip-brand-text',
           border: 'border-fig-blue-100'
+        },
+        waiting: {
+          icon: Clock20Regular,
+          label: 'documentPage.signature.approval.turnWaiting',
+          sub: 'documentPage.signature.approval.turnWaitingSub',
+          text: 'text-fig-orange',
+          badge: 'bg-fig-orange-100 text-fig-orange',
+          border: 'border-fig-orange-100'
         },
         none: {
           icon: Eye20Regular,
@@ -328,7 +339,8 @@
   const hrDirector = () => ({
     ...store.confirmations?.find((c) => c.type === 'd')?.worker,
     worker_id: store.confirmations?.find((c) => c.type === 'd')?.worker?.id,
-    position: store.confirmations?.find((c) => c.type === 'd')?.position
+    position: store.confirmations?.find((c) => c.type === 'd')?.position,
+    kind_name: store.confirmations?.find((c) => c.type === 'd')?.kind_name
   })
   const onHrPrimary = () => {
     if (hrStage.value === 'new') return openConfirmModal(true)
@@ -389,6 +401,7 @@
           v.document.confirmation.id !== 3 &&
           (accountRoleName === 'Admin' || accountOrgId === documentOrgId)
         store.permissions.canSignature = v.signature.signature
+        store.permissions.turnWaiting = !!v.signature.turn_waiting
         // Hujjatlar ro'yxatidan ochilganda signatureId kelmaydi — o'z confirmation'im javobdan olinadi.
         if (!v.confirmations?.some((c) => c.id === store.signatureId)) {
           store.signatureId = v.signature?.current_user?.id ?? null
@@ -549,6 +562,9 @@
     [Utils.documentModels.adContract]: accountStore.pn.hrContractAdditionalWrite,
     [Utils.documentModels.documents]: accountStore.pn.hrContractsWrite
   }
+  const isRouteRejected = computed(() => isRejected.value && isRouteDoc.value)
+  // Buyruqda kelishuvchilar «Ma'lumotlar» tabida tahrirlanadi, boshqalarda — marshrut oynasida.
+  const onResendRoute = () => (isCommand.value ? (activeTab.value = 'data') : openDocumentRoute())
   const canRoute = computed(
     () =>
       isRouteDoc.value &&
@@ -821,7 +837,7 @@
                   </div>
 
                   <div
-                    v-else-if="isRejected && showSignature && !isApplication"
+                    v-else-if="isRejected && !isApplication && (isRouteRejected ? canRoute : showSignature)"
                     class="w-full shrink-0 rounded-2xl border border-fig-br-error bg-fig-red-50 px-4 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3"
                   >
                     <div class="min-w-0 flex items-start gap-3">
@@ -845,6 +861,16 @@
                     </div>
                     <!-- Arizani qayta yuborish — faqat HR panelidan (pastda); hujjat xodimiga ko'rinmaydi -->
                     <template v-if="isApplication || mineType === 'w'" />
+                    <!-- Marshrutli hujjat: banner faqat HR'ga — marshrutni tahrirlab qayta yuboradi -->
+                    <n-button
+                      v-else-if="isRouteRejected"
+                      type="success"
+                      class="shrink-0"
+                      :loading="documentRouteStore.routeLoading"
+                      @click="onResendRoute"
+                    >
+                      {{ $t('documentPage.signature.resend') }}
+                    </n-button>
                     <n-button
                       v-else-if="!resendActionsVisible"
                       type="success"

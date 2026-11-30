@@ -20,7 +20,6 @@ export const useTopicStore = defineStore('topicStore', {
       name: null,
       type: null,
       organizations: [],
-      scope: null,
       department_ids: [],
       mobile_allowed: false,
       camera_required: false,
@@ -34,7 +33,7 @@ export const useTopicStore = defineStore('topicStore', {
     },
     // Tahrirlanayotgan katta imtihonda tayyor imtihonlar soni (faollashtirish sharti).
     examsCount: 0,
-    // «Kimlarga» ro'yxatlari — doira (scope, department_ids) bo'yicha.
+    // «Kimlarga» ro'yxatlari — tanlangan korxonalar va bo'linmalar bo'yicha.
     positionList: [],
     positionLoading: false,
     workerList: [],
@@ -79,7 +78,6 @@ export const useTopicStore = defineStore('topicStore', {
           this.payload.type = d.type.id
           this.payload.organizations = d.organizations
           this.payload.name = d.name
-          this.payload.scope = d.scope ?? null
           this.payload.department_ids = (d.departments ?? []).map((v) => v.id)
           this.payload.mobile_allowed = !!d.mobile_allowed
           this.payload.camera_required = !!d.camera_required
@@ -150,14 +148,14 @@ export const useTopicStore = defineStore('topicStore', {
           this.deleteLoading = false
         })
     },
-    // Doira tanlangan mavzu — korxonalar ro'yxatisiz; bo'linmalar ixtiyoriy filtr.
+    // Korxonalar ro'yxati; bo'linmalar faqat bitta korxona tanlanganda.
     _body() {
       const p = this.payload
       return {
         name: p.name,
         type: p.type,
-        scope: p.scope,
-        department_ids: p.department_ids,
+        organizations: p.organizations.map((v) => v.id),
+        department_ids: p.organizations.length === 1 ? p.department_ids : [],
         mobile_allowed: p.mobile_allowed && !p.screen_share_required && !p.strict_mode,
         camera_required: p.camera_required,
         screen_share_required: p.screen_share_required,
@@ -192,12 +190,12 @@ export const useTopicStore = defineStore('topicStore', {
     _audienceParams() {
       const p = this.payload
       return {
-        scope: p.scope,
+        organizations: p.organizations.map((v) => v.id).join(',') || undefined,
         department_ids: p.department_ids.join(',') || undefined
       }
     },
     _audiencePositions() {
-      if (!this.payload.scope) return
+      if (!this.payload.organizations.length) return
       this.positionLoading = true
       $ApiService.topicService
         ._audiencePositions({ params: this._audienceParams() })
@@ -210,7 +208,7 @@ export const useTopicStore = defineStore('topicStore', {
     },
     // `ids` — tahrirda tanlangan xodimlarni ismi bilan ko'rsatish uchun avval ularni yuklaydi.
     _audienceWorkers(append = false, ids = null) {
-      if (!this.payload.scope) return
+      if (!this.payload.organizations.length) return
       this.workerLoading = true
       const extra = ids?.length ? { ids: ids.join(','), page: 1, per_page: ids.length } : {}
       $ApiService.topicService
@@ -249,7 +247,6 @@ export const useTopicStore = defineStore('topicStore', {
       this.payload.name = null
       this.payload.type = null
       this.payload.organizations = []
-      this.payload.scope = null
       this.payload.department_ids = []
       this.payload.mobile_allowed = false
       this.payload.camera_required = false

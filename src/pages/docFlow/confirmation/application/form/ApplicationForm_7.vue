@@ -21,7 +21,7 @@
 
 <template>
   <div class="grid grid-cols-12 gap-x-4">
-    <div class="col-span-12 pr-3">
+    <div class="col-span-12">
       <n-form-item :label="$t(`documentPage.form.department`)">
         <UIDepartmentSelect
           :model-value="store.department_id"

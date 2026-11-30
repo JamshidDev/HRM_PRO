@@ -32,8 +32,15 @@
 
   // Marshrut ko'rinishi. Kelishuvchilar (`s`) har xil `order` da bo'lsa — tartibli (navbat bilan),
   // hammasi bir xil bo'lsa — parallel. Tanishuvchilar (`r`) navbatda turmaydi va pastda ko'rsatiladi.
-  // Faqat buyruqda: Arizada HR bosqichi ham `s` (order 2) — u yerda bu hisob noto'g'ri «tartibli» derdi.
-  const showRoute = computed(() => store.model === Utils.documentModels.command)
+  // Faqat marshrutli hujjatlarda: Arizada HR bosqichi ham `s` (order 2) — u yerda noto'g'ri «tartibli» derdi.
+  const ROUTE_MODELS = [
+    Utils.documentModels.command,
+    Utils.documentModels.contract,
+    Utils.documentModels.adContract,
+    Utils.documentModels.documents,
+    'material-liability'
+  ]
+  const showRoute = computed(() => ROUTE_MODELS.includes(store.model))
   const signers = computed(() =>
     showRoute.value ? (store.confirmations || []).filter((c) => c.type === 's') : []
   )
@@ -50,21 +57,36 @@
     const list = signers.value.filter(pending).map((c) => c.order)
     return list.length ? Math.min(...list) : null
   })
-  const isCurrent = (c) => isSequential.value && c.type === 's' && pending(c) && c.order === currentOrder.value
-  const isWaiting = (c) => isSequential.value && c.type === 's' && pending(c) && c.order > currentOrder.value
+  // Yangi hujjatda rahbar kelishuvchilardan keyin imzolaydi — ro'yxatda ham oxirida, kutayotgani belgilanadi.
+  const directorLast = computed(() => !!store.document?.document?.director_after_signers)
+  const directorWaiting = (c) =>
+    directorLast.value && c.type === 'd' && pending(c) && (store.confirmations || []).some((x) => x.type === 's' && x.status?.id !== STATUS.success)
+  // Rad etilgan hujjatda navbat yo'q — HR qayta yubormaguncha hamma kutadi.
+  const docRejected = computed(() => store.document?.document?.confirmation?.id === 4)
+  const isCurrent = (c) =>
+    !docRejected.value && isSequential.value && c.type === 's' && pending(c) && c.order === currentOrder.value
+  const isWaiting = (c) =>
+    (docRejected.value && ['s', 'd'].includes(c.type) && pending(c)) ||
+    directorWaiting(c) || (isSequential.value && c.type === 's' && pending(c) && c.order > currentOrder.value)
   // Asl indeks saqlanadi — tarix (`history.bySigner`) shu indeks bo'yicha.
   const rows = computed(() => {
     const list = (store.confirmations || []).map((item, idx) => ({ item, idx }))
     const is = (t) => (r) => r.item.type === t
-    // Rahbar (`d`) har qanday hujjatda (shartnoma, ariza...) eng tepada — u navbatsiz,
-    // istalgan paytda imzolaydi; qolganlar backend bergan tartibda.
-    if (!showRoute.value) return [...list.filter(is('d')), ...list.filter((r) => !is('d')(r))]
-    // Buyruqda: rahbardan keyin qolganlar, oxirida tanishuvchilar.
-    return [
-      ...list.filter(is('d')),
-      ...list.filter((r) => r.item.type !== 'd' && r.item.type !== 'r'),
-      ...list.filter(is('r'))
-    ]
+    // Marshrutli hujjat: kelishuvchilar (order bo'yicha) → rahbar → xodim → tanishuvchilar.
+    if (showRoute.value) {
+      const rank = (t) => {
+        const i = ['s', 'd', 'w', 'r'].indexOf(t)
+        return i === -1 ? 3 : i
+      }
+      return [...list].sort(
+        (a, b) =>
+          rank(a.item.type) - rank(b.item.type) ||
+          (a.item.order ?? 0) - (b.item.order ?? 0) ||
+          a.idx - b.idx
+      )
+    }
+    // Rahbar (`d`) boshqa hujjatlarda (ariza...) eng tepada — qolganlar backend bergan tartibda.
+    return [...list.filter(is('d')), ...list.filter((r) => !is('d')(r))]
   })
   const firstViewerIdx = computed(() =>
     showRoute.value ? rows.value.findIndex((r) => r.item.type === 'r') : -1

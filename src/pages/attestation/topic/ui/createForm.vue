@@ -1,24 +1,23 @@
 <script setup>
-  import { SuperSelect, UIDepartmentSelect, UINSelect } from '@/components/index.js'
+  import { SuperSelect, UIDepartmentSelect, UINSelect, UISelect } from '@/components/index.js'
   import validationRules from '@/utils/validationRules.js'
   import i18n from '@/i18n/index.js'
-  import { useTopicStore, useComponentStore, useAccountStore } from '@/store/modules/index.js'
+  import { useTopicStore, useComponentStore } from '@/store/modules/index.js'
 
   const { t } = i18n.global
   const formRef = ref(null)
   const store = useTopicStore()
   const componentStore = useComponentStore()
-  const accStore = useAccountStore()
 
-  // Bo'linmalar faqat faol rol korxonasidan tanlanadi.
-  const ownOrgId = computed(() => accStore.account?.organization?.id ?? null)
-
-  // Global — faqat Admin (organization-admin); qolganlarini backend rol doirasi bo'yicha tekshiradi.
-  const scopeOptions = computed(() =>
-    [accStore.checkPermission(accStore.pn.organizationAdmin) && 'all', 'local', 'global']
-      .filter(Boolean)
-      .map((value) => ({ value, label: t(`topicPage.scope_${value}`) }))
-  )
+  // Korxonalar rol doirasidan (structure); bo'linmalar faqat bitta korxona tanlanganda.
+  const orgIds = computed(() => store.payload.organizations.map((v) => v.id))
+  const singleOrgId = computed(() => (orgIds.value.length === 1 ? orgIds.value[0] : null))
+  const onOrgChange = (v) => {
+    store.payload.organizations = v
+  }
+  watch(singleOrgId, (id, old) => {
+    if (id !== old && store.payload.department_ids.length) store.payload.department_ids = []
+  })
 
   // Ekran ulashish va qat'iy tartib mobilda ishlamaydi.
   const mobileLocked = computed(
@@ -40,7 +39,7 @@
     [1, 2, 3].map((value) => ({ value, label: t(`topicPage.whom_${value}`) }))
   )
 
-  // «Kimlarga» ro'yxatlari doiraga bog'liq — doira yoki bo'linmalar o'zgarsa qayta yuklanadi.
+  // «Kimlarga» ro'yxatlari korxona/bo'linmalarga bog'liq — o'zgarsa qayta yuklanadi.
   const loadAudience = () => {
     if (store.payload.whom === 2) store._audiencePositions()
     else if (store.payload.whom === 3) {
@@ -53,7 +52,7 @@
     loadAudience()
   }
   watch(
-    () => [store.payload.scope, store.payload.department_ids.join(',')],
+    () => [orgIds.value.join(','), store.payload.department_ids.join(',')],
     (_, old) => {
       if (!old || store.showLoading) return
       store.payload.whom_ids = []
@@ -88,6 +87,7 @@
 
   onMounted(() => {
     componentStore._enumExam()
+    if (!componentStore.structureList.length) componentStore._structures()
   })
 
   // Saqlash tugmasi modal footer'ida (TopicPage.vue) turadi.
@@ -121,11 +121,22 @@
         />
       </n-form-item>
 
-      <n-form-item class="col-span-12 md:col-span-6" :label="$t('topicPage.scope')" path="scope">
-        <n-select
-          v-model:value="store.payload.scope"
-          :options="scopeOptions"
-          :placeholder="$t('content.choose')"
+      <n-form-item
+        class="col-span-12 md:col-span-6"
+        :label="$t('content.organization')"
+        path="organizations"
+      >
+        <UISelect
+          multiple
+          placement="bottom-start"
+          :options="componentStore.structureList"
+          :model-v="store.payload.organizations"
+          @updateModel="onOrgChange"
+          :checked-val="store.structureCheck"
+          @updateCheck="(v) => (store.structureCheck = v)"
+          :loading="componentStore.structureLoading"
+          v-model:search="componentStore.structureParams.search"
+          @onSearch="componentStore._structures"
         />
       </n-form-item>
       <n-form-item
@@ -135,8 +146,8 @@
       >
         <UIDepartmentSelect
           v-model="store.payload.department_ids"
-          :organization="ownOrgId"
-          :disabled="!store.payload.scope"
+          :organization="singleOrgId"
+          :disabled="!singleOrgId"
           multiple
         />
       </n-form-item>
@@ -145,7 +156,7 @@
         <n-select
           v-model:value="store.payload.whom"
           :options="whomOptions"
-          :disabled="!store.payload.scope"
+          :disabled="!orgIds.length"
           @update:value="onWhomChange"
         />
       </n-form-item>
