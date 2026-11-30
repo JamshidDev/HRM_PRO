@@ -1600,6 +1600,11 @@ export default {
     to: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
     mentor_percent: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents }
   },
+  // 82 — Qo'shimcha dam olish kuni (MK 399).
+  form_82: {
+    day_off_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    base: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents }
+  },
   // 80 — FXSH bekor qilish.
   form_80: {
     civil_contract_number: { required: true, message: t(`rules.requiredField`), trigger: triggerEvents },

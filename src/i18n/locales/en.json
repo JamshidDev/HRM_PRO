@@ -2127,6 +2127,10 @@
       "act_date": "Act date",
       "responsible": "Responsible employee"
     },
+    "form_82": {
+      "day_off_date": "Day off",
+      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."
+    },
     "form_59": {
       "from": "Start date (for one month)",
       "military_office": "Defense affairs department (district/city)",

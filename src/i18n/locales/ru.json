@@ -2129,6 +2129,10 @@
       "act_date": "Дата акта",
       "responsible": "Ответственный сотрудник"
     },
+    "form_82": {
+      "day_off_date": "День отдыха",
+      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."
+    },
     "form_59": {
       "from": "Дата направления (на один месяц)",
       "military_office": "Отдел по делам обороны (район/город)",
