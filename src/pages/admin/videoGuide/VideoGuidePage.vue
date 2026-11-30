@@ -2,9 +2,10 @@
   /**
    * Video qo'llanmalarni boshqarish: video va muqova MinIO'ga to'g'ridan-to'g'ri yuklanadi (backend orqali o'tmaydi).
    */
-  import { NButton, NImage, NTag } from 'naive-ui'
+  import { NButton, NIcon, NImage } from 'naive-ui'
+  import { CheckmarkCircle16Filled, Folder16Filled } from '@vicons/fluent'
   import { confirmDelete } from '@/components/notify/alertDialog.js'
-  import { UIModal, UIPageContent } from '@/components/index.js'
+  import { UIChip, UIModal, UIPageContent } from '@/components/index.js'
   import { useAccountStore } from '@/store/modules/index.js'
   import { GUIDE_CATEGORIES, formatDuration } from '@/pages/app/guides/categories.js'
   import i18n from '@/i18n/index.js'
@@ -162,7 +163,16 @@
       title: t('videoGuidePage.form.status'),
       key: 'status',
       width: 130,
-      render: (r) => h(NTag, { type: r.status === 2 ? 'success' : 'default', size: 'small', round: true }, () => t(r.status === 2 ? 'videoGuidePage.published' : 'videoGuidePage.draft'))
+      // Story e'lonlari bilan bir xil chip: chop etilgan — yashil ✓, qoralama — kulrang papka.
+      render: (r) =>
+        h(
+          UIChip,
+          { tone: r.status === 2 ? 'success' : 'default' },
+          {
+            icon: () => h(NIcon, { size: 14, component: r.status === 2 ? CheckmarkCircle16Filled : Folder16Filled }),
+            default: () => t(r.status === 2 ? 'videoGuidePage.published' : 'videoGuidePage.draft')
+          }
+        )
     },
     { title: t('videoGuidePage.views'), key: 'views_count', width: 90 },
     {

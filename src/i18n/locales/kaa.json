@@ -8401,6 +8401,14 @@
     "title": "Ariza yozish",
     "worker": "Xodim",
     "workerPlaceholder": "F.I.Sh. yoki telefon raqami",
+    "searchMin": "Keminde 3 hárip kiritiń",
+    "fillRequired": "Májbúriy maydanlardı toltırıń",
+    "downloadQr": "QR júklep alıw",
+    "steps": {
+      "worker": "Xızmetker",
+      "application": "Arza",
+      "sign": "E-IMZO menen qol qoyıw"
+    },
     "position": "Lavozim",
     "submit": "Tasdiqlash",
     "unavailable": "Havola ochilmadi",
