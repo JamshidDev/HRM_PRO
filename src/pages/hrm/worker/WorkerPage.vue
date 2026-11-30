@@ -10,6 +10,7 @@
   import ContractModal from '@/pages/docFlow/document/contract/ContractModal.vue'
   import Table from './ui/Table.vue'
   import ExportForm from './ui/ExportForm.vue'
+  import ExportTabs from './ui/ExportTabs.vue'
   import Filter from './ui/Filter.vue'
   import CheckWorker from './ui/CheckWorker.vue'
   import {
@@ -72,6 +73,7 @@
             </span>
             <h3 class="export-modal-title">{{ $t('exportPage.modalTitle') }}</h3>
           </div>
+          <ExportTabs class="export-modal-tabs" />
           <div class="export-modal-head-right">
             <!-- Nechta xodim yuklanishi — bitta joyda, tab'larda takrorlanmaydi. -->
             <span class="export-modal-count" :title="$t('exportPage.workerCountHint')">
@@ -206,6 +208,24 @@
     padding: 10px 16px;
     margin: 0 -8px -8px;
     border-top: 1px solid var(--surface-line);
+  }
+
+  /* Tab'lar sarlavha va hisoblagich orasida; telefonda alohida qatorga tushadi. */
+  .export-modal-tabs {
+    flex: 0 1 auto;
+    margin-right: auto;
+  }
+
+  @media (max-width: 767.98px) {
+    .export-modal-header {
+      flex-wrap: wrap;
+    }
+
+    .export-modal-tabs {
+      order: 3;
+      width: 100%;
+      margin-right: 0;
+    }
   }
 
   .export-modal-head-right {
