@@ -8063,6 +8063,14 @@
     "title": "Ariza yozish",
     "worker": "Xodim",
     "workerPlaceholder": "F.I.Sh. yoki telefon raqami",
+    "searchMin": "Камида 3 та ҳарф киритинг",
+    "fillRequired": "Мажбурий майдонларни тўлдиринг",
+    "downloadQr": "QR юклаб олиш",
+    "steps": {
+      "worker": "Ходим",
+      "application": "Ариза",
+      "sign": "E-IMZO билан имзолаш"
+    },
     "position": "Lavozim",
     "submit": "Tasdiqlash",
     "unavailable": "Havola ochilmadi",

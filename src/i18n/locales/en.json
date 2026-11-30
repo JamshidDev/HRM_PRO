@@ -8337,6 +8337,14 @@
     "title": "Submit an application",
     "worker": "Employee",
     "workerPlaceholder": "Full name or phone number",
+    "searchMin": "Type at least 3 characters",
+    "fillRequired": "Fill in the required fields",
+    "downloadQr": "Download QR",
+    "steps": {
+      "worker": "Employee",
+      "application": "Application",
+      "sign": "Sign with E-IMZO"
+    },
     "position": "Position",
     "submit": "Confirm",
     "unavailable": "Link unavailable",

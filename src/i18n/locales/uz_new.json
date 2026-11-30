@@ -8533,6 +8533,14 @@
     "title": "Ariza yoziş",
     "worker": "Xodim",
     "workerPlaceholder": "F.I.Ş. yoki telefon raqami",
+    "searchMin": "Kamida 3 ta harf kiriting",
+    "fillRequired": "Majburiy maydonlarni töldiring",
+    "downloadQr": "QR yuklab oliş",
+    "steps": {
+      "worker": "Xodim",
+      "application": "Ariza",
+      "sign": "E-IMZO bilan imzolaş"
+    },
     "position": "Lavozim",
     "submit": "Tasdiqlaş",
     "unavailable": "Havola oçilmadi",

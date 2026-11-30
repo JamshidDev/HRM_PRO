@@ -8348,6 +8348,14 @@
     "title": "Подача заявления",
     "worker": "Сотрудник",
     "workerPlaceholder": "Ф.И.О. или номер телефона",
+    "searchMin": "Введите минимум 3 символа",
+    "fillRequired": "Заполните обязательные поля",
+    "downloadQr": "Скачать QR",
+    "steps": {
+      "worker": "Сотрудник",
+      "application": "Заявление",
+      "sign": "Подпись E-IMZO"
+    },
     "position": "Должность",
     "submit": "Подтвердить",
     "unavailable": "Ссылка недоступна",

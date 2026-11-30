@@ -3,15 +3,25 @@
   import { Checkmark16Filled } from '@vicons/fluent'
   import { useConfApplicationStore, useComponentStore } from '@/store/modules/index.js'
 
-  // Ariza formasi qadamlari — modal sarlavhasida.
+  // Ariza formasi qadamlari — modal sarlavhasida. `titles` + `current` berilsa — o'sha qadamlar
+  // (masalan, ariza havolasi sahifasi), aks holda ariza formasi store'idan.
+  const props = defineProps({
+    titles: { type: Array, default: null },
+    current: { type: Number, default: null }
+  })
   const store = useConfApplicationStore()
   const componentStore = useComponentStore()
+  const own = computed(() => !props.titles)
+  const cur = computed(() => (own.value ? store.stepNumber : props.current))
 
-  const steps = computed(() => [
-    i18n.global.t('applicationPage.step.stepOne'),
-    i18n.global.t('applicationPage.step.stepTwo'),
-    i18n.global.t('applicationPage.step.stepThree')
-  ])
+  const steps = computed(
+    () =>
+      props.titles ?? [
+        i18n.global.t('applicationPage.step.stepOne'),
+        i18n.global.t('applicationPage.step.stepTwo'),
+        i18n.global.t('applicationPage.step.stepThree')
+      ]
+  )
 
   const applicationName = computed(
     () => componentStore.workerApplicationTypes.find((v) => v.id === store.payload.type)?.name
@@ -22,23 +32,23 @@
   <!-- Qadamlar: tugagan ✓, joriy ko'k, keyingisi kulrang; tanlangan tur 1-qadam tooltip'ida. -->
   <div class="app-steps">
     <template v-for="(step, i) in steps" :key="i">
-      <div v-if="i" class="app-steps__line" :class="{ 'is-done': i < store.stepNumber }" />
+      <div v-if="i" class="app-steps__line" :class="{ 'is-done': i < cur }" />
       <div
         class="app-steps__item"
         :class="{
-          'is-done': i + 1 < store.stepNumber,
-          'is-active': i + 1 === store.stepNumber,
-          'is-error': i + 1 === store.stepNumber && store.stepStatus === 'error'
+          'is-done': i + 1 < cur,
+          'is-active': i + 1 === cur,
+          'is-error': own && i + 1 === cur && store.stepStatus === 'error'
         }"
       >
         <span class="app-steps__dot">
-          <n-icon v-if="i + 1 < store.stepNumber" size="14"><Checkmark16Filled /></n-icon>
+          <n-icon v-if="i + 1 < cur" size="14"><Checkmark16Filled /></n-icon>
           <template v-else>{{ i + 1 }}</template>
         </span>
         <div class="min-w-0">
           <div
             class="app-steps__title"
-            :title="i === 0 && store.stepNumber > 1 ? applicationName : undefined"
+            :title="own && i === 0 && cur > 1 ? applicationName : undefined"
           >
             {{ step }}
           </div>

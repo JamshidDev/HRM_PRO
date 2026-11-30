@@ -1,13 +1,14 @@
 <script setup>
   // HR: muddatli ariza havolasi — yaratish (muddat, tur), nusxalash/QR, ro'yxat va muddatini tugatish.
   import QRCode from 'qrcode'
-  import { UIModal } from '@/components/index.js'
+  import { UIChip, UIModal, UIStatus } from '@/components/index.js'
   import { confirmDialog } from '@/components/notify/alertDialog.js'
   import { selectWrap } from '@/utils/selectWrap.js'
   import { AppPaths } from '@/utils/index.js'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import {
+    ArrowDownload20Regular,
     ArrowLeft20Regular,
     Copy20Regular,
     Clock20Regular,
@@ -82,6 +83,14 @@
       creating.value = false
     }
   }
+  // QR'ni PNG qilib saqlash — HR chop etib xodimga berishi uchun.
+  const downloadQr = () => {
+    if (!qr.value || !created.value) return
+    const a = document.createElement('a')
+    a.href = qr.value
+    a.download = `ariza-havola-${created.value.token.slice(0, 8)}.png`
+    a.click()
+  }
   const copy = (token) => Utils.copyToClipboard(linkUrl(token), () => $Toast.info(t('applicationLink.copied')))
 
   const revoke = (row) =>
@@ -97,7 +106,18 @@
     created.value = null
     tab.value = 'new'
   }
-  const stateType = { active: 'success', expired: 'default', revoked: 'error' }
+  // Holat chiplari — boshqa sahifalardagi shu ma'noli UIStatus'lar: Faol = 6 (yashil nuqta),
+  // Muddati tugagan = 7 (guvohnoma «Muddati o'tgan» bilan bir xil), To'xtatilgan = 16 (kulrang, yakunlangan).
+  const stateStatus = { active: 6, expired: 7, revoked: 16 }
+  // Ro'yxat qatori: sana (DD.MM.YYYY HH:mm), yaratgan, arizalar soni — bo'sh qism chiqmaydi.
+  const metaOf = (row) =>
+    [
+      Utils.dateTimeShortLabel(row.created_at),
+      row.creator ? `${t('applicationLink.creator')}: ${row.creator}` : null,
+      `${t('applicationLink.applications')}: ${row.applications_count} (${row.sent_count} ${t('applicationLink.sent')})`
+    ]
+      .filter(Boolean)
+      .join(' · ')
 </script>
 
 <template>
@@ -123,7 +143,7 @@
                 <span class="min-w-0 text-left">
                   <span class="flex items-center gap-1.5 text-sm font-semibold leading-5">
                     {{ $t(a.label) }}
-                    <n-tag v-if="a.disabled" size="tiny" round :bordered="false">{{ $t('applicationLink.soon') }}</n-tag>
+                    <UIChip v-if="a.disabled" tone="neutral" compact>{{ $t('applicationLink.soon') }}</UIChip>
                   </span>
                   <span class="block truncate text-xs leading-4 text-textColor3">{{ $t(a.hint) }}</span>
                 </span>
@@ -174,31 +194,37 @@
               {{ $t('applicationLink.copy') }}
             </n-button>
           </n-input-group>
+          <n-button v-if="qr" secondary @click="downloadQr">
+            <template #icon><n-icon><ArrowDownload20Regular /></n-icon></template>
+            {{ $t('applicationLink.downloadQr') }}
+          </n-button>
         </div>
       </n-tab-pane>
 
       <n-tab-pane name="list" :tab="$t('applicationLink.linksTab')" class="link-pane">
         <n-spin :show="listLoading">
-          <div v-if="!list.length" class="py-8 text-center text-sm text-textColor3">{{ $t('applicationLink.empty') }}</div>
+          <!-- Yuklanayotganda «havola yo'q» chiqmasin -->
+          <div v-if="!list.length && !listLoading" class="py-8 text-center text-sm text-textColor3">{{ $t('applicationLink.empty') }}</div>
           <div class="flex flex-col gap-2 pt-2">
             <div v-for="row in list" :key="row.id" class="link-row">
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <n-tag size="small" round :bordered="false" :type="stateType[row.state]">
-                    {{ $t(`applicationLink.state.${row.state}`) }}
-                  </n-tag>
+                  <UIStatus :status="{ id: stateStatus[row.state], name: $t(`applicationLink.state.${row.state}`) }" />
                   <span v-if="row.state === 'active'" class="text-xs font-semibold text-primary">
                     {{ fmtLeft(leftOf(row)) }}
                   </span>
                   <span class="truncate text-sm text-textColor1">{{ row.type?.name || $t('applicationLink.typeAny') }}</span>
                 </div>
-                <div class="mt-1 text-xs text-textColor3">
-                  {{ Utils.timeWithMonth?.(row.created_at) || row.created_at }} · {{ $t('applicationLink.creator') }}: {{ row.creator || '—' }}
-                  · {{ $t('applicationLink.applications') }}: {{ row.applications_count }} ({{ row.sent_count }} {{ $t('applicationLink.sent') }})
-                </div>
+                <div class="mt-1 text-xs text-textColor3">{{ metaOf(row) }}</div>
               </div>
               <div v-if="row.state === 'active'" class="flex shrink-0 gap-1">
-                <n-button size="small" secondary @click="copy(row.token)">
+                <n-button
+                  size="small"
+                  secondary
+                  :title="$t('applicationLink.copy')"
+                  :aria-label="$t('applicationLink.copy')"
+                  @click="copy(row.token)"
+                >
                   <template #icon><n-icon><Copy20Regular /></n-icon></template>
                 </n-button>
                 <n-button size="small" type="error" secondary @click="revoke(row)">{{ $t('applicationLink.revoke') }}</n-button>
