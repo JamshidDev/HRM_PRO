@@ -2,7 +2,7 @@
   // «Hisobotlar → Nomzodlar» — lavozimga hali qabul qilinmagan, korxonadan kiritilgan xodimlar.
   import { UIPageContent, UIPageFilter, UITable, UIUser, UIPhoneNumber } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
-  import { useAccountStore } from '@/store/modules/index.js'
+  import { useAccountStore, useComponentStore } from '@/store/modules/index.js'
   import { AppPaths, useDebounce } from '@/utils/index.js'
   import UIHelper from '@/utils/UIHelper.js'
   import Utils from '@/utils/Utils.js'
@@ -14,6 +14,7 @@
   const { t } = i18n.global
   const router = useRouter()
   const accStore = useAccountStore()
+  const componentStore = useComponentStore()
 
   const list = ref([])
   const total = ref(0)
@@ -61,6 +62,13 @@
   }
   const onSaved = () => load()
 
+  // «Qo'shish» — mavjud nomzod yaratish sahifasi; avvalgi JSHSHIR tekshiruvidan qolgan PIN tozalanadi.
+  const onAdd = () => {
+    if (!accStore.checkAction(accStore.pn.hrWorkersWrite)) return
+    componentStore.pin = null
+    router.push({ name: `${AppPaths.Worker.substring(1)}-${AppPaths.Create.substring(1)}` })
+  }
+
   // Tartib: kim (ism + telefon) → JSHSHIR → tug'ilgan sana → kim kiritgan (ism + telefon) → qachon.
   // Hamma ustun qat'iy (`width`): ortiqcha joy mutanosib bo'linadi, ism kesilib qolmaydi.
   const columns = computed(() => [
@@ -90,7 +98,8 @@
     v-model:search="params.search"
     @onSearch="searchDebounced"
     @onClear="onClear"
-    :show-add-button="false"
+    @onAdd="onAdd"
+    :show-add-button="accStore.checkPermission(accStore.pn.hrWorkersWrite)"
     :show-filter-button="false"
   />
   <UITable
