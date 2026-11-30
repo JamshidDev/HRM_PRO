@@ -562,6 +562,9 @@
     [Utils.documentModels.adContract]: accountStore.pn.hrContractAdditionalWrite,
     [Utils.documentModels.documents]: accountStore.pn.hrContractsWrite
   }
+  const isRouteRejected = computed(() => isRejected.value && isRouteDoc.value)
+  // Buyruqda kelishuvchilar «Ma'lumotlar» tabida tahrirlanadi, boshqalarda — marshrut oynasida.
+  const onResendRoute = () => (isCommand.value ? (activeTab.value = 'data') : openDocumentRoute())
   const canRoute = computed(
     () =>
       isRouteDoc.value &&
@@ -834,7 +837,7 @@
                   </div>
 
                   <div
-                    v-else-if="isRejected && showSignature && !isApplication"
+                    v-else-if="isRejected && !isApplication && (isRouteRejected ? canRoute : showSignature)"
                     class="w-full shrink-0 rounded-2xl border border-fig-br-error bg-fig-red-50 px-4 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3"
                   >
                     <div class="min-w-0 flex items-start gap-3">
@@ -858,6 +861,16 @@
                     </div>
                     <!-- Arizani qayta yuborish — faqat HR panelidan (pastda); hujjat xodimiga ko'rinmaydi -->
                     <template v-if="isApplication || mineType === 'w'" />
+                    <!-- Marshrutli hujjat: banner faqat HR'ga — marshrutni tahrirlab qayta yuboradi -->
+                    <n-button
+                      v-else-if="isRouteRejected"
+                      type="success"
+                      class="shrink-0"
+                      :loading="documentRouteStore.routeLoading"
+                      @click="onResendRoute"
+                    >
+                      {{ $t('documentPage.signature.resend') }}
+                    </n-button>
                     <n-button
                       v-else-if="!resendActionsVisible"
                       type="success"

@@ -52,15 +52,17 @@
     () =>
       ({
         forward: 'applicationPage.forward.title',
-        edit: 'applicationPage.forward.editTitle'
-      })[app.forwardAction]
+        edit: 'applicationPage.forward.editTitle',
+        resend: 'applicationPage.forward.resendTitle'
+      })[app.forwardAction] || 'applicationPage.forward.editTitle'
   )
   const submitKey = computed(
     () =>
       ({
         forward: 'applicationPage.forward.submit',
-        edit: 'content.save'
-      })[app.forwardAction]
+        edit: 'content.save',
+        resend: 'applicationPage.forward.resendSubmit'
+      })[app.forwardAction] || 'content.save'
   )
 
   // Buyruq yaratishdagi kabi — faqat matnli UISegmentTabs.

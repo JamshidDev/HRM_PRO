@@ -61,29 +61,32 @@
   const directorLast = computed(() => !!store.document?.document?.director_after_signers)
   const directorWaiting = (c) =>
     directorLast.value && c.type === 'd' && pending(c) && (store.confirmations || []).some((x) => x.type === 's' && x.status?.id !== STATUS.success)
-  const isCurrent = (c) => isSequential.value && c.type === 's' && pending(c) && c.order === currentOrder.value
+  // Rad etilgan hujjatda navbat yo'q — HR qayta yubormaguncha hamma kutadi.
+  const docRejected = computed(() => store.document?.document?.confirmation?.id === 4)
+  const isCurrent = (c) =>
+    !docRejected.value && isSequential.value && c.type === 's' && pending(c) && c.order === currentOrder.value
   const isWaiting = (c) =>
+    (docRejected.value && ['s', 'd'].includes(c.type) && pending(c)) ||
     directorWaiting(c) || (isSequential.value && c.type === 's' && pending(c) && c.order > currentOrder.value)
   // Asl indeks saqlanadi — tarix (`history.bySigner`) shu indeks bo'yicha.
   const rows = computed(() => {
     const list = (store.confirmations || []).map((item, idx) => ({ item, idx }))
     const is = (t) => (r) => r.item.type === t
-    if (directorLast.value) {
-      return [
-        ...list.filter((r) => r.item.type !== 'd' && r.item.type !== 'r'),
-        ...list.filter(is('d')),
-        ...list.filter(is('r'))
-      ]
+    // Marshrutli hujjat: kelishuvchilar (order bo'yicha) → rahbar → xodim → tanishuvchilar.
+    if (showRoute.value) {
+      const rank = (t) => {
+        const i = ['s', 'd', 'w', 'r'].indexOf(t)
+        return i === -1 ? 3 : i
+      }
+      return [...list].sort(
+        (a, b) =>
+          rank(a.item.type) - rank(b.item.type) ||
+          (a.item.order ?? 0) - (b.item.order ?? 0) ||
+          a.idx - b.idx
+      )
     }
-    // Rahbar (`d`) har qanday hujjatda (shartnoma, ariza...) eng tepada — u navbatsiz,
-    // istalgan paytda imzolaydi; qolganlar backend bergan tartibda.
-    if (!showRoute.value) return [...list.filter(is('d')), ...list.filter((r) => !is('d')(r))]
-    // Buyruqda: rahbardan keyin qolganlar, oxirida tanishuvchilar.
-    return [
-      ...list.filter(is('d')),
-      ...list.filter((r) => r.item.type !== 'd' && r.item.type !== 'r'),
-      ...list.filter(is('r'))
-    ]
+    // Rahbar (`d`) boshqa hujjatlarda (ariza...) eng tepada — qolganlar backend bergan tartibda.
+    return [...list.filter(is('d')), ...list.filter((r) => !is('d')(r))]
   })
   const firstViewerIdx = computed(() =>
     showRoute.value ? rows.value.findIndex((r) => r.item.type === 'r') : -1
