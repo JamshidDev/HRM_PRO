@@ -13,6 +13,10 @@ const _index = async (payload) => {
 const _candidates = async (payload) => {
   return await axios.get(`/v1/hr/worker-candidates`, { params: payload.params })
 }
+// Nomzod kichik tahriri: F.I.Sh., JSHSHIR, asosiy telefon.
+const _updateCandidate = async (payload) => {
+  return await axios.patch(`/v1/hr/worker-candidates/${payload.id}`, payload.data)
+}
 const _search = async (payload) => {
   return await axios.get(`/v1/hr/search-workers`, { params: payload.params })
 }
@@ -120,6 +124,7 @@ export default {
   _checkWorker,
   _index,
   _candidates,
+  _updateCandidate,
   _show,
   _documents,
   _create,
