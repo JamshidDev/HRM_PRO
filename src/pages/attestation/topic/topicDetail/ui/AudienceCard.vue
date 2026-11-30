@@ -62,8 +62,8 @@
 
   // Tahrir oynasi yopilganda (saqlangan bo'lishi mumkin) qayta yuklanadi.
   watch(
-    () => [props.topic?.id, props.topic?.whom, props.topic?.scope, store.visible],
-    ([, , , visible]) => {
+    () => [props.topic?.id, props.topic?.whom, store.visible],
+    ([, , visible]) => {
       if (!visible) load()
     },
     { immediate: true }
@@ -77,8 +77,9 @@
     store.visible = true
   }
 
-  const scopeLabel = computed(() =>
-    props.topic?.scope ? `topicPage.scope_${props.topic.scope}` : null
+  // Ro'yxatda ko'rsatilmagan korxonalar soni (backend 30 tagacha nom beradi).
+  const moreOrgs = computed(() =>
+    Math.max((info.value?.organizations_count ?? 0) - (info.value?.organizations?.length ?? 0), 0)
   )
   const userOf = (row) => ({
     photo: row.worker?.photo,
@@ -113,10 +114,14 @@
     <n-spin :show="loading">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div class="rounded-xl border border-surface-line p-3">
-          <p class="text-xs text-fig-text-tertiary">{{ $t('topicPage.scope') }}</p>
-          <p class="mt-1 text-sm font-medium text-textColor0">
-            {{ scopeLabel ? $t(scopeLabel) : '—' }}
-          </p>
+          <p class="text-xs text-fig-text-tertiary">{{ $t('content.organization') }}</p>
+          <div v-if="info?.organizations?.length" class="mt-1 flex flex-wrap gap-1">
+            <UIChip v-for="o in info.organizations" :key="o.id">
+              {{ o.name }}
+            </UIChip>
+            <UIChip v-if="moreOrgs">+{{ moreOrgs }}</UIChip>
+          </div>
+          <p v-else class="mt-1 text-sm text-fig-text-secondary">—</p>
         </div>
         <div class="rounded-xl border border-surface-line p-3">
           <p class="text-xs text-fig-text-tertiary">{{ $t('topicPage.departments') }}</p>

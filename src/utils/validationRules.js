@@ -1731,8 +1731,10 @@ export default {
       message: t(`rules.requiredField`),
       trigger: triggerEvents
     },
-    scope: {
+    organizations: {
+      type: 'array',
       required: true,
+      min: 1,
       message: t(`rules.requiredField`),
       trigger: triggerEvents
     },
