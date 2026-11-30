@@ -6,6 +6,7 @@ import i18n from '@/i18n/index.js'
 const { t } = i18n.global
 export const useConfApplicationStore = defineStore('confApplicationStore', {
   state: () => ({
+    stateCounts: {},
     list: [],
     loading: false,
     saveLoading: false,
@@ -162,7 +163,8 @@ export const useConfApplicationStore = defineStore('confApplicationStore', {
       const orgId = this.organization_id?.[0]?.id ?? this.organization_id?.[0]
       return {
         type: this.payload.type,
-        worker_position_id: this.isOrgPlace() ? null : this.payload.worker_position_id,
+        // 1/2 da ham yuboriladi — backend faqat saqlaydi, korxona tanlangan korxonadan.
+        worker_position_id: this.payload.worker_position_id,
         application_date: Utils.timeToZone(this.payload.application_date),
         data: { ...this.payload.data, ...(this.isOrgPlace() && orgId ? { organization_id: orgId } : {}) },
         // Tahrir formasi korxona tanlovini tiklashi uchun.
@@ -221,6 +223,7 @@ export const useConfApplicationStore = defineStore('confApplicationStore', {
         .then((res) => {
           this.list = res.data.data.data
           this.totalItems = res.data.data.total
+          this.stateCounts = res.data.data.state_counts ?? {}
           callback?.()
         })
         .finally(() => {
@@ -293,7 +296,8 @@ export const useConfApplicationStore = defineStore('confApplicationStore', {
         .then((res) => {
           this.myPositionList = res.data.data.map((v) => ({
             ...v,
-            position: Utils.combineFullName(v.worker),
+            // Ikkinchi qator: lavozim turi (Asosiy / O'rindosh …) va korxona.
+            position: [v.type_name, v.organization?.name].filter(Boolean).join(' · '),
             // Qisqa nom bo'sh bo'lishi mumkin — to'liq nom yoki korxona nomi (ID emas).
             name: v.post_short_name || v.post_name || v.organization?.name || ''
           }))
