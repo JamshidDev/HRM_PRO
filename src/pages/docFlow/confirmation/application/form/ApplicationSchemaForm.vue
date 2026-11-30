@@ -241,7 +241,7 @@
         {{ $t('applicationPage.schema.recordTitle') }}
       </div>
       <!-- Korxona (daraxt), «Boshqa» bo'lsa — matn -->
-      <div class="col-span-12 pr-3" v-if="f.kind === 'organization'">
+      <div class="col-span-12" v-if="f.kind === 'organization'">
         <n-form-item
           :label="f.label"
           :show-require-mark="f.required"
@@ -281,7 +281,7 @@
       </div>
 
       <!-- Bo'lim (daraxt) -->
-      <div class="col-span-12 pr-3" v-else-if="f.kind === 'department'">
+      <div class="col-span-12" v-else-if="f.kind === 'department'">
         <n-form-item
           :label="f.label"
           :show-require-mark="f.required"
@@ -380,7 +380,9 @@
         >
           <n-input v-model:value="data.child_full_name" />
         </n-form-item>
+        <!-- Sana — boshqa sana maydonlari kabi yarim kenglik. -->
         <n-form-item
+          class="md:w-1/2 md:pr-2"
           :label="$t('applicationPage.schema.childBirthday')"
           :show-require-mark="true"
           :validation-status="status('child_birthday')"
@@ -412,7 +414,7 @@
               @update:formatted-value="(v) => setRange(f, v)"
               :value-format="DATE_FMT"
             />
-            <span v-if="(f.days_key || f.months_key) && countOf(f)" class="text-xs text-gray-500">
+            <span v-if="(f.days_key || f.months_key) && countOf(f)" class="text-xs text-textColor3">
               {{
                 f.days_key
                   ? $t('applicationPage.schema.days', { n: countOf(f) })

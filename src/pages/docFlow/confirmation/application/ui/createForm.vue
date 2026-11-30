@@ -155,15 +155,17 @@
       </n-tabs>
     </div>
     <!-- Tugmalar modal tubida. -->
-    <div class="app-form-footer col-span-12 flex justify-center">
-      <div class="grid grid-cols-2 w-full gap-4">
-        <div>
-          <n-button
-            v-if="store.activeTab !== 101 && store.activeTab !== 100"
-            :loading="store.saveLoading"
-            style="width: 100%"
-            @click="goBack()"
-          >
+    <div class="app-form-footer">
+      <!-- 3-qadam: faqat «Yopish» — boshqa qadamlardagi tugmalar qatori bilan bir balandlikda. -->
+      <n-button v-if="store.activeTab === 100" block @click="store.visible = false">
+        <template #icon>
+          <DismissCircle28Regular />
+        </template>
+        {{ $t('content.close') }}
+      </n-button>
+      <div v-else class="grid grid-cols-2 w-full gap-4">
+        <div v-if="store.activeTab !== 101">
+          <n-button :loading="store.saveLoading" style="width: 100%" @click="goBack()">
             <template #icon>
               <ArrowCircleLeft28Regular />
             </template>
@@ -173,7 +175,6 @@
 
         <div :class="store.activeTab === 101 && 'col-span-2'">
           <n-button
-            v-if="store.activeTab !== 100"
             :loading="store.saveLoading"
             style="width: 100%"
             @click="onSubmit"
@@ -184,19 +185,6 @@
               <ArrowCircleRight20Regular />
             </template>
             {{ store.activeTab === 101 ? $t('content.next') : $t('content.save') }}
-          </n-button>
-        </div>
-        <div class="col-span-2">
-          <n-button
-            v-if="store.activeTab === 100"
-            style="width: 100%"
-            @click="store.visible = false"
-            type="error"
-          >
-            <template #icon>
-              <DismissCircle28Regular />
-            </template>
-            {{ $t('content.close') }}
           </n-button>
         </div>
       </div>

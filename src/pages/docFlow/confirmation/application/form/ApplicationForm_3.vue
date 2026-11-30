@@ -2,7 +2,7 @@
   import { UIDayPicker } from '@/components/index.js'
   import { ChevronRight12Regular } from '@vicons/fluent'
   import { useConfApplicationStore } from '@/store/modules/index.js'
-  import Utils from '../../../../../utils/Utils.js'
+  import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   const { t } = i18n.global
 
@@ -34,8 +34,12 @@
         class="flex flex-col border-b border-surface-line mb-4 border-dashed transition-all"
         :class="store.vacationShow && 'border-t border-r border-l p-2 rounded-md'"
       >
-        <div class="flex justify-between items-center w-full mb-4 cursor-pointer">
-          <span @click="store.vacationShow = !store.vacationShow" class="text-primary">{{
+        <!-- Butun qator (matn + o'q) bosiladi. -->
+        <div
+          class="flex justify-between items-center w-full mb-4 cursor-pointer"
+          @click="store.vacationShow = !store.vacationShow"
+        >
+          <span class="text-primary">{{
             $t(`applicationPage.lastVacationTitle`)
           }}</span>
           <n-icon size="18" class="text-primary">
