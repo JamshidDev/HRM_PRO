@@ -11,7 +11,8 @@
     useContractStore,
     useContractEditStore,
     useAdContractStore,
-    useAdContractEditStore
+    useAdContractEditStore,
+    usePdfViewerStore
   } from '@/store/modules/index.js'
   import { useNotify } from '@/composables/useNotify'
   import i18n from '@/i18n/index.js'
@@ -112,9 +113,14 @@
   const previewLoading = ref(false)
   const saveLoading = ref(false)
 
+  // Qoralamada saqlash — modalsiz: yuborilganda hamma qaytadan imzolaydi.
+  const viewerStore = usePdfViewerStore()
+  const isDraft = () => viewerStore.document?.document?.confirmation?.id === 6
+
   const onSave = async () => {
     const res = await bodyRef.value?.submit()
     if (!res?.isValid) return
+    if (isDraft()) return onResendConfirm({ resend_mode: 'all', resend_keys: [] })
     previewLoading.value = true
     try {
       const r = await cfg.service()._signersPreview({

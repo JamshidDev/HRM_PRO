@@ -1596,6 +1596,7 @@
     "linkDocClosed": "The document was rejected and closed. No link is issued."
   },
   "documentPage": {
+    "draft": {"send": "Send for approval", "toDraft": "Return to draft", "sendConfirm": "The document is being sent to the approvers for approval. They will also be notified.", "toDraftConfirm": "Return the document to draft? Approvers will no longer see it; send it again after editing.", "sent": "The document has been sent for approval", "returned": "The document has been returned to draft", "badge": "Draft", "hint": "The document is a draft. Confirm and send it for approval — approvers will be notified.", "editHint": "Return the document to draft to edit it."},
     "route": {
       "parallelHint": "All approvers sign at the same time; the director can sign at any moment",
       "sequentialHint": "Approvers sign one by one in the chosen order; the director can sign at any moment",
@@ -1766,6 +1767,7 @@
         "sectionDetails": "Order details",
         "sectionSigners": "Director and approvers",
         "locked": {
+          "not_draft": "Return the document to draft before editing",
           "approved": "The document is approved",
           "cancelled": "The order is cancelled",
           "contract": "Changed via the contract",
@@ -1908,6 +1910,8 @@
       "attachDocument": "Attach document",
       "downloadPdf": "Download PDF",
       "downloadWord": "Download Word",
+      "download": "Download",
+      "downloadPrint": "Print",
       "confirmDocument": "Confirm document",
       "confirmDocumentDesc": "Confirm document {id}? Once confirmed, the document will be secured with an electronic signature and can no longer be edited.",
       "disagreed": {"title": "Document not agreed", "desc": "The following people have not agreed with the document. If you sign anyway, the order will be approved.", "rejected": "Rejected", "unsigned": "Not signed", "signAnyway": "Sign anyway", "close": "Close", "approver": "Approver", "worker": "Employee", "recorded": "Your disagreement has been recorded — the document stays in progress"},
@@ -2323,6 +2327,7 @@
   "contractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Return the document to draft before editing",
         "approved": "An approved contract cannot be edited",
         "command_approved": "The order based on this contract is approved — it cannot be edited",
         "no_form_state": "This contract was created before editing was available — it cannot be edited",
@@ -2359,6 +2364,7 @@
   "adContractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Return the document to draft before editing",
         "approved": "An approved additional agreement cannot be edited",
         "command_approved": "The order based on this agreement is approved — it cannot be edited",
         "no_form_state": "This agreement was created before editing was available — it cannot be edited",

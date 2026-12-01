@@ -39,6 +39,21 @@ const _addQRCode = async (payload) => {
 const _openDocument = async (payload) => {
   return await axios.get(`/v1/document/show`, { params: payload.params })
 }
+// Yuklab olish havolasi har bosishda olinadi (attachment + o'qiladigan nom).
+const _downloadUrl = async (payload) => {
+  return await axios.get(`/v1/document/download-url`, { params: payload.params })
+}
+// Buyruqning QR'siz chop etish nusxasi (PDF) — server har safar yasaydi.
+const _printPdf = async (payload) => {
+  return await axios.get(`/v1/document/print`, { params: payload.params, responseType: 'blob' })
+}
+// Qoralamani imzolashga yuborish / tasdiqlanmagan hujjatni qoralamaga olish.
+const _draftSend = async (payload) => {
+  return await axios.post(`/v1/document-route/send`, payload.data)
+}
+const _toDraft = async (payload) => {
+  return await axios.post(`/v1/document-route/to-draft`, payload.data)
+}
 const _history = async (payload) => {
   return await axios.get(`/v1/document/history`, { params: payload.params })
 }
@@ -138,6 +153,10 @@ export default {
   _addQRCode,
   _openDocument,
   _history,
+  _downloadUrl,
+  _printPdf,
+  _draftSend,
+  _toDraft,
   _confirmationContract,
   _confirmationCommand,
   _confirmationAdContract,
