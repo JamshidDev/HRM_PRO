@@ -2892,9 +2892,7 @@
     "mobileAllowed": "Can be taken in the mobile app",
     "cameraRequired": "Camera required",
     "screenShareRequired": "Screen sharing required",
-    "strictMode": "Strict mode",
-    "departmentsSingleOrg": "Only when one organization is selected",
-    "activateHint": "Add an exam first to activate"
+    "strictMode": "Strict mode"
   },
   "workerView": {
     "general": {

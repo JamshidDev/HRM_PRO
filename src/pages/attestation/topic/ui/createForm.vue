@@ -20,7 +20,8 @@
   }
   // Rol doirasida bitta korxona bo'lsa (HR) — o'zi tanlanadi; tahrirdagi qiymat ustiga yozilmaydi.
   const onDefaultOrg = (v) => {
-    if (!store.payload.organizations.length) store.payload.organizations = v
+    // Nusxa — aks holda forma umumiy `structureList` massivining o'zini o'zgartirib yuborishi mumkin.
+    if (!store.payload.organizations.length) store.payload.organizations = [...v]
   }
   // Tahrir ochilayotganda (showLoading) saqlangan bo'linmalar tozalanmaydi — faqat foydalanuvchi
   // korxonani o'zgartirganda.
@@ -162,10 +163,6 @@
           :disabled="!singleOrgId"
           multiple
         />
-        <!-- Bir nechta korxonada bo'linmalar o'chadi — sababi shu yerda yoziladi. -->
-        <template v-if="orgIds.length > 1" #feedback>
-          <span class="text-fig-text-tertiary">{{ $t('topicPage.departmentsSingleOrg') }}</span>
-        </template>
       </n-form-item>
 
       <n-form-item class="col-span-12 md:col-span-6" :label="$t('topicDetailsPage.exams.toWhom')">

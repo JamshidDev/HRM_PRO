@@ -2915,9 +2915,7 @@
     "mobileAllowed": "Mobil ilovada yechish mumkin",
     "cameraRequired": "Kamera majburiy",
     "screenShareRequired": "Ekran ulashish majburiy",
-    "strictMode": "Qat'iy tartib",
-    "departmentsSingleOrg": "Faqat bitta korxona tanlanganda",
-    "activateHint": "Faollashtirish uchun avval imtihon qo'shing"
+    "strictMode": "Qat'iy tartib"
   },
   "workerView": {
     "general": {

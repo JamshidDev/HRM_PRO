@@ -2900,9 +2900,7 @@
     "mobileAllowed": "Можно сдавать в мобильном приложении",
     "cameraRequired": "Камера обязательна",
     "screenShareRequired": "Демонстрация экрана обязательна",
-    "strictMode": "Строгий режим",
-    "departmentsSingleOrg": "Только при выборе одной организации",
-    "activateHint": "Чтобы активировать, сначала добавьте экзамен"
+    "strictMode": "Строгий режим"
   },
   "workerView": {
     "general": {

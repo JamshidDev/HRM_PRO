@@ -141,18 +141,12 @@
 
     <template #cell-active="{ row }">
       <div class="flex justify-center" @click.stop>
-        <!-- Imtihonsiz mavzuni yoqib bo'lmaydi — o'chiq switch sababini aytadi. -->
-        <n-tooltip :disabled="Boolean(row.active || row.exams_count)">
-          <template #trigger>
-            <n-switch
-              :value="row.active"
-              :loading="row.activeLoading"
-              :disabled="!row.active && !row.exams_count"
-              @update:value="(v) => onToggleActive(row, v)"
-            />
-          </template>
-          {{ $t('topicPage.activateHint') }}
-        </n-tooltip>
+        <n-switch
+          :value="row.active"
+          :loading="row.activeLoading"
+          :disabled="!row.active && !row.exams_count"
+          @update:value="(v) => onToggleActive(row, v)"
+        />
       </div>
     </template>
 
