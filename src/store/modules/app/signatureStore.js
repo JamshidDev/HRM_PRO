@@ -445,13 +445,14 @@ export const useSignatureStore = defineStore('signatureStore', {
       itm.validDate = vo.validTo
       return itm
     },
-    _rejectDocument(data, callBack) {
+    _rejectDocument(data, callBack, toastKey) {
       this.rejectLoading = true
       // Backend xabari «bekor qilindi» deydi — rad etish uchun bir xil atama: «rad etildi» (DAS-14207).
       const key =
-        data.model === Utils.documentModels.workerApplication
+        toastKey ||
+        (data.model === Utils.documentModels.workerApplication
           ? 'documentPage.signature.rejectedPanel.title'
-          : 'documentPage.signature.rejected'
+          : 'documentPage.signature.rejected')
       $ApiService.documentService
         ._confirmationDocument({ data, silentSuccess: true })
         .then((res) => {

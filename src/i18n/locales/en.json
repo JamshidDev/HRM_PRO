@@ -1909,6 +1909,8 @@
       "downloadWord": "Download Word",
       "confirmDocument": "Confirm document",
       "confirmDocumentDesc": "Confirm document {id}? Once confirmed, the document will be secured with an electronic signature and can no longer be edited.",
+      "disagreed": {"title": "Document not agreed", "desc": "The following people have not agreed with the document. If you sign anyway, the order will be approved.", "rejected": "Rejected", "unsigned": "Not signed", "signAnyway": "Sign anyway", "close": "Close", "approver": "Approver", "worker": "Employee", "recorded": "Your disagreement has been recorded — the document stays in progress"},
+      "decision": {"cancel": "Cancel", "confirmRejected": "Cancel your rejection? You can then sign or reject again.", "confirmSigned": "Cancel your signature? You can then sign or reject again.", "confirmYes": "Yes, cancel", "cancelled": "Your decision has been cancelled", "confirmNo": "No", "locked": "The document is approved — the decision can no longer be changed"},
       "confirmed": "Document confirmed",
       "confirmedWithSignature": "Secured with electronic signature",
       "confirmedNotification": "The document has been secured with an electronic signature. You can download a PDF copy.",
