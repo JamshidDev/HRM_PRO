@@ -1908,6 +1908,8 @@
       "attachDocument": "Attach document",
       "downloadPdf": "Download PDF",
       "downloadWord": "Download Word",
+      "download": "Download",
+      "downloadPrint": "Print",
       "confirmDocument": "Confirm document",
       "confirmDocumentDesc": "Confirm document {id}? Once confirmed, the document will be secured with an electronic signature and can no longer be edited.",
       "disagreed": {"title": "Document not agreed", "desc": "The following people have not agreed with the document. If you sign anyway, the order will be approved.", "rejected": "Rejected", "unsigned": "Not signed", "signAnyway": "Sign anyway", "close": "Close", "approver": "Approver", "worker": "Employee", "recorded": "Your disagreement has been recorded — the document stays in progress"},

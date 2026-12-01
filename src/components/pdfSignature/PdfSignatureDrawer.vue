@@ -23,9 +23,11 @@
   import LegacyCommandDataTab from '@/pages/docFlow/document/command/LegacyCommandDataTab.vue'
   import DocumentFormDataTab from '@/pages/docFlow/document/DocumentFormDataTab.vue'
   import AttachmentPreview from './ui/AttachmentPreview.vue'
-  import EditRefreshIcon from '@/assets/icons/editRefreshIcon.svg'
   import PdfFileIcon from '@/assets/icons/pdfFileIcon.svg'
   import WordFileIcon from '@/assets/icons/wordFileIcon.svg'
+  import PrintFileIcon from '@/assets/icons/printFileIcon.svg'
+  import { ArrowDownload20Regular, ChevronDown16Regular, Edit20Regular } from '@vicons/fluent'
+  import { NIcon } from 'naive-ui'
   import FileContractIcon from '@/assets/icons/fileContractIcon.svg'
   import generateFile from '@/assets/json/generateFile.json'
   import {
@@ -568,6 +570,53 @@
       })
   }
 
+  // Yuklab olish turlari: PDF, Word va buyruq uchun QR'siz chop etish nusxasi.
+  const downloading = ref(null)
+  const icon = (c) => () => h(NIcon, { size: 16 }, { default: () => h(c) })
+  const downloadOptions = computed(() =>
+    [
+      store.pdfUrl && { key: 'pdf', label: t('documentPage.signature.downloadPdf'), icon: icon(PdfFileIcon) },
+      store.docxUrl && { key: 'docx', label: t('documentPage.signature.downloadWord'), icon: icon(WordFileIcon) },
+      store.docxUrl &&
+        store.model === Utils.documentModels.command && {
+          key: 'print',
+          label: t('documentPage.signature.downloadPrint'),
+          icon: icon(PrintFileIcon)
+        }
+    ].filter(Boolean)
+  )
+  const saveLink = (href, name) => {
+    const link = document.createElement('a')
+    link.href = href
+    link.rel = 'noopener'
+    if (name) link.download = name
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  }
+  const onDownload = (format) => {
+    if (downloading.value) return
+    downloading.value = format
+    const params = {
+      model: store.model,
+      document_id: store.document_id,
+      name: store.title || undefined
+    }
+    const request =
+      format === 'print'
+        ? $ApiService.documentService._printPdf({ params }).then((res) => {
+            const url = URL.createObjectURL(res.data)
+            saveLink(url, `${store.title || store.document_id}.pdf`)
+            setTimeout(() => URL.revokeObjectURL(url), 10000)
+          })
+        : $ApiService.documentService
+            ._downloadUrl({ params: { ...params, format } })
+            .then((res) => saveLink(res.data.data.url))
+    request.finally(() => {
+      downloading.value = null
+    })
+  }
+
   const autoClose = () => {
     setTimeout(() => {
       store.visible = false
@@ -781,52 +830,34 @@
               <n-button
                 v-if="canEditDoc && showEditButton"
                 @click="onEdit"
-                tertiary
+                type="primary"
                 :title="$t('content.edit')"
               >
                 <template v-if="isWide">{{ $t('content.edit') }}</template>
                 <template #icon>
                   <n-icon size="16">
-                    <EditRefreshIcon />
+                    <Edit20Regular />
                   </n-icon>
                 </template>
               </n-button>
-              <n-button
-                v-if="!showSignature && store?.pdfUrl && !store.viewerLoading"
-                tag="a"
-                target="_blank"
-                :href="store.pdfUrl"
-                download
-                type="error"
-                :title="$t('documentPage.signature.downloadPdf')"
+              <n-dropdown
+                v-if="!showSignature && downloadOptions.length && !store.viewerLoading"
+                trigger="click"
+                :options="downloadOptions"
+                @select="onDownload"
               >
-                <div class="flex items-center gap-2">
-                  <n-icon size="16">
-                    <PdfFileIcon />
-                  </n-icon>
-                  <span v-if="isWide">
-                    {{ $t('documentPage.signature.downloadPdf') }}
-                  </span>
-                </div>
-              </n-button>
-              <n-button
-                v-if="!showSignature && store?.docxUrl && !store.viewerLoading"
-                tag="a"
-                target="_blank"
-                :href="store?.docxUrl"
-                download
-                type="info"
-                :title="$t('documentPage.signature.downloadWord')"
-              >
-                <div class="flex items-center gap-2">
-                  <n-icon size="16">
-                    <WordFileIcon />
-                  </n-icon>
-                  <span v-if="isWide">
-                    {{ $t('documentPage.signature.downloadWord') }}
-                  </span>
-                </div>
-              </n-button>
+                <n-button
+                  type="success"
+                  :loading="!!downloading"
+                  :title="$t('documentPage.signature.download')"
+                >
+                  <div class="flex items-center gap-2">
+                    <n-icon size="16"><ArrowDownload20Regular /></n-icon>
+                    <span v-if="isWide">{{ $t('documentPage.signature.download') }}</span>
+                    <n-icon size="14"><ChevronDown16Regular /></n-icon>
+                  </div>
+                </n-button>
+              </n-dropdown>
               <n-button
                 v-if="!showLeftInline"
                 secondary

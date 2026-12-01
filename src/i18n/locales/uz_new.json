@@ -1924,6 +1924,8 @@
       "attachDocument": "Hujjat biriktiriş",
       "downloadPdf": "PDF yuklaş",
       "downloadWord": "Word yuklaş",
+      "download": "Yuklash",
+      "downloadPrint": "Chop etish",
       "confirmDocument": "Hujjatni tasdiqlaş",
       "confirmDocumentDesc": "{id} raqamli hujjatni tasdiqlaysizmi? Tasdiqlangandan söng hujjat elektron imzo bilan mustahkamlanadi va uni tahrirlaş imkoni bölmaydi.",
       "disagreed": {"title": "Kelişilmagan hujjat", "desc": "Quyidagilar hujjat bilan kelişmagan. Şunga qaramay imzolasangiz, buyruq tasdiqlanadi.", "rejected": "Rad etgan", "unsigned": "Imzolamagan", "signAnyway": "Baribir imzolaş", "close": "Yopiş", "approver": "Kelişuvçi", "worker": "Xodim", "recorded": "Kelişmaganingiz qayd etildi — hujjat jarayonda qoladi"},
