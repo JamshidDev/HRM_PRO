@@ -121,10 +121,14 @@ const FORM_STATE_KEYS = [
   'form_76',
   'form_79',
   'form_82',
+  'form_83',
+  'form_84',
+  'form_85',
   'form_80',
   'form_26',
   'form_74',
   'form_75',
+  'form_90',
   'vacations',
   'vacations55',
   'vacations62',
@@ -330,6 +334,32 @@ const commandStoreOptions = {
       to: null,
       mentor_percent: null
     },
+    // 83–85 — asosiy ishdan ozod etmagan holda qo'shimcha ish (hujjatgina).
+    form_83: {
+      from: null,
+      to: null,
+      indefinite: false,
+      department_id: [],
+      department_position_id: null,
+      extra_pay_type: 1,
+      extra_pay_amount: null,
+      extra_pay_percent: null,
+      base: null
+    },
+    form_84: { from: null, to: null, extra_pay_type: 1, extra_pay_amount: null, extra_pay_percent: null, base: null },
+    form_85: {
+      absent_worker_position_id: null,
+      absent_option: null,
+      absence_reason: null,
+      absence_reason_text: null,
+      from: null,
+      to: null,
+      duty_variant: 1,
+      extra_pay_type: 1,
+      extra_pay_amount: null,
+      extra_pay_percent: null,
+      base: null
+    },
     // 82 — Qo'shimcha dam olish kuni (MK 399); `base` — erkin matn.
     form_82: {
       day_off_date: null,
@@ -357,6 +387,11 @@ const commandStoreOptions = {
     form_75: {
       cancel_reason: null,
       base_reason: null
+    },
+    // 90 — Erkin buyruq: nom va mazmun (har qator — xatboshi).
+    form_90: {
+      title: null,
+      body: null
     },
     // F.I.Sh o'zgartirish (74)
     form_74: {
@@ -963,6 +998,32 @@ const commandStoreOptions = {
 
       this.form_82 = { day_off_date: null, base: null }
 
+      this.form_83 = {
+        from: null,
+        to: null,
+        indefinite: false,
+        department_id: [],
+        department_position_id: null,
+        extra_pay_type: 1,
+        extra_pay_amount: null,
+        extra_pay_percent: null,
+        base: null
+      }
+      this.form_84 = { from: null, to: null, extra_pay_type: 1, extra_pay_amount: null, extra_pay_percent: null, base: null }
+      this.form_85 = {
+        absent_worker_position_id: null,
+        absent_option: null,
+        absence_reason: null,
+        absence_reason_text: null,
+        from: null,
+        to: null,
+        duty_variant: 1,
+        extra_pay_type: 1,
+        extra_pay_amount: null,
+        extra_pay_percent: null,
+        base: null
+      }
+
       this.form_80 = {
         civil_contract_number: null,
         civil_contract_date: null,
@@ -984,6 +1045,10 @@ const commandStoreOptions = {
       this.form_75 = {
         cancel_reason: null,
         base_reason: null
+      }
+      this.form_90 = {
+        title: null,
+        body: null
       }
       this.pinDirector = null
       this.form_8 = {

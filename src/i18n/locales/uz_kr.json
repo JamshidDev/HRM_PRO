@@ -1968,6 +1968,35 @@
     }
   },
   "commandPage": {
+    "form_extra": {
+      "absent_worker": "Вақтинча йўқ ходим",
+      "absence_reason": "Йўқлик сабаби",
+      "absence_reason_text": "Сабаб (қўлда)",
+      "reason_1": "Ҳар йилги меҳнат таътили",
+      "reason_2": "Вақтинча меҳнатга лаёқатсизлик",
+      "reason_3": "Ҳомиладорлик ва туғиш таътили",
+      "reason_4": "Бола парваришлаш таътили",
+      "reason_5": "Хизмат сафари",
+      "reason_6": "Бошқа қонуний асос",
+      "extra_department": "Қўшимча лавозим бўлими",
+      "extra_position": "Қўшимча лавозим (бўш штат бирлиги)",
+      "from": "Бошланиш санаси",
+      "to": "Тугаш санаси",
+      "indefinite": "Номуайян муддатга",
+      "variant": "Вазифа юклатиш асоси",
+      "variant_a": "Ходим розилиги билан — қўшимча ҳақ",
+      "variant_b": "Штатдаги ўринбосари — хизмат мажбурияти",
+      "pay_type": "Қўшимча ҳақ тури",
+      "pay_fixed": "Қатъий сумма",
+      "pay_actual": "Бажарилган иш ҳажми бўйича",
+      "pay_percent": "Лавозим маошининг фоизи",
+      "pay_amount": "Сумма",
+      "pay_percent_value": "Фоиз",
+      "sum": "сўм",
+      "base_default_83": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma arizasi va roziligi",
+      "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
+      "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
+    },
     "form_43": {
       "new_date": "Таътил тугаш санаси",
       "work_day": "Ишга чиқиш санаси",
@@ -1999,6 +2028,12 @@
       "from": "Қачондан",
       "to": "Қачонгача",
       "work_day": "Ишга чиқиш санаси"
+    },
+    "form_90": {
+      "title": "Буйруқ номи",
+      "body": "Мазмуни",
+      "titlePlaceholder": "Масалан: Меҳнат муҳофазаси бўйича комиссия тузиш тўғрисида",
+      "warning": "Ушбу буйруқ асосида тизимда ҳеч қандай ҳисоб-китоб ёки ўзгариш амалга оширилмайди (ходим маълумотлари, лавозим, таътил, иш ҳақи ва бошқалар). Тизимда мавжуд буйруқ турлари ўрнига ушбу буйруқдан фойдаланиш мумкин эмас — у фақат тизимда назарда тутилмаган буйруқларни расмийлаштириш учун мўлжалланган."
     },
     "form_50": {
       "finish_status": "Ишга чиқиш ҳолати",
