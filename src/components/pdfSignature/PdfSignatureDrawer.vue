@@ -621,9 +621,9 @@
     }
     const request =
       format === 'print'
-        ? $ApiService.documentService._printPdf({ params }).then((res) => {
+        ? $ApiService.documentService._printDocx({ params }).then((res) => {
             const url = URL.createObjectURL(res.data)
-            saveLink(url, `${store.title || store.document_id}.pdf`)
+            saveLink(url, `${store.title || store.document_id}.docx`)
             setTimeout(() => URL.revokeObjectURL(url), 10000)
           })
         : $ApiService.documentService

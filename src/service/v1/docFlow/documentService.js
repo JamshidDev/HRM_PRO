@@ -43,8 +43,8 @@ const _openDocument = async (payload) => {
 const _downloadUrl = async (payload) => {
   return await axios.get(`/v1/document/download-url`, { params: payload.params })
 }
-// Buyruqning QR'siz chop etish nusxasi (PDF) — server har safar yasaydi.
-const _printPdf = async (payload) => {
+// Buyruqning QR'siz chop etish nusxasi (Word) — server har safar yasaydi.
+const _printDocx = async (payload) => {
   return await axios.get(`/v1/document/print`, { params: payload.params, responseType: 'blob' })
 }
 // Qoralamani imzolashga yuborish / tasdiqlanmagan hujjatni qoralamaga olish.
@@ -154,7 +154,7 @@ export default {
   _openDocument,
   _history,
   _downloadUrl,
-  _printPdf,
+  _printDocx,
   _draftSend,
   _toDraft,
   _confirmationContract,
