@@ -31,6 +31,8 @@ export const useApplicationStore = defineStore('applicationStore', {
       organizations: [],
       created: null,
       confirmation: null,
+      // Ariza turi (worker_applications.type).
+      type: null,
       // HR bo'limi: new | process | rejected | approved | closed | all
       stage: 'all',
       // 'notice' — faqat xodim bildirgilari (Bildirgilar menyusi); null — arizalar.

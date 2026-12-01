@@ -13,6 +13,7 @@
   import { confirmDialog } from '@/components/notify/alertDialog.js'
   import { AppPaths, useAppSetting } from '@/utils/index.js'
   import { MiniMenuBadge, UIProfile, DownloadTask } from '@components'
+  import NotificationsWidget from '@/components/ui/NotificationsWidget.vue'
   import SidebarPanelItem from './SidebarPanelItem.vue'
   import { MenuItemBadge } from '@components'
 
@@ -661,7 +662,7 @@
         <div class="flex flex-col items-center gap-[10px]">
           <DownloadTask />
           <!-- <PageInstruction /> -->
-          <!-- <NotificationsWidget /> -->
+          <NotificationsWidget />
           <UIProfile />
         </div>
       </div>

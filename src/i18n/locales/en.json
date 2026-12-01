@@ -5953,6 +5953,9 @@
     },
     "markAllAsRead": "Mark all as read",
     "unreadPlural": "Unread notifications",
+    "panelTitle": "Notifications",
+    "readSection": "Read",
+    "drawerTitle": "Notification",
     "status": {
       "info": "Info",
       "success": "Success",
