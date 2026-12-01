@@ -124,7 +124,7 @@
       id: 1
     },
     {
-      name: "Keyingi yilga ko'chirish",
+      name: "Boshqa muddatga ko'chirish",
       id: 2
     }
   ]
