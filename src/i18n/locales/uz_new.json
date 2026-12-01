@@ -2005,8 +2005,8 @@
         "yourTurn": "Imzolaş navbati sizda",
         "yourTurnSub": "Hujjat E-IMZO orqali tasdiqlanadi",
         "notForYouSub": "Siz hujjatni faqat körib çiqişingiz mumkin",
-        "turnWaiting": "Imzolash navbati sizga kelmagan",
-        "turnWaitingSub": "Avval kelishuvchilar imzolashi kerak",
+        "turnWaiting": "Imzolaş navbati sizga kelmagan",
+        "turnWaitingSub": "Avval kelişuvçilar imzolaşi kerak",
         "roles": {
           "hr": "Kadrlar bölimi",
           "w": "Xodim",
@@ -2153,8 +2153,8 @@
       "responsible": "Mas'ul xodim"
     },
     "form_82": {
-      "day_off_date": "Dam olish kuni",
-      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."
+      "day_off_date": "Dam oliş kuni",
+      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovçi hujjatlar."
     },
     "form_59": {
       "from": "Yuboriş sanasi (şu kundan bir oy)",
@@ -3123,8 +3123,8 @@
     "correctOfTotal": "{total} ta savoldan {correct} ta töğri",
     "gradingScale": "Baholaş mezoni",
     "passedTitle": "Tabriklaymiz, imtihondan ötdingiz!",
-    "passedDesc": "Natijangiz saqlandi. Sertifikatni yuklab olişingiz mumkin.",
-    "failedDesc": "Bu safar ötiş balliga yetmadingiz. Xatolarni körib çiqib, qayta urinişingiz mumkin.",
+    "passedDesc": "Natijangiz saqlandi.",
+    "failedDesc": "Bu safar ötiş balliga yetmadingiz.",
     "gradeLabel": "Baho: {grade}",
     "gradeExcellent": "a'lo",
     "gradeGood": "yaxşi",
@@ -6134,7 +6134,7 @@
       "onlineDevices": "Onlayn qurilmalar soni",
       "offlineDevices": "Oflayn qurilmalar soni",
       "graphAnalytic": "Grafik böyiça tahlil",
-      "withoutScheduleInfo": "Joriy oyda grafikka kiritilmagan faol xodimlar (faol xodimlarga nisbatan)",
+      "withoutScheduleInfo": "Ştatdagi xodimlar: joriy oyning kamida bitta kuni grafiksiz (şu oy işga kirganlar — kirgan kunidan)",
       "mobileFace": "Mobil qurilmadan ötganlar",
       "startTime": "Smena vaqti",
       "firstComeToWork": "Işga kelgan vaqt",
