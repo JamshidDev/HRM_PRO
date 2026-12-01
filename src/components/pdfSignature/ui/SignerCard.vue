@@ -1,6 +1,13 @@
 <script setup>
   import { UIUser, UIStatus } from '@/components/index.js'
-  import { Link28Filled, Chat20Filled } from '@vicons/fluent'
+  import { NIcon } from 'naive-ui'
+  import {
+    Link28Filled,
+    Chat20Filled,
+    MoreVertical20Filled,
+    ArrowRepeatAll20Regular,
+    Delete20Regular
+  } from '@vicons/fluent'
   import { STATUS, lastActionDate } from '../utils/approvalHistory.js'
   import { signerTone } from '../utils/eventMeta.js'
   import i18n from '@/i18n/index.js'
@@ -20,10 +27,28 @@
     step: { type: Number, default: null },
     // Hozir shu kelishuvchining navbati / u hali navbatini kutyapti.
     current: { type: Boolean, default: false },
-    waiting: { type: Boolean, default: false }
+    waiting: { type: Boolean, default: false },
+    // HR amallari menyusi (qayta kelishuvga yuborish, o'chirish).
+    canManage: { type: Boolean, default: false }
   })
 
-  const emit = defineEmits(['link', 'chat'])
+  const emit = defineEmits(['link', 'chat', 'action'])
+
+  const menuIcon = (icon, cls) => () => h(NIcon, { class: cls }, { default: () => h(icon) })
+  const menuOptions = computed(() => [
+    {
+      key: 'resend',
+      label: t('documentPage.signature.approval.signerMenu.resend'),
+      icon: menuIcon(ArrowRepeatAll20Regular)
+    },
+    {
+      key: 'remove',
+      // Xavfli amal — qizil.
+      label: () =>
+        h('span', { class: 'text-fig-text-red' }, t('documentPage.signature.approval.signerMenu.remove')),
+      icon: menuIcon(Delete20Regular, 'text-fig-text-red')
+    }
+  ])
 
   const tone = computed(() => signerTone(props.item.status?.id))
   const isRejected = computed(() => props.item.status?.id === STATUS.rejected)
@@ -188,19 +213,41 @@
             </template>
             {{ linkDisabled ? $t('signature.linkWaitTurn') : $t('documentPage.signature.link') }}
           </n-tooltip>
-          <n-button
-            v-if="!isSelf"
-            secondary
-            round
-            type="primary"
-            size="tiny"
-            @click="emit('chat', item)"
-          >
-            <template #icon>
-              <n-icon size="14"><Chat20Filled /></n-icon>
+          <n-tooltip v-if="!isSelf" trigger="hover">
+            <template #trigger>
+              <n-button
+                circle
+                secondary
+                type="primary"
+                size="tiny"
+                :aria-label="$t('documentPage.signature.approval.chat')"
+                @click="emit('chat', item)"
+              >
+                <template #icon>
+                  <n-icon size="14"><Chat20Filled /></n-icon>
+                </template>
+              </n-button>
             </template>
             {{ $t('documentPage.signature.approval.chat') }}
-          </n-button>
+          </n-tooltip>
+          <n-dropdown
+            v-if="canManage"
+            trigger="click"
+            placement="bottom-end"
+            :options="menuOptions"
+            @select="(key) => emit('action', { key, item })"
+          >
+            <n-button
+              circle
+              quaternary
+              size="tiny"
+              :aria-label="$t('documentPage.signature.approval.signerMenu.title')"
+            >
+              <template #icon>
+                <n-icon size="14"><MoreVertical20Filled /></n-icon>
+              </template>
+            </n-button>
+          </n-dropdown>
         </div>
       </div>
     </div>

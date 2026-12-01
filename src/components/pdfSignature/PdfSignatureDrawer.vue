@@ -13,7 +13,8 @@
     People20Regular,
     ArrowUndo20Regular,
     LockClosed20Regular,
-    Clock20Regular
+    Clock20Regular,
+    Warning20Filled
   } from '@vicons/fluent'
   import { useMediaQuery } from '@vueuse/core'
   import { useAppBreakpoints } from '@/composables/useBreakpoint.js'
@@ -170,7 +171,61 @@
     if (selfConfirmation.value?.status?.id === 4) return 'rejected'
     // Navbat hali kelmagan (rahbar — kelishuvchilarni, kelishuvchi — oldingilarni kutadi).
     if (store.permissions?.turnWaiting) return 'waiting'
+    // HR (marshrutni boshqaradi, imzolovchi emas) — hujjat jarayoni holati.
+    if (isDocManager.value && (!selfConfirmation.value || selfConfirmation.value.type === 'r')) return 'manage'
     return 'none'
+  })
+
+  // Hujjat korxonasining HR'i (yozish ruxsati) — tasdiqlangan hujjatda ham holat kartasi.
+  const isDocManager = computed(
+    () =>
+      isRouteDoc.value &&
+      accountStore.checkPermission(ROUTE_WRITE[store.model]) &&
+      (accountStore.account?.role?.name === 'Admin' ||
+        accountStore.account?.organization?.id === store.document?.document?.organization_id)
+  )
+  // HR kartasi: kelishuvchi + rahbar bo'yicha holat (xodim va tanishuvchi sanalmaydi).
+  const manageMeta = computed(() => {
+    const docStatus = store.document?.document?.confirmation?.id
+    const route = (store.confirmations || []).filter((c) => c.type === 's' || c.type === 'd')
+    const done = route.filter((c) => c.status?.id === 3).length
+    if (docStatus === 3)
+      return {
+        icon: LockClosed20Filled,
+        label: 'documentPage.signature.approval.manage.approved',
+        text: 'text-fig-chip-green-text',
+        badge: 'bg-fig-green text-white',
+        border: 'border-fig-green-100'
+      }
+    if (docStatus === 4)
+      return {
+        icon: Dismiss20Filled,
+        label: 'documentPage.signature.approval.manage.rejected',
+        sub: 'documentPage.signature.approval.manage.rejectedSub',
+        text: 'text-fig-text-red',
+        badge: 'bg-fig-red text-white',
+        border: 'border-fig-red-100'
+      }
+    if (docStatus === 7)
+      return {
+        icon: Warning20Filled,
+        label: 'documentPage.signature.approval.manage.problem',
+        text: 'text-fig-orange',
+        badge: 'bg-fig-orange-100 text-fig-orange',
+        border: 'border-fig-orange-100'
+      }
+    const signersLeft = route.some((c) => c.type === 's' && c.status?.id !== 3)
+    return {
+      icon: Clock20Regular,
+      label: 'documentPage.signature.approval.manage.inProgress',
+      args: { n: done, t: route.length },
+      sub: signersLeft
+        ? 'documentPage.signature.approval.manage.waitSigners'
+        : 'documentPage.signature.approval.manage.waitDirector',
+      text: 'text-fig-chip-brand-text',
+      badge: 'bg-fig-chip-brand text-fig-chip-brand-text',
+      border: 'border-fig-blue-100'
+    }
   })
   // Rahbar imzolaguncha o'z qarorini bekor qilish (buyruq kelishuvchisi/xodimi).
   const canCancelDecision = computed(
@@ -207,9 +262,10 @@
     return lastActionDate(events)
   })
 
-  const signStateMeta = computed(
-    () =>
-      ({
+  const signStateMeta = computed(() =>
+    signState.value === 'manage'
+      ? manageMeta.value
+      : ({
         signed: {
           icon: Checkmark20Filled,
           label: 'documentPage.signature.approval.youSigned',
@@ -512,33 +568,6 @@
       })
   }
 
-  // PDF/Word'ni yangi tabda ochmasdan, o'qiladigan nom bilan yuklab oladi.
-  const downloading = ref(null)
-  const onDownload = (format) => {
-    if (downloading.value) return
-    downloading.value = format
-    $ApiService.documentService
-      ._downloadUrl({
-        params: {
-          model: store.model,
-          document_id: store.document_id,
-          format,
-          name: store.title || undefined
-        }
-      })
-      .then((res) => {
-        const link = document.createElement('a')
-        link.href = res.data.data.url
-        link.rel = 'noopener'
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-      })
-      .finally(() => {
-        downloading.value = null
-      })
-  }
-
   const autoClose = () => {
     setTimeout(() => {
       store.visible = false
@@ -764,8 +793,10 @@
               </n-button>
               <n-button
                 v-if="!showSignature && store?.pdfUrl && !store.viewerLoading"
-                :loading="downloading === 'pdf'"
-                @click="onDownload('pdf')"
+                tag="a"
+                target="_blank"
+                :href="store.pdfUrl"
+                download
                 type="error"
                 :title="$t('documentPage.signature.downloadPdf')"
               >
@@ -780,8 +811,10 @@
               </n-button>
               <n-button
                 v-if="!showSignature && store?.docxUrl && !store.viewerLoading"
-                :loading="downloading === 'docx'"
-                @click="onDownload('docx')"
+                tag="a"
+                target="_blank"
+                :href="store?.docxUrl"
+                download
                 type="info"
                 :title="$t('documentPage.signature.downloadWord')"
               >
@@ -1272,7 +1305,7 @@
                         </div>
                         <div class="min-w-0 leading-tight">
                           <div class="text-[13px] font-semibold" :class="signStateMeta.text">
-                            {{ $t(signStateMeta.label) }}
+                            {{ $t(signStateMeta.label, signStateMeta.args || {}) }}
                           </div>
                           <div
                             v-if="signStateMeta.sub || selfActedAt"

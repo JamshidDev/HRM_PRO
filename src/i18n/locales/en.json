@@ -1795,7 +1795,8 @@
             "4": "Rejected",
             "new": "New"
           },
-          "soon": "Coming soon"
+          "soon": "Coming soon",
+          "signers": "Signers"
         },
         "source": {
           "titleContract": "Created from contract №{number}",
@@ -1954,6 +1955,8 @@
         "progress": "{done} of {total} approved",
         "you": "You",
         "actions": "Actions",
+        "signerMenu": {"title": "Actions", "resend": "Resend for approval", "remove": "Remove", "soon": "This action is coming soon"},
+        "manage": {"inProgress": "In approval · {n}/{t}", "waitSigners": "Waiting for approvers", "waitDirector": "Waiting for the director", "rejected": "Rejected", "rejectedSub": "Fix it and resend", "approved": "Approved", "problem": "Overdue"},
         "chat": "Message",
         "signedWithEri": "Approved with e-signature",
         "certificate": "Certificate",

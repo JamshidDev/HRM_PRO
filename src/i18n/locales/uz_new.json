@@ -1811,7 +1811,8 @@
             "4": "Rad etgan",
             "new": "Yangi"
           },
-          "soon": "Tez orada"
+          "soon": "Tez orada",
+          "signers": "Imzolovçilar"
         },
         "source": {
           "titleContract": "№{number} şartnoma asosida yaratilgan",
@@ -1970,6 +1971,8 @@
         "progress": "{done} / {total} tasdiqlandi",
         "you": "Siz",
         "actions": "Harakatlar",
+        "signerMenu": {"title": "Amallar", "resend": "Qayta kelişuvga yuboriş", "remove": "Öçiriş", "soon": "Bu amal tez orada qöşiladi"},
+        "manage": {"inProgress": "Kelişuvda · {n}/{t}", "waitSigners": "Kelişuvçilar imzosi kutilmoqda", "waitDirector": "Rahbar imzosi kutilmoqda", "rejected": "Rad etildi", "rejectedSub": "Tuzatib qayta yuboring", "approved": "Tasdiqlangan", "problem": "Muddati ötgan"},
         "chat": "Yoziş",
         "signedWithEri": "E-imzo bilan tasdiqlangan",
         "certificate": "Sertifikat",
