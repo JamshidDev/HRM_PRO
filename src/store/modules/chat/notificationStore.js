@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import dayjs from 'dayjs'
 import i18n from '@/i18n/index.js'
 const { t } = i18n.global
 export const useNotificationStore = defineStore('notificationStore', {
@@ -12,9 +13,12 @@ export const useNotificationStore = defineStore('notificationStore', {
     loading: false,
     saveLoading: false,
     userUnreadNotificationsCount: 0,
+    // Panel ro'yxati jami (o'qilgan + o'qilmagan) — cheksiz scroll uchun.
+    userUnreadNotificationsTotal: 0,
+    // Drawer tarixi: o'qilmaganlar birinchi, qidiruv, sahifalab yuklash.
     userNotificationsParams: {
       page: 1,
-      per_page: 15,
+      per_page: 20,
       search: null
     },
     userUnreadNotificationsParams: {
@@ -89,8 +93,9 @@ export const useNotificationStore = defineStore('notificationStore', {
     _userUnreadNotifications() {
       this.userUnreadNotificationsLoading = true
       $ApiService.notificationService
-        ._user_index({ params: { ...this.userUnreadNotificationsParams, read_at: true } })
+        ._user_index({ params: { ...this.userUnreadNotificationsParams, unread_first: true } })
         .then((res) => {
+          this.userUnreadNotificationsTotal = res.data.data.total || 0
           // Jonli qo'shilgan (socket) yozuvlar bilan takrorlanmasin — dedup (id bo'yicha).
           const fresh = (res.data.data.data || []).filter(
             (n) => !this.userUnreadNotifications.some((i) => i.id === n.id)
@@ -107,14 +112,32 @@ export const useNotificationStore = defineStore('notificationStore', {
       if (!item?.id) return
       if (this.userUnreadNotifications.some((i) => i.id === item.id)) return
       this.userUnreadNotifications.unshift(item)
+      this.userUnreadNotificationsTotal++
       this.userUnreadNotificationsCount++
+      // Drawer tarixi ochiq bo'lsa — u yerga ham tepaga.
+      if (this.userNotifications.length && !this.userNotifications.some((i) => i.id === item.id)) {
+        this.userNotifications.unshift(item)
+        this.userNotificationsTotal++
+      }
     },
-    _user_index() {
+    // reset — birinchi sahifadan qayta; aks holda keyingi sahifa qo'shiladi.
+    _user_index(reset = false) {
+      if (reset) {
+        this.userNotificationsParams.page = 1
+        this.userNotifications = []
+      }
+      const { search, page, per_page } = this.userNotificationsParams
+      const params = { page, per_page, unread_first: true }
+      if (search) params.search = search
       this.userNotificationsLoading = true
       $ApiService.notificationService
-        ._user_index({ params: this.userNotificationsParams })
+        ._user_index({ params })
         .then((res) => {
-          this.userNotifications = res.data.data.data
+          const rows = (res.data.data.data || []).filter(
+            (n) => !this.userNotifications.some((i) => i.id === n.id)
+          )
+          this.userNotifications.push(...rows)
+          this.userNotificationsTotal = res.data.data.total || 0
         })
         .finally(() => {
           this.userNotificationsLoading = false
@@ -127,18 +150,12 @@ export const useNotificationStore = defineStore('notificationStore', {
           data: payload
         })
         .then(() => {
-          if (payload.all) {
-            this.userUnreadNotifications = []
-            this.userUnreadNotificationsCount = 0
-          } else if (payload.ids.length) {
-            const len = this.userUnreadNotifications.length
-            this.userUnreadNotifications = this.userUnreadNotifications.filter(
-              (i) => !payload?.ids?.includes(i.id)
-            )
-            if (len !== this.userUnreadNotifications.length) {
-              this.userUnreadNotificationsCount -= len - this.userUnreadNotifications.length
-            }
-          }
+          // Ro'yxatda qoladi, faqat o'qilgan deb belgilanadi; son serverdan.
+          const now = dayjs().format('YYYY-MM-DD HH:mm:ss')
+          ;[...this.userUnreadNotifications, ...this.userNotifications].forEach((i) => {
+            if (!i.read_at && (payload.all || payload.ids?.includes(i.id))) i.read_at = now
+          })
+          this._userUnreadNotificationsCount()
         })
         .finally(() => {
           callback?.()

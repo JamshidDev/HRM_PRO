@@ -1,7 +1,7 @@
 <script setup>
   import { useMessage } from 'naive-ui'
   import GlobalNotification from '@/components/notify/GlobalNotification.vue'
-  import PushDetailModal from '@/components/notify/PushDetailModal.vue'
+  import NotificationDrawer from '@/components/notify/NotificationDrawer.vue'
   import AlertDialog from '@/components/notify/AlertDialog.vue'
   import {
     showAlert,
@@ -72,6 +72,6 @@
 <template>
   <span></span>
   <GlobalNotification />
-  <PushDetailModal />
+  <NotificationDrawer />
   <AlertDialog />
 </template>

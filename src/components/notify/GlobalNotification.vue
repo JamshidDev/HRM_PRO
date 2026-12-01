@@ -54,17 +54,23 @@
       return
     }
     const data = toViewData(item)
+    pushToUnread(item, data)
     pushDetail.open({
       id: item.meta.id,
       created_at: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      type: data.type || data.alert,
-      title: data.title,
-      message: data.message,
-      image_url: data.image_url
+      read_at: null,
+      data: { ...item.meta, ...data }
     })
-    pushToUnread(item, data)
     remove(item.id)
   }
+
+  // Admin xabari HTML bo'lishi mumkin — toastda oddiy matn.
+  const plainText = (html) =>
+    String(html || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
 
   const onClickAction = (item) => {
     remove(item.id)
@@ -95,7 +101,7 @@
 
           <div class="toast__body">
             <p class="toast__title">{{ item.content }}</p>
-            <p v-if="item.meta?.message" class="toast__text">{{ item.meta.message }}</p>
+            <p v-if="item.meta?.message" class="toast__text">{{ plainText(item.meta.message) }}</p>
             <p v-else-if="item.description" class="toast__text">{{ item.description }}</p>
             <button
               v-if="item.action"
@@ -268,9 +274,10 @@
   }
 
   .toast__thumb {
-    height: 40px;
-    width: 40px;
+    height: 44px;
+    width: 44px;
     flex-shrink: 0;
+    margin-right: 18px;
     border-radius: 10px;
     object-fit: cover;
   }
