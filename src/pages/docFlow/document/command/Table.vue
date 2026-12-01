@@ -12,7 +12,8 @@
     Delete20Regular,
     Edit32Regular,
     Eye16Regular,
-    DocumentEdit20Regular
+    DocumentEdit20Regular,
+    Send20Regular
   } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
   import UIHelper from '@/utils/UIHelper.js'
@@ -23,7 +24,7 @@
   const store = useCommandStore()
   const accStore = useAccountStore()
 
-  const emits = defineEmits(['openOffice', 'openEditorV2'])
+  const emits = defineEmits(['openOffice', 'openEditorV2', 'resend'])
 
   const onOpenFile = (v) => {
     emits('openOffice', v)
@@ -43,6 +44,13 @@
   const onView = (row) => {
     if (!accStore.checkAction(accStore.pn.hrCommandsRead)) return
     onOpenFile(row.id)
+  }
+
+  // Rad etilgan buyruq — ko'rish oynasining «Ma'lumotlar» tabida kelishuvchilarni tahrirlab qayta yuboriladi.
+  const isRejected = (row) => row?.confirmation?.id === 4
+  const onResend = (row) => {
+    if (!accStore.checkAction(accStore.pn.hrCommandsWrite)) return
+    emits('resend', row.id)
   }
 
   const onDelete = (row) => {
@@ -125,6 +133,14 @@
       key: Utils.ActionTypes.view,
       icon: UIHelper.renderIcon(Eye16Regular),
       action: onView
+    },
+    {
+      label: t('documentPage.signature.approval.signerMenu.resend'),
+      key: 'resend',
+      icon: UIHelper.renderIcon(Send20Regular),
+      disabled: (row) =>
+        !isRejected(row) || row?.is_legacy || !accStore.checkPermission(accStore.pn.hrCommandsWrite),
+      action: onResend
     },
     {
       label: t('content.edit'),

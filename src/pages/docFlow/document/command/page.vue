@@ -4,7 +4,8 @@
     useAccountStore,
     useCommandStore,
     useComponentStore,
-    useDocxEditorStore
+    useDocxEditorStore,
+    usePdfViewerStore
   } from '@/store/modules/index.js'
   import {
     UIOfficeApp,
@@ -26,6 +27,7 @@
   const emits = defineEmits(['openOffice'])
 
   const docxEditorStore = useDocxEditorStore()
+  const pdfViewerStore = usePdfViewerStore()
 
   // Ko'rish oynasi sarlavhasi: «№45 — Mehnat ta'tilini berish» (raqam bo'lmasa faqat turi).
   // Fayl nomi UUID bo'lgani uchun sarlavha ro'yxatdagi qatordan olinadi (DAS-14196).
@@ -37,6 +39,12 @@
   const openCommand = (id) => {
     const row = store.list.find((x) => x.id === id)
     officeAppRef.value.openPdf(id, Utils.documentModels.command, undefined, commandTitle(row))
+  }
+
+  // Rad etilgan buyruqni qayta kelishuvga yuborish — oyna «Ma'lumotlar» tabida ochiladi.
+  const resendCommand = (id) => {
+    openCommand(id)
+    pdfViewerStore.centerTab = 'data'
   }
 
   // Tahrirlash v2 (docx-editor.dev) — OnlyOffice oqimiga tegmaydi, yonma-yon.
@@ -79,7 +87,7 @@
 <template>
   <UIPageContent>
     <Filter />
-    <Table @openOffice="openCommand" @openEditorV2="openEditorV2" />
+    <Table @openOffice="openCommand" @openEditorV2="openEditorV2" @resend="resendCommand" />
     <CommandForm />
     <UIOfficeApp ref="officeAppRef" />
     <UIDocxEditorDrawer @onSign="onEditorSign" @onSaved="onEditorSaved" />
