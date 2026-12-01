@@ -1,7 +1,7 @@
 <script setup>
   import { computed, ref, watch } from 'vue'
-  import { Edit16Regular, People16Regular } from '@vicons/fluent'
-  import { UIChip, UIUser } from '@/components/index.js'
+  import { Edit16Regular, People16Regular, Search16Regular } from '@vicons/fluent'
+  import { UIChip, UIModal, UIUser } from '@/components/index.js'
   import { useAccountStore, useTopicStore } from '@/store/modules/index.js'
 
   // Mavzu kimlar uchun: doira, bo'linmalar, «Kimlarga» va auditoriyadagi xodimlar soni.
@@ -77,10 +77,41 @@
     store.visible = true
   }
 
-  // Ro'yxatda ko'rsatilmagan korxonalar soni (backend 30 tagacha nom beradi).
-  const moreOrgs = computed(() =>
-    Math.max((info.value?.organizations_count ?? 0) - (info.value?.organizations?.length ?? 0), 0)
+  // Kartada faqat birinchi korxonalar; qolgani «+N» → to'liq ro'yxat oynasi.
+  // Backend auditoriyada 30 tagacha nom beradi, to'liq ro'yxat — mavzu detalidan (`_show`).
+  const ORG_LIMIT = 5
+  const orgsTotal = computed(
+    () => info.value?.organizations_count ?? info.value?.organizations?.length ?? 0
   )
+  const shownOrgs = computed(() => (info.value?.organizations ?? []).slice(0, ORG_LIMIT))
+  const moreOrgs = computed(() => Math.max(orgsTotal.value - shownOrgs.value.length, 0))
+
+  const orgsVisible = ref(false)
+  const orgsLoading = ref(false)
+  const allOrgs = ref([])
+  const orgSearch = ref('')
+  const filteredOrgs = computed(() => {
+    const q = orgSearch.value.trim().toLowerCase()
+    return q ? allOrgs.value.filter((o) => o.name?.toLowerCase().includes(q)) : allOrgs.value
+  })
+  const openOrgs = () => {
+    orgSearch.value = ''
+    allOrgs.value = info.value?.organizations ?? []
+    orgsVisible.value = true
+    orgsLoading.value = true
+    $ApiService.topicService
+      ._show({ id: props.topic.id })
+      .then((res) => {
+        // Kartadagi (backend) tartib bilan bir xil: nom bo'yicha, qo'shtirnoq/tirelarsiz.
+        const list = res.data.data.organizations ?? allOrgs.value
+        allOrgs.value = [...list].sort((a, b) =>
+          (a.name ?? '').localeCompare(b.name ?? '', 'uz', { ignorePunctuation: true })
+        )
+      })
+      .finally(() => {
+        orgsLoading.value = false
+      })
+  }
   const userOf = (row) => ({
     photo: row.worker?.photo,
     lastName: row.worker?.last_name,
@@ -111,15 +142,18 @@
       </div>
     </div>
 
-    <n-spin :show="loading">
+    <!-- Ko'p korxona / lavozim / xodimda karta o'smaydi — aks holda pastdagi imtihonlar jadvali 0 px ga siqiladi. -->
+    <n-spin :show="loading" class="max-h-[40vh] overflow-y-auto">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div class="rounded-xl border border-surface-line p-3">
           <p class="text-xs text-fig-text-tertiary">{{ $t('content.organization') }}</p>
           <div v-if="info?.organizations?.length" class="mt-1 flex flex-wrap gap-1">
-            <UIChip v-for="o in info.organizations" :key="o.id">
+            <UIChip v-for="o in shownOrgs" :key="o.id">
               {{ o.name }}
             </UIChip>
-            <UIChip v-if="moreOrgs">+{{ moreOrgs }}</UIChip>
+            <UIChip v-if="moreOrgs" class="cursor-pointer" @click="openOrgs">
+              +{{ moreOrgs }}
+            </UIChip>
           </div>
           <p v-else class="mt-1 text-sm text-fig-text-secondary">—</p>
         </div>
@@ -165,5 +199,36 @@
         </div>
       </div>
     </n-spin>
+
+    <!-- To'liq korxonalar ro'yxati («+N» bosilganda) -->
+    <UIModal
+      v-model:visible="orgsVisible"
+      :title="`${$t('topicDetailsPage.exams.organizations')} (${orgsTotal})`"
+      width="min(520px, calc(100vw - 32px))"
+      height="min(70vh, 560px)"
+    >
+      <div class="flex flex-col gap-3 h-full min-h-0">
+        <n-input v-model:value="orgSearch" clearable :placeholder="$t('content.search')">
+          <template #prefix>
+            <n-icon :component="Search16Regular" />
+          </template>
+        </n-input>
+        <n-spin :show="orgsLoading" class="grow min-h-0 overflow-y-auto">
+          <ol v-if="filteredOrgs.length" class="flex flex-col">
+            <li
+              v-for="(o, i) in filteredOrgs"
+              :key="o.id"
+              class="flex gap-2 py-2 text-sm text-textColor0 border-b border-surface-line last:border-b-0"
+            >
+              <span class="w-8 shrink-0 text-right text-fig-text-tertiary">{{ i + 1 }}.</span>
+              <span>{{ o.name }}</span>
+            </li>
+          </ol>
+          <p v-else-if="!orgsLoading" class="py-6 text-center text-sm text-fig-text-tertiary">
+            {{ $t('content.notFoundData') }}
+          </p>
+        </n-spin>
+      </div>
+    </UIModal>
   </div>
 </template>

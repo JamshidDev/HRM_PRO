@@ -28,13 +28,15 @@
     }))
   )
 
-  // Savollar to'plamlari: tanlangan to'plam boshqa qatorda qayta chiqmaydi.
+  // Savollar to'plamlari: tanlangan to'plam boshqa qatorda qayta chiqmaydi; savolsiz (0) to'plam
+  // tanlanmaydi (avval saqlangan tanlov o'chirilmaydi).
   const categoryOptions = (row) => {
     const used = new Set(store.payload.questions.map((q) => q.exam_category_id))
     return componentStore.examCategoryList.map((c) => ({
       value: c.id,
       label: `${c.name} (${c.questions_count ?? 0})`,
-      disabled: used.has(c.id) && c.id !== row.exam_category_id
+      disabled:
+        c.id !== row.exam_category_id && (used.has(c.id) || !(c.questions_count > 0))
     }))
   }
   const maxOf = (id) =>
@@ -95,7 +97,6 @@
       <n-form-item
         class="col-span-12 md:col-span-6"
         :label="$t('topicDetailsPage.exams.time')"
-        :show-feedback="false"
       >
         <div class="w-full flex items-center gap-3">
           <n-input-number

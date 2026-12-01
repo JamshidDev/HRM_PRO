@@ -2783,7 +2783,9 @@
     "mobileAllowed": "Mobil qosımshada sheshiw múmkin",
     "cameraRequired": "Kamera mindetli",
     "screenShareRequired": "Ekrandı bólisiw mindetli",
-    "strictMode": "Qatań tártip"
+    "strictMode": "Qatań tártip",
+    "departmentsSingleOrg": "Tek bir shólkem tańlanǵanda",
+    "activateHint": "Iske túsiriw ushın aldın imtixan qosıń"
   },
   "workerView": {
     "general": {

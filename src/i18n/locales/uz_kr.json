@@ -2671,7 +2671,9 @@
     "mobileAllowed": "Мобил иловада ечиш мумкин",
     "cameraRequired": "Камера мажбурий",
     "screenShareRequired": "Экран улашиш мажбурий",
-    "strictMode": "Қатъий тартиб"
+    "strictMode": "Қатъий тартиб",
+    "departmentsSingleOrg": "Фақат битта корхона танланганда",
+    "activateHint": "Фаоллаштириш учун аввал имтиҳон қўшинг"
   },
   "workerView": {
     "general": {

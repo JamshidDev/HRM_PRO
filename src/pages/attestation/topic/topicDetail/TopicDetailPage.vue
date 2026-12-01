@@ -83,7 +83,7 @@
         : $t('topicDetailsPage.exams.updateTitle')
     "
     width="min(760px, calc(100vw - 32px))"
-    height="min(85vh, 720px)"
+    height="min(85vh, 520px)"
   >
     <ExamForm ref="examFormRef" />
     <template #footer>
