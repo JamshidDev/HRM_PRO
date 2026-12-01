@@ -1898,7 +1898,7 @@
       "downloadPdf": "PDF júklew",
       "downloadWord": "Word júklew",
       "download": "Júklew",
-      "downloadPrint": "Basıp shığarıw",
+      "downloadPrint": "Basıp shığarıw (Word)",
       "confirmDocument": "Hújjetti tastıyıqlaw",
       "confirmDocumentDesc": "{id} nomerli hújjetti tastıyıqlaysız ba? Tastıyıqlanǵannan keyin hújjet elektron qol menen bekkemlenedi hám onı ózgertiw imkaniyatı bolmaydı.",
       "disagreed": {"title": "Kelisilmegen hújjet", "desc": "Tómendegiler hújjet penen kelispegen. Soǵan qaramastan qol qoysańız, buyrıq tastıyıqlanadı.", "rejected": "Biykar etken", "unsigned": "Qol qoymaǵan", "signAnyway": "Sonda da qol qoyıw", "close": "Jabıw", "approver": "Kelisiwshi", "worker": "Xızmetker", "recorded": "Kelispegenińiz dizimge alındı — hújjet processte qaladı"},
