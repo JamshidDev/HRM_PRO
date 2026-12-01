@@ -1896,6 +1896,8 @@
       "downloadWord": "Word júklew",
       "confirmDocument": "Hújjetti tastıyıqlaw",
       "confirmDocumentDesc": "{id} nomerli hújjetti tastıyıqlaysız ba? Tastıyıqlanǵannan keyin hújjet elektron qol menen bekkemlenedi hám onı ózgertiw imkaniyatı bolmaydı.",
+      "disagreed": {"title": "Kelisilmegen hújjet", "desc": "Tómendegiler hújjet penen kelispegen. Soǵan qaramastan qol qoysańız, buyrıq tastıyıqlanadı.", "rejected": "Biykar etken", "unsigned": "Qol qoymaǵan", "signAnyway": "Sonda da qol qoyıw", "close": "Jabıw", "approver": "Kelisiwshi", "worker": "Xızmetker", "recorded": "Kelispegenińiz dizimge alındı — hújjet processte qaladı"},
+      "decision": {"cancel": "Biykar etiw", "confirmRejected": "Biykar etiwdi qaytarıp alasız ba? Keyin qaytadan qol qoya yamasa biykar ete alasız.", "confirmSigned": "Qolıńızdı qaytarıp alasız ba? Keyin qaytadan qol qoya yamasa biykar ete alasız.", "confirmYes": "Awa, biykar etiw", "cancelled": "Sheshimińiz biykar etildi", "confirmNo": "Yaq", "locked": "Hújjet tastıyıqlanǵan — sheshimdi endi ózgertiwge bolmaydı"},
       "confirmed": "Hújjet tastıyıqlandı",
       "confirmedWithSignature": "Elektron qol menen bekkemlengen",
       "confirmedNotification": "Hújjet elektron qol menen bekkemlendi. PDF nusqasın júklep alıwıńız múmkin.",

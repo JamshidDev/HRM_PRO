@@ -1925,6 +1925,8 @@
       "downloadWord": "Word yuklaş",
       "confirmDocument": "Hujjatni tasdiqlaş",
       "confirmDocumentDesc": "{id} raqamli hujjatni tasdiqlaysizmi? Tasdiqlangandan söng hujjat elektron imzo bilan mustahkamlanadi va uni tahrirlaş imkoni bölmaydi.",
+      "disagreed": {"title": "Kelişilmagan hujjat", "desc": "Quyidagilar hujjat bilan kelişmagan. Şunga qaramay imzolasangiz, buyruq tasdiqlanadi.", "rejected": "Rad etgan", "unsigned": "Imzolamagan", "signAnyway": "Baribir imzolaş", "close": "Yopiş", "approver": "Kelişuvçi", "worker": "Xodim", "recorded": "Kelişmaganingiz qayd etildi — hujjat jarayonda qoladi"},
+      "decision": {"cancel": "Bekor qiliş", "confirmRejected": "Rad etişni bekor qilasizmi? Keyin qayta imzolaşingiz yoki rad etişingiz mumkin.", "confirmSigned": "Imzoingizni bekor qilasizmi? Keyin qayta imzolaşingiz yoki rad etişingiz mumkin.", "confirmYes": "Ha, bekor qiliş", "cancelled": "Qaroringiz bekor qilindi", "confirmNo": "Yöq", "locked": "Hujjat tasdiqlangan — qarorni endi özgartirib bölmaydi"},
       "confirmed": "Hujjat tasdiqlandi",
       "confirmedWithSignature": "Elektron imzo bilan mustahkamlangan",
       "confirmedNotification": "Hujjat elektron imzo bilan mustahkamlandi. PDF nusxasini yuklab olişingiz mumkin.",

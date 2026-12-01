@@ -3,8 +3,10 @@
     ArrowSyncCircle16Filled,
     Dismiss20Regular,
     Signature20Regular,
-    CheckmarkCircle20Filled,
     DismissCircle20Filled,
+    Checkmark20Filled,
+    LockClosed20Filled,
+    Dismiss20Filled,
     Eye20Regular,
     DocumentCheckmark20Regular,
     Attach20Regular,
@@ -41,6 +43,7 @@
   import LeftContent from './ui/LeftContent.vue'
   import DrawerSkeleton from './ui/DrawerSkeleton.vue'
   import ConfirmSignatureModal from './ui/ConfirmSignatureModal.vue'
+  import DisagreedSignersModal from './ui/DisagreedSignersModal.vue'
   import Utils from '../../utils/Utils.js'
   import { useRoute } from 'vue-router'
   import PdfViewer from '@/components/pdfSignature/PdfViewer.vue'
@@ -68,6 +71,7 @@
   const notify = useNotify()
 
   const confirmSignatureVisible = ref(false)
+  const disagreedVisible = ref(false)
 
   // Yon panellar: o'ng (kelishuvchilar) `lg` dan, chap (biriktirilgan hujjatlar) 1200px dan
   // joyida turadi. Undan tor ekranda markaz siqilmasin — panel header tugmasi orqali
@@ -168,6 +172,34 @@
     if (store.permissions?.turnWaiting) return 'waiting'
     return 'none'
   })
+  // Rahbar imzolaguncha o'z qarorini bekor qilish (buyruq kelishuvchisi/xodimi).
+  const canCancelDecision = computed(
+    () => !!store.permissions?.canCancel && ['signed', 'rejected'].includes(signState.value)
+  )
+  // Hujjat tasdiqlangan — o'z qarori qotgan (ikonka ichida qulf).
+  const decisionLocked = computed(
+    () =>
+      store.document?.document?.confirmation?.id === 3 &&
+      ['signed', 'rejected'].includes(signState.value)
+  )
+  const cancelLoading = ref(false)
+  const onCancelDecision = () => {
+    cancelLoading.value = true
+    $ApiService.documentService
+      ._cancelDecision({
+        data: { model: store.model, confirmation_id: store.signatureId },
+        silentSuccess: true
+      })
+      .then(() => {
+        notify.success(t('documentPage.signature.decision.cancelled'))
+        getDocument(store.document_id, store.model)
+        emits('signatureEv')
+      })
+      .finally(() => {
+        cancelLoading.value = false
+      })
+  }
+
   // O'z harakati vaqti (imzolagan / rad etgan) — backend tarixidan.
   const selfActedAt = computed(() => {
     if (!selfConfirmation.value) return null
@@ -179,19 +211,19 @@
     () =>
       ({
         signed: {
-          icon: CheckmarkCircle20Filled,
+          icon: Checkmark20Filled,
           label: 'documentPage.signature.approval.youSigned',
-          sub: 'documentPage.signature.approval.signedWithEri',
+          sub: null,
           text: 'text-fig-chip-green-text',
-          badge: 'bg-fig-chip-green text-fig-chip-green-text',
+          badge: 'bg-fig-green text-white',
           border: 'border-fig-green-100'
         },
         rejected: {
-          icon: DismissCircle20Filled,
+          icon: Dismiss20Filled,
           label: 'documentPage.signature.approval.youRejected',
           sub: null,
           text: 'text-fig-text-red',
-          badge: 'bg-fig-red-100 text-fig-text-red',
+          badge: 'bg-fig-red text-white',
           border: 'border-fig-red-100'
         },
         registered: {
@@ -256,7 +288,13 @@
     onSaveSignature()
   }
 
-  const onSaveSignature = () => {
+  // Buyruq rahbari: kelishmagan kelishuvchi/xodim bo'lsa — avval ogohlantirish oynasi.
+  const onSaveSignature = (force = false) => {
+    if (force !== true && store.permissions?.disagreed?.length) {
+      disagreedVisible.value = true
+      return
+    }
+    disagreedVisible.value = false
     signatureStore.confirmationId = store.signatureId
     signatureStore.documentType = store.model
     signatureStore._signatureDocument(
@@ -402,6 +440,8 @@
           (accountRoleName === 'Admin' || accountOrgId === documentOrgId)
         store.permissions.canSignature = v.signature.signature
         store.permissions.turnWaiting = !!v.signature.turn_waiting
+        store.permissions.disagreed = v.signature.disagreed || []
+        store.permissions.canCancel = !!v.signature.can_cancel
         // Hujjatlar ro'yxatidan ochilganda signatureId kelmaydi — o'z confirmation'im javobdan olinadi.
         if (!v.confirmations?.some((c) => c.id === store.signatureId)) {
           store.signatureId = v.signature?.current_user?.id ?? null
@@ -469,6 +509,33 @@
         } else {
           finish()
         }
+      })
+  }
+
+  // PDF/Word'ni yangi tabda ochmasdan, o'qiladigan nom bilan yuklab oladi.
+  const downloading = ref(null)
+  const onDownload = (format) => {
+    if (downloading.value) return
+    downloading.value = format
+    $ApiService.documentService
+      ._downloadUrl({
+        params: {
+          model: store.model,
+          document_id: store.document_id,
+          format,
+          name: store.title || undefined
+        }
+      })
+      .then((res) => {
+        const link = document.createElement('a')
+        link.href = res.data.data.url
+        link.rel = 'noopener'
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+      })
+      .finally(() => {
+        downloading.value = null
       })
   }
 
@@ -697,10 +764,8 @@
               </n-button>
               <n-button
                 v-if="!showSignature && store?.pdfUrl && !store.viewerLoading"
-                tag="a"
-                target="_blank"
-                :href="store.pdfUrl"
-                download
+                :loading="downloading === 'pdf'"
+                @click="onDownload('pdf')"
                 type="error"
                 :title="$t('documentPage.signature.downloadPdf')"
               >
@@ -715,10 +780,8 @@
               </n-button>
               <n-button
                 v-if="!showSignature && store?.docxUrl && !store.viewerLoading"
-                tag="a"
-                target="_blank"
-                :href="store?.docxUrl"
-                download
+                :loading="downloading === 'docx'"
+                @click="onDownload('docx')"
                 type="info"
                 :title="$t('documentPage.signature.downloadWord')"
               >
@@ -1133,7 +1196,7 @@
                             round
                             class="px-5! sm:px-9! font-semibold"
                             :loading="signatureStore.loading"
-                            @click="onSaveSignature"
+                            @click="onSaveSignature()"
                           >
                             <template #icon>
                               <n-icon><Signature20Regular /></n-icon>
@@ -1193,12 +1256,19 @@
                         </div>
                       </div>
                       <!-- Holat kartochkasi: rangli ikonka doirasi + sarlavha va izoh (vaqt) -->
-                      <div v-else class="flex items-center gap-2.5 pl-1 pr-4 py-0.5">
+                      <div
+                        v-else
+                        class="flex items-center gap-2.5 pl-1 py-0.5"
+                        :class="canCancelDecision ? 'pr-1' : 'pr-4'"
+                      >
                         <div
                           class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
                           :class="signStateMeta.badge"
+                          :title="decisionLocked ? $t('documentPage.signature.decision.locked') : undefined"
                         >
-                          <n-icon size="18"><component :is="signStateMeta.icon" /></n-icon>
+                          <n-icon size="18"
+                            ><component :is="decisionLocked ? LockClosed20Filled : signStateMeta.icon"
+                          /></n-icon>
                         </div>
                         <div class="min-w-0 leading-tight">
                           <div class="text-[13px] font-semibold" :class="signStateMeta.text">
@@ -1217,6 +1287,33 @@
                             }}</template>
                           </div>
                         </div>
+                        <n-popconfirm
+                          v-if="canCancelDecision"
+                          :positive-text="$t('documentPage.signature.decision.confirmYes')"
+                          :negative-text="$t('documentPage.signature.decision.confirmNo')"
+                          @positive-click="onCancelDecision"
+                        >
+                          <template #trigger>
+                            <n-button
+                              secondary
+                              round
+                              class="ml-2 px-4! shrink-0"
+                              :loading="cancelLoading"
+                            >
+                              <template #icon>
+                                <n-icon><ArrowUndo20Regular /></n-icon>
+                              </template>
+                              {{ $t('documentPage.signature.decision.cancel') }}
+                            </n-button>
+                          </template>
+                          {{
+                            $t(
+                              signState === 'rejected'
+                                ? 'documentPage.signature.decision.confirmRejected'
+                                : 'documentPage.signature.decision.confirmSigned'
+                            )
+                          }}
+                        </n-popconfirm>
                       </div>
                     </div>
                   </div>
@@ -1268,6 +1365,7 @@
       v-model:visible="confirmSignatureVisible"
       @onConfirm="onConfirmSignature"
     />
+    <DisagreedSignersModal v-model:visible="disagreedVisible" @onConfirm="onSaveSignature(true)" />
   </div>
 </template>
 
