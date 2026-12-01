@@ -47,6 +47,13 @@ const _downloadUrl = async (payload) => {
 const _printPdf = async (payload) => {
   return await axios.get(`/v1/document/print`, { params: payload.params, responseType: 'blob' })
 }
+// Qoralamani imzolashga yuborish / tasdiqlanmagan hujjatni qoralamaga olish.
+const _draftSend = async (payload) => {
+  return await axios.post(`/v1/document-route/send`, payload.data)
+}
+const _toDraft = async (payload) => {
+  return await axios.post(`/v1/document-route/to-draft`, payload.data)
+}
 const _history = async (payload) => {
   return await axios.get(`/v1/document/history`, { params: payload.params })
 }
@@ -148,6 +155,8 @@ export default {
   _history,
   _downloadUrl,
   _printPdf,
+  _draftSend,
+  _toDraft,
   _confirmationContract,
   _confirmationCommand,
   _confirmationAdContract,

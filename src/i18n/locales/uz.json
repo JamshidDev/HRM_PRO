@@ -1612,6 +1612,7 @@
     "linkDocClosed": "Hujjat rad etilgan va yopilgan. Link berilmaydi."
   },
   "documentPage": {
+    "draft": {"send": "Kelishuvga yuborish", "toDraft": "Qoralamaga qaytarish", "sendConfirm": "Hujjat kelishuvchilarga kelishuvga yuborilmoqda. Ularga xabarnoma ham yuboriladi.", "toDraftConfirm": "Hujjat qoralamaga qaytarilsinmi? U kelishuvchilarga ko'rinmay qoladi, tahrirdan keyin qayta yuborasiz.", "sent": "Hujjat kelishuvga yuborildi", "returned": "Hujjat qoralamaga qaytarildi", "badge": "Qoralama", "hint": "Hujjat qoralama holatida. Uni tasdiqlab kelishuvga yuboring — kelishuvchilarga xabarnoma yuboriladi.", "editHint": "Tahrirlash uchun hujjatni qoralamaga oling."},
     "route": {
       "parallelHint": "Barcha kelishuvchilar bir vaqtda imzolaydi; rahbar istalgan paytda imzolay oladi",
       "sequentialHint": "Kelishuvchilar tanlangan tartibda birin-ketin imzolaydi; rahbar istalgan paytda imzolay oladi",
@@ -1782,6 +1783,7 @@
         "sectionDetails": "Buyruq tafsilotlari",
         "sectionSigners": "Rahbar va kelishuvchilar",
         "locked": {
+          "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
           "approved": "Hujjat tasdiqlangan",
           "cancelled": "Buyruq bekor qilingan",
           "contract": "Shartnoma orqali o'zgartiriladi",
@@ -2341,6 +2343,7 @@
   "contractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
         "approved": "Tasdiqlangan shartnomani tahrirlab bo'lmaydi",
         "command_approved": "Shartnoma asosidagi buyruq tasdiqlangan — tahrirlab bo'lmaydi",
         "no_form_state": "Bu shartnoma tahrir imkoniyati qo'shilishidan oldin yaratilgan — tahrirlab bo'lmaydi",
@@ -2377,6 +2380,7 @@
   "adContractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
         "approved": "Tasdiqlangan qo'shimcha kelishuvni tahrirlab bo'lmaydi",
         "command_approved": "Kelishuv asosidagi buyruq tasdiqlangan — tahrirlab bo'lmaydi",
         "no_form_state": "Bu kelishuv tahrir imkoniyati qo'shilishidan oldin yaratilgan — tahrirlab bo'lmaydi",

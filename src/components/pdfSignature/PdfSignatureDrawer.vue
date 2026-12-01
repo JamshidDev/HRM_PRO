@@ -26,7 +26,14 @@
   import PdfFileIcon from '@/assets/icons/pdfFileIcon.svg'
   import WordFileIcon from '@/assets/icons/wordFileIcon.svg'
   import PrintFileIcon from '@/assets/icons/printFileIcon.svg'
-  import { ArrowDownload20Regular, ChevronDown16Regular, Edit20Regular } from '@vicons/fluent'
+  import { useDocumentDraft, isDraftModel } from '@/composables/useDocumentDraft.js'
+  import {
+    ArrowDownload20Regular,
+    ChevronDown16Regular,
+    Drafts20Regular as DraftDocIcon,
+    Edit20Regular,
+    Send20Regular
+  } from '@vicons/fluent'
   import { NIcon } from 'naive-ui'
   import FileContractIcon from '@/assets/icons/fileContractIcon.svg'
   import generateFile from '@/assets/json/generateFile.json'
@@ -191,6 +198,16 @@
     const docStatus = store.document?.document?.confirmation?.id
     const route = (store.confirmations || []).filter((c) => c.type === 's' || c.type === 'd')
     const done = route.filter((c) => c.status?.id === 3).length
+    // Qoralama: HR tasdiqlab kelishuvga yubormaguncha imzolovchilar ko'rmaydi.
+    if (docStatus === 6 && isDraftModel(store.model))
+      return {
+        icon: DraftDocIcon,
+        label: 'documentPage.draft.badge',
+        sub: 'documentPage.draft.hint',
+        text: 'text-fig-text-secondary',
+        badge: 'bg-surface-ground text-fig-text-secondary',
+        border: 'border-surface-line'
+      }
     if (docStatus === 3)
       return {
         icon: LockClosed20Filled,
@@ -710,11 +727,32 @@
   const isRouteRejected = computed(() => isRejected.value && isRouteDoc.value)
   // Buyruqda kelishuvchilar «Ma'lumotlar» tabida tahrirlanadi, boshqalarda — marshrut oynasida.
   const onResendRoute = () => (isCommand.value ? (activeTab.value = 'data') : openDocumentRoute())
+  // Qoralama: HR yuboradi / qoralamaga oladi; oyna amaldan keyin yangilanadi.
+  const draft = useDocumentDraft(() => store.model, {
+    onDone: () => getDocument(store.document_id, store.model)
+  })
+  const draftModel = computed(() => isDraftModel(store.model))
+  const isDraftDoc = computed(
+    () => draftModel.value && store.document?.document?.confirmation?.id === 6
+  )
+  const canReturnDraft = computed(
+    () =>
+      draftModel.value &&
+      [1, 4, 7].includes(store.document?.document?.confirmation?.id) &&
+      !store.document?.document?.is_legacy
+  )
   const canRoute = computed(
     () =>
       isRouteDoc.value &&
       store.permissions.canEdit &&
       accountStore.checkPermission(ROUTE_WRITE[store.model])
+  )
+  // Holat kartasidagi «Kelishuvga yuborish» — faqat HR (marshrut huquqi) va qoralamada.
+  const cardSendDraft = computed(
+    () => signState.value === 'manage' && isDraftDoc.value && canRoute.value
+  )
+  const cardReturnDraft = computed(
+    () => signState.value === 'manage' && canReturnDraft.value && canRoute.value
   )
   // Hujjat matnini (OnlyOffice) tahrirlash ham — buyruq/shartnomada faqat HR yozish ruxsati bilan.
   const canEditDoc = computed(
@@ -828,7 +866,29 @@
                 </template>
               </n-button>
               <n-button
-                v-if="canEditDoc && showEditButton"
+                v-if="isDraftDoc && canRoute"
+                type="success"
+                :loading="draft.loading.value"
+                @click="draft.sendDraft(store.document_id)"
+              >
+                <template #icon>
+                  <n-icon size="16"><Send20Regular /></n-icon>
+                </template>
+                {{ $t('documentPage.draft.send') }}
+              </n-button>
+              <n-button
+                v-else-if="canReturnDraft && canRoute"
+                secondary
+                :loading="draft.loading.value"
+                @click="draft.toDraft(store.document_id)"
+              >
+                <template #icon>
+                  <n-icon size="16"><ArrowUndo20Regular /></n-icon>
+                </template>
+                <template v-if="isWide">{{ $t('documentPage.draft.toDraft') }}</template>
+              </n-button>
+              <n-button
+                v-if="canEditDoc && showEditButton && (!draftModel || isDraftDoc)"
                 @click="onEdit"
                 type="primary"
                 :title="$t('content.edit')"
@@ -989,6 +1049,16 @@
                     <!-- Arizani qayta yuborish — faqat HR panelidan (pastda); hujjat xodimiga ko'rinmaydi -->
                     <template v-if="isApplication || mineType === 'w'" />
                     <!-- Marshrutli hujjat: banner faqat HR'ga — marshrutni tahrirlab qayta yuboradi -->
+                    <!-- Buyruq/shartnoma/QK: qoralamaga olib tuzatiladi, keyin qayta yuboriladi -->
+                    <n-button
+                      v-else-if="isRouteRejected && draftModel"
+                      type="primary"
+                      class="shrink-0"
+                      :loading="draft.loading.value"
+                      @click="draft.toDraft(store.document_id)"
+                    >
+                      {{ $t('documentPage.draft.toDraft') }}
+                    </n-button>
                     <n-button
                       v-else-if="isRouteRejected"
                       type="success"
@@ -1323,7 +1393,7 @@
                       <div
                         v-else
                         class="flex items-center gap-2.5 pl-1 py-0.5"
-                        :class="canCancelDecision ? 'pr-1' : 'pr-4'"
+                        :class="canCancelDecision || cardSendDraft || cardReturnDraft ? 'pr-1' : 'pr-4'"
                       >
                         <div
                           class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
@@ -1378,6 +1448,34 @@
                             )
                           }}
                         </n-popconfirm>
+                        <!-- Qoralama kartasi: HR shu yerdan kelishuvga yuboradi -->
+                        <n-button
+                          v-if="cardSendDraft"
+                          type="success"
+                          round
+                          class="ml-2 px-4! shrink-0"
+                          :loading="draft.loading.value"
+                          @click="draft.sendDraft(store.document_id)"
+                        >
+                          <template #icon>
+                            <n-icon><Send20Regular /></n-icon>
+                          </template>
+                          {{ $t('documentPage.draft.send') }}
+                        </n-button>
+                        <!-- Kelishuvda: HR tasdiqlanmaguncha qoralamaga qaytaradi -->
+                        <n-button
+                          v-if="cardReturnDraft"
+                          secondary
+                          round
+                          class="ml-2 px-4! shrink-0"
+                          :loading="draft.loading.value"
+                          @click="draft.toDraft(store.document_id)"
+                        >
+                          <template #icon>
+                            <n-icon><ArrowUndo20Regular /></n-icon>
+                          </template>
+                          {{ $t('documentPage.draft.toDraft') }}
+                        </n-button>
                       </div>
                     </div>
                   </div>

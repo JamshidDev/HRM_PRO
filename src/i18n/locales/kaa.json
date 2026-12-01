@@ -1583,6 +1583,7 @@
     "linkDocClosed": "Hújjet biykarlanǵan hám jabılǵan. Silteme berilmeydi."
   },
   "documentPage": {
+    "draft": {"send": "Kelisiwge jiberiw", "toDraft": "Qaralamaǵa qaytarıw", "sendConfirm": "Hújjet kelisiwshilerge kelisiwge jiberilmekte. Olarǵa xabarnama da jiberiledi.", "toDraftConfirm": "Hújjet qaralamaǵa qaytarılsınba? Ol kelisiwshilerge kórinbey qaladı, dúzetiwden keyin qayta jiberesiz.", "sent": "Hújjet kelisiwge jiberildi", "returned": "Hújjet qaralamaǵa qaytarıldı", "badge": "Qaralama", "hint": "Hújjet qaralama halatında. Onı tastıyıqlap kelisiwge jiberiń — kelisiwshilerge xabarnama jiberiledi.", "editHint": "Dúzetiw ushın hújjetti qaralamaǵa alıń."},
     "route": {
       "parallelHint": "Barlıq kelisiwshiler bir waqıtta qol qoyadı; basshı qálegen waqıtta qol qoya aladı",
       "sequentialHint": "Kelisiwshiler tańlanǵan tártipte birinen soń biri qol qoyadı; basshı qálegen waqıtta qol qoya aladı",
@@ -1753,6 +1754,7 @@
         "sectionDetails": "Buyrıq tolıqlıqları",
         "sectionSigners": "Basshı hám kelisiwshiler",
         "locked": {
+          "not_draft": "Dúzetiw ushın aldın hújjetti qaralamaǵa qaytarıń",
           "approved": "Hújjet tastıyıqlanǵan",
           "cancelled": "Buyrıq biykar etilgen",
           "contract": "Shártnama arqalı ózgertiledi",
@@ -2312,6 +2314,7 @@
   "contractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Dúzetiw ushın aldın hújjetti qaralamaǵa qaytarıń",
         "approved": "Tastıyıqlanǵan shártnamanı ózgertip bolmaydı",
         "command_approved": "Shártnama tiykarındaǵı buyrıq tastıyıqlanǵan — ózgertip bolmaydı",
         "no_form_state": "Bul shártnama ózgertiw imkaniyatı qosılmastan burın jaratılǵan — ózgertip bolmaydı",
@@ -2348,6 +2351,7 @@
   "adContractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Dúzetiw ushın aldın hújjetti qaralamaǵa qaytarıń",
         "approved": "Tastıyıqlanǵan qosımsha kelisimdi ózgertip bolmaydı",
         "command_approved": "Kelisim tiykarındaǵı buyrıq tastıyıqlanǵan — ózgertip bolmaydı",
         "no_form_state": "Bul kelisim ózgertiw imkaniyatı qosılmastan burın jaratılǵan — ózgertip bolmaydı",

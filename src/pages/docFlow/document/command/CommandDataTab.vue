@@ -8,7 +8,12 @@
     DismissCircle20Filled,
     Info20Regular
   } from '@vicons/fluent'
-  import { useCommandEditStore, useCommandStore, useComponentStore } from '@/store/modules/index.js'
+  import {
+    useCommandEditStore,
+    useCommandStore,
+    useComponentStore,
+    usePdfViewerStore
+  } from '@/store/modules/index.js'
   import { useNotify } from '@/composables/useNotify'
   import i18n from '@/i18n/index.js'
   import CommandFormBody from './CommandFormBody.vue'
@@ -134,9 +139,17 @@
   const previewLoading = ref(false)
   const contentChanged = ref(false)
 
+  // Qoralamada saqlash — modalsiz: yuborilganda hamma qaytadan imzolaydi.
+  const viewerStore = usePdfViewerStore()
+  const isDraft = () => viewerStore.document?.document?.confirmation?.id === 6
+
   const onSave = async () => {
     const res = await bodyRef.value?.submit()
     if (!res?.isValid) return
+    if (isDraft()) {
+      resendData.value = res.data
+      return onResendConfirm({ resend_mode: 'all', resend_keys: [] })
+    }
     previewLoading.value = true
     try {
       resendRows.value = await store._signersPreview(props.commandId, res.data)

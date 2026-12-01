@@ -12,9 +12,14 @@
     Delete20Regular,
     Edit32Regular,
     Eye16Regular,
-    DocumentEdit20Regular,
-    Send20Regular
+    DocumentEdit20Regular
   } from '@vicons/fluent'
+  import {
+    useDocumentDraft,
+    isDraftRow,
+    onDraftChanged,
+    confirmationChip
+  } from '@/composables/useDocumentDraft.js'
   import Utils from '@/utils/Utils.js'
   import UIHelper from '@/utils/UIHelper.js'
   import i18n from '@/i18n/index.js'
@@ -24,7 +29,7 @@
   const store = useCommandStore()
   const accStore = useAccountStore()
 
-  const emits = defineEmits(['openOffice', 'openEditorV2', 'resend'])
+  const emits = defineEmits(['openOffice', 'openEditorV2'])
 
   const onOpenFile = (v) => {
     emits('openOffice', v)
@@ -46,12 +51,9 @@
     onOpenFile(row.id)
   }
 
-  // Rad etilgan buyruq — ko'rish oynasining «Ma'lumotlar» tabida kelishuvchilarni tahrirlab qayta yuboriladi.
-  const isRejected = (row) => row?.confirmation?.id === 4
-  const onResend = (row) => {
-    if (!accStore.checkAction(accStore.pn.hrCommandsWrite)) return
-    emits('resend', row.id)
-  }
+  // Qoralama: imzolashga yuborish / qoralamaga olish (rad etilgan ham shu orqali tuzatiladi).
+  const { draftActions } = useDocumentDraft(Utils.documentModels.command)
+  onDraftChanged(Utils.documentModels.command, () => store._index())
 
   const onDelete = (row) => {
     if (!accStore.checkAction(accStore.pn.hrCommandsWrite)) return
@@ -134,28 +136,27 @@
       icon: UIHelper.renderIcon(Eye16Regular),
       action: onView
     },
-    {
-      label: t('documentPage.signature.approval.signerMenu.resend'),
-      key: 'resend',
-      icon: UIHelper.renderIcon(Send20Regular),
-      disabled: (row) =>
-        !isRejected(row) || row?.is_legacy || !accStore.checkPermission(accStore.pn.hrCommandsWrite),
-      action: onResend
-    },
+    ...draftActions(),
     {
       label: t('content.edit'),
       key: Utils.ActionTypes.edit,
       icon: UIHelper.renderIcon(Edit32Regular),
       // Eski (ro'yxatga olingan) buyruq tahrirlanmaydi; aniq `disabled` avtomatik ruxsat tekshiruvini almashtiradi.
+      // Tahrir faqat qoralamada.
       disabled: (row) =>
-        Boolean(row?.is_legacy) || !accStore.checkPermission(accStore.pn.hrCommandsWrite)
+        Boolean(row?.is_legacy) ||
+        !isDraftRow(row) ||
+        !accStore.checkPermission(accStore.pn.hrCommandsWrite)
     },
     {
       label: t('docxEditor.title'),
       key: Utils.ActionTypes.editV2,
       icon: UIHelper.renderIcon(DocumentEdit20Regular),
       disabled: (row) =>
-        isApproved(row) || row?.is_legacy || !accStore.checkPermission(accStore.pn.hrCommandsWrite),
+        isApproved(row) ||
+        row?.is_legacy ||
+        !isDraftRow(row) ||
+        !accStore.checkPermission(accStore.pn.hrCommandsWrite),
       action: onEditV2
     },
     {
@@ -240,9 +241,9 @@
       <!-- UIStatus'ning umumiy ro'yxatida id 6 = «Active» (yashil) — bekor qilingan
            buyruq yashil chiqmasligi uchun rang majburlanadi. -->
       <UIStatus
-        :status="row?.confirmation"
+        :status="confirmationChip(row)"
         fig
-        :tone="row?.is_cancelled ? 'red' : row?.is_legacy ? 'brand' : null"
+        :tone="row?.is_cancelled ? 'red' : row?.is_legacy ? 'brand' : isDraftRow(row) ? 'neutral' : null"
       />
     </template>
 

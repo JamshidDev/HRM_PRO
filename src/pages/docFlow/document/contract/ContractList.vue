@@ -6,6 +6,12 @@
   import Utils from '@/utils/Utils.js'
   import { useNotify } from '@/composables/useNotify'
   import {
+    useDocumentDraft,
+    isDraftRow,
+    onDraftChanged,
+    confirmationChip
+  } from '@/composables/useDocumentDraft.js'
+  import {
     ArrowSyncCheckmark20Filled,
     Delete20Regular,
     DocumentCheckmark24Regular,
@@ -103,6 +109,10 @@
     }
   ])
 
+  // Qoralama: imzolashga yuborish / qoralamaga olish; tahrir faqat qoralamada.
+  const { draftActions } = useDocumentDraft(Utils.documentModels.contract)
+  onDraftChanged(Utils.documentModels.contract, () => store._index())
+
   const actions = computed(() => [
     {
       label: t('content.view'),
@@ -110,10 +120,12 @@
       icon: UIHelper.renderIcon(Eye16Regular),
       action: onPreview
     },
+    ...draftActions(),
     {
       label: t('content.edit'),
       key: Utils.ActionTypes.edit,
       icon: UIHelper.renderIcon(Edit20Regular),
+      disabled: (row) => !isDraftRow(row) || !accStore.checkPermission(accStore.pn.hrContractsWrite),
       action: onEdit
     },
     {
@@ -188,7 +200,7 @@
     </template>
 
     <template #cell-confirmation="{ row }">
-      <UIStatus :status="row?.confirmation" />
+      <UIStatus :status="confirmationChip(row)" :tone="isDraftRow(row) ? 'neutral' : null" />
     </template>
 
     <template #cell-status="{ row }">

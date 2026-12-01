@@ -166,6 +166,8 @@ export const useComponentStore = defineStore('componentStore', {
 
     organizationServiceList: [],
     confirmationStatusList: [],
+    // Backend'dagi to'liq ro'yxat (6 Qoralama, 8 Bekor qilingan — faqat HR hujjat filtrlarida).
+    allConfirmationStatuses: [],
     enumAdminLoading: false,
 
     vacationList: [],
@@ -290,6 +292,16 @@ export const useComponentStore = defineStore('componentStore', {
       const list = state.confirmationStatusList || []
       if (!list.length || list.some((item) => item.id === 7)) return list
       return [...list, { id: 7, name: t('dashboardPage.documents.problem') }]
+    },
+    // HR: shartnoma / qo'shimcha kelishuv — «Qoralama» bilan.
+    draftDocumentStatusList(state) {
+      const draft = state.allConfirmationStatuses.find((s) => s.id === 6)
+      return draft ? [draft, ...this.documentStatusList] : this.documentStatusList
+    },
+    // HR: buyruq — «Qoralama» va «Bekor qilingan» bilan.
+    commandStatusList(state) {
+      const cancelled = state.allConfirmationStatuses.find((s) => s.id === 8)
+      return cancelled ? [...this.draftDocumentStatusList, cancelled] : this.draftDocumentStatusList
     }
   },
   actions: {
@@ -539,7 +551,10 @@ export const useComponentStore = defineStore('componentStore', {
           this.workDayTypes = res.data.data?.work_day_types
           this.holidayTypes = res.data.data?.holiday_types
           this.organizationServiceList = res.data.data?.organization_services
-          this.confirmationStatusList = res.data.data?.confirmation_statuses
+          this.allConfirmationStatuses = res.data.data?.confirmation_statuses || []
+          this.confirmationStatusList = this.allConfirmationStatuses.filter(
+            (s) => ![6, 8].includes(s.id)
+          )
           this.universityTypes = res.data.data?.university_types
           this.educationTypes = res.data.data?.education_types
         })
