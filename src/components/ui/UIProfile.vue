@@ -91,6 +91,10 @@ const onLogOutEv = () => {
 }
 
 .profile-ring {
+  /* Halqa ranglari (HRM ko'k-moviy); oxirgi rang birinchisiga teng — chok ko'rinmasin. */
+  --ring-c1: #1a5bbc;
+  --ring-c2: #3b82f6;
+  --ring-c3: #22d3ee;
   position: relative;
   width: 44px;
   height: 44px;
@@ -107,7 +111,13 @@ const onLogOutEv = () => {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, #3b82f6, #8b5cf6, #ec4899, #22d3ee, #3b82f6);
+  background: conic-gradient(
+    from 0deg,
+    var(--ring-c1),
+    var(--ring-c2),
+    var(--ring-c3),
+    var(--ring-c1)
+  );
   animation: profile-ring-spin 6s linear infinite;
   z-index: -1;
 }

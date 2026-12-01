@@ -5964,6 +5964,9 @@
     },
     "markAllAsRead": "Отметить все как прочитанные",
     "unreadPlural": "Непрочитанные уведомления",
+    "panelTitle": "Уведомления",
+    "readSection": "Прочитанные",
+    "drawerTitle": "Уведомление",
     "status": {
       "info": "Информация",
       "success": "Успех",

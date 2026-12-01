@@ -142,7 +142,8 @@ export const useSocketStore = defineStore('useSocketStore', {
               message: pickI18nText(data.message),
               alert: alertType
             },
-            duration: data.duration || undefined,
+            // Rasmli xabar uzoqroq turadi — o'qishga ulgurish uchun.
+            duration: data.duration || (data.image_url ? 8000 : undefined),
             persistent: false
           })
 

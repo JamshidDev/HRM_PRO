@@ -5998,6 +5998,9 @@
     },
     "markAllAsRead": "Barchasi o'qilgan deb belgilash",
     "unreadPlural": "O'qilmagan bildirishnomalar",
+    "panelTitle": "Bildirishnomalar",
+    "readSection": "O'qilganlar",
+    "drawerTitle": "Bildirishnoma",
     "status": {
       "info": "Ma'lumot",
       "success": "Muvaffaqiyat",

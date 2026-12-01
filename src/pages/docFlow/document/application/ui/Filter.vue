@@ -24,6 +24,7 @@
     () =>
       Number(Boolean(store.params.organizations.length)) +
       Number(Boolean(store.params.confirmation)) +
+      Number(Boolean(store.params.type)) +
       Number(Boolean(store.params.created))
   )
 
@@ -34,7 +35,17 @@
     if (componentStore.structureList.length === 0) {
       componentStore._structures()
     }
+    if (v && componentStore.workerApplicationTypes.length === 0) {
+      componentStore._workerApplicationEnums()
+    }
   }
+
+  // Ariza turlari: «Arizalar»da oddiy turlar, «Bildirgilar»da faqat bildirgi turlari.
+  const typeOptions = computed(() =>
+    componentStore.workerApplicationTypes.filter(
+      (v) => !!v.notice === (store.params.kind === 'notice')
+    )
+  )
 
   const onChangeStructure = (v) => {
     store.params.organizations = v
@@ -44,6 +55,7 @@
   const resetFilter = () => {
     store.params.organizations = []
     store.params.confirmation = null
+    store.params.type = null
     store.params.created = null
     filterEvent()
   }
@@ -74,7 +86,7 @@
     </template>
     <template #filterContent>
       <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
-        <!-- 3 ta filtr: korxona butun kenglikda, qolgan ikkitasi yonma-yon. -->
+        <!-- Korxona va tur butun kenglikda, holat va sana yonma-yon. -->
         <div class="col-span-12">
           <label>{{ $t('actionLog.table.structure') }}</label>
           <UISelect
@@ -88,6 +100,19 @@
             @onSearch="componentStore._structures"
             :loading="componentStore.structureLoading"
             @onSubmit="filterEvent"
+          />
+        </div>
+        <div class="col-span-12">
+          <label>{{ $t('content.type') }}</label>
+          <n-select
+            v-model:value="store.params.type"
+            :options="typeOptions"
+            label-field="name"
+            value-field="id"
+            filterable
+            clearable
+            @update:value="filterEvent"
+            :loading="componentStore.workerApplicationLoading"
           />
         </div>
         <div class="col-span-12 md:col-span-6">
