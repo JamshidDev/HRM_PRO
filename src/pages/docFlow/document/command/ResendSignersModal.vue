@@ -117,7 +117,7 @@
       </n-alert>
 
       <div class="text-xs font-semibold uppercase tracking-wide text-textColor3">
-        {{ $t('documentPage.command.dataTab.sectionSigners') }}
+        {{ $t('documentPage.command.dataTab.resend.signers') }}
       </div>
       <div class="flex flex-col gap-1.5 max-h-[50vh] overflow-y-auto pr-1">
         <div

@@ -97,7 +97,7 @@
           <label>{{ $t('content.status') }}</label>
           <n-select
             v-model:value="store.params.confirmation"
-            :options="componentStore.documentStatusList"
+            :options="componentStore.draftDocumentStatusList"
             label-field="name"
             value-field="id"
             clearable

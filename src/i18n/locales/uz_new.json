@@ -1612,6 +1612,7 @@
     "linkDocClosed": "Hujjat rad etilgan va yopilgan. Link berilmaydi."
   },
   "documentPage": {
+    "draft": {"send": "Kelishuvga yuborish", "toDraft": "Qoralamaga qaytarish", "sendConfirm": "Hujjat kelishuvchilarga kelishuvga yuborilmoqda. Ularga xabarnoma ham yuboriladi.", "toDraftConfirm": "Hujjat qoralamaga qaytarilsinmi? U kelishuvchilarga ko'rinmay qoladi, tahrirdan keyin qayta yuborasiz.", "sent": "Hujjat kelishuvga yuborildi", "returned": "Hujjat qoralamaga qaytarildi", "badge": "Qoralama", "hint": "Hujjat qoralama holatida. Uni tasdiqlab kelishuvga yuboring — kelishuvchilarga xabarnoma yuboriladi.", "editHint": "Tahrirlash uchun hujjatni qoralamaga oling."},
     "route": {
       "parallelHint": "Barça kelişuvçilar bir vaqtda imzolaydi; rahbar istalgan paytda imzolay oladi",
       "sequentialHint": "Kelişuvçilar tanlangan tartibda birin-ketin imzolaydi; rahbar istalgan paytda imzolay oladi",
@@ -1782,6 +1783,7 @@
         "sectionDetails": "Buyruq tafsilotlari",
         "sectionSigners": "Rahbar va kelişuvçilar",
         "locked": {
+          "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
           "approved": "Hujjat tasdiqlangan",
           "cancelled": "Buyruq bekor qilingan",
           "contract": "Şartnoma orqali özgartiriladi",
@@ -1811,7 +1813,8 @@
             "4": "Rad etgan",
             "new": "Yangi"
           },
-          "soon": "Tez orada"
+          "soon": "Tez orada",
+          "signers": "Imzolovçilar"
         },
         "source": {
           "titleContract": "№{number} şartnoma asosida yaratilgan",
@@ -1923,8 +1926,12 @@
       "attachDocument": "Hujjat biriktiriş",
       "downloadPdf": "PDF yuklaş",
       "downloadWord": "Word yuklaş",
+      "download": "Yuklash",
+      "downloadPrint": "Chop etish",
       "confirmDocument": "Hujjatni tasdiqlaş",
       "confirmDocumentDesc": "{id} raqamli hujjatni tasdiqlaysizmi? Tasdiqlangandan söng hujjat elektron imzo bilan mustahkamlanadi va uni tahrirlaş imkoni bölmaydi.",
+      "disagreed": {"title": "Kelişilmagan hujjat", "desc": "Quyidagilar hujjat bilan kelişmagan. Şunga qaramay imzolasangiz, buyruq tasdiqlanadi.", "rejected": "Rad etgan", "unsigned": "Imzolamagan", "signAnyway": "Baribir imzolaş", "close": "Yopiş", "approver": "Kelişuvçi", "worker": "Xodim", "recorded": "Kelişmaganingiz qayd etildi — hujjat jarayonda qoladi"},
+      "decision": {"cancel": "Bekor qiliş", "confirmRejected": "Rad etişni bekor qilasizmi? Keyin qayta imzolaşingiz yoki rad etişingiz mumkin.", "confirmSigned": "Imzoingizni bekor qilasizmi? Keyin qayta imzolaşingiz yoki rad etişingiz mumkin.", "confirmYes": "Ha, bekor qiliş", "cancelled": "Qaroringiz bekor qilindi", "confirmNo": "Yöq", "locked": "Hujjat tasdiqlangan — qarorni endi özgartirib bölmaydi"},
       "confirmed": "Hujjat tasdiqlandi",
       "confirmedWithSignature": "Elektron imzo bilan mustahkamlangan",
       "confirmedNotification": "Hujjat elektron imzo bilan mustahkamlandi. PDF nusxasini yuklab olişingiz mumkin.",
@@ -1968,6 +1975,8 @@
         "progress": "{done} / {total} tasdiqlandi",
         "you": "Siz",
         "actions": "Harakatlar",
+        "signerMenu": {"title": "Amallar", "resend": "Qayta kelişuvga yuboriş", "remove": "Öçiriş", "soon": "Bu amal tez orada qöşiladi"},
+        "manage": {"inProgress": "Kelişuvda · {n}/{t}", "waitSigners": "Kelişuvçilar imzosi kutilmoqda", "waitDirector": "Rahbar imzosi kutilmoqda", "rejected": "Rad etildi", "rejectedSub": "Tuzatib qayta yuboring", "approved": "Tasdiqlangan", "problem": "Muddati ötgan"},
         "chat": "Yoziş",
         "signedWithEri": "E-imzo bilan tasdiqlangan",
         "certificate": "Sertifikat",
@@ -1996,8 +2005,8 @@
         "yourTurn": "Imzolaş navbati sizda",
         "yourTurnSub": "Hujjat E-IMZO orqali tasdiqlanadi",
         "notForYouSub": "Siz hujjatni faqat körib çiqişingiz mumkin",
-        "turnWaiting": "Imzolash navbati sizga kelmagan",
-        "turnWaitingSub": "Avval kelishuvchilar imzolashi kerak",
+        "turnWaiting": "Imzolaş navbati sizga kelmagan",
+        "turnWaitingSub": "Avval kelişuvçilar imzolaşi kerak",
         "roles": {
           "hr": "Kadrlar bölimi",
           "w": "Xodim",
@@ -2142,6 +2151,10 @@
       "to": "Çetlaştiriş tugaşi (gaça)",
       "act_date": "Dalolatnoma sanasi",
       "responsible": "Mas'ul xodim"
+    },
+    "form_82": {
+      "day_off_date": "Dam oliş kuni",
+      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovçi hujjatlar."
     },
     "form_59": {
       "from": "Yuboriş sanasi (şu kundan bir oy)",
@@ -2330,6 +2343,7 @@
   "contractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
         "approved": "Tasdiqlangan şartnomani tahrirlab bölmaydi",
         "command_approved": "Şartnoma asosidagi buyruq tasdiqlangan — tahrirlab bölmaydi",
         "no_form_state": "Bu şartnoma tahrir imkoniyati qöşilişidan oldin yaratilgan — tahrirlab bölmaydi",
@@ -2366,6 +2380,7 @@
   "adContractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
         "approved": "Tasdiqlangan qöşimça kelişuvni tahrirlab bölmaydi",
         "command_approved": "Kelişuv asosidagi buyruq tasdiqlangan — tahrirlab bölmaydi",
         "no_form_state": "Bu kelişuv tahrir imkoniyati qöşilişidan oldin yaratilgan — tahrirlab bölmaydi",
@@ -3108,8 +3123,8 @@
     "correctOfTotal": "{total} ta savoldan {correct} ta töğri",
     "gradingScale": "Baholaş mezoni",
     "passedTitle": "Tabriklaymiz, imtihondan ötdingiz!",
-    "passedDesc": "Natijangiz saqlandi. Sertifikatni yuklab olişingiz mumkin.",
-    "failedDesc": "Bu safar ötiş balliga yetmadingiz. Xatolarni körib çiqib, qayta urinişingiz mumkin.",
+    "passedDesc": "Natijangiz saqlandi.",
+    "failedDesc": "Bu safar ötiş balliga yetmadingiz.",
     "gradeLabel": "Baho: {grade}",
     "gradeExcellent": "a'lo",
     "gradeGood": "yaxşi",
@@ -6119,7 +6134,7 @@
       "onlineDevices": "Onlayn qurilmalar soni",
       "offlineDevices": "Oflayn qurilmalar soni",
       "graphAnalytic": "Grafik böyiça tahlil",
-      "withoutScheduleInfo": "Joriy oyda grafikka kiritilmagan faol xodimlar (faol xodimlarga nisbatan)",
+      "withoutScheduleInfo": "Ştatdagi xodimlar: joriy oyning kamida bitta kuni grafiksiz (şu oy işga kirganlar — kirgan kunidan)",
       "mobileFace": "Mobil qurilmadan ötganlar",
       "startTime": "Smena vaqti",
       "firstComeToWork": "Işga kelgan vaqt",

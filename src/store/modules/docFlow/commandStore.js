@@ -120,6 +120,7 @@ const FORM_STATE_KEYS = [
   'form_60',
   'form_76',
   'form_79',
+  'form_82',
   'form_80',
   'form_26',
   'form_74',
@@ -328,6 +329,11 @@ const commandStoreOptions = {
       from: null,
       to: null,
       mentor_percent: null
+    },
+    // 82 — Qo'shimcha dam olish kuni (MK 399); `base` — erkin matn.
+    form_82: {
+      day_off_date: null,
+      base: null
     },
     // 80 — FXSH bekor qilish; `hr_option` — mas'ul xodim yorlig'i (tahrirda tiklash uchun).
     form_80: {
@@ -954,6 +960,8 @@ const commandStoreOptions = {
         to: null,
         mentor_percent: null
       }
+
+      this.form_82 = { day_off_date: null, base: null }
 
       this.form_80 = {
         civil_contract_number: null,

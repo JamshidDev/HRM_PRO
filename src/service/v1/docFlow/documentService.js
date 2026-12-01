@@ -6,6 +6,12 @@ const _confirmationDocument = async (payload) => {
     silentSuccess: payload.silentSuccess
   })
 }
+// Buyruq: rahbar imzolaguncha o'z imzosi/radini bekor qilish.
+const _cancelDecision = async (payload) => {
+  return await axios.post(`/v1/confirmation/document/cancel-decision`, payload.data, {
+    silentSuccess: payload.silentSuccess
+  })
+}
 // Rad etish sabablari (so'rov tilida) — web va mobil uchun umumiy ro'yxat.
 // kind: 'notice' — bildirgi rad etish sabablari.
 const _rejectReasons = async (kind) => {
@@ -32,6 +38,21 @@ const _addQRCode = async (payload) => {
 }
 const _openDocument = async (payload) => {
   return await axios.get(`/v1/document/show`, { params: payload.params })
+}
+// Yuklab olish havolasi har bosishda olinadi (attachment + o'qiladigan nom).
+const _downloadUrl = async (payload) => {
+  return await axios.get(`/v1/document/download-url`, { params: payload.params })
+}
+// Buyruqning QR'siz chop etish nusxasi (PDF) — server har safar yasaydi.
+const _printPdf = async (payload) => {
+  return await axios.get(`/v1/document/print`, { params: payload.params, responseType: 'blob' })
+}
+// Qoralamani imzolashga yuborish / tasdiqlanmagan hujjatni qoralamaga olish.
+const _draftSend = async (payload) => {
+  return await axios.post(`/v1/document-route/send`, payload.data)
+}
+const _toDraft = async (payload) => {
+  return await axios.post(`/v1/document-route/to-draft`, payload.data)
 }
 const _history = async (payload) => {
   return await axios.get(`/v1/document/history`, { params: payload.params })
@@ -126,11 +147,16 @@ const _updateDocumentRoute = async (payload) => {
 
 export default {
   _confirmationDocument,
+  _cancelDecision,
   _rejectReasons,
   _documentBase64,
   _addQRCode,
   _openDocument,
   _history,
+  _downloadUrl,
+  _printPdf,
+  _draftSend,
+  _toDraft,
   _confirmationContract,
   _confirmationCommand,
   _confirmationAdContract,

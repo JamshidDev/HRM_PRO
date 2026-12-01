@@ -3,15 +3,18 @@
     ArrowSyncCircle16Filled,
     Dismiss20Regular,
     Signature20Regular,
-    CheckmarkCircle20Filled,
     DismissCircle20Filled,
+    Checkmark20Filled,
+    LockClosed20Filled,
+    Dismiss20Filled,
     Eye20Regular,
     DocumentCheckmark20Regular,
     Attach20Regular,
     People20Regular,
     ArrowUndo20Regular,
     LockClosed20Regular,
-    Clock20Regular
+    Clock20Regular,
+    Warning20Filled
   } from '@vicons/fluent'
   import { useMediaQuery } from '@vueuse/core'
   import { useAppBreakpoints } from '@/composables/useBreakpoint.js'
@@ -20,9 +23,18 @@
   import LegacyCommandDataTab from '@/pages/docFlow/document/command/LegacyCommandDataTab.vue'
   import DocumentFormDataTab from '@/pages/docFlow/document/DocumentFormDataTab.vue'
   import AttachmentPreview from './ui/AttachmentPreview.vue'
-  import EditRefreshIcon from '@/assets/icons/editRefreshIcon.svg'
   import PdfFileIcon from '@/assets/icons/pdfFileIcon.svg'
   import WordFileIcon from '@/assets/icons/wordFileIcon.svg'
+  import PrintFileIcon from '@/assets/icons/printFileIcon.svg'
+  import { useDocumentDraft, isDraftModel } from '@/composables/useDocumentDraft.js'
+  import {
+    ArrowDownload20Regular,
+    ChevronDown16Regular,
+    Drafts20Regular as DraftDocIcon,
+    Edit20Regular,
+    Send20Regular
+  } from '@vicons/fluent'
+  import { NIcon } from 'naive-ui'
   import FileContractIcon from '@/assets/icons/fileContractIcon.svg'
   import generateFile from '@/assets/json/generateFile.json'
   import {
@@ -41,6 +53,7 @@
   import LeftContent from './ui/LeftContent.vue'
   import DrawerSkeleton from './ui/DrawerSkeleton.vue'
   import ConfirmSignatureModal from './ui/ConfirmSignatureModal.vue'
+  import DisagreedSignersModal from './ui/DisagreedSignersModal.vue'
   import Utils from '../../utils/Utils.js'
   import { useRoute } from 'vue-router'
   import PdfViewer from '@/components/pdfSignature/PdfViewer.vue'
@@ -68,6 +81,7 @@
   const notify = useNotify()
 
   const confirmSignatureVisible = ref(false)
+  const disagreedVisible = ref(false)
 
   // Yon panellar: o'ng (kelishuvchilar) `lg` dan, chap (biriktirilgan hujjatlar) 1200px dan
   // joyida turadi. Undan tor ekranda markaz siqilmasin — panel header tugmasi orqali
@@ -166,8 +180,100 @@
     if (selfConfirmation.value?.status?.id === 4) return 'rejected'
     // Navbat hali kelmagan (rahbar — kelishuvchilarni, kelishuvchi — oldingilarni kutadi).
     if (store.permissions?.turnWaiting) return 'waiting'
+    // HR (marshrutni boshqaradi, imzolovchi emas) — hujjat jarayoni holati.
+    if (isDocManager.value && (!selfConfirmation.value || selfConfirmation.value.type === 'r')) return 'manage'
     return 'none'
   })
+
+  // Hujjat korxonasining HR'i (yozish ruxsati) — tasdiqlangan hujjatda ham holat kartasi.
+  const isDocManager = computed(
+    () =>
+      isRouteDoc.value &&
+      accountStore.checkPermission(ROUTE_WRITE[store.model]) &&
+      (accountStore.account?.role?.name === 'Admin' ||
+        accountStore.account?.organization?.id === store.document?.document?.organization_id)
+  )
+  // HR kartasi: kelishuvchi + rahbar bo'yicha holat (xodim va tanishuvchi sanalmaydi).
+  const manageMeta = computed(() => {
+    const docStatus = store.document?.document?.confirmation?.id
+    const route = (store.confirmations || []).filter((c) => c.type === 's' || c.type === 'd')
+    const done = route.filter((c) => c.status?.id === 3).length
+    // Qoralama: HR tasdiqlab kelishuvga yubormaguncha imzolovchilar ko'rmaydi.
+    if (docStatus === 6 && isDraftModel(store.model))
+      return {
+        icon: DraftDocIcon,
+        label: 'documentPage.draft.badge',
+        sub: 'documentPage.draft.hint',
+        text: 'text-fig-text-secondary',
+        badge: 'bg-surface-ground text-fig-text-secondary',
+        border: 'border-surface-line'
+      }
+    if (docStatus === 3)
+      return {
+        icon: LockClosed20Filled,
+        label: 'documentPage.signature.approval.manage.approved',
+        text: 'text-fig-chip-green-text',
+        badge: 'bg-fig-green text-white',
+        border: 'border-fig-green-100'
+      }
+    if (docStatus === 4)
+      return {
+        icon: Dismiss20Filled,
+        label: 'documentPage.signature.approval.manage.rejected',
+        sub: 'documentPage.signature.approval.manage.rejectedSub',
+        text: 'text-fig-text-red',
+        badge: 'bg-fig-red text-white',
+        border: 'border-fig-red-100'
+      }
+    if (docStatus === 7)
+      return {
+        icon: Warning20Filled,
+        label: 'documentPage.signature.approval.manage.problem',
+        text: 'text-fig-orange',
+        badge: 'bg-fig-orange-100 text-fig-orange',
+        border: 'border-fig-orange-100'
+      }
+    const signersLeft = route.some((c) => c.type === 's' && c.status?.id !== 3)
+    return {
+      icon: Clock20Regular,
+      label: 'documentPage.signature.approval.manage.inProgress',
+      args: { n: done, t: route.length },
+      sub: signersLeft
+        ? 'documentPage.signature.approval.manage.waitSigners'
+        : 'documentPage.signature.approval.manage.waitDirector',
+      text: 'text-fig-chip-brand-text',
+      badge: 'bg-fig-chip-brand text-fig-chip-brand-text',
+      border: 'border-fig-blue-100'
+    }
+  })
+  // Rahbar imzolaguncha o'z qarorini bekor qilish (buyruq kelishuvchisi/xodimi).
+  const canCancelDecision = computed(
+    () => !!store.permissions?.canCancel && ['signed', 'rejected'].includes(signState.value)
+  )
+  // Hujjat tasdiqlangan — o'z qarori qotgan (ikonka ichida qulf).
+  const decisionLocked = computed(
+    () =>
+      store.document?.document?.confirmation?.id === 3 &&
+      ['signed', 'rejected'].includes(signState.value)
+  )
+  const cancelLoading = ref(false)
+  const onCancelDecision = () => {
+    cancelLoading.value = true
+    $ApiService.documentService
+      ._cancelDecision({
+        data: { model: store.model, confirmation_id: store.signatureId },
+        silentSuccess: true
+      })
+      .then(() => {
+        notify.success(t('documentPage.signature.decision.cancelled'))
+        getDocument(store.document_id, store.model)
+        emits('signatureEv')
+      })
+      .finally(() => {
+        cancelLoading.value = false
+      })
+  }
+
   // O'z harakati vaqti (imzolagan / rad etgan) — backend tarixidan.
   const selfActedAt = computed(() => {
     if (!selfConfirmation.value) return null
@@ -175,23 +281,24 @@
     return lastActionDate(events)
   })
 
-  const signStateMeta = computed(
-    () =>
-      ({
+  const signStateMeta = computed(() =>
+    signState.value === 'manage'
+      ? manageMeta.value
+      : ({
         signed: {
-          icon: CheckmarkCircle20Filled,
+          icon: Checkmark20Filled,
           label: 'documentPage.signature.approval.youSigned',
-          sub: 'documentPage.signature.approval.signedWithEri',
+          sub: null,
           text: 'text-fig-chip-green-text',
-          badge: 'bg-fig-chip-green text-fig-chip-green-text',
+          badge: 'bg-fig-green text-white',
           border: 'border-fig-green-100'
         },
         rejected: {
-          icon: DismissCircle20Filled,
+          icon: Dismiss20Filled,
           label: 'documentPage.signature.approval.youRejected',
           sub: null,
           text: 'text-fig-text-red',
-          badge: 'bg-fig-red-100 text-fig-text-red',
+          badge: 'bg-fig-red text-white',
           border: 'border-fig-red-100'
         },
         registered: {
@@ -256,7 +363,13 @@
     onSaveSignature()
   }
 
-  const onSaveSignature = () => {
+  // Buyruq rahbari: kelishmagan kelishuvchi/xodim bo'lsa — avval ogohlantirish oynasi.
+  const onSaveSignature = (force = false) => {
+    if (force !== true && store.permissions?.disagreed?.length) {
+      disagreedVisible.value = true
+      return
+    }
+    disagreedVisible.value = false
     signatureStore.confirmationId = store.signatureId
     signatureStore.documentType = store.model
     signatureStore._signatureDocument(
@@ -402,6 +515,8 @@
           (accountRoleName === 'Admin' || accountOrgId === documentOrgId)
         store.permissions.canSignature = v.signature.signature
         store.permissions.turnWaiting = !!v.signature.turn_waiting
+        store.permissions.disagreed = v.signature.disagreed || []
+        store.permissions.canCancel = !!v.signature.can_cancel
         // Hujjatlar ro'yxatidan ochilganda signatureId kelmaydi — o'z confirmation'im javobdan olinadi.
         if (!v.confirmations?.some((c) => c.id === store.signatureId)) {
           store.signatureId = v.signature?.current_user?.id ?? null
@@ -470,6 +585,53 @@
           finish()
         }
       })
+  }
+
+  // Yuklab olish turlari: PDF, Word va buyruq uchun QR'siz chop etish nusxasi.
+  const downloading = ref(null)
+  const icon = (c) => () => h(NIcon, { size: 16 }, { default: () => h(c) })
+  const downloadOptions = computed(() =>
+    [
+      store.pdfUrl && { key: 'pdf', label: t('documentPage.signature.downloadPdf'), icon: icon(PdfFileIcon) },
+      store.docxUrl && { key: 'docx', label: t('documentPage.signature.downloadWord'), icon: icon(WordFileIcon) },
+      store.docxUrl &&
+        store.model === Utils.documentModels.command && {
+          key: 'print',
+          label: t('documentPage.signature.downloadPrint'),
+          icon: icon(PrintFileIcon)
+        }
+    ].filter(Boolean)
+  )
+  const saveLink = (href, name) => {
+    const link = document.createElement('a')
+    link.href = href
+    link.rel = 'noopener'
+    if (name) link.download = name
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  }
+  const onDownload = (format) => {
+    if (downloading.value) return
+    downloading.value = format
+    const params = {
+      model: store.model,
+      document_id: store.document_id,
+      name: store.title || undefined
+    }
+    const request =
+      format === 'print'
+        ? $ApiService.documentService._printPdf({ params }).then((res) => {
+            const url = URL.createObjectURL(res.data)
+            saveLink(url, `${store.title || store.document_id}.pdf`)
+            setTimeout(() => URL.revokeObjectURL(url), 10000)
+          })
+        : $ApiService.documentService
+            ._downloadUrl({ params: { ...params, format } })
+            .then((res) => saveLink(res.data.data.url))
+    request.finally(() => {
+      downloading.value = null
+    })
   }
 
   const autoClose = () => {
@@ -565,11 +727,32 @@
   const isRouteRejected = computed(() => isRejected.value && isRouteDoc.value)
   // Buyruqda kelishuvchilar «Ma'lumotlar» tabida tahrirlanadi, boshqalarda — marshrut oynasida.
   const onResendRoute = () => (isCommand.value ? (activeTab.value = 'data') : openDocumentRoute())
+  // Qoralama: HR yuboradi / qoralamaga oladi; oyna amaldan keyin yangilanadi.
+  const draft = useDocumentDraft(() => store.model, {
+    onDone: () => getDocument(store.document_id, store.model)
+  })
+  const draftModel = computed(() => isDraftModel(store.model))
+  const isDraftDoc = computed(
+    () => draftModel.value && store.document?.document?.confirmation?.id === 6
+  )
+  const canReturnDraft = computed(
+    () =>
+      draftModel.value &&
+      [1, 4, 7].includes(store.document?.document?.confirmation?.id) &&
+      !store.document?.document?.is_legacy
+  )
   const canRoute = computed(
     () =>
       isRouteDoc.value &&
       store.permissions.canEdit &&
       accountStore.checkPermission(ROUTE_WRITE[store.model])
+  )
+  // Holat kartasidagi «Kelishuvga yuborish» — faqat HR (marshrut huquqi) va qoralamada.
+  const cardSendDraft = computed(
+    () => signState.value === 'manage' && isDraftDoc.value && canRoute.value
+  )
+  const cardReturnDraft = computed(
+    () => signState.value === 'manage' && canReturnDraft.value && canRoute.value
   )
   // Hujjat matnini (OnlyOffice) tahrirlash ham — buyruq/shartnomada faqat HR yozish ruxsati bilan.
   const canEditDoc = computed(
@@ -683,54 +866,58 @@
                 </template>
               </n-button>
               <n-button
-                v-if="canEditDoc && showEditButton"
+                v-if="isDraftDoc && canRoute"
+                type="success"
+                :loading="draft.loading.value"
+                @click="draft.sendDraft(store.document_id)"
+              >
+                <template #icon>
+                  <n-icon size="16"><Send20Regular /></n-icon>
+                </template>
+                {{ $t('documentPage.draft.send') }}
+              </n-button>
+              <n-button
+                v-else-if="canReturnDraft && canRoute"
+                secondary
+                :loading="draft.loading.value"
+                @click="draft.toDraft(store.document_id)"
+              >
+                <template #icon>
+                  <n-icon size="16"><ArrowUndo20Regular /></n-icon>
+                </template>
+                <template v-if="isWide">{{ $t('documentPage.draft.toDraft') }}</template>
+              </n-button>
+              <n-button
+                v-if="canEditDoc && showEditButton && (!draftModel || isDraftDoc)"
                 @click="onEdit"
-                tertiary
+                type="primary"
                 :title="$t('content.edit')"
               >
                 <template v-if="isWide">{{ $t('content.edit') }}</template>
                 <template #icon>
                   <n-icon size="16">
-                    <EditRefreshIcon />
+                    <Edit20Regular />
                   </n-icon>
                 </template>
               </n-button>
-              <n-button
-                v-if="!showSignature && store?.pdfUrl && !store.viewerLoading"
-                tag="a"
-                target="_blank"
-                :href="store.pdfUrl"
-                download
-                type="error"
-                :title="$t('documentPage.signature.downloadPdf')"
+              <n-dropdown
+                v-if="!showSignature && downloadOptions.length && !store.viewerLoading"
+                trigger="click"
+                :options="downloadOptions"
+                @select="onDownload"
               >
-                <div class="flex items-center gap-2">
-                  <n-icon size="16">
-                    <PdfFileIcon />
-                  </n-icon>
-                  <span v-if="isWide">
-                    {{ $t('documentPage.signature.downloadPdf') }}
-                  </span>
-                </div>
-              </n-button>
-              <n-button
-                v-if="!showSignature && store?.docxUrl && !store.viewerLoading"
-                tag="a"
-                target="_blank"
-                :href="store?.docxUrl"
-                download
-                type="info"
-                :title="$t('documentPage.signature.downloadWord')"
-              >
-                <div class="flex items-center gap-2">
-                  <n-icon size="16">
-                    <WordFileIcon />
-                  </n-icon>
-                  <span v-if="isWide">
-                    {{ $t('documentPage.signature.downloadWord') }}
-                  </span>
-                </div>
-              </n-button>
+                <n-button
+                  type="success"
+                  :loading="!!downloading"
+                  :title="$t('documentPage.signature.download')"
+                >
+                  <div class="flex items-center gap-2">
+                    <n-icon size="16"><ArrowDownload20Regular /></n-icon>
+                    <span v-if="isWide">{{ $t('documentPage.signature.download') }}</span>
+                    <n-icon size="14"><ChevronDown16Regular /></n-icon>
+                  </div>
+                </n-button>
+              </n-dropdown>
               <n-button
                 v-if="!showLeftInline"
                 secondary
@@ -862,6 +1049,16 @@
                     <!-- Arizani qayta yuborish — faqat HR panelidan (pastda); hujjat xodimiga ko'rinmaydi -->
                     <template v-if="isApplication || mineType === 'w'" />
                     <!-- Marshrutli hujjat: banner faqat HR'ga — marshrutni tahrirlab qayta yuboradi -->
+                    <!-- Buyruq/shartnoma/QK: qoralamaga olib tuzatiladi, keyin qayta yuboriladi -->
+                    <n-button
+                      v-else-if="isRouteRejected && draftModel"
+                      type="primary"
+                      class="shrink-0"
+                      :loading="draft.loading.value"
+                      @click="draft.toDraft(store.document_id)"
+                    >
+                      {{ $t('documentPage.draft.toDraft') }}
+                    </n-button>
                     <n-button
                       v-else-if="isRouteRejected"
                       type="success"
@@ -1133,7 +1330,7 @@
                             round
                             class="px-5! sm:px-9! font-semibold"
                             :loading="signatureStore.loading"
-                            @click="onSaveSignature"
+                            @click="onSaveSignature()"
                           >
                             <template #icon>
                               <n-icon><Signature20Regular /></n-icon>
@@ -1193,16 +1390,23 @@
                         </div>
                       </div>
                       <!-- Holat kartochkasi: rangli ikonka doirasi + sarlavha va izoh (vaqt) -->
-                      <div v-else class="flex items-center gap-2.5 pl-1 pr-4 py-0.5">
+                      <div
+                        v-else
+                        class="flex items-center gap-2.5 pl-1 py-0.5"
+                        :class="canCancelDecision || cardSendDraft || cardReturnDraft ? 'pr-1' : 'pr-4'"
+                      >
                         <div
                           class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
                           :class="signStateMeta.badge"
+                          :title="decisionLocked ? $t('documentPage.signature.decision.locked') : undefined"
                         >
-                          <n-icon size="18"><component :is="signStateMeta.icon" /></n-icon>
+                          <n-icon size="18"
+                            ><component :is="decisionLocked ? LockClosed20Filled : signStateMeta.icon"
+                          /></n-icon>
                         </div>
                         <div class="min-w-0 leading-tight">
                           <div class="text-[13px] font-semibold" :class="signStateMeta.text">
-                            {{ $t(signStateMeta.label) }}
+                            {{ $t(signStateMeta.label, signStateMeta.args || {}) }}
                           </div>
                           <div
                             v-if="signStateMeta.sub || selfActedAt"
@@ -1217,6 +1421,61 @@
                             }}</template>
                           </div>
                         </div>
+                        <n-popconfirm
+                          v-if="canCancelDecision"
+                          :positive-text="$t('documentPage.signature.decision.confirmYes')"
+                          :negative-text="$t('documentPage.signature.decision.confirmNo')"
+                          @positive-click="onCancelDecision"
+                        >
+                          <template #trigger>
+                            <n-button
+                              secondary
+                              round
+                              class="ml-2 px-4! shrink-0"
+                              :loading="cancelLoading"
+                            >
+                              <template #icon>
+                                <n-icon><ArrowUndo20Regular /></n-icon>
+                              </template>
+                              {{ $t('documentPage.signature.decision.cancel') }}
+                            </n-button>
+                          </template>
+                          {{
+                            $t(
+                              signState === 'rejected'
+                                ? 'documentPage.signature.decision.confirmRejected'
+                                : 'documentPage.signature.decision.confirmSigned'
+                            )
+                          }}
+                        </n-popconfirm>
+                        <!-- Qoralama kartasi: HR shu yerdan kelishuvga yuboradi -->
+                        <n-button
+                          v-if="cardSendDraft"
+                          type="success"
+                          round
+                          class="ml-2 px-4! shrink-0"
+                          :loading="draft.loading.value"
+                          @click="draft.sendDraft(store.document_id)"
+                        >
+                          <template #icon>
+                            <n-icon><Send20Regular /></n-icon>
+                          </template>
+                          {{ $t('documentPage.draft.send') }}
+                        </n-button>
+                        <!-- Kelishuvda: HR tasdiqlanmaguncha qoralamaga qaytaradi -->
+                        <n-button
+                          v-if="cardReturnDraft"
+                          secondary
+                          round
+                          class="ml-2 px-4! shrink-0"
+                          :loading="draft.loading.value"
+                          @click="draft.toDraft(store.document_id)"
+                        >
+                          <template #icon>
+                            <n-icon><ArrowUndo20Regular /></n-icon>
+                          </template>
+                          {{ $t('documentPage.draft.toDraft') }}
+                        </n-button>
                       </div>
                     </div>
                   </div>
@@ -1268,6 +1527,7 @@
       v-model:visible="confirmSignatureVisible"
       @onConfirm="onConfirmSignature"
     />
+    <DisagreedSignersModal v-model:visible="disagreedVisible" @onConfirm="onSaveSignature(true)" />
   </div>
 </template>
 

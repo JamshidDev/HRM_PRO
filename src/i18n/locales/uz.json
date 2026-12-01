@@ -1612,6 +1612,7 @@
     "linkDocClosed": "Hujjat rad etilgan va yopilgan. Link berilmaydi."
   },
   "documentPage": {
+    "draft": {"send": "Kelishuvga yuborish", "toDraft": "Qoralamaga qaytarish", "sendConfirm": "Hujjat kelishuvchilarga kelishuvga yuborilmoqda. Ularga xabarnoma ham yuboriladi.", "toDraftConfirm": "Hujjat qoralamaga qaytarilsinmi? U kelishuvchilarga ko'rinmay qoladi, tahrirdan keyin qayta yuborasiz.", "sent": "Hujjat kelishuvga yuborildi", "returned": "Hujjat qoralamaga qaytarildi", "badge": "Qoralama", "hint": "Hujjat qoralama holatida. Uni tasdiqlab kelishuvga yuboring — kelishuvchilarga xabarnoma yuboriladi.", "editHint": "Tahrirlash uchun hujjatni qoralamaga oling."},
     "route": {
       "parallelHint": "Barcha kelishuvchilar bir vaqtda imzolaydi; rahbar istalgan paytda imzolay oladi",
       "sequentialHint": "Kelishuvchilar tanlangan tartibda birin-ketin imzolaydi; rahbar istalgan paytda imzolay oladi",
@@ -1782,6 +1783,7 @@
         "sectionDetails": "Buyruq tafsilotlari",
         "sectionSigners": "Rahbar va kelishuvchilar",
         "locked": {
+          "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
           "approved": "Hujjat tasdiqlangan",
           "cancelled": "Buyruq bekor qilingan",
           "contract": "Shartnoma orqali o'zgartiriladi",
@@ -1811,7 +1813,8 @@
             "4": "Rad etgan",
             "new": "Yangi"
           },
-          "soon": "Tez orada"
+          "soon": "Tez orada",
+          "signers": "Imzolovchilar"
         },
         "source": {
           "titleContract": "№{number} shartnoma asosida yaratilgan",
@@ -1923,8 +1926,12 @@
       "attachDocument": "Hujjat biriktirish",
       "downloadPdf": "PDF yuklash",
       "downloadWord": "Word yuklash",
+      "download": "Yuklash",
+      "downloadPrint": "Chop etish",
       "confirmDocument": "Hujjatni tasdiqlash",
       "confirmDocumentDesc": "{id} raqamli hujjatni tasdiqlaysizmi? Tasdiqlangandan so'ng hujjat elektron imzo bilan mustahkamlanadi va uni tahrirlash imkoni bo'lmaydi.",
+      "disagreed": {"title": "Kelishilmagan hujjat", "desc": "Quyidagilar hujjat bilan kelishmagan. Shunga qaramay imzolasangiz, buyruq tasdiqlanadi.", "rejected": "Rad etgan", "unsigned": "Imzolamagan", "signAnyway": "Baribir imzolash", "close": "Yopish", "approver": "Kelishuvchi", "worker": "Xodim", "recorded": "Kelishmaganingiz qayd etildi — hujjat jarayonda qoladi"},
+      "decision": {"cancel": "Bekor qilish", "confirmRejected": "Rad etishni bekor qilasizmi? Keyin qayta imzolashingiz yoki rad etishingiz mumkin.", "confirmSigned": "Imzoingizni bekor qilasizmi? Keyin qayta imzolashingiz yoki rad etishingiz mumkin.", "confirmYes": "Ha, bekor qilish", "cancelled": "Qaroringiz bekor qilindi", "confirmNo": "Yo'q", "locked": "Hujjat tasdiqlangan — qarorni endi o'zgartirib bo'lmaydi"},
       "confirmed": "Hujjat tasdiqlandi",
       "confirmedWithSignature": "Elektron imzo bilan mustahkamlangan",
       "confirmedNotification": "Hujjat elektron imzo bilan mustahkamlandi. PDF nusxasini yuklab olishingiz mumkin.",
@@ -1968,6 +1975,8 @@
         "progress": "{done} / {total} tasdiqlandi",
         "you": "Siz",
         "actions": "Harakatlar",
+        "signerMenu": {"title": "Amallar", "resend": "Qayta kelishuvga yuborish", "remove": "O'chirish", "soon": "Bu amal tez orada qo'shiladi"},
+        "manage": {"inProgress": "Kelishuvda · {n}/{t}", "waitSigners": "Kelishuvchilar imzosi kutilmoqda", "waitDirector": "Rahbar imzosi kutilmoqda", "rejected": "Rad etildi", "rejectedSub": "Tuzatib qayta yuboring", "approved": "Tasdiqlangan", "problem": "Muddati o'tgan"},
         "chat": "Yozish",
         "signedWithEri": "E-imzo bilan tasdiqlangan",
         "certificate": "Sertifikat",
@@ -2142,6 +2151,10 @@
       "to": "Chetlashtirish tugashi (gacha)",
       "act_date": "Dalolatnoma sanasi",
       "responsible": "Mas'ul xodim"
+    },
+    "form_82": {
+      "day_off_date": "Dam olish kuni",
+      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."
     },
     "form_59": {
       "from": "Yuborish sanasi (shu kundan bir oy)",
@@ -2330,6 +2343,7 @@
   "contractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
         "approved": "Tasdiqlangan shartnomani tahrirlab bo'lmaydi",
         "command_approved": "Shartnoma asosidagi buyruq tasdiqlangan — tahrirlab bo'lmaydi",
         "no_form_state": "Bu shartnoma tahrir imkoniyati qo'shilishidan oldin yaratilgan — tahrirlab bo'lmaydi",
@@ -2366,6 +2380,7 @@
   "adContractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
         "approved": "Tasdiqlangan qo'shimcha kelishuvni tahrirlab bo'lmaydi",
         "command_approved": "Kelishuv asosidagi buyruq tasdiqlangan — tahrirlab bo'lmaydi",
         "no_form_state": "Bu kelishuv tahrir imkoniyati qo'shilishidan oldin yaratilgan — tahrirlab bo'lmaydi",
@@ -3108,8 +3123,8 @@
     "correctOfTotal": "{total} ta savoldan {correct} ta to'g'ri",
     "gradingScale": "Baholash mezoni",
     "passedTitle": "Tabriklaymiz, imtihondan o'tdingiz!",
-    "passedDesc": "Natijangiz saqlandi. Sertifikatni yuklab olishingiz mumkin.",
-    "failedDesc": "Bu safar o'tish balliga yetmadingiz. Xatolarni ko'rib chiqib, qayta urinishingiz mumkin.",
+    "passedDesc": "Natijangiz saqlandi.",
+    "failedDesc": "Bu safar o'tish balliga yetmadingiz.",
     "gradeLabel": "Baho: {grade}",
     "gradeExcellent": "a'lo",
     "gradeGood": "yaxshi",

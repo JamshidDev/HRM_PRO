@@ -69,10 +69,18 @@
       confirmation_id: store.signatureId,
       model: store.model
     }
-    signatureStore._rejectDocument(data, () => {
-      store.documentVisible = false
-      emits('onSuccessEv')
-    })
+    // Buyruq xodimining radi — faqat qayd etiladi, hujjat jarayonda qoladi.
+    const mine = store.confirmations?.find((c) => c.id === store.signatureId)
+    const toastKey =
+      store.model === 'commands' && mine?.type === 'w' ? 'documentPage.signature.disagreed.recorded' : undefined
+    signatureStore._rejectDocument(
+      data,
+      () => {
+        store.documentVisible = false
+        emits('onSuccessEv')
+      },
+      toastKey
+    )
   }
 </script>
 

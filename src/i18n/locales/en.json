@@ -1596,6 +1596,7 @@
     "linkDocClosed": "The document was rejected and closed. No link is issued."
   },
   "documentPage": {
+    "draft": {"send": "Send for approval", "toDraft": "Return to draft", "sendConfirm": "The document is being sent to the approvers for approval. They will also be notified.", "toDraftConfirm": "Return the document to draft? Approvers will no longer see it; send it again after editing.", "sent": "The document has been sent for approval", "returned": "The document has been returned to draft", "badge": "Draft", "hint": "The document is a draft. Confirm and send it for approval — approvers will be notified.", "editHint": "Return the document to draft to edit it."},
     "route": {
       "parallelHint": "All approvers sign at the same time; the director can sign at any moment",
       "sequentialHint": "Approvers sign one by one in the chosen order; the director can sign at any moment",
@@ -1766,6 +1767,7 @@
         "sectionDetails": "Order details",
         "sectionSigners": "Director and approvers",
         "locked": {
+          "not_draft": "Return the document to draft before editing",
           "approved": "The document is approved",
           "cancelled": "The order is cancelled",
           "contract": "Changed via the contract",
@@ -1795,7 +1797,8 @@
             "4": "Rejected",
             "new": "New"
           },
-          "soon": "Coming soon"
+          "soon": "Coming soon",
+          "signers": "Signers"
         },
         "source": {
           "titleContract": "Created from contract №{number}",
@@ -1907,8 +1910,12 @@
       "attachDocument": "Attach document",
       "downloadPdf": "Download PDF",
       "downloadWord": "Download Word",
+      "download": "Download",
+      "downloadPrint": "Print",
       "confirmDocument": "Confirm document",
       "confirmDocumentDesc": "Confirm document {id}? Once confirmed, the document will be secured with an electronic signature and can no longer be edited.",
+      "disagreed": {"title": "Document not agreed", "desc": "The following people have not agreed with the document. If you sign anyway, the order will be approved.", "rejected": "Rejected", "unsigned": "Not signed", "signAnyway": "Sign anyway", "close": "Close", "approver": "Approver", "worker": "Employee", "recorded": "Your disagreement has been recorded — the document stays in progress"},
+      "decision": {"cancel": "Cancel", "confirmRejected": "Cancel your rejection? You can then sign or reject again.", "confirmSigned": "Cancel your signature? You can then sign or reject again.", "confirmYes": "Yes, cancel", "cancelled": "Your decision has been cancelled", "confirmNo": "No", "locked": "The document is approved — the decision can no longer be changed"},
       "confirmed": "Document confirmed",
       "confirmedWithSignature": "Secured with electronic signature",
       "confirmedNotification": "The document has been secured with an electronic signature. You can download a PDF copy.",
@@ -1952,6 +1959,8 @@
         "progress": "{done} of {total} approved",
         "you": "You",
         "actions": "Actions",
+        "signerMenu": {"title": "Actions", "resend": "Resend for approval", "remove": "Remove", "soon": "This action is coming soon"},
+        "manage": {"inProgress": "In approval · {n}/{t}", "waitSigners": "Waiting for approvers", "waitDirector": "Waiting for the director", "rejected": "Rejected", "rejectedSub": "Fix it and resend", "approved": "Approved", "problem": "Overdue"},
         "chat": "Message",
         "signedWithEri": "Approved with e-signature",
         "certificate": "Certificate",
@@ -2126,6 +2135,10 @@
       "to": "Suspension end (to)",
       "act_date": "Act date",
       "responsible": "Responsible employee"
+    },
+    "form_82": {
+      "day_off_date": "Day off",
+      "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."
     },
     "form_59": {
       "from": "Start date (for one month)",
@@ -2314,6 +2327,7 @@
   "contractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Return the document to draft before editing",
         "approved": "An approved contract cannot be edited",
         "command_approved": "The order based on this contract is approved — it cannot be edited",
         "no_form_state": "This contract was created before editing was available — it cannot be edited",
@@ -2350,6 +2364,7 @@
   "adContractPage": {
     "edit": {
       "locked": {
+        "not_draft": "Return the document to draft before editing",
         "approved": "An approved additional agreement cannot be edited",
         "command_approved": "The order based on this agreement is approved — it cannot be edited",
         "no_form_state": "This agreement was created before editing was available — it cannot be edited",
@@ -3088,8 +3103,8 @@
     "correctOfTotal": "{correct} of {total} correct",
     "gradingScale": "Grading scale",
     "passedTitle": "Congratulations, you passed the exam!",
-    "passedDesc": "Your result has been saved. You can download the certificate.",
-    "failedDesc": "You didn't reach the passing score this time. You can review your mistakes and try again.",
+    "passedDesc": "Your result has been saved.",
+    "failedDesc": "You didn't reach the passing score this time.",
     "gradeLabel": "Grade: {grade}",
     "gradeExcellent": "excellent",
     "gradeGood": "good",

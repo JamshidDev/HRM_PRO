@@ -7,10 +7,7 @@
     ArrowDownload24Regular,
     Certificate24Regular,
     ContactCard24Regular,
-    DocumentBulletList24Regular,
-    DocumentTable24Regular,
     Info20Regular,
-    PeopleTeam24Regular,
     ReOrderDotsVertical16Regular
   } from '@vicons/fluent'
   import { UIToggleTag } from '@/components/index.js'
@@ -43,12 +40,6 @@
   const STEP_COLUMNS = 1
   const STEP_ORDER = 2
 
-  // Tab almashganda Excel har doim 1-bosqichdan boshlansin; qarindoshlar tabida
-  // "fayl ko'rinishi" uchun ustun nomlari bir marta olinadi.
-  const onTabChange = (key) => {
-    if (key === 'excel') store.step = STEP_COLUMNS
-    if (key === 'relatives') store._relative_columns()
-  }
 
   // Backend ustunlarni guruh tartibida qaytaradi (`group`, `group_label`), shu bois
   // bu yerda saralash yo'q — ketma-ket kelgan bir xil `group` bitta blokka yig'iladi.
@@ -115,43 +106,9 @@
 
 <template>
   <div class="export-form">
-    <!-- Pill (tugmasimon) tab'lar — HR dashboard header'idagi bilan bir xil:
-         `n-tabs type="line"` + global `.ui-pill-tabs` (assets/scss/component.scss).
-         `--inline` varianti kenglikni kontentga tenglaydi, shunda yonidagi
-         «Barchasini tanlash» pastga tushmaydi. -->
-    <div class="export-head">
-      <UITabs
-        v-model:value="store.tab"
-        @update:value="onTabChange"
-        type="line"
-        class="ui-pill-tabs ui-pill-tabs--inline"
-      >
-        <!-- Har tabda: mos ikonka + nomi. Nechta xodim yuklanishi tabda EMAS —
-             u eksport turiga bog'liq emas, shu bois modal header'ida bir marta. -->
-        <n-tab name="excel">
-          <span class="export-tab">
-            <n-icon size="17"><DocumentTable24Regular /></n-icon>
-            Excel
-          </span>
-        </n-tab>
-        <n-tab name="relatives">
-          <span class="export-tab">
-            <n-icon size="17"><PeopleTeam24Regular /></n-icon>
-            {{ $t('exportPage.tabRelatives') }}
-          </span>
-        </n-tab>
-        <n-tab name="reference">
-          <span class="export-tab">
-            <n-icon size="17"><DocumentBulletList24Regular /></n-icon>
-            {{ $t('exportPage.tabReference') }}
-          </span>
-        </n-tab>
-      </UITabs>
-
-      <label
-        v-if="store.tab === 'excel' && store.step === STEP_COLUMNS"
-        class="export-check-all"
-      >
+    <!-- Tab'lar modal header'ida (ExportTabs); bu yerda faqat «Barchasini tanlash». -->
+    <div v-if="store.tab === 'excel' && store.step === STEP_COLUMNS" class="export-head">
+      <label class="export-check-all">
         <n-checkbox :checked="allChecked" @update:checked="toggleAll" />
         <span>{{ $t('exportPage.checkAll') }}</span>
       </label>
@@ -180,7 +137,7 @@
               <UIToggleTag
                 v-for="item in group.items"
                 :key="item.column"
-                :label="item.label"
+                :label="item.short || item.label"
                 :checked="isChecked(item)"
                 @toggle="toggleItem(item)"
               />
@@ -485,20 +442,11 @@
 
   .export-head {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .export-pane {
     padding-top: 12px;
-  }
-
-  .export-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
   }
 
   .export-check-all {
@@ -967,16 +915,6 @@
       --n-padding: 0 22px !important;
       width: 100%;
       max-width: 320px;
-    }
-
-    /* Pill tab'lar sig'masa gorizontal skroll bo'lsin (component.scss:54). */
-    .export-head {
-      gap: 10px;
-    }
-
-    .export-head :deep(.n-tabs) {
-      min-width: 0;
-      max-width: 100%;
     }
   }
 </style>

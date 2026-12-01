@@ -10,5 +10,7 @@ export const Events = {
   APPLICATION_GENERATED: 'worker.application.generated',
 
   CERTIFICATED_GENERATED: 'lms.certificate.generated',
-  DOCUMENT_COUNT: 'document.counts'
+  DOCUMENT_COUNT: 'document.counts',
+  // Qoralama ↔ imzolash holati o'zgardi — {model, id}.
+  DOCUMENT_DRAFT_CHANGED: 'document.draft.changed'
 }

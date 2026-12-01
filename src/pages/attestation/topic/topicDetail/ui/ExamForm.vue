@@ -95,7 +95,6 @@
       <n-form-item
         class="col-span-12 md:col-span-6"
         :label="$t('topicDetailsPage.exams.time')"
-        :show-feedback="false"
       >
         <div class="w-full flex items-center gap-3">
           <n-input-number
