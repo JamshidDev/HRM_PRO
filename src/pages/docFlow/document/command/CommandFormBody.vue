@@ -34,6 +34,7 @@
   import CommandForm_76 from './ui/CommandForm_76.vue'
   import CommandForm_79 from './ui/CommandForm_79.vue'
   import CommandForm_82 from './ui/CommandForm_82.vue'
+  import CommandForm_ExtraDuty from './ui/CommandForm_ExtraDuty.vue'
   import CommandForm_80 from './ui/CommandForm_80.vue'
   import CommandForm_26 from './ui/CommandForm_26.vue'
   import CommandForm_75 from './ui/CommandForm_75.vue'
@@ -75,7 +76,7 @@
   const commandIdList = [32, 33, 34, 35, 36, 37, 38, 39]
   const singleSelectCommands = [
     32, 33, 34, 35, 36, 37, 38, 39, 44, 43, 45, 46, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
-    59, 60, 76, 77, 78, 79, 80, 82
+    59, 60, 76, 77, 78, 79, 80, 82, 83, 84, 85
   ]
 
   // 75 da xodim select'i ko'rsatilmaydi — xodim bekor qilinayotgan buyruqdan olinadi.
@@ -143,6 +144,9 @@
   const commandForm_76 = ref(null)
   const commandForm_79 = ref(null)
   const commandForm_82 = ref(null)
+  // 83–85 — qo'shimcha ish (bitta umumiy forma).
+  const EXTRA_DUTY_TYPES = [83, 84, 85]
+  const commandFormExtraDuty = ref(null)
   const commandForm_80 = ref(null)
   const commandForm_75 = ref(null)
   const commandForm_90 = ref(null)
@@ -369,6 +373,8 @@
             validate = await commandForm_79.value?.onSubmit(mainData)
           } else if (store.payload.command_type === 82) {
             validate = await commandForm_82.value?.onSubmit(mainData)
+          } else if (EXTRA_DUTY_TYPES.includes(store.payload.command_type)) {
+            validate = await commandFormExtraDuty.value?.onSubmit(mainData)
           } else if (store.payload.command_type === 80) {
             validate = await commandForm_80.value?.onSubmit(mainData)
           } else if (store.payload.command_type === CANCEL_COMMAND_TYPE) {
@@ -422,6 +428,8 @@
       commandForm_79.value?.validateForm()
     } else if (store.payload.command_type === 82) {
       commandForm_82.value?.validateForm()
+    } else if (EXTRA_DUTY_TYPES.includes(store.payload.command_type)) {
+      commandFormExtraDuty.value?.validateForm()
     } else if (store.payload.command_type === 80) {
       commandForm_80.value?.validateForm()
     } else if (store.payload.command_type === CANCEL_COMMAND_TYPE) {
@@ -1077,6 +1085,13 @@
           </template>
           <template v-else-if="store.payload.command_type === 82">
             <CommandForm_82 ref="commandForm_82" />
+          </template>
+          <template v-else-if="EXTRA_DUTY_TYPES.includes(store.payload.command_type)">
+            <CommandForm_ExtraDuty
+              :key="store.payload.command_type"
+              ref="commandFormExtraDuty"
+              :type="store.payload.command_type"
+            />
           </template>
           <template v-else-if="store.payload.command_type === 80">
             <CommandForm_80 ref="commandForm_80" />
