@@ -865,19 +865,9 @@
                   </n-icon>
                 </template>
               </n-button>
+              <!-- Qoralamani yuborish — faqat pastdagi qoralama kartasida. -->
               <n-button
-                v-if="isDraftDoc && canRoute"
-                type="success"
-                :loading="draft.loading.value"
-                @click="draft.sendDraft(store.document_id)"
-              >
-                <template #icon>
-                  <n-icon size="16"><Send20Regular /></n-icon>
-                </template>
-                {{ $t('documentPage.draft.send') }}
-              </n-button>
-              <n-button
-                v-else-if="canReturnDraft && canRoute"
+                v-if="!isDraftDoc && canReturnDraft && canRoute"
                 secondary
                 :loading="draft.loading.value"
                 @click="draft.toDraft(store.document_id)"
@@ -890,7 +880,7 @@
               <n-button
                 v-if="canEditDoc && showEditButton && (!draftModel || isDraftDoc)"
                 @click="onEdit"
-                type="primary"
+                secondary
                 :title="$t('content.edit')"
               >
                 <template v-if="isWide">{{ $t('content.edit') }}</template>
