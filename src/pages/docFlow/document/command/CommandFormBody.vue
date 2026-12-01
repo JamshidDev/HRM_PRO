@@ -37,6 +37,7 @@
   import CommandForm_80 from './ui/CommandForm_80.vue'
   import CommandForm_26 from './ui/CommandForm_26.vue'
   import CommandForm_75 from './ui/CommandForm_75.vue'
+  import CommandForm_90 from './ui/CommandForm_90.vue'
   import CommandForm_5 from './ui/CommandForm_5.vue'
   import CommandForm_8 from './ui/CommandForm_8.vue'
   import CommandSigners from './CommandSigners.vue'
@@ -87,6 +88,9 @@
   // 8 — Ishga tiklash: bo'shatilgan xodim PINFL bilan (CommandForm_8), korxona xodimlari select'i yo'q.
   const REINSTATEMENT_TYPE = 8
   const isReinstatement = computed(() => store.payload.command_type === REINSTATEMENT_TYPE)
+  // 90 — Erkin buyruq: faqat nom va mazmun; korxona (foydalanuvchiniki), xodim, buxgalter yo'q.
+  const FREE_COMMAND_TYPE = 90
+  const isFreeCommand = computed(() => store.payload.command_type === FREE_COMMAND_TYPE)
 
   // 75 select'i: «123 NOK - 12.04.2026» + ostida buyruq turi.
   const renderCancelCommandLabel = (option) => [
@@ -141,6 +145,7 @@
   const commandForm_82 = ref(null)
   const commandForm_80 = ref(null)
   const commandForm_75 = ref(null)
+  const commandForm_90 = ref(null)
   const commandForm_5 = ref(null)
   const commandForm_8 = ref(null)
 
@@ -368,6 +373,8 @@
             validate = await commandForm_80.value?.onSubmit(mainData)
           } else if (store.payload.command_type === CANCEL_COMMAND_TYPE) {
             validate = await commandForm_75.value?.onSubmit(mainData)
+          } else if (isFreeCommand.value) {
+            validate = await commandForm_90.value?.onSubmit(mainData)
           } else if (isPositionCommencement.value) {
             validate = await commandForm_5.value?.onSubmit(mainData)
           } else if (isReinstatement.value) {
@@ -419,6 +426,8 @@
       commandForm_80.value?.validateForm()
     } else if (store.payload.command_type === CANCEL_COMMAND_TYPE) {
       commandForm_75.value?.validateForm()
+    } else if (isFreeCommand.value) {
+      commandForm_90.value?.validateForm()
     } else if (isPositionCommencement.value) {
       commandForm_5.value?.validateForm()
     } else if (isReinstatement.value) {
@@ -877,7 +886,7 @@
           </div>
         </div>
 
-        <div class="col-span-12">
+        <div v-if="!isFreeCommand" class="col-span-12">
           <div
             class="mt-6 grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
           >
@@ -1075,6 +1084,9 @@
           <template v-else-if="isCancelCommand">
             <CommandForm_75 ref="commandForm_75" />
           </template>
+          <template v-else-if="isFreeCommand">
+            <CommandForm_90 ref="commandForm_90" />
+          </template>
           <template v-else-if="isPositionCommencement">
             <CommandForm_5 ref="commandForm_5" />
           </template>
@@ -1105,7 +1117,7 @@
         <div
           class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
         >
-          <div class="col-span-12 @lg:col-span-6">
+          <div class="col-span-12" :class="isFreeCommand ? '' : '@lg:col-span-6'">
             <n-form-item :label="$t(`documentPage.command.form.director_id`)" path="director_id">
               <n-select
                 value-field="id"
@@ -1120,7 +1132,7 @@
               />
             </n-form-item>
           </div>
-          <div class="col-span-12 @lg:col-span-6">
+          <div v-if="!isFreeCommand" class="col-span-12 @lg:col-span-6">
             <n-form-item :label="$t(`documentPage.command.form.finance_id`)">
               <n-select
                 :disabled="!store.payload.director_id"

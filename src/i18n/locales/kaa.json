@@ -2174,6 +2174,12 @@
       "reference_date": "Maǵlıwmatnama sánesi",
       "reference_number": "Maǵlıwmatnama nomeri"
     },
+    "form_90": {
+      "title": "Buyrıq atı",
+      "body": "Mazmunı",
+      "titlePlaceholder": "Mısalı: Miynet qorǵawı boyınsha komissiya dúziw haqqında",
+      "warning": "Bul buyrıq tiykarında sistemada hesh qanday esap-kitap yamasa ózgeris ámelge asırılmaydı (xızmetker maǵlıwmatları, lawazım, dem alıs, miynet haqı hám basqalar). Sistemada bar buyrıq túrleriniń ornına bul buyrıqtan paydalanıwǵa bolmaydı — ol tek sistemada názerde tutılmaǵan buyrıqlardı rásmiylestiriw ushın arnalǵan."
+    },
     "form_75": {
       "cancel_command_id": "Biykar etilip atırǵan buyrıq",
       "cancel_reason": "Biykar etiw sebebi",

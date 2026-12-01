@@ -1621,6 +1621,20 @@ export default {
     hr_worker_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
   },
   // 75 — Buyruqni bekor qilish.
+  form_90: {
+    title: {
+      required: true,
+      validator: (_r, v) => String(v ?? '').trim().length >= 3,
+      message: t(`rules.requiredField`),
+      trigger: triggerEvents
+    },
+    body: {
+      required: true,
+      validator: (_r, v) => String(v ?? '').trim().length > 0,
+      message: t(`rules.requiredField`),
+      trigger: triggerEvents
+    }
+  },
   form_75: {
     cancel_reason: {
       type: 'number',

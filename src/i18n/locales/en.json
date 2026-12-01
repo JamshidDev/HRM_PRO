@@ -2187,6 +2187,12 @@
       "reference_date": "Certificate date",
       "reference_number": "Certificate number"
     },
+    "form_90": {
+      "title": "Order title",
+      "body": "Content",
+      "titlePlaceholder": "For example: On establishing a labour protection commission",
+      "warning": "No calculations or changes are made in the system based on this order (employee data, position, leave, salary, etc.). It must not be used instead of the order types available in the system — it is intended only for orders that the system does not provide for."
+    },
     "form_75": {
       "cancel_command_id": "Command being cancelled",
       "cancel_reason": "Cancellation reason",

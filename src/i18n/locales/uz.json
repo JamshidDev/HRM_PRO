@@ -2203,6 +2203,12 @@
       "reference_date": "Ma’lumotnoma sanasi",
       "reference_number": "Ma’lumotnoma raqami"
     },
+    "form_90": {
+      "title": "Buyruq nomi",
+      "body": "Mazmuni",
+      "titlePlaceholder": "Masalan: Mehnat muhofazasi bo'yicha komissiya tuzish to'g'risida",
+      "warning": "Ushbu buyruq asosida tizimda hech qanday hisob-kitob yoki o‘zgarish amalga oshirilmaydi (xodim ma’lumotlari, lavozim, ta’til, ish haqi va boshqalar). Tizimda mavjud buyruq turlari o‘rniga ushbu buyruqdan foydalanish mumkin emas — u faqat tizimda nazarda tutilmagan buyruqlarni rasmiylashtirish uchun mo‘ljallangan."
+    },
     "form_75": {
       "cancel_command_id": "Bekor qilinayotgan buyruq",
       "cancel_reason": "Bekor qilish sababi",

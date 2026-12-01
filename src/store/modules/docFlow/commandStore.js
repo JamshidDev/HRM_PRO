@@ -125,6 +125,7 @@ const FORM_STATE_KEYS = [
   'form_26',
   'form_74',
   'form_75',
+  'form_90',
   'vacations',
   'vacations55',
   'vacations62',
@@ -357,6 +358,11 @@ const commandStoreOptions = {
     form_75: {
       cancel_reason: null,
       base_reason: null
+    },
+    // 90 — Erkin buyruq: nom va mazmun (har qator — xatboshi).
+    form_90: {
+      title: null,
+      body: null
     },
     // F.I.Sh o'zgartirish (74)
     form_74: {
@@ -984,6 +990,10 @@ const commandStoreOptions = {
       this.form_75 = {
         cancel_reason: null,
         base_reason: null
+      }
+      this.form_90 = {
+        title: null,
+        body: null
       }
       this.pinDirector = null
       this.form_8 = {
