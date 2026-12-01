@@ -12,10 +12,21 @@
   // Korxonalar rol doirasidan (structure); bo'linmalar faqat bitta korxona tanlanganda.
   const orgIds = computed(() => store.payload.organizations.map((v) => v.id))
   const singleOrgId = computed(() => (orgIds.value.length === 1 ? orgIds.value[0] : null))
+  // UISelect forma maydoniga «o'zgardi» deb xabar bermaydi — xato yozuvi tanlovdan keyin darhol yangilanadi.
+  const orgItemRef = ref(null)
   const onOrgChange = (v) => {
     store.payload.organizations = v
+    nextTick(() => orgItemRef.value?.validate({ trigger: 'input' }).catch(() => {}))
   }
+  // Rol doirasida bitta korxona bo'lsa (HR) — o'zi tanlanadi; tahrirdagi qiymat ustiga yozilmaydi.
+  const onDefaultOrg = (v) => {
+    // Nusxa — aks holda forma umumiy `structureList` massivining o'zini o'zgartirib yuborishi mumkin.
+    if (!store.payload.organizations.length) store.payload.organizations = [...v]
+  }
+  // Tahrir ochilayotganda (showLoading) saqlangan bo'linmalar tozalanmaydi — faqat foydalanuvchi
+  // korxonani o'zgartirganda.
   watch(singleOrgId, (id, old) => {
+    if (store.showLoading) return
     if (id !== old && store.payload.department_ids.length) store.payload.department_ids = []
   })
 
@@ -122,6 +133,7 @@
       </n-form-item>
 
       <n-form-item
+        ref="orgItemRef"
         class="col-span-12 md:col-span-6"
         :label="$t('content.organization')"
         path="organizations"
@@ -132,6 +144,7 @@
           :options="componentStore.structureList"
           :model-v="store.payload.organizations"
           @updateModel="onOrgChange"
+          @defaultValue="onDefaultOrg"
           :checked-val="store.structureCheck"
           @updateCheck="(v) => (store.structureCheck = v)"
           :loading="componentStore.structureLoading"

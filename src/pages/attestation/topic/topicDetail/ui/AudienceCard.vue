@@ -111,7 +111,8 @@
       </div>
     </div>
 
-    <n-spin :show="loading">
+    <!-- Ko'p korxona / lavozim / xodimda karta o'smaydi — aks holda pastdagi imtihonlar jadvali 0 px ga siqiladi. -->
+    <n-spin :show="loading" class="max-h-[40vh] overflow-y-auto">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div class="rounded-xl border border-surface-line p-3">
           <p class="text-xs text-fig-text-tertiary">{{ $t('content.organization') }}</p>

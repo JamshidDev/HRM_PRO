@@ -106,6 +106,7 @@
     v-model:visible="store.visible"
     :title="store.visibleType ? $t('topicPage.createTitle') : $t('topicPage.updateTitle')"
     width="min(700px, calc(100vw - 32px))"
+    height="min(85vh, 660px)"
   >
     <createFrom ref="createFormRef" />
     <template #footer>

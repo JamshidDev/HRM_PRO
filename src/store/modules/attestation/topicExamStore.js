@@ -178,6 +178,7 @@ export const useTopicExamStore = defineStore('topicExamStore', {
           this.saveLoading = false
         })
     },
+    // BACKEND: oxirgi imtihon o'chirilganda mavzu «Faol» qolib ketadi (0 imtihon bilan) — docs/api/attestation-topic-active.md
     _delete() {
       this.deleteLoading = true
       $ApiService.topicExamService

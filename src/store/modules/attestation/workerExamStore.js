@@ -24,6 +24,7 @@ export const useWorkerExamStore = defineStore('workerExamStore', {
     }
   }),
   actions: {
+    // BACKEND: ro'yxat mavzuning «Kimlarga» (lavozim/xodim) va xavfsizlik sozlamalarini hisobga olmaydi — docs/api/attestation-worker-exams.md
     _index() {
       this.loading = true
       $ApiService.workerExamService
