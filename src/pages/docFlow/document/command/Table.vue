@@ -146,6 +146,9 @@
       label: t('content.delete'),
       key: Utils.ActionTypes.delete,
       icon: UIHelper.renderIcon(Delete20Regular),
+      // Rahbar imzolagunicha (jarayonda) o'chiriladi; tasdiqlangan buyruq — yo'q.
+      disabled: (row) =>
+        isApproved(row) || !accStore.checkPermission(accStore.pn.hrCommandsDelete),
       action: onDelete
     }
   ])

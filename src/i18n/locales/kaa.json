@@ -1782,7 +1782,8 @@
             "4": "Biykarlaǵan",
             "new": "Jańa"
           },
-          "soon": "Jaqın arada"
+          "soon": "Jaqın arada",
+          "signers": "Qol qoyıwshılar"
         },
         "source": {
           "titleContract": "№{number} shártnama tiykarında jaratılǵan",
@@ -1941,6 +1942,8 @@
         "progress": "{done} / {total} tastıyıqlandı",
         "you": "Siz",
         "actions": "Háreketler",
+        "signerMenu": {"title": "Háreketler", "resend": "Qaytadan kelisiwge jiberiw", "remove": "Óshiriw", "soon": "Bul háreket jaqın arada qosıladı"},
+        "manage": {"inProgress": "Kelisiwde · {n}/{t}", "waitSigners": "Kelisiwshiler qolı kútilmekte", "waitDirector": "Basshı qolı kútilmekte", "rejected": "Biykar etildi", "rejectedSub": "Dúzetip qaytadan jiberiń", "approved": "Tastıyıqlanǵan", "problem": "Múddeti ótken"},
         "chat": "Jazıw",
         "signedWithEri": "E-imzo menen tastıyıqlanǵan",
         "certificate": "Sertifikat",

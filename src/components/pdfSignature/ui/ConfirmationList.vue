@@ -117,6 +117,17 @@
     return null
   }
 
+  // HR amallar menyusi (qayta kelishuvga yuborish, o'chirish) — tasdiqlanmagan marshrutli hujjatda.
+  const canManage = (item) =>
+    isDocFlow.value &&
+    !store.viewerLoading &&
+    !!LINK_PERMS[store.model] &&
+    store.document?.document?.confirmation?.id !== 3 &&
+    accountStore.checkPermission(LINK_PERMS[store.model]) &&
+    ['w', 's', 'd', 'r'].includes(item.type)
+  // Amallar funksiyasi keyingi bosqichda — hozircha xabar.
+  const onSignerAction = () => $Toast.info(t('documentPage.signature.approval.signerMenu.soon'))
+
   const generateLink = (v) => {
     const reason = linkBlockedReason(v)
     if (reason) {
@@ -276,8 +287,10 @@
                 :can-link="canLink(row.item)"
                 :link-disabled="isWaiting(row.item)"
                 :link-loading="store.linkLoading"
+                :can-manage="canManage(row.item)"
                 @link="generateLink"
                 @chat="onOpenChat"
+                @action="onSignerAction"
               />
             </template>
           </div>
