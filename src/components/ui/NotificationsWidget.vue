@@ -136,7 +136,7 @@
 
       <div
         ref="scrollContainer"
-        class="flex-1 min-h-0 overflow-y-auto px-2 pb-2 border-t border-surface-line"
+        class="nk-scroll flex-1 min-h-0 overflow-y-auto px-2 pb-2 border-t border-surface-line"
         @scroll="onScrollEv"
       >
         <NotificationListState

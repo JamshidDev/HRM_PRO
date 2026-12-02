@@ -19,8 +19,6 @@
   import NotificationItem from './NotificationItem.vue'
   import NotificationListState from './NotificationListState.vue'
   import { kindTileStyle, notificationKind, notificationTarget } from './notificationKind.js'
-  import i18n from '@/i18n/index.js'
-  const { t } = i18n.global
   const store = useNotificationStore()
   const router = useRouter()
   const { visible, view, detail, open, back, close } = usePushDetail()
@@ -72,15 +70,12 @@
   const title = computed(() => pickI18nText(data.value.title))
   const message = computed(() => pickI18nText(data.value.message))
   const isHtml = computed(() => /<[a-z][\s\S]*>/i.test(message.value))
-  // «Bugun, 10:27» / «Kecha, 18:36» / «01.12.2026, 09:02».
+  // Doim to'liq sana va soat: «01.12.2026, 09:02» («Bugun» / «Kecha» so'zlarisiz).
   const date = computed(() => {
     const d = dayjs(detail.value?.created_at)
-    if (!detail.value?.created_at || !d.isValid()) return ''
-    if (d.isSame(dayjs(), 'day')) return `${t('dayPicker.today')}, ${d.format('HH:mm')}`
-    if (d.isSame(dayjs().subtract(1, 'day'), 'day'))
-      return `${t('dayPicker.yesterday')}, ${d.format('HH:mm')}`
-    return d.format('DD.MM.YYYY, HH:mm')
+    return detail.value?.created_at && d.isValid() ? d.format('DD.MM.YYYY, HH:mm') : ''
   })
+
   // Xabar bog'langan sahifa (hujjat va h.k.) — bo'lsa pastda tugma chiqadi.
   const target = computed(() => notificationTarget(data.value))
   const openTarget = () => {
@@ -269,7 +264,7 @@
             </div>
           </div>
 
-          <div ref="listEl" class="flex-1 min-h-0 overflow-y-auto px-2 pb-3" @scroll="onScroll">
+          <div ref="listEl" class="nk-scroll flex-1 min-h-0 overflow-y-auto px-2 pb-3" @scroll="onScroll">
             <NotificationListState
               v-if="listState"
               :state="listState"
@@ -301,7 +296,7 @@
             v-if="view === 'detail' && detail"
             class="absolute inset-0 z-10 flex flex-col bg-surface-section"
           >
-            <div ref="detailEl" class="flex-1 min-h-0 overflow-y-auto">
+            <div ref="detailEl" class="nk-scroll flex-1 min-h-0 overflow-y-auto">
               <Transition name="nd-fade" mode="out-in">
                 <article :key="detail.id">
                   <!-- 1. Kim / nima / qachon: tur plitkasi, sarlavha, tur chipi va vaqt. -->

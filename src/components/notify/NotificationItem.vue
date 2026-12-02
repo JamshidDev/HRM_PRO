@@ -4,9 +4,6 @@
   import dayjs from 'dayjs'
   import { pickI18nText } from '@/utils/i18nText.js'
   import { kindTileStyle, notificationKind } from './notificationKind.js'
-  import i18n from '@/i18n/index.js'
-
-  const { t } = i18n.global
 
   const props = defineProps({
     item: { type: Object, required: true }
@@ -25,13 +22,11 @@
       .replace(/\s+/g, ' ')
       .trim()
   )
-  // Bugun — faqat soat, kecha — «Kecha HH:mm», aks holda sana va soat.
+  // Bugungi — faqat soat, qolgani sana va soat («Kecha» so'zisiz).
   const time = computed(() => {
     const d = dayjs(props.item?.created_at)
     if (!d.isValid()) return ''
-    if (d.isSame(dayjs(), 'day')) return d.format('HH:mm')
-    if (d.isSame(dayjs().subtract(1, 'day'), 'day')) return `${t('dayPicker.yesterday')} ${d.format('HH:mm')}`
-    return d.format('DD.MM.YYYY HH:mm')
+    return d.isSame(dayjs(), 'day') ? d.format('HH:mm') : d.format('DD.MM.YYYY HH:mm')
   })
 </script>
 
@@ -101,10 +96,10 @@
   }
   .ni-dot {
     position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 10px;
-    height: 10px;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
     border-radius: 999px;
     background: var(--primary-color);
     /* Plitka chetidan ajralib tursin — panel foni rangida halqa. */
