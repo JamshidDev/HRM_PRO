@@ -71,10 +71,14 @@
     ].map((o) => ({ ...o, disabled: !accStore.checkPermission(o.perm) }))
   )
 
+  const createAccountPlaceholder = ref('+998')
   const onCreateAccount = (row) => {
     store.createUserPayload.worker_uuid = row?.worker?.uuid
-    // Xodim kartochkasidagi birinchi raqam taklif qilinadi (band bo'lsa backend 422 beradi).
-    store.createUserPayload.phone = row?.phones?.length ? '+998' + String(row.phones[0]).slice(-9) : '+998'
+    // Kartochka raqami maskali keladi — maydon bo'sh, maska faqat placeholder'da.
+    const first = row?.phones?.[0]
+    const masked = Utils.isMasked(first)
+    store.createUserPayload.phone = first && !masked ? '+998' + String(first).slice(-9) : null
+    createAccountPlaceholder.value = masked ? Utils.formatPhoneDisplay(first) : '+998'
     store.createUserPayload.password = null
     store.createUserWorker = row?.worker ?? null
     createAccountError.value = null
@@ -191,13 +195,13 @@
           firstName: row?.worker?.first_name,
           middleName: row?.worker?.middle_name,
           lastName: row?.worker?.last_name,
-          position: row?.phone
+          position: row?.phone ? Utils.formatPhoneDisplay(row.phone) : null
         }"
       />
     </template>
 
     <template #[`cell-worker.pin`]="{ row }">
-      <span class="text-[13px]">{{ row?.worker?.pin }}</span>
+      <span class="text-[13px]">{{ Utils.formatPin(row?.worker?.pin) }}</span>
     </template>
 
     <template #cell-roles="{ row }">
@@ -263,7 +267,9 @@
           <n-input
             v-model:value="store.createUserPayload.phone"
             v-mask="'+998##-###-##-##'"
+            :placeholder="createAccountPlaceholder"
             :status="createAccountError ? 'error' : undefined"
+            @focus="store.createUserPayload.phone ||= '+998'"
             @update:value="createAccountError = null"
           />
           <div v-if="createAccountError" class="text-danger text-xs mt-1">

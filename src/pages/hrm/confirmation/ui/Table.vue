@@ -8,7 +8,7 @@ import {
 } from '@/store/modules/index.js'
 import UIHelper from '@/utils/UIHelper.js'
 import Utils from '@/utils/Utils.js'
-import { Copy20Regular, Delete20Regular, Edit32Regular } from '@vicons/fluent'
+import { Delete20Regular, Edit32Regular } from '@vicons/fluent'
 
   const { t } = i18n.global
 
@@ -33,10 +33,6 @@ import { Copy20Regular, Delete20Regular, Edit32Regular } from '@vicons/fluent'
     store.payload.kind = row.kind?.id ?? null
     store.payload.full_position = row.full_position ?? null
     store.visible = true
-  }
-
-  const copyPin = (pin) => {
-    Utils.copyToClipboard(String(pin), () => $Toast.info(t('content.successCopied')))
   }
 
   const onDelete = (row) => {
@@ -120,15 +116,10 @@ import { Copy20Regular, Delete20Regular, Edit32Regular } from '@vicons/fluent'
           position: row?.position
         }"
       >
-        <!-- Ism ostida JSHSHIR — bosilsa nusxalanadi -->
+        <!-- Ism ostida JSHSHIR (maskali, nusxalanmaydi) -->
         <template #position>
-          <div
-            v-if="row?.worker?.pin"
-            class="flex w-fit items-center gap-1 text-xs text-textColor3 hover:text-primary"
-            @click.stop="copyPin(row.worker.pin)"
-          >
-            {{ row.worker.pin }}
-            <n-icon size="14"><Copy20Regular /></n-icon>
+          <div v-if="row?.worker?.pin" class="w-fit text-xs text-textColor3">
+            {{ Utils.formatPin(row.worker.pin) }}
           </div>
         </template>
       </UIUser>

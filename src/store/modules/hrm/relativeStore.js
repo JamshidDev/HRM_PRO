@@ -90,7 +90,8 @@ export const useRelativeStore = defineStore('relativeStore', {
       let data = {
         ...this.payload,
         uuid: this.uuid,
-        pin: Utils.unmaskPin(this.payload.pin),
+        // Bo'sh/maskali JSHSHIR yuborilmaydi — backend saqlangan qiymatni o'zgartirmaydi.
+        pin: Utils.unmaskPin(this.payload.pin) ?? undefined,
         birthday: Utils.timeToZone(this.payload.birthday)
       }
       $ApiService.relativeService

@@ -22,7 +22,7 @@
 
   const onShow = (row) => {
     store.visible = true
-    store.elementId = row.pin
+    store.elementId = row.id
     // Bir xil PINFL bir nechta korxonada bo'lishi mumkin (ish joyi o'zgargan) —
     // karusel bosilgan qatorning korxonasidan ochilsin (organization_id bo'yicha).
     store.showOrgId = row.organization?.id ?? null

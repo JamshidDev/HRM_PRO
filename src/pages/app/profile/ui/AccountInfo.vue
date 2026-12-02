@@ -2,7 +2,7 @@
   // Foydalanuvchining o'z hisob ma'lumotlari — faqat o'qish uchun.
   // Manba: accountStore.account (GET /v1/user/profile). Tahrirlash bu yerda yo'q:
   // FIO/JSHSHIR kadrlar bo'limi tomonidan xodim kartochkasida boshqariladi.
-  import { CheckmarkCircle16Filled, Circle16Regular, Copy16Regular, Open16Regular } from '@vicons/fluent'
+  import { CheckmarkCircle16Filled, Circle16Regular, Open16Regular } from '@vicons/fluent'
   import { useAccountStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
@@ -16,13 +16,6 @@
 
   const { t } = i18n.global
   const store = useAccountStore()
-
-  // Telefon/JSHSHIR ko'pincha ariza yoki murojaatga ko'chiriladi — qo'lda terish
-  // o'rniga nusxalash tugmasi. Xatolik toast'ini Utils o'zi chiqaradi.
-  const copy = (value) => {
-    if (!value) return
-    Utils.copyToClipboard(String(value), () => $Toast.success(t('profilePage.copied')))
-  }
 
   const worker = computed(() => store.account?.worker ?? null)
   const offerAcceptedAt = computed(() => store.account?.offer_accepted_at ?? null)
@@ -54,40 +47,13 @@
         <InfoBox :label="$t('profilePage.form.middleName')" :value="worker?.middle_name" />
         <InfoBox :label="$t('profilePage.form.phone')">
           <template #value>
-            <span class="flex items-center gap-2">
-              <UIPhoneNumber :phone="store.account?.phone" fallback="—" />
-              <n-tooltip v-if="store.account?.phone" trigger="hover">
-                <template #trigger>
-                  <n-icon
-                    size="16"
-                    class="text-textColor3 hover:text-primary cursor-pointer shrink-0"
-                    @click="copy(store.account?.phone)"
-                  >
-                    <Copy16Regular />
-                  </n-icon>
-                </template>
-                {{ $t('profilePage.copy') }}
-              </n-tooltip>
-            </span>
+            <!-- Maskali qiymat — nusxalash olib tashlandi. -->
+            <UIPhoneNumber :phone="store.account?.phone" fallback="—" />
           </template>
         </InfoBox>
         <InfoBox :label="$t('profilePage.form.pin')">
           <template #value>
-            <span class="flex items-center gap-2">
-              <span>{{ worker?.pin ?? '—' }}</span>
-              <n-tooltip v-if="worker?.pin" trigger="hover">
-                <template #trigger>
-                  <n-icon
-                    size="16"
-                    class="text-textColor3 hover:text-primary cursor-pointer shrink-0"
-                    @click="copy(worker?.pin)"
-                  >
-                    <Copy16Regular />
-                  </n-icon>
-                </template>
-                {{ $t('profilePage.copy') }}
-              </n-tooltip>
-            </span>
+            <span>{{ worker?.pin ? Utils.formatPin(worker.pin) : '—' }}</span>
           </template>
         </InfoBox>
       </div>

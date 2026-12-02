@@ -8,7 +8,6 @@
   import Utils from '@/utils/Utils.js'
   import { useRouter } from 'vue-router'
   import PenSquareIcon from '@/assets/icons/penSquareAlt.svg'
-  import CopyIcon from '@/assets/icons/copyIcon.svg'
   import EditModal from './ui/EditModal.vue'
 
   const { t } = i18n.global
@@ -82,9 +81,6 @@
     { label: t('workerPage.candidates.edit'), key: Utils.ActionTypes.edit, icon: UIHelper.renderIcon(PenSquareIcon), action: onEdit }
   ])
 
-  // Loyihadagi umumiy nusxalash (koordinatalar bilan bir xil): `Utils.copyToClipboard` + toast.
-  const copyText = (text) => Utils.copyToClipboard(String(text), () => $Toast.success(t('content.copied')))
-
   onMounted(() => {
     if (!accStore.checkAction(accStore.pn.hrWorkersRead)) return
     load()
@@ -120,38 +116,20 @@
         :short="false"
         :data="{ photo: row.photo, firstName: row.first_name, middleName: row.middle_name, lastName: row.last_name }"
       >
-        <!-- Ism ostida telefon + nusxalash -->
+        <!-- Ism ostida telefon (maskali, nusxalanmaydi) -->
         <template #position>
           <div v-if="row.phone" class="flex items-center gap-1 text-xs text-textColor3">
             <UIPhoneNumber :phone="row.phone" fallback="" class="whitespace-nowrap" />
-            <n-icon
-              size="14"
-              class="cursor-pointer text-primary shrink-0"
-              :title="$t('content.copy')"
-              @click.stop="copyText(row.phone)"
-            >
-              <CopyIcon />
-            </n-icon>
           </div>
           <span v-else></span>
         </template>
       </UIUser>
     </template>
     <template #cell-pin="{ row }">
-      <div v-if="row.pin" class="flex items-center gap-1">
-        <span class="whitespace-nowrap">{{ row.pin }}</span>
-        <n-icon
-          size="14"
-          class="cursor-pointer text-primary shrink-0"
-          :title="$t('content.copy')"
-          @click.stop="copyText(row.pin)"
-        >
-          <CopyIcon />
-        </n-icon>
-      </div>
+      <span v-if="row.pin" class="whitespace-nowrap">{{ Utils.formatPin(row.pin) }}</span>
     </template>
     <template #cell-birthday="{ row }">{{ Utils.timeOnlyDate(row.birthday) }}</template>
-    <!-- Kim kiritgan: rasm + to'liq ism, ostida telefon + nusxalash. Bo'sh bo'lsa — katak bo'sh. -->
+    <!-- Kim kiritgan: rasm + to'liq ism, ostida telefon. Bo'sh bo'lsa — katak bo'sh. -->
     <template #cell-created_by="{ row }">
       <UIUser
         v-if="row.created_by"
@@ -166,14 +144,6 @@
         <template #position>
           <div v-if="row.created_by.phone" class="flex items-center gap-1 text-xs text-textColor3">
             <UIPhoneNumber :phone="row.created_by.phone" fallback="" class="whitespace-nowrap" />
-            <n-icon
-              size="14"
-              class="cursor-pointer text-primary shrink-0"
-              :title="$t('content.copy')"
-              @click.stop="copyText(row.created_by.phone)"
-            >
-              <CopyIcon />
-            </n-icon>
           </div>
           <span v-else></span>
         </template>

@@ -71,7 +71,7 @@
             <div class="flex flex-col gap-1 flex-1 min-w-[260px]">
               <span class="text-xs text-textColor3">{{ $t('salaryHidden.searchWorker') }}</span>
               <n-select
-                :value="store.form.pinfl || null"
+                :value="store.form.line_id || null"
                 filterable
                 remote
                 clearable
@@ -80,13 +80,14 @@
                 :placeholder="$t('salaryHidden.searchWorkerPlaceholder')"
                 :clear-filter-after-select="false"
                 @search="onWorkerSearch"
-                @update:value="(v) => (store.form.pinfl = v || '')"
+                @update:value="(v) => { store.form.line_id = v || null; store.form.pinfl = '' }"
               />
             </div>
             <div class="flex flex-col gap-1 flex-1 min-w-[180px]">
               <span class="text-xs text-textColor3">{{ $t('salaryHidden.pinfl') }}</span>
               <n-input
                 v-model:value="store.form.pinfl"
+                @input="store.form.line_id = null"
                 :placeholder="$t('salaryHidden.pinflPlaceholder')"
                 maxlength="14"
                 clearable
@@ -104,13 +105,13 @@
               <n-button
                 type="primary"
                 :loading="store.createLoading"
-                :disabled="store.form.pinfl.length !== 14"
+                :disabled="store.form.pinfl.length !== 14 && !store.form.line_id"
                 @click="store._create()"
               >
                 {{ $t('content.save') }}
               </n-button>
               <n-button
-                @click="store.showForm = false; store.form.pinfl = ''; store.form.note = ''"
+                @click="store.showForm = false; store.form.line_id = null; store.form.pinfl = ''; store.form.note = ''"
               >
                 {{ $t('content.cancel') }}
               </n-button>
@@ -196,7 +197,7 @@
           <div class="flex flex-col gap-1 flex-1 min-w-[260px]">
             <span class="text-xs text-textColor3">{{ $t('salaryHidden.searchWorker') }}</span>
             <n-select
-              :value="store.viewerForm.pinfl || null"
+              :value="store.viewerForm.line_id || null"
               filterable
               remote
               clearable
@@ -205,13 +206,14 @@
               :placeholder="$t('salaryHidden.searchWorkerPlaceholder')"
               :clear-filter-after-select="false"
               @search="onWorkerSearch"
-              @update:value="(v) => (store.viewerForm.pinfl = v || '')"
+              @update:value="(v) => { store.viewerForm.line_id = v || null; store.viewerForm.pinfl = '' }"
             />
           </div>
           <div class="flex flex-col gap-1 flex-1 min-w-[180px]">
             <span class="text-xs text-textColor3">{{ $t('salaryHidden.pinfl') }}</span>
             <n-input
               v-model:value="store.viewerForm.pinfl"
+              @input="store.viewerForm.line_id = null"
               :placeholder="$t('salaryHidden.pinflPlaceholder')"
               maxlength="14"
               clearable
@@ -229,7 +231,7 @@
             <n-button
               type="primary"
               :loading="store.viewerCreateLoading"
-              :disabled="store.viewerForm.pinfl.length !== 14"
+              :disabled="store.viewerForm.pinfl.length !== 14 && !store.viewerForm.line_id"
               @click="store._addViewer()"
             >
               {{ $t('content.save') }}

@@ -65,7 +65,10 @@ export const useUserStore = defineStore('user', {
     },
     openPinEdit(row) {
       this.pinRow = row
-      this.pinValue = row?.worker?.pin ?? null
+      // Niqoblangan JSHSHIR maydonga qo'yilmaydi — yangisi to'liq kiritiladi.
+      this.pinValue = String(row?.worker?.pin ?? '').includes('*')
+        ? null
+        : (row?.worker?.pin ?? null)
       this.pinVisible = true
     },
     openPhoneEdit(row) {

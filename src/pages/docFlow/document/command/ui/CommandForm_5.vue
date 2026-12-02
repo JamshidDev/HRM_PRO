@@ -122,17 +122,17 @@
     if (!form.value.worker_id) form.value.worker_id = form.value.worker.id
   }
 
-  // Tanlangach to'liq ma'lumot (faol lavozimlar) PINFL bo'yicha olinadi.
+  // Tanlangach to'liq ma'lumot (faol lavozimlar) xodim id bo'yicha olinadi (pin niqoblangan).
   const onChangeWorker = (id) => {
     const option = workerOptions.value.find((v) => v.id === id) ?? null
     form.value.worker = option
     form.value.pin = option?.pin ?? null
-    if (!option?.pin) {
+    if (!option?.id) {
       applyDirector()
       return
     }
     $ApiService.workerService
-      ._checkWorker({ params: { pin: option.pin }, silentError: true })
+      ._checkWorker({ params: { worker_id: option.id }, silentError: true })
       .then((res) => {
         if (form.value.worker_id !== id) return
         form.value.worker = { ...option, ...res.data.data }
@@ -312,11 +312,7 @@
     </div>
     <div class="col-span-12 @xl:col-span-6 @4xl:col-span-4">
       <n-form-item :label="$t('commandPage.form_5.superior_order_date')" path="superior_order_date">
-        <UIDayPicker
-          class="w-full"
-          v-model:value="store.form_5.superior_order_date"
-          mode="day"
-        />
+        <UIDayPicker class="w-full" v-model:value="store.form_5.superior_order_date" mode="day" />
       </n-form-item>
     </div>
     <div class="col-span-12 @xl:col-span-6 @4xl:col-span-4">
@@ -329,20 +325,12 @@
     </div>
     <div class="col-span-12 @xl:col-span-6 @4xl:col-span-4">
       <n-form-item :label="$t('commandPage.form_5.position_date')" path="position_date">
-        <UIDayPicker
-          class="w-full"
-          v-model:value="store.form_5.position_date"
-          mode="day"
-        />
+        <UIDayPicker class="w-full" v-model:value="store.form_5.position_date" mode="day" />
       </n-form-item>
     </div>
     <div class="col-span-12 @xl:col-span-6 @4xl:col-span-4">
       <n-form-item :label="$t('commandPage.form_5.contract_date')" path="contract_date">
-        <UIDayPicker
-          class="w-full"
-          v-model:value="store.form_5.contract_date"
-          mode="day"
-        />
+        <UIDayPicker class="w-full" v-model:value="store.form_5.contract_date" mode="day" />
       </n-form-item>
     </div>
     <div class="col-span-12 @xl:col-span-6 @4xl:col-span-4">

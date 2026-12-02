@@ -8,13 +8,6 @@
   import PhoneIcon from '@/assets/icons/phoneIcon.svg'
   import CopyIcon from '@/assets/icons/copyIcon.svg'
 
-  defineProps({
-    masked: {
-      type: Boolean,
-      default: true
-    }
-  })
-
   const { t } = i18n.global
   const store = useComponentStore()
 
@@ -82,18 +75,8 @@
         {{ $t('workerView.general.passportJSHSHIR') }}
       </div>
       <div class="font-semibold flex items-center gap-1 flex-wrap">
-        <span class="break-words">{{
-          masked
-            ? Utils.maskText(store.workerPreview?.worker.pin, 3, 4)
-            : store.workerPreview?.worker.pin
-        }}</span>
-        <n-icon
-          size="16"
-          class="cursor-pointer text-primary shrink-0"
-          @click="Utils.copyToClipboard(store.workerPreview?.worker.pin, onCopy)"
-        >
-          <CopyIcon />
-        </n-icon>
+        <!-- Backend maskali beradi — ochish/nusxalash yo'q. -->
+        <span class="break-words">{{ Utils.formatPin(store.workerPreview?.worker?.pin) }}</span>
       </div>
     </div>
 
@@ -106,17 +89,8 @@
       </div>
       <div class="font-semibold flex items-center gap-1 flex-wrap">
         <span class="break-words">{{
-          masked
-            ? Utils.maskText(store.workerPreview?.worker.phones[0].phone, 2, 2)
-            : Utils.formatPhoneWithMask(store.workerPreview?.worker.phones[0].phone, '## ### ## ##')
+          Utils.formatPhoneDisplay(store.workerPreview?.worker?.phones?.[0]?.phone)
         }}</span>
-        <n-icon
-          size="16"
-          class="cursor-pointer text-primary shrink-0"
-          @click="Utils.copyToClipboard(store.workerPreview?.worker.phones[0].phone, onCopy)"
-        >
-          <CopyIcon />
-        </n-icon>
       </div>
     </div>
 

@@ -191,7 +191,7 @@
       size="small"
       max-height="520"
       :scroll-x="900"
-      :row-key="(row) => row.pin"
+      :row-key="(row) => row.id"
     />
 
     <!-- Pagination -->
