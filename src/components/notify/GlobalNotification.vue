@@ -414,6 +414,13 @@
     background: var(--surface-ground);
   }
 
+  /* Kompyuterda bir vaqtda ko'pi bilan 3 ta toast — rasmli toastlar baland, 4-si ekran pastidan
+     chiqib ketardi. Yangi toast ro'yxat OXIRIGA qo'shiladi — eng yangi 3 tasi qoladi, eskisi
+     baribir panelga tushgan. (Telefonda — 2 ta, pastdagi media qoidasi.) */
+  .toast:nth-last-child(n + 4) {
+    display: none;
+  }
+
   /* ---- Hammaga yuborilgan xabar («hero» toast) ---- */
   /* Fonda tur rangidan juda yengil nur (chap yuqoridan). */
   .toast--hero {
