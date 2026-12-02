@@ -1,4 +1,6 @@
-User-agent: *
+# Faqat Google qidiruvi — login va ommaviy sahifalar.
+User-agent: Googlebot
+User-agent: Googlebot-Image
 Allow: /$
 Allow: /login
 Allow: /privacy-policy
@@ -15,6 +17,14 @@ Allow: /logo-new.png
 Allow: /site.webmanifest
 # Sahifa JS/CSS — Google login sahifasini to'g'ri chizishi uchun.
 Allow: /assets/
+Disallow: /
+
+# Gemini o'qitish (Google qidiruviga ta'sir qilmaydi).
+User-agent: Google-Extended
+Disallow: /
+
+# Qolgan barcha botlar (AI, boshqa qidiruv tizimlari) — butunlay yopiq.
+User-agent: *
 Disallow: /
 
 Sitemap: https://hrm.railway.uz/sitemap.xml
