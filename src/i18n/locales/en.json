@@ -1596,7 +1596,7 @@
     "linkDocClosed": "The document was rejected and closed. No link is issued."
   },
   "documentPage": {
-    "draft": {"send": "Send for approval", "toDraft": "Return to draft", "sendConfirm": "The document is being sent to the approvers for approval. They will also be notified.", "toDraftConfirm": "Return the document to draft? Approvers will no longer see it; send it again after editing.", "sent": "The document has been sent for approval", "returned": "The document has been returned to draft", "badge": "Draft", "hint": "The document is a draft. Confirm and send it for approval — approvers will be notified.", "editHint": "Return the document to draft to edit it."},
+    "draft": {"send": "Send for approval", "toDraft": "Return to draft", "sendConfirm": "The document is being sent to the approvers for approval. They will also be notified.", "toDraftConfirm": "Return the document to draft? Approvers will no longer see it; send it again after editing.", "sent": "The document has been sent for approval", "returned": "The document has been returned to draft", "badge": "Draft", "hint": "The document is currently a draft", "editHint": "Return the document to draft to edit it."},
     "route": {
       "parallelHint": "All approvers sign at the same time; the director can sign at any moment",
       "sequentialHint": "Approvers sign one by one in the chosen order; the director can sign at any moment",
@@ -1911,7 +1911,7 @@
       "downloadPdf": "Download PDF",
       "downloadWord": "Download Word",
       "download": "Download",
-      "downloadPrint": "Print",
+      "downloadPrint": "Print (Word)",
       "confirmDocument": "Confirm document",
       "confirmDocumentDesc": "Confirm document {id}? Once confirmed, the document will be secured with an electronic signature and can no longer be edited.",
       "disagreed": {"title": "Document not agreed", "desc": "The following people have not agreed with the document. If you sign anyway, the order will be approved.", "rejected": "Rejected", "unsigned": "Not signed", "signAnyway": "Sign anyway", "close": "Close", "approver": "Approver", "worker": "Employee", "recorded": "Your disagreement has been recorded — the document stays in progress"},
@@ -2136,6 +2136,35 @@
       "act_date": "Act date",
       "responsible": "Responsible employee"
     },
+    "form_extra": {
+      "absent_worker": "Temporarily absent employee",
+      "absence_reason": "Reason for absence",
+      "absence_reason_text": "Reason (manual)",
+      "reason_1": "Annual leave",
+      "reason_2": "Temporary disability",
+      "reason_3": "Maternity leave",
+      "reason_4": "Childcare leave",
+      "reason_5": "Business trip",
+      "reason_6": "Other legal ground",
+      "extra_department": "Additional position department",
+      "extra_position": "Additional position (vacant staff unit)",
+      "from": "Start date",
+      "to": "End date",
+      "indefinite": "Indefinite term",
+      "variant": "Assignment basis",
+      "variant_a": "With employee's consent — extra pay",
+      "variant_b": "Staff deputy — official duty",
+      "pay_type": "Extra pay type",
+      "pay_fixed": "Fixed amount",
+      "pay_actual": "By actual work done",
+      "pay_percent": "Percent of salary",
+      "pay_amount": "Amount",
+      "pay_percent_value": "Percent",
+      "sum": "UZS",
+      "base_default_83": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma arizasi va roziligi",
+      "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
+      "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
+    },
     "form_82": {
       "day_off_date": "Day off",
       "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."
@@ -2186,6 +2215,12 @@
       "military_office_placeholder": "E.g.: Mirobod district",
       "reference_date": "Certificate date",
       "reference_number": "Certificate number"
+    },
+    "form_90": {
+      "title": "Order title",
+      "body": "Content",
+      "titlePlaceholder": "For example: On establishing a labour protection commission",
+      "warning": "No calculations or changes are made in the system based on this order (employee data, position, leave, salary, etc.). It must not be used instead of the order types available in the system — it is intended only for orders that the system does not provide for."
     },
     "form_75": {
       "cancel_command_id": "Command being cancelled",
