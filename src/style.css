@@ -296,3 +296,10 @@ html {
 .nk-scroll:hover::-webkit-scrollbar-thumb {
   background-color: color-mix(in srgb, var(--textColor3) 55%, transparent);
 }
+
+/* Ochiq / tungi variantli rasmlar (DAS-18847, bildirishnoma rasmlari): ikkalasi chiziladi,
+   joriy mavzuga mos kelmagani yashiriladi. */
+:root:not([data-theme='dark']) .nk-theme-dark,
+[data-theme='dark'] .nk-theme-light {
+  display: none !important;
+}

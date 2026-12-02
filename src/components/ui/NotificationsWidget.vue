@@ -91,7 +91,7 @@
         class="!text-[10px] header-app-badge"
         :value="store.userUnreadNotificationsCount"
         :max="99"
-        :offset="[4, -4]"
+        :offset="[-4, -4]"
       >
         <n-icon
           id="taskBtn"

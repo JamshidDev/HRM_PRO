@@ -3,7 +3,7 @@
   // Chapda tur plitkasi (hujjat / xavfsizlik / yangilik / tizim), o'ngda rasm miniatyurasi.
   import dayjs from 'dayjs'
   import { pickI18nText } from '@/utils/i18nText.js'
-  import { kindTileStyle, notificationKind } from './notificationKind.js'
+  import { kindTileStyle, notificationBanner, notificationKind } from './notificationKind.js'
 
   const props = defineProps({
     item: { type: Object, required: true }
@@ -13,6 +13,9 @@
   const data = computed(() => props.item?.data || {})
   const unread = computed(() => !props.item?.read_at)
   const kind = computed(() => notificationKind(data.value))
+  // O'ngdagi kichik rasm: admin rasmi, bo'lmasa hammaga yuborilgan xabarning standart rasmi (markazi).
+  // Admin rasmi bo'lmasa — hammaga yuborilgan xabarning standart rasmi ({ light, dark }).
+  const banner = computed(() => (data.value.image_url ? null : notificationBanner(data.value)))
 
   const title = computed(() => pickI18nText(data.value.title))
   const preview = computed(() =>
@@ -72,6 +75,21 @@
       loading="lazy"
       class="ni-thumb block size-10 shrink-0 rounded-[11px] object-cover"
     />
+    <!-- Standart rasm: asosiy obyekt chapda — chap tomondan kesiladi; ochiq / tungi variant. -->
+    <template v-else-if="banner">
+      <img
+        :src="banner.light"
+        alt=""
+        loading="lazy"
+        class="ni-thumb nk-theme-light block size-10 shrink-0 rounded-[11px] object-cover object-left"
+      />
+      <img
+        :src="banner.dark"
+        alt=""
+        loading="lazy"
+        class="ni-thumb nk-theme-dark block size-10 shrink-0 rounded-[11px] object-cover object-left"
+      />
+    </template>
   </div>
 </template>
 
