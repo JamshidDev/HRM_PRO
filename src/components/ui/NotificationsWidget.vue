@@ -1,8 +1,13 @@
 <script setup>
   import { useNotificationStore } from '@stores'
-  import { Alert16Filled, CommentMultipleCheckmark24Filled } from '@vicons/fluent'
-  import { NoDataPicture } from '@components'
+  import {
+    Alert16Filled,
+    ArrowRight16Regular,
+    CommentMultipleCheckmark24Regular
+  } from '@vicons/fluent'
+  import UIChip from '@/components/ui/UIChip.vue'
   import NotificationItem from '@/components/notify/NotificationItem.vue'
+  import NotificationListState from '@/components/notify/NotificationListState.vue'
   import { usePushDetail } from '@/composables/usePushDetail.js'
 
   const store = useNotificationStore()
@@ -40,7 +45,8 @@
   // Bosilganda panel yopiladi, xabar drawerda ochiladi (o'qilgan deb belgilanadi).
   const openItem = (item) => {
     showPopover.value = false
-    pushDetail.open({ ...item })
+    // `_from` — drawer'dagi ↑ ↓ shu panel tartibida yursin (drawer ro'yxati qayta saralanadi).
+    pushDetail.open({ ...item, _from: 'panel' })
   }
 
   const openAll = () => {
@@ -48,19 +54,34 @@
     pushDetail.openList()
   }
 
-  // O'qilganlar guruhi boshlanadigan birinchi qator.
+  // «Yangi» va «O'qilganlar» guruhlari — sarlavha faqat ikkala guruh ham bo'lsa chiqadi.
   const firstReadId = computed(() => {
     const list = store.userUnreadNotifications
     const i = list.findIndex((n) => n.read_at)
     return i > 0 ? list[i].id : null
   })
+  const firstUnreadId = computed(() => {
+    const list = store.userUnreadNotifications
+    return firstReadId.value && !list[0]?.read_at ? list[0].id : null
+  })
+
+  // Ro'yxat bo'sh bo'lganda: yuklanish / xato / bo'sh holati.
+  const listState = computed(() => {
+    if (store.userUnreadNotifications.length) return null
+    if (store.userUnreadNotificationsLoading) return 'loading'
+    if (store.userUnreadNotificationsError) return 'error'
+    return 'empty'
+  })
 </script>
 
 <template>
+  <!-- Qo'ng'iroq sidebar tagida — strelka panelning pastki yumaloq burchagiga tushib, uni «sindirardi».
+       Shuning uchun strelkasiz, panel pasti qo'ng'iroq pastiga tekislanadi. -->
   <n-popover
-    arrow-wrapper-class="![--n-arrow-offset:18px]"
     class="!p-0 ![--n-border-radius:16px]"
-    placement="right-start"
+    placement="right-end"
+    :show-arrow="false"
+    :style="{ marginLeft: '12px' }"
     trigger="click"
     :show="showPopover"
     @update:show="onShow"
@@ -70,7 +91,7 @@
         class="!text-[10px] header-app-badge"
         :value="store.userUnreadNotificationsCount"
         :max="99"
-        :offset="[4, -4]"
+        :offset="[-4, -4]"
       >
         <n-icon
           id="taskBtn"
@@ -83,29 +104,29 @@
       </n-badge>
     </template>
 
-    <div class="w-[380px] h-[460px] flex flex-col overflow-hidden">
-      <div
-        class="shrink-0 border-b border-surface-line px-4 py-3 flex justify-between items-center"
-      >
-        <span class="flex items-center gap-2 text-sm font-semibold text-textColor0">
+    <!-- Telefonda sidebar (~76px) yonida sig'sin: kenglik ekranga qarab kichrayadi. -->
+    <div class="w-[min(380px,calc(100vw-96px))] h-[min(480px,calc(100dvh-32px))] flex flex-col overflow-hidden">
+      <div class="shrink-0 px-4 pt-3.5 pb-3 flex justify-between items-center gap-2">
+        <span class="flex items-center gap-2 text-[15px] font-semibold text-textColor0">
           {{ $t('notification.panelTitle') }}
-          <span
+          <UIChip
             v-if="store.userUnreadNotificationsCount"
-            class="text-[11px] font-semibold rounded-full px-1.5 min-w-5 text-center bg-danger text-white"
-          >
-            {{ store.userUnreadNotificationsCount > 99 ? '99+' : store.userUnreadNotificationsCount }}
-          </span>
+            tone="red"
+            compact
+            :label="store.userUnreadNotificationsCount > 99 ? '99+' : store.userUnreadNotificationsCount"
+          />
         </span>
         <n-tooltip trigger="hover">
           <template #trigger>
             <n-button
               quaternary
+              circle
               size="small"
               :disabled="!store.userUnreadNotificationsCount"
               @click="markAll"
             >
               <template #icon>
-                <n-icon><CommentMultipleCheckmark24Filled /></n-icon>
+                <n-icon class="nk-bold-icon"><CommentMultipleCheckmark24Regular /></n-icon>
               </template>
             </n-button>
           </template>
@@ -113,39 +134,59 @@
         </n-tooltip>
       </div>
 
-      <div ref="scrollContainer" class="flex-1 min-h-0 overflow-y-auto p-2" @scroll="onScrollEv">
-        <NoDataPicture
-          v-if="!store.userUnreadNotificationsLoading && !store.userUnreadNotifications.length"
-          class="!m-0 pt-10 [&_svg]:!size-[120px] [&_.text-textColor2]:text-sm [&_.text-textColor3]:text-xs"
+      <div
+        ref="scrollContainer"
+        class="nk-scroll flex-1 min-h-0 overflow-y-auto px-2 pb-2 border-t border-surface-line"
+        @scroll="onScrollEv"
+      >
+        <NotificationListState
+          v-if="listState"
+          :state="listState"
+          :rows="4"
+          :class="listState === 'loading' && 'pt-1'"
+          @retry="store._userUnreadNotifications()"
         />
 
         <template v-for="item in store.userUnreadNotifications" :key="item.id">
-          <div
-            v-if="item.id === firstReadId"
-            class="px-2 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-textColor3"
-          >
+          <div v-if="item.id === firstUnreadId" class="nw-section">
+            {{ $t('notification.newSection') }}
+          </div>
+          <div v-if="item.id === firstReadId" class="nw-section">
             {{ $t('notification.readSection') }}
           </div>
-          <NotificationItem :item="item" class="mb-1.5" @open="openItem" />
+          <NotificationItem :item="item" class="mb-0.5" @open="openItem" />
         </template>
 
-        <div v-if="store.userUnreadNotificationsLoading" class="flex justify-center py-3">
+        <div
+          v-if="store.userUnreadNotificationsLoading && store.userUnreadNotifications.length"
+          class="flex justify-center py-3"
+        >
           <n-spin size="small" />
         </div>
       </div>
 
       <button
         type="button"
-        class="shrink-0 w-full border-t border-surface-line py-2.5 text-xs font-medium text-primary hover:bg-surface-ground transition-colors"
+        class="shrink-0 w-full border-t border-surface-line py-3 flex items-center justify-center gap-1 text-[13px] font-medium text-primary hover:bg-surface-ground transition-colors"
         @click="openAll"
       >
         {{ $t('content.viewAll') }}
+        <n-icon size="14"><ArrowRight16Regular /></n-icon>
       </button>
     </div>
   </n-popover>
 </template>
 
 <style scoped>
+  .nw-section {
+    padding: 10px 12px 4px;
+    color: var(--textColor3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
   /* O'qilmagan bor — 4 soniyada bir qisqa «chalinish». */
   .bell-ring {
     transform-origin: 50% 8%;
