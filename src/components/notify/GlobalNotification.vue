@@ -7,15 +7,28 @@
   import { useNotificationStore } from '@stores'
   import dayjs from 'dayjs'
   import { usePushDetail } from '@/composables/usePushDetail.js'
+  import { useRouter } from 'vue-router'
+  import { notificationKind, notificationTarget } from './notificationKind.js'
+  import UIChip from '@/components/ui/UIChip.vue'
 
   const { notifications, remove, pause, resume } = useNotify()
 
   const store = useNotificationStore()
   const pushDetail = usePushDetail()
+  const router = useRouter()
 
   // `type` allaqachon useNotify'da normallashtirilgan, lekin eski meta'lardan
   // notanish qiymat kelsa ham komponent yiqilmasin.
   const typeOf = (item) => notificationTypes[item.type] || notificationTypes.info
+
+  // Push xabari (meta bor) — panel bilan bir xil tur ikonkasi va rangi; tizim toastlari — eski tur.
+  const kindOf = (item) => (item.meta ? notificationKind(item.meta) : null)
+  const iconOf = (item) => item.icon || kindOf(item)?.icon || typeOf(item).icon
+  const styleOf = (item) => {
+    const k = kindOf(item)
+    return k ? { '--toast-color': k.color } : null
+  }
+  const targetOf = (item) => (item.meta ? notificationTarget(item.meta) : null)
 
   // Toast meta'sidan modal uchun ma'lumot (rasm va tur ham uzatiladi).
   const toViewData = (item) => ({
@@ -23,7 +36,12 @@
     type: item.meta.type,
     title: item.meta.title,
     message: item.meta.message,
-    image_url: item.meta.image_url || null
+    image_url: item.meta.image_url || null,
+    // Tur va bog'langan sahifa ham saqlansin — panel / drawer'da to'g'ri ko'rinsin.
+    kind: item.meta.kind,
+    category: item.meta.category,
+    action: item.meta.action,
+    tap: item.meta.tap
   })
 
   // Qo'ng'iroq badge'i uchun o'qilmaganlar ro'yxatiga qo'shadi (dedup — socket
@@ -59,7 +77,9 @@
       id: item.meta.id,
       created_at: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       read_at: null,
-      data: { ...item.meta, ...data }
+      data: { ...item.meta, ...data },
+      // Toast xabari panel ro'yxati boshiga tushgan — drawer'dagi ↑ ↓ shu tartibda yursin.
+      _from: 'panel'
     })
     remove(item.id)
   }
@@ -71,6 +91,14 @@
       .replace(/&nbsp;/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
+
+  // «Hujjatni ochish»: xabar ro'yxatda qoladi (o'qilmagan), sahifaga o'tiladi.
+  const onClickTarget = (item) => {
+    const target = targetOf(item)
+    pushToUnread(item, toViewData(item))
+    remove(item.id)
+    if (target) router.push(target)
+  }
 
   const onClickAction = (item) => {
     remove(item.id)
@@ -88,6 +116,7 @@
           v-for="item in notifications"
           :key="item.id"
           :class="['toast', `toast--${item.type}`]"
+          :style="styleOf(item)"
           @click="onClickNotification(item)"
           @mouseenter="pause(item.id)"
           @mouseleave="resume(item.id)"
@@ -96,24 +125,46 @@
           <span class="toast__accent" />
 
           <span class="toast__icon">
-            <component :is="item.icon || typeOf(item).icon" class="size-[18px]" />
+            <component :is="iconOf(item)" class="size-5 nk-bold-icon" />
           </span>
 
           <div class="toast__body">
-            <p class="toast__title">{{ item.content }}</p>
+            <!-- Sarlavha + o'ng tomonda tur chipi (push xabarlarda). -->
+            <div class="toast__head">
+              <p class="toast__title">{{ item.content }}</p>
+              <UIChip
+                v-if="kindOf(item)"
+                class="shrink-0"
+                compact
+                :tone="kindOf(item).tone"
+                :label="kindOf(item).label"
+              />
+            </div>
             <p v-if="item.meta?.message" class="toast__text">{{ plainText(item.meta.message) }}</p>
             <p v-else-if="item.description" class="toast__text">{{ item.description }}</p>
             <button
-              v-if="item.action"
+              v-if="targetOf(item)"
+              type="button"
+              class="toast__action"
+              @click.stop="onClickTarget(item)"
+            >
+              {{
+                kindOf(item).key === 'document'
+                  ? $t('notification.openDocument')
+                  : $t('content.open')
+              }}
+            </button>
+            <button
+              v-else-if="item.action"
               type="button"
               class="toast__action"
               @click.stop="onClickAction(item)"
             >
               {{ item.action.label }}
             </button>
+            <!-- Rasm — hammasining ostida, to'liq kenglikda (o'z nisbatida, eng ko'pi 160px). -->
+            <img v-if="item.meta?.image_url" :src="item.meta.image_url" alt="" class="toast__image" />
           </div>
-
-          <img v-if="item.meta?.image_url" :src="item.meta.image_url" alt="" class="toast__thumb" />
 
           <button
             type="button"
@@ -170,7 +221,7 @@
     overflow: hidden;
     padding: 12px 12px 12px 16px;
     border: 1px solid var(--surface-line);
-    border-radius: 14px;
+    border-radius: 12px;
     /* Oldin qat'iy `rgba(255,255,255,.59)` edi — dark temada oqarib ketardi.
        Endi fon tema o'zgaruvchisidan, blur esa ustidan qo'shimcha qatlam. */
     background: color-mix(in srgb, var(--surface-section) 88%, transparent);
@@ -217,12 +268,13 @@
 
   .toast__icon {
     display: flex;
-    height: 30px;
-    width: 30px;
+    height: 36px;
+    width: 36px;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 999px;
+    /* Panel / drawer'dagi tur plitkasi bilan bir xil shakl. */
+    border-radius: 9px;
     background: color-mix(in srgb, var(--toast-color) 14%, transparent);
     color: var(--toast-color);
   }
@@ -273,13 +325,26 @@
     background: color-mix(in srgb, var(--toast-color) 24%, transparent);
   }
 
-  .toast__thumb {
-    height: 44px;
-    width: 44px;
-    flex-shrink: 0;
-    margin-right: 18px;
+  .toast__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .toast__head .toast__title {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toast__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 160px;
+    margin-top: 10px;
     border-radius: 10px;
     object-fit: cover;
+    background: var(--surface-ground);
   }
 
   /* Oldin faqat hover'da ko'rinardi va kartochkadan tashqariga chiqib turardi —
@@ -358,6 +423,43 @@
     position: absolute;
     right: 0;
     left: 0;
+  }
+
+  /* Telefonda toast ixcham: ekranning yarmini egallamasin. Rasm past tasma, matn 1 qator,
+     bir vaqtda ko'pi bilan 2 ta toast (qolganlari panelga baribir tushadi). */
+  @media (max-width: 479.98px) {
+    .toast-stack {
+      gap: 8px;
+    }
+
+    .toast {
+      gap: 8px;
+      padding: 10px 10px 10px 14px;
+    }
+
+    .toast__icon {
+      height: 30px;
+      width: 30px;
+    }
+
+    .toast__text {
+      -webkit-line-clamp: 1;
+    }
+
+    .toast__image {
+      max-height: 72px;
+      margin-top: 8px;
+      border-radius: 8px;
+    }
+
+    .toast__action {
+      margin-top: 6px;
+    }
+
+    /* Yangi toast ro'yxat OXIRIGA qo'shiladi — eng yangi 2 tasi qoladi. */
+    .toast:nth-last-child(n + 3) {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,27 +1,46 @@
 <script setup>
   // Bildirishnomalar drawer'i: tarix ro'yxati (API, sahifalab) va bitta xabar ko'rinishi.
   import dayjs from 'dayjs'
+  import { useRouter } from 'vue-router'
   import {
     ArrowLeft20Regular,
-    CommentMultipleCheckmark24Filled,
-    DocumentText20Regular,
+    ChevronDown20Regular,
+    ChevronUp20Regular,
+    CommentMultipleCheckmark24Regular,
+    Open16Regular,
     Search20Regular,
-    ShieldCheckmark20Regular
+    ZoomIn20Regular
   } from '@vicons/fluent'
-  import { notificationTypes, useDebounce } from '@utils'
-  import { NoDataPicture, UIEditorViewer } from '@components'
+  import { useDebounce } from '@utils'
+  import { UIChip, UIEditorViewer } from '@components'
   import { useNotificationStore } from '@stores'
   import { pickI18nText } from '@/utils/i18nText.js'
   import { usePushDetail } from '@/composables/usePushDetail.js'
   import NotificationItem from './NotificationItem.vue'
+  import NotificationListState from './NotificationListState.vue'
+  import { kindTileStyle, notificationKind, notificationTarget } from './notificationKind.js'
+  import i18n from '@/i18n/index.js'
+  const { t } = i18n.global
   const store = useNotificationStore()
-  const { visible, view, detail, open, back } = usePushDetail()
+  const router = useRouter()
+  const { visible, view, detail, open, back, close } = usePushDetail()
 
   // ---- Ro'yxat (o'qilmaganlar birinchi) ----
+  // «Yangi» / «O'qilganlar» sarlavhalari — faqat ikkala guruh ham bo'lsa.
   const firstReadId = computed(() => {
     const list = store.userNotifications
     const i = list.findIndex((n) => n.read_at)
     return i > 0 ? list[i].id : null
+  })
+  const firstUnreadId = computed(() => {
+    const list = store.userNotifications
+    return firstReadId.value && !list[0]?.read_at ? list[0].id : null
+  })
+  const listState = computed(() => {
+    if (store.userNotifications.length) return null
+    if (store.userNotificationsLoading) return 'loading'
+    if (store.userNotificationsError) return 'error'
+    return store.userNotificationsParams.search ? 'notFound' : 'empty'
   })
   const search = ref(store.userNotificationsParams.search)
   const onSearch = useDebounce(() => {
@@ -49,29 +68,115 @@
 
   // ---- Bitta xabar ----
   const data = computed(() => detail.value?.data || {})
-  const alert = computed(() => data.value.alert || data.value.type || 'info')
-  const kind = computed(() => data.value.kind || '')
+  const kindInfo = computed(() => notificationKind(data.value))
   const title = computed(() => pickI18nText(data.value.title))
   const message = computed(() => pickI18nText(data.value.message))
   const isHtml = computed(() => /<[a-z][\s\S]*>/i.test(message.value))
-  const icon = computed(() => {
-    if (data.value.category === 'document' || kind.value.startsWith('document'))
-      return DocumentText20Regular
-    if (kind.value.startsWith('security') || kind.value.startsWith('session'))
-      return ShieldCheckmark20Regular
-    return notificationTypes?.[alert.value]?.icon || notificationTypes.info.icon
+  // «Bugun, 10:27» / «Kecha, 18:36» / «01.12.2026, 09:02».
+  const date = computed(() => {
+    const d = dayjs(detail.value?.created_at)
+    if (!detail.value?.created_at || !d.isValid()) return ''
+    if (d.isSame(dayjs(), 'day')) return `${t('dayPicker.today')}, ${d.format('HH:mm')}`
+    if (d.isSame(dayjs().subtract(1, 'day'), 'day'))
+      return `${t('dayPicker.yesterday')}, ${d.format('HH:mm')}`
+    return d.format('DD.MM.YYYY, HH:mm')
   })
-  const tone = computed(
-    () =>
-      ({
-        success: 'bg-success/15 text-success',
-        warning: 'bg-warning/15 text-warning',
-        error: 'bg-danger/15 text-danger'
-      })[alert.value] || 'bg-info/15 text-info'
+  // Xabar bog'langan sahifa (hujjat va h.k.) — bo'lsa pastda tugma chiqadi.
+  const target = computed(() => notificationTarget(data.value))
+  const openTarget = () => {
+    if (!target.value) return
+    close()
+    router.push(target.value)
+  }
+
+  // ---- Oldingi / keyingi xabar (ro'yxatdan chiqmasdan ketma-ket o'qish) ----
+  // Xabar qaysi ro'yxatdan ochilgan bo'lsa (drawer tarixi yoki panel) — o'shandagi tartib.
+  // Paneldan ochilgan bo'lsa (`_from: 'panel'`) — panel ro'yxati: drawer tarixi ochilganda qayta
+  // yuklanib, o'qilgan xabar pastga tushib ketadi va tartib buziladi.
+  const fromPanel = computed(() => detail.value?._from === 'panel')
+  const siblings = computed(() => {
+    const id = detail.value?.id
+    if (!id) return []
+    const panel = store.userUnreadNotifications
+    const history = store.userNotifications
+    if (fromPanel.value && panel.some((n) => n.id === id)) return panel
+    if (history.some((n) => n.id === id)) return history
+    if (panel.some((n) => n.id === id)) return panel
+    return []
+  })
+  const index = computed(() => siblings.value.findIndex((n) => n.id === detail.value?.id))
+  const total = computed(() =>
+    siblings.value === store.userNotifications
+      ? store.userNotificationsTotal
+      : store.userUnreadNotificationsTotal
   )
-  const typeLabel = computed(() => notificationTypes?.[alert.value]?.label)
-  const date = computed(() =>
-    detail.value?.created_at ? dayjs(detail.value.created_at).format('DD.MM.YYYY HH:mm') : ''
+  const isHistory = computed(() => siblings.value === store.userNotifications)
+  const loadingMore = computed(() =>
+    isHistory.value ? store.userNotificationsLoading : store.userUnreadNotificationsLoading
+  )
+  const canPrev = computed(() => index.value > 0)
+  // Yuklangan ro'yxat oxirida bo'lsa ham serverda yana bor — keyingi sahifa yuklanadi.
+  const canNext = computed(
+    () => index.value > -1 && (index.value < siblings.value.length - 1 || siblings.value.length < total.value)
+  )
+  const loadMore = () => {
+    if (isHistory.value) {
+      store.userNotificationsParams.page++
+      store._user_index()
+    } else {
+      store.userUnreadNotificationsParams.page++
+      store._userUnreadNotifications()
+    }
+  }
+  const go = (step) => {
+    if (loadingMore.value) return
+    const from = detail.value?._from
+    const next = siblings.value[index.value + step]
+    if (next) return open({ ...next, _from: from })
+    if (step > 0 && canNext.value) {
+      const at = index.value
+      loadMore()
+      // Sahifa kelgach — navbatdagisini ochamiz (xato bo'lsa joyida qoladi).
+      const stop = watch(loadingMore, (busy) => {
+        if (busy) return
+        stop()
+        const n = siblings.value[at + 1]
+        if (n) open({ ...n, _from: from })
+      })
+    }
+  }
+  // ↑ / ↓ klavishlari — faqat xabar ochiq va kursor matn maydonida bo'lmaganda.
+  const onKey = (e) => {
+    if (!visible.value || view.value !== 'detail') return
+    if (/input|textarea/i.test(e.target?.tagName)) return
+    if (e.key === 'ArrowUp' && canPrev.value) {
+      e.preventDefault()
+      go(-1)
+    } else if (e.key === 'ArrowDown' && canNext.value) {
+      e.preventDefault()
+      go(1)
+    }
+  }
+  onMounted(() => window.addEventListener('keydown', onKey))
+  onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
+  // Rasm katta ko'rinishda — umumiy ko'ruvchi oynada.
+  const openImage = () => {
+    if (data.value.image_url) window.$MediaViewer?.showMediaViewer(data.value.image_url, 'jpg', { title: title.value })
+  }
+  const imageLoaded = ref(false)
+  // Rasm ochilmasa (404 va h.k.) — bo'sh kulrang quti qolmasin, rasm umuman ko'rsatilmaydi.
+  const imageFailed = ref(false)
+
+  // Yangi xabar ochilganda: tepaga qaytish, rasm qayta «yumshoq» ochiladi.
+  const detailEl = ref(null)
+  watch(
+    () => detail.value?.id,
+    () => {
+      imageLoaded.value = false
+      imageFailed.value = false
+      if (detailEl.value) detailEl.value.scrollTop = 0
+    }
   )
 
   // Ochilgan o'qilmagan xabar o'qilgan deb belgilanadi.
@@ -81,7 +186,8 @@
 </script>
 
 <template>
-  <n-drawer v-model:show="visible" :width="480" placement="right" :auto-focus="false">
+  <!-- Telefonda ekrandan keng bo'lmasin (480px > 390px ekran — chap qismi kesilardi). -->
+  <n-drawer v-model:show="visible" width="min(480px, 100%)" placement="right" :auto-focus="false">
     <n-drawer-content closable body-content-style="padding:0;height:100%" :native-scrollbar="true">
       <template #header>
         <div v-if="view === 'detail'" class="flex items-center gap-2">
@@ -91,8 +197,39 @@
             </template>
           </n-button>
           <span>{{ $t('notification.drawerTitle') }}</span>
+          <!-- Ketma-ket o'qish: «3 / 25» + ↑ ↓ (klaviatura strelkalari ham ishlaydi). -->
+          <div v-if="index > -1 && total > 1" class="ml-auto mr-2 flex items-center gap-1">
+            <span class="mr-1 text-xs font-normal text-textColor3 tabular-nums">
+              {{ index + 1 }} / {{ total }}
+            </span>
+            <n-button quaternary circle size="small" :disabled="!canPrev" @click="go(-1)">
+              <template #icon>
+                <n-icon><ChevronUp20Regular /></n-icon>
+              </template>
+            </n-button>
+            <n-button
+              quaternary
+              circle
+              size="small"
+              :disabled="!canNext"
+              :loading="loadingMore || undefined"
+              @click="go(1)"
+            >
+              <template #icon>
+                <n-icon><ChevronDown20Regular /></n-icon>
+              </template>
+            </n-button>
+          </div>
         </div>
-        <span v-else>{{ $t('notification.panelTitle') }}</span>
+        <span v-else class="flex items-center gap-2">
+          {{ $t('notification.panelTitle') }}
+          <UIChip
+            v-if="store.userUnreadNotificationsCount"
+            tone="red"
+            compact
+            :label="store.userUnreadNotificationsCount > 99 ? '99+' : store.userUnreadNotificationsCount"
+          />
+        </span>
       </template>
 
       <div class="relative h-full overflow-hidden">
@@ -106,7 +243,6 @@
               <n-input
                 v-model:value="search"
                 clearable
-                size="small"
                 class="flex-1"
                 :placeholder="$t('content.search')"
                 @update:value="onSearch"
@@ -119,12 +255,12 @@
                 <template #trigger>
                   <n-button
                     quaternary
-                    size="small"
+                    circle
                     :disabled="!store.userUnreadNotificationsCount"
                     @click="store._mark_read({ all: true })"
                   >
                     <template #icon>
-                      <n-icon><CommentMultipleCheckmark24Filled /></n-icon>
+                      <n-icon class="nk-bold-icon"><CommentMultipleCheckmark24Regular /></n-icon>
                     </template>
                   </n-button>
                 </template>
@@ -133,21 +269,27 @@
             </div>
           </div>
 
-          <div ref="listEl" class="flex-1 min-h-0 overflow-y-auto p-3" @scroll="onScroll">
-            <NoDataPicture
-              v-if="!store.userNotificationsLoading && !store.userNotifications.length"
-              class="!m-0 pt-16 [&_svg]:!size-[140px]"
+          <div ref="listEl" class="flex-1 min-h-0 overflow-y-auto px-2 pb-3" @scroll="onScroll">
+            <NotificationListState
+              v-if="listState"
+              :state="listState"
+              :rows="8"
+              :class="listState === 'loading' && 'pt-2'"
+              @retry="store._user_index(true)"
             />
             <template v-for="item in store.userNotifications" :key="item.id">
-              <div
-                v-if="item.id === firstReadId"
-                class="px-1 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-textColor3"
-              >
+              <div v-if="item.id === firstUnreadId" class="nd-section">
+                {{ $t('notification.newSection') }}
+              </div>
+              <div v-if="item.id === firstReadId" class="nd-section">
                 {{ $t('notification.readSection') }}
               </div>
-              <NotificationItem :item="item" class="mb-1.5" @open="open({ ...$event })" />
+              <NotificationItem :item="item" class="mb-0.5" @open="open({ ...$event })" />
             </template>
-            <div v-if="store.userNotificationsLoading" class="flex justify-center py-4">
+            <div
+              v-if="store.userNotificationsLoading && store.userNotifications.length"
+              class="flex justify-center py-4"
+            >
               <n-spin size="small" />
             </div>
           </div>
@@ -157,32 +299,68 @@
         <Transition name="nd-push">
           <div
             v-if="view === 'detail' && detail"
-            class="absolute inset-0 z-10 overflow-y-auto bg-surface-section"
+            class="absolute inset-0 z-10 flex flex-col bg-surface-section"
           >
-            <div v-if="data.image_url" class="bg-surface-ground border-b border-surface-line">
-              <img :src="data.image_url" alt="" class="w-full max-h-[320px] object-contain" />
+            <div ref="detailEl" class="flex-1 min-h-0 overflow-y-auto">
+              <Transition name="nd-fade" mode="out-in">
+                <article :key="detail.id">
+                  <!-- 1. Kim / nima / qachon: tur plitkasi, sarlavha, tur chipi va vaqt. -->
+                  <header class="flex gap-3.5 px-5 pt-5 pb-4">
+                    <div
+                      class="size-11 shrink-0 rounded-xl flex items-center justify-center"
+                      :style="kindTileStyle(kindInfo.color)"
+                    >
+                      <n-icon size="24" class="nk-bold-icon"><component :is="kindInfo.icon" /></n-icon>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <h3 class="text-[17px] font-semibold leading-[24px] text-textColor0 break-words">
+                        {{ title }}
+                      </h3>
+                      <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                        <UIChip compact :tone="kindInfo.tone" :label="kindInfo.label" />
+                        <span class="text-xs text-textColor3 tabular-nums">{{ date }}</span>
+                      </div>
+                    </div>
+                  </header>
+
+                  <div class="mx-5 border-t border-surface-line" />
+
+                  <!-- 2. Mazmun: rasm (bosilsa kattalashadi), keyin matn. -->
+                  <div class="px-5 py-4">
+                    <button
+                      v-if="data.image_url && !imageFailed"
+                      type="button"
+                      class="nd-image group relative block w-full mb-4 overflow-hidden rounded-xl bg-surface-ground"
+                      @click="openImage"
+                    >
+                      <img
+                        :src="data.image_url"
+                        alt=""
+                        class="block w-full h-auto max-h-[300px] object-cover transition-opacity duration-300"
+                        :class="imageLoaded ? 'opacity-100' : 'opacity-0'"
+                        @load="imageLoaded = true"
+                        @error="imageFailed = true"
+                      />
+                      <span class="nd-image__zoom">
+                        <n-icon size="18"><ZoomIn20Regular /></n-icon>
+                      </span>
+                    </button>
+
+                    <UIEditorViewer v-if="isHtml" class="nd-text" :html="message" />
+                    <p v-else class="nd-text whitespace-pre-line break-words">{{ message }}</p>
+                  </div>
+                </article>
+              </Transition>
             </div>
-            <div class="p-5">
-              <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
-                  :class="tone"
-                >
-                  <n-icon size="14"><component :is="icon" /></n-icon>
-                  {{ typeLabel }}
-                </span>
-                <span class="ml-auto text-xs text-textColor3 tabular-nums">{{ date }}</span>
-              </div>
-              <h3 class="mt-4 text-lg font-semibold text-textColor0 leading-snug break-words">
-                {{ title }}
-              </h3>
-              <UIEditorViewer v-if="isHtml" class="mt-2 text-sm" :html="message" />
-              <p
-                v-else
-                class="mt-2 text-sm text-textColor2 leading-relaxed whitespace-pre-line break-words"
-              >
-                {{ message }}
-              </p>
+
+            <!-- Bog'langan sahifa — doim pastda, matn uzun bo'lsa ham ko'rinib turadi. -->
+            <div v-if="target" class="shrink-0 px-5 py-3 border-t border-surface-line">
+              <n-button type="primary" block @click="openTarget">
+                <template #icon>
+                  <n-icon><Open16Regular /></n-icon>
+                </template>
+                {{ kindInfo.key === 'document' ? $t('notification.openDocument') : $t('content.open') }}
+              </n-button>
             </div>
           </div>
         </Transition>
@@ -192,6 +370,61 @@
 </template>
 
 <style scoped>
+  .nd-section {
+    padding: 10px 12px 4px;
+    color: var(--textColor3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Matn — o'qish uchun qulay: 14px, keng qator oralig'i. */
+  .nd-text {
+    color: var(--textColor1);
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .nd-image {
+    min-height: 120px;
+    cursor: zoom-in;
+  }
+  .nd-image__zoom {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 45%);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .nd-image:hover .nd-image__zoom,
+  .nd-image:focus-visible .nd-image__zoom {
+    opacity: 1;
+  }
+
+  /* Oldingi / keyingi xabarga o'tish — yumshoq almashinuv. */
+  .nd-fade-enter-active,
+  .nd-fade-leave-active {
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+  .nd-fade-enter-from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .nd-fade-leave-to {
+    opacity: 0;
+  }
+
   .nd-push-enter-active,
   .nd-push-leave-active {
     transition: transform 0.3s ease-out;
@@ -202,7 +435,9 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .nd-push-enter-active,
-    .nd-push-leave-active {
+    .nd-push-leave-active,
+    .nd-fade-enter-active,
+    .nd-fade-leave-active {
       transition: none;
     }
   }

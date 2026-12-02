@@ -262,3 +262,11 @@ html {
 .bg-gray-soft {
   background-color: #98a2b3;
 }
+
+/* Bildirishnoma ikonkalari (DAS-18847): Fluent «Regular» chiziqlarini qalinlashtiradi —
+   to'ldirilgan (Filled) emas, kontur ikonka, faqat chizig'i biroz (~1.6px) qalinroq. Panel, drawer, toast bir xil. */
+.nk-bold-icon path {
+  stroke: currentColor;
+  stroke-width: 0.15px;
+  stroke-linejoin: round;
+}
