@@ -59,7 +59,7 @@
       const v11 = e.v?.['011'] || 0
       const scatterBad = ok > 0 && v11 / ok > v4 / ok
       const stripBad = flagged.value.has(e.fio) && v4 > 0 && v11 / v4 > 1.05
-      if (scatterBad || stripBad) set.add(e.j || e.fio)
+      if (scatterBad || stripBad) set.add(e.pk || e.fio)
     }
     return set.size
   })

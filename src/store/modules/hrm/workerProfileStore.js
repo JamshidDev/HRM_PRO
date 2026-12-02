@@ -153,6 +153,8 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
     departmentCheckV2: [],
     structureCheck2: [],
     isExistAccount: false,
+    // Joriy JSHSHIR (backend maskasi bilan) — tahrirda placeholder.
+    pinMasked: null,
     anotherProfile: null,
 
     workerDisabilityList: [],
@@ -215,7 +217,9 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
             this.payload.nationality_id = this.data.nationality?.id
             this.payload.sex = this.data?.sex
             this.payload.education = this.data?.education
-            this.payload.pin = this.data.pin?.toString()
+            // JSHSHIR maskali keladi — maydon bo'sh, joriy qiymat faqat ko'rsatish uchun.
+            this.pinMasked = this.data.pin?.toString() ?? null
+            this.payload.pin = null
             // this.payload.inn = this.data.inn?.toString()
             this.payload.marital_status = this.data.marital_status?.id
             this.payload.table_number = this.data.table_number?.toString() ?? null
@@ -250,14 +254,16 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
               Array.isArray(this.data.phones) && this.data.phones?.length > 0
                 ? this.data.phones.map((v, index) => ({
                     id: v.id,
-                    phone: '+998' + v.phone,
-                    main: this.data.profile ? v.phone === this.data.profile?.phone : index === 0,
+                    // Mavjud raqam maskali — maydon bo'sh, `masked` placeholder'da; yozilsagina yuboriladi.
+                    phone: '',
+                    masked: v.phone,
+                    main: this.data.profile ? Boolean(v.main) : index === 0,
                     exist: true
                   }))
                 : [
                     {
                       id: uuidv4(),
-                      phone: '+998',
+                      phone: '',
                       main: true,
                       exist: false
                     }
@@ -280,19 +286,22 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
         })
     },
     buildBodyData() {
+      // Yozilgan raqam (998 siz); bo'sh yoki faqat "+998" — o'zgartirilmagan.
+      const typed = (v) => String(v.phone ?? '').replace(/\D/g, '').replace(/^998/, '')
+      const main = this.payload.phones.find((v) => v.main)
+      const pin = String(this.payload.pin ?? '').replace(/\D/g, '')
       return {
         ...this.payload,
-        pin: this.payload.pin.split('-').join(''),
+        // JSHSHIR faqat yangisi yozilganda yuboriladi.
+        pin: pin || undefined,
         birthday: Utils.timeToZone(this.payload.birthday),
         experience_date: Utils.timeToZone(this.payload.experience_date),
         // Tabel raqami kiritilganidek (0086) — songa aylantirilmaydi; bo'sh bo'lsa null.
         table_number: this.payload.table_number || null,
-        user_phone: this.payload.phones
-          .filter((v) => v.main)[0]
-          .phone.split('-')
-          .join('')
-          .slice(4),
-        phones: this.payload.phones.map((v) => v.phone.split('-').join('').slice(4))
+        user_phone: main && typed(main) ? typed(main) : undefined,
+        user_phone_id: main && !typed(main) && main.exist ? main.id : undefined,
+        phones: this.payload.phones.filter((v) => typed(v)).map(typed),
+        keep_phone_ids: this.payload.phones.filter((v) => v.exist && !typed(v)).map((v) => v.id)
       }
     },
     savePersonalInfo(isUpdatePassword = false) {
@@ -402,7 +411,9 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
         .then((res) => {
           this.passportList = res.data.data.map((v) => ({
             id: v.id,
-            serial_number: v.serial_number,
+            // Maskali seriya — maydon bo'sh, joriy qiymat `serialMasked` da (yozilmasa yuborilmaydi).
+            serial_number: Utils.isMasked(v.serial_number) ? '' : v.serial_number,
+            serialMasked: Utils.isMasked(v.serial_number) ? v.serial_number : null,
             address: v.address,
             from_date: new Date(v.from_date).getTime(),
             to_date: new Date(v.to_date).getTime(),
@@ -459,7 +470,9 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
         .then((res) => {
           this.foreignPassportList = res.data.data.map((v) => ({
             id: v.id,
-            serial_number: v.serial_number,
+            // Maskali seriya — maydon bo'sh, joriy qiymat `serialMasked` da (yozilmasa yuborilmaydi).
+            serial_number: Utils.isMasked(v.serial_number) ? '' : v.serial_number,
+            serialMasked: Utils.isMasked(v.serial_number) ? v.serial_number : null,
             given_place: v.given_place,
             from_date: new Date(v.from_date).getTime(),
             to_date: new Date(v.to_date).getTime(),

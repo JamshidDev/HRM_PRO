@@ -1,13 +1,12 @@
 <script setup>
-  // Xodimning JSHSHIR raqamini tahrirlash — maydon joriy qiymat bilan to'ladi.
+  // Xodimning JSHSHIR raqamini tahrirlash — joriy (maskali) qiymat placeholder'da, yangisi to'liq kiritiladi.
   import { UIUser } from '@/components/index.js'
   import { useUserStore } from '@/store/modules/index.js'
-  import i18n from '@/i18n/index.js'
 
-  const { t } = i18n.global
   const store = useUserStore()
 
   const PIN_LENGTH = 14
+  const placeholder = computed(() => store.pinRow?.worker?.pin ? String(store.pinRow.worker.pin) : '31308942720074')
 
   // Faqat raqam, 14 xonadan oshmasin — paste ham shu yerda kesiladi.
   const onInput = (v) => {
@@ -20,7 +19,8 @@
   const isDirty = computed(() => (store.pinValue ?? '') !== (store.pinRow?.worker?.pin ?? ''))
 
   const error = computed(() => {
-    if (!store.pinValue) return t('rules.requiredField')
+    // Bo'sh ochiladi (maskali qiymat placeholder'da) — xato faqat yozila boshlaganda.
+    if (!store.pinValue) return null
     if (!isValid.value) return `${PIN_LENGTH} ta raqam bo'lishi kerak`
     return null
   })
@@ -58,7 +58,7 @@
         :value="store.pinValue"
         :maxlength="PIN_LENGTH"
         :input-props="{ inputmode: 'numeric' }"
-        placeholder="31308942720074"
+        :placeholder="placeholder"
         clearable
         @update:value="onInput"
       />

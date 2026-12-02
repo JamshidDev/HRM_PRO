@@ -10,7 +10,6 @@
   import WorkerStatsGrid from './shared/WorkerStatsGrid.vue'
 
   const store = useComponentStore()
-  const masked = defineModel('masked', { type: Boolean, default: true })
 
   const activePhotoIndex = ref(0)
 
@@ -83,7 +82,7 @@
       </div>
     </template>
 
-    <WorkerStatsGrid :masked="masked" />
+    <WorkerStatsGrid />
   </SectionHeader>
 </template>
 

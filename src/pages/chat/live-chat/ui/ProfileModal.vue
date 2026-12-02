@@ -5,7 +5,6 @@
     Briefcase20Regular,
     Call20Regular,
     Clock20Regular,
-    Copy16Regular,
     Dismiss24Regular,
     Document24Regular,
     Play24Filled,
@@ -14,7 +13,6 @@
     ChevronDown16Regular,
     FolderOpen24Regular
   } from '@vicons/fluent'
-  import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import { useAccountStore } from '@/store/modules/index.js'
   import { getInitials, getAvatarColor, formatFileSize, formatDuration, formatLastSeen } from './format.js'
@@ -73,11 +71,6 @@
     }
   )
   onBeforeUnmount(() => positionObserver?.disconnect())
-
-  const copyPhone = () => {
-    if (!props.user?.phone) return
-    Utils.copyToClipboard(String(props.user.phone), () => window.$Toast?.success(t('content.copied')))
-  }
 
   // ── Media: butun suhbat bo'yicha serverdan (faqat yuklangan xabarlardan emas) ─────────────
   const media = ref({ image: [], voice: [], file: [] })
@@ -189,19 +182,13 @@
 
           <!-- Ma'lumot qatorlari: ikonka + qiymat, ostida kichik izoh (Telegram) -->
           <div class="px-2 pb-2">
-            <div class="tg-info-row group" :class="user?.phone && 'cursor-pointer'" @click="copyPhone">
+            <!-- Raqam maskali — nusxalash yo'q. -->
+            <div class="tg-info-row">
               <n-icon size="22" class="tg-info-icon"><Call20Regular /></n-icon>
               <div class="min-w-0 flex-1">
                 <div class="tg-info-value"><UIPhoneNumber :phone="user?.phone" /></div>
                 <div class="tg-info-label">{{ $t('liveChatPage.phone') }}</div>
               </div>
-              <n-icon
-                v-if="user?.phone"
-                size="16"
-                class="shrink-0 text-textColor3 opacity-0 transition-opacity group-hover:opacity-100"
-              >
-                <Copy16Regular />
-              </n-icon>
             </div>
             <div
               class="tg-info-row"

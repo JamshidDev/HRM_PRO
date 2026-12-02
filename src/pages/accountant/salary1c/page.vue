@@ -170,7 +170,7 @@
       label: t('salary1c.repull'),
       icon: UIHelper.renderIcon(ArrowSync24Regular),
       action: (row) => store._pullOne(row),
-      disabled: () => !!store.repullPinfl
+      disabled: () => !!store.repullLineId
     }
   ])
 
@@ -819,7 +819,7 @@
               </p>
             </div>
             <n-button size="small" secondary @click="store._pullOne(store.payslip)"
-              :loading="store.repullPinfl === store.payslip.pinfl" :disabled="!!store.repullPinfl">
+              :loading="store.repullLineId === store.payslip.id" :disabled="!!store.repullLineId">
               <template #icon><n-icon><ArrowSync24Regular /></n-icon></template>
               {{ $t('salary1c.repull') }}
             </n-button>

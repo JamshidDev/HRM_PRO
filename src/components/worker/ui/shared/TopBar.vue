@@ -1,7 +1,7 @@
 <script setup>
   import { h, computed } from 'vue'
   import { NIcon } from 'naive-ui'
-  import { Eye24Filled, EyeOff20Filled, List20Filled, ChevronDown20Filled } from '@vicons/fluent'
+  import { List20Filled, ChevronDown20Filled } from '@vicons/fluent'
   import { useComponentStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
   import DownloadIcon from '@/assets/icons/downloadIcon.svg'
@@ -24,8 +24,6 @@
       default: false
     }
   })
-
-  const masked = defineModel('masked', { type: Boolean, default: true })
 
   const emits = defineEmits(['close', 'download', 'download-t2'])
 
@@ -63,18 +61,6 @@
       </div>
     </div>
     <div class="flex items-center gap-2 ml-auto">
-      <n-button
-        size="large"
-        class="!w-10 !h-10 !p-0 !rounded-full !bg-surface-section !border !border-surface-line !text-primary"
-        @click="masked = !masked"
-      >
-        <template #icon>
-          <n-icon size="20">
-            <EyeOff20Filled v-if="masked" />
-            <Eye24Filled v-else />
-          </n-icon>
-        </template>
-      </n-button>
       <n-dropdown
         trigger="click"
         :options="downloadOptions"

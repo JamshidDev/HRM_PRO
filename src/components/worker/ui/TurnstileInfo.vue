@@ -33,13 +33,13 @@
       workerId.value = worker.id
       return
     }
-    // Zaxira yo'l: preview'da `id` bo'lmasa, JSHSHIR orqali topamiz. Lekin
+    // Zaxira yo'l: preview'da `id` bo'lmasa, uuid orqali topamiz. Lekin
     // `/hr/check-worker` — org-scope'siz GLOBAL qidiruv va alohida ruxsat talab
     // qiladi; ruxsatsiz rol (masalan Economist) uchun bu 403 + xato toast'i
     // berardi, holbuki kerak bo'lgani atigi ochilgan xodimning `id` si.
     // Ruxsat bo'lmasa — jimgina o'tkazib yuboramiz, turniket bloki bo'sh qoladi.
-    if (worker.pin && accStore.checkPermission(accStore.pn.hrCheckWorker)) {
-      $ApiService.workerService._checkWorker({ params: { pin: worker.pin } }).then((res) => {
+    if (worker.uuid && accStore.checkPermission(accStore.pn.hrCheckWorker)) {
+      $ApiService.workerService._checkWorker({ params: { uuid: worker.uuid } }).then((res) => {
         if (!res.data.error) workerId.value = res.data.data.id
       })
     }

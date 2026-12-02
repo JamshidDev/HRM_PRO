@@ -35,7 +35,8 @@
     trigger: TRIGGER
   })
   const rules = computed(() => ({
-    serial_number: required('string'),
+    // Maskali joriy seriya bo'lsa bo'sh qoldirish mumkin (o'zgarmaydi).
+    serial_number: row.value.serialMasked ? [] : required('string'),
     given_place: required('string'),
     address: required('string'),
     from_date: required('number'),
@@ -126,7 +127,7 @@
 
     const formData = new FormData()
     formData.append('worker_id', store.workerId)
-    formData.append('serial_number', serial_number)
+    if (serial_number) formData.append('serial_number', serial_number)
     formData.append('from_date', Utils.timeToZone(from_date))
     formData.append('to_date', Utils.timeToZone(to_date))
     formData.append(props.foreign ? 'given_place' : 'address', secondField)
@@ -157,10 +158,15 @@
         :label="$t('createWorkerPage.form.serial_number')"
         path="serial_number"
         required
-        :value="row.serial_number"
+        :value="row.serial_number || row.serialMasked"
         :editing="editing"
       >
-        <n-input v-model:value="row.serial_number" v-mask="`AA #######`" class="w-full" />
+        <n-input
+          v-model:value="row.serial_number"
+          v-mask="`AA #######`"
+          :placeholder="row.serialMasked || undefined"
+          class="w-full"
+        />
       </UIFigField>
 
       <UIFigField

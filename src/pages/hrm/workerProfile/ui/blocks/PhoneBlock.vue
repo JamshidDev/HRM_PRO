@@ -13,7 +13,7 @@
   const phones = computed(() => store.payload.phones ?? [])
 
   const onAdd = () => {
-    store.payload.phones.push({ id: uuidv4(), phone: '+998', main: false, exist: false })
+    store.payload.phones.push({ id: uuidv4(), phone: '', main: false, exist: false })
   }
 
   // Raqam faqat ro'yxatdan olinadi — o'chirish saqlashda bajariladi
@@ -76,14 +76,20 @@
           <n-icon :size="20" class="text-fig-text-tertiary shrink-0">
             <component :is="icons.figPhone" />
           </n-icon>
+          <!-- Mavjud raqam maskali: placeholder'da, bo'sh qoldirilsa o'zgarmaydi. -->
           <input
             v-if="editing"
             v-model="item.phone"
             v-mask="`+998##-###-##-##`"
             class="phone-input__control"
             type="text"
+            :placeholder="item.masked ? Utils.formatPhoneDisplay(item.masked) : '+998'"
+            @focus="item.phone ||= '+998'"
+            @blur="item.phone === '+998' && (item.phone = '')"
           />
-          <span v-else class="phone-input__value">{{ item.phone || '—' }}</span>
+          <span v-else class="phone-input__value">{{
+            item.phone || (item.masked ? Utils.formatPhoneDisplay(item.masked) : '—')
+          }}</span>
         </div>
 
         <button

@@ -147,6 +147,19 @@ const FORM_STATE_KEYS = [
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null))
 
+// Javobdan kelgan niqoblangan PII (`*`) form_state'ga yozilmaydi — backend 422 qaytaradi.
+const PII_KEY = /pin|phone|passport|serial_number|jshshir/i
+const isMasked = (val) => [val].flat().some((x) => typeof x === 'string' && x.includes('*'))
+const stripMasked = (v) => {
+  if (Array.isArray(v)) return v.map(stripMasked)
+  if (!v || typeof v !== 'object') return v
+  return Object.fromEntries(
+    Object.entries(v)
+      .filter(([k, val]) => !(PII_KEY.test(k) && isMasked(val)))
+      .map(([k, val]) => [k, stripMasked(val)])
+  )
+}
+
 const commandStoreOptions = {
   state: () => ({
     // Holat tiklanayotganda ichki formalarning avto-to'ldirish watch'lari ishlamasin.
@@ -346,7 +359,14 @@ const commandStoreOptions = {
       extra_pay_percent: null,
       base: null
     },
-    form_84: { from: null, to: null, extra_pay_type: 1, extra_pay_amount: null, extra_pay_percent: null, base: null },
+    form_84: {
+      from: null,
+      to: null,
+      extra_pay_type: 1,
+      extra_pay_amount: null,
+      extra_pay_percent: null,
+      base: null
+    },
     form_85: {
       absent_worker_position_id: null,
       absent_option: null,
@@ -563,7 +583,9 @@ const commandStoreOptions = {
           const data = res.data.data.data
           this.totalCancelCommand = res.data.data.total
           this.cancelCommandList = infinity
-            ? Array.from(new Map([...this.cancelCommandList, ...data].map((v) => [v.id, v])).values())
+            ? Array.from(
+                new Map([...this.cancelCommandList, ...data].map((v) => [v.id, v])).values()
+              )
             : data
         })
         .finally(() => {
@@ -660,7 +682,7 @@ const commandStoreOptions = {
           this.legacySaving = false
         })
     },
-        _viewCommand(data) {
+    _viewCommand(data) {
       this.viewLoading = true
       $ApiService.commandService
         ._viewFile({ data: { ...data, status: 'view' } })
@@ -696,7 +718,7 @@ const commandStoreOptions = {
       state.cancelCommandList = clone(
         this.cancelCommandList.filter((v) => v.id === this.payload.cancel_command_id)
       )
-      return state
+      return stripMasked(state)
     },
     restoreFormState(state) {
       for (const key of FORM_STATE_KEYS) {
@@ -722,7 +744,8 @@ const commandStoreOptions = {
         this.aidMonth = Number(state?.data?.command_additional?.month) || null
       }
       if (state?.clauseNumber === undefined && this.payload.command_type === 81) {
-        this.clauseNumber = String(state?.data?.command_additional?.clause_number ?? '').trim() || null
+        this.clauseNumber =
+          String(state?.data?.command_additional?.clause_number ?? '').trim() || null
       }
     },
     // Eski buyruq: saqlangan `data` maydonlari turga mos `form_N` blokiga ko'chiriladi.
@@ -801,9 +824,7 @@ const commandStoreOptions = {
       if (route.mode) this.oneByOne = route.mode === 'sequential'
     },
     _signersPreview(id, data) {
-      return $ApiService.commandService
-        ._signersPreview({ id, data })
-        .then((res) => res.data.data)
+      return $ApiService.commandService._signersPreview({ id, data }).then((res) => res.data.data)
     },
     _updateCommand(id, data) {
       this.saveLoading = true
@@ -873,7 +894,14 @@ const commandStoreOptions = {
       this.payload.workers = [wp.id]
       if (type === 73) {
         this.workerData = [
-          { worker: option, id: wp.id, reason: prefill.reason ?? null, type: null, amount: null, base: null }
+          {
+            worker: option,
+            id: wp.id,
+            reason: prefill.reason ?? null,
+            type: null,
+            amount: null,
+            base: null
+          }
         ]
       }
       this.formMode = 'create'
@@ -1009,7 +1037,14 @@ const commandStoreOptions = {
         extra_pay_percent: null,
         base: null
       }
-      this.form_84 = { from: null, to: null, extra_pay_type: 1, extra_pay_amount: null, extra_pay_percent: null, base: null }
+      this.form_84 = {
+        from: null,
+        to: null,
+        extra_pay_type: 1,
+        extra_pay_amount: null,
+        extra_pay_percent: null,
+        base: null
+      }
       this.form_85 = {
         absent_worker_position_id: null,
         absent_option: null,

@@ -28,7 +28,8 @@
 
   function mrzPad(value, length) {
     if (!value) return '<'.repeat(length)
-    const cleaned = value.toUpperCase().replace(/[^A-Z0-9<]/g, (ch) => (ch === ' ' ? '<' : ''))
+    // Maskali (`*`) belgilar to'ldiruvchi `<` bo'ladi — MRZ uzunligi siljimaydi.
+    const cleaned = value.toUpperCase().replace(/[^A-Z0-9<]/g, (ch) => (ch === ' ' || ch === '*' ? '<' : ''))
     return cleaned.length >= length
       ? cleaned.slice(0, length)
       : cleaned + '<'.repeat(length - cleaned.length)

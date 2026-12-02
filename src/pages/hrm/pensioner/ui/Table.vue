@@ -20,12 +20,14 @@
     store.payload.middle_name = row.middle_name
     store.payload.sex = Number(row.sex)
     store.payload.experience = row.experience?.toString()
-    store.payload.passport = row.passport
-    store.payload.pin = row.pin?.toString()
+    // JSHSHIR/pasport/telefon maskali — maydon bo'sh, yangi qiymat yozilsagina yuboriladi.
+    store.masked = { pin: row.pin ?? null, passport: row.passport ?? null, phone: row.phone ?? null }
+    store.payload.passport = null
+    store.payload.pin = null
     store.payload.address = row.address
     store.payload.position = row.position
     store.payload.year = new Date().setFullYear(row.year)
-    store.payload.phone = row.phone
+    store.payload.phone = null
     store.payload.invalid = Number(row.invalid)
     store.payload.railway_title = Number(row.railway_title)
     store.payload.afghan = Number(row.afghan)
