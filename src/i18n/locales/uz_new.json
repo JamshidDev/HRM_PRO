@@ -1612,7 +1612,17 @@
     "linkDocClosed": "Hujjat rad etilgan va yopilgan. Link berilmaydi."
   },
   "documentPage": {
-    "draft": {"send": "Kelishuvga yuborish", "toDraft": "Qoralamaga qaytarish", "sendConfirm": "Hujjat kelishuvchilarga kelishuvga yuborilmoqda. Ularga xabarnoma ham yuboriladi.", "toDraftConfirm": "Hujjat qoralamaga qaytarilsinmi? U kelishuvchilarga ko'rinmay qoladi, tahrirdan keyin qayta yuborasiz.", "sent": "Hujjat kelishuvga yuborildi", "returned": "Hujjat qoralamaga qaytarildi", "badge": "Qoralama", "hint": "Hujjat qoralama holatida. Uni tasdiqlab kelishuvga yuboring — kelishuvchilarga xabarnoma yuboriladi.", "editHint": "Tahrirlash uchun hujjatni qoralamaga oling."},
+    "draft": {
+      "send": "Kelişuvga yuboriş",
+      "toDraft": "Qoralamaga qaytariş",
+      "sendConfirm": "Hujjat kelişuvçilarga kelişuvga yuborilmoqda. Ularga xabarnoma ham yuboriladi.",
+      "toDraftConfirm": "Hujjat qoralamaga qaytarilsinmi? U kelişuvçilarga körinmay qoladi, tahrirdan keyin qayta yuborasiz.",
+      "sent": "Hujjat kelişuvga yuborildi",
+      "returned": "Hujjat qoralamaga qaytarildi",
+      "badge": "Qoralama",
+      "hint": "Hujjat hozir qoralama holatida",
+      "editHint": "Tahrirlaş uçun hujjatni qoralamaga oling."
+    },
     "route": {
       "parallelHint": "Barça kelişuvçilar bir vaqtda imzolaydi; rahbar istalgan paytda imzolay oladi",
       "sequentialHint": "Kelişuvçilar tanlangan tartibda birin-ketin imzolaydi; rahbar istalgan paytda imzolay oladi",
@@ -1783,7 +1793,7 @@
         "sectionDetails": "Buyruq tafsilotlari",
         "sectionSigners": "Rahbar va kelişuvçilar",
         "locked": {
-          "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
+          "not_draft": "Tahrirlaş uçun avval hujjatni qoralamaga qaytaring",
           "approved": "Hujjat tasdiqlangan",
           "cancelled": "Buyruq bekor qilingan",
           "contract": "Şartnoma orqali özgartiriladi",
@@ -1926,12 +1936,30 @@
       "attachDocument": "Hujjat biriktiriş",
       "downloadPdf": "PDF yuklaş",
       "downloadWord": "Word yuklaş",
-      "download": "Yuklash",
-      "downloadPrint": "Chop etish (Word)",
+      "download": "Yuklaş",
+      "downloadPrint": "Çop etiş (Word)",
       "confirmDocument": "Hujjatni tasdiqlaş",
       "confirmDocumentDesc": "{id} raqamli hujjatni tasdiqlaysizmi? Tasdiqlangandan söng hujjat elektron imzo bilan mustahkamlanadi va uni tahrirlaş imkoni bölmaydi.",
-      "disagreed": {"title": "Kelişilmagan hujjat", "desc": "Quyidagilar hujjat bilan kelişmagan. Şunga qaramay imzolasangiz, buyruq tasdiqlanadi.", "rejected": "Rad etgan", "unsigned": "Imzolamagan", "signAnyway": "Baribir imzolaş", "close": "Yopiş", "approver": "Kelişuvçi", "worker": "Xodim", "recorded": "Kelişmaganingiz qayd etildi — hujjat jarayonda qoladi"},
-      "decision": {"cancel": "Bekor qiliş", "confirmRejected": "Rad etişni bekor qilasizmi? Keyin qayta imzolaşingiz yoki rad etişingiz mumkin.", "confirmSigned": "Imzoingizni bekor qilasizmi? Keyin qayta imzolaşingiz yoki rad etişingiz mumkin.", "confirmYes": "Ha, bekor qiliş", "cancelled": "Qaroringiz bekor qilindi", "confirmNo": "Yöq", "locked": "Hujjat tasdiqlangan — qarorni endi özgartirib bölmaydi"},
+      "disagreed": {
+        "title": "Kelişilmagan hujjat",
+        "desc": "Quyidagilar hujjat bilan kelişmagan. Şunga qaramay imzolasangiz, buyruq tasdiqlanadi.",
+        "rejected": "Rad etgan",
+        "unsigned": "Imzolamagan",
+        "signAnyway": "Baribir imzolaş",
+        "close": "Yopiş",
+        "approver": "Kelişuvçi",
+        "worker": "Xodim",
+        "recorded": "Kelişmaganingiz qayd etildi — hujjat jarayonda qoladi"
+      },
+      "decision": {
+        "cancel": "Bekor qiliş",
+        "confirmRejected": "Rad etişni bekor qilasizmi? Keyin qayta imzolaşingiz yoki rad etişingiz mumkin.",
+        "confirmSigned": "Imzoingizni bekor qilasizmi? Keyin qayta imzolaşingiz yoki rad etişingiz mumkin.",
+        "confirmYes": "Ha, bekor qiliş",
+        "cancelled": "Qaroringiz bekor qilindi",
+        "confirmNo": "Yöq",
+        "locked": "Hujjat tasdiqlangan — qarorni endi özgartirib bölmaydi"
+      },
       "confirmed": "Hujjat tasdiqlandi",
       "confirmedWithSignature": "Elektron imzo bilan mustahkamlangan",
       "confirmedNotification": "Hujjat elektron imzo bilan mustahkamlandi. PDF nusxasini yuklab olişingiz mumkin.",
@@ -1975,8 +2003,21 @@
         "progress": "{done} / {total} tasdiqlandi",
         "you": "Siz",
         "actions": "Harakatlar",
-        "signerMenu": {"title": "Amallar", "resend": "Qayta kelişuvga yuboriş", "remove": "Öçiriş", "soon": "Bu amal tez orada qöşiladi"},
-        "manage": {"inProgress": "Kelişuvda · {n}/{t}", "waitSigners": "Kelişuvçilar imzosi kutilmoqda", "waitDirector": "Rahbar imzosi kutilmoqda", "rejected": "Rad etildi", "rejectedSub": "Tuzatib qayta yuboring", "approved": "Tasdiqlangan", "problem": "Muddati ötgan"},
+        "signerMenu": {
+          "title": "Amallar",
+          "resend": "Qayta kelişuvga yuboriş",
+          "remove": "Öçiriş",
+          "soon": "Bu amal tez orada qöşiladi"
+        },
+        "manage": {
+          "inProgress": "Kelişuvda · {n}/{t}",
+          "waitSigners": "Kelişuvçilar imzosi kutilmoqda",
+          "waitDirector": "Rahbar imzosi kutilmoqda",
+          "rejected": "Rad etildi",
+          "rejectedSub": "Tuzatib qayta yuboring",
+          "approved": "Tasdiqlangan",
+          "problem": "Muddati ötgan"
+        },
         "chat": "Yoziş",
         "signedWithEri": "E-imzo bilan tasdiqlangan",
         "certificate": "Sertifikat",
@@ -2153,33 +2194,33 @@
       "responsible": "Mas'ul xodim"
     },
     "form_extra": {
-      "absent_worker": "Vaqtincha yo‘q xodim",
-      "absence_reason": "Yo‘qlik sababi",
-      "absence_reason_text": "Sabab (qo‘lda)",
+      "absent_worker": "Vaqtinça yöq xodim",
+      "absence_reason": "Yöqlik sababi",
+      "absence_reason_text": "Sabab (qölda)",
       "reason_1": "Har yilgi mehnat ta’tili",
-      "reason_2": "Vaqtincha mehnatga layoqatsizlik",
-      "reason_3": "Homiladorlik va tug‘ish ta’tili",
-      "reason_4": "Bola parvarishlash ta’tili",
+      "reason_2": "Vaqtinça mehnatga layoqatsizlik",
+      "reason_3": "Homiladorlik va tuğiş ta’tili",
+      "reason_4": "Bola parvarişlaş ta’tili",
       "reason_5": "Xizmat safari",
-      "reason_6": "Boshqa qonuniy asos",
-      "extra_department": "Qo‘shimcha lavozim bo‘limi",
-      "extra_position": "Qo‘shimcha lavozim (bo‘sh shtat birligi)",
-      "from": "Boshlanish sanasi",
-      "to": "Tugash sanasi",
+      "reason_6": "Boşqa qonuniy asos",
+      "extra_department": "Qöşimça lavozim bölimi",
+      "extra_position": "Qöşimça lavozim (böş ştat birligi)",
+      "from": "Boşlaniş sanasi",
+      "to": "Tugaş sanasi",
       "indefinite": "Nomuayyan muddatga",
-      "variant": "Vazifa yuklatish asosi",
-      "variant_a": "Xodim roziligi bilan — qo‘shimcha haq",
-      "variant_b": "Shtatdagi o‘rinbosari — xizmat majburiyati",
-      "pay_type": "Qo‘shimcha haq turi",
+      "variant": "Vazifa yuklatiş asosi",
+      "variant_a": "Xodim roziligi bilan — qöşimça haq",
+      "variant_b": "Ştatdagi örinbosari — xizmat majburiyati",
+      "pay_type": "Qöşimça haq turi",
       "pay_fixed": "Qat’iy summa",
-      "pay_actual": "Bajarilgan ish hajmi bo‘yicha",
-      "pay_percent": "Lavozim maoshining foizi",
+      "pay_actual": "Bajarilgan iş hajmi böyiça",
+      "pay_percent": "Lavozim maoşining foizi",
       "pay_amount": "Summa",
       "pay_percent_value": "Foiz",
-      "sum": "so‘m",
-      "base_default_83": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma arizasi va roziligi",
-      "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
-      "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
+      "sum": "söm",
+      "base_default_83": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma arizasi va roziligi",
+      "base_default_84": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma roziligi",
+      "base_default_85": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma roziligi"
     },
     "form_82": {
       "day_off_date": "Dam oliş kuni",
@@ -2235,8 +2276,8 @@
     "form_90": {
       "title": "Buyruq nomi",
       "body": "Mazmuni",
-      "titlePlaceholder": "Masalan: Mehnat muhofazasi bo'yicha komissiya tuzish to'g'risida",
-      "warning": "Ushbu buyruq asosida tizimda hech qanday hisob-kitob yoki o‘zgarish amalga oshirilmaydi (xodim ma’lumotlari, lavozim, ta’til, ish haqi va boshqalar). Tizimda mavjud buyruq turlari o‘rniga ushbu buyruqdan foydalanish mumkin emas — u faqat tizimda nazarda tutilmagan buyruqlarni rasmiylashtirish uchun mo‘ljallangan."
+      "titlePlaceholder": "Masalan: Mehnat muhofazasi böyiça komissiya tuziş töğrisida",
+      "warning": "Uşbu buyruq asosida tizimda heç qanday hisob-kitob yoki özgariş amalga oşirilmaydi (xodim ma’lumotlari, lavozim, ta’til, iş haqi va boşqalar). Tizimda mavjud buyruq turlari örniga uşbu buyruqdan foydalaniş mumkin emas — u faqat tizimda nazarda tutilmagan buyruqlarni rasmiylaştiriş uçun möljallangan."
     },
     "form_75": {
       "cancel_command_id": "Bekor qilinayotgan buyruq",
@@ -2378,7 +2419,7 @@
   "contractPage": {
     "edit": {
       "locked": {
-        "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
+        "not_draft": "Tahrirlaş uçun avval hujjatni qoralamaga qaytaring",
         "approved": "Tasdiqlangan şartnomani tahrirlab bölmaydi",
         "command_approved": "Şartnoma asosidagi buyruq tasdiqlangan — tahrirlab bölmaydi",
         "no_form_state": "Bu şartnoma tahrir imkoniyati qöşilişidan oldin yaratilgan — tahrirlab bölmaydi",
@@ -2415,7 +2456,7 @@
   "adContractPage": {
     "edit": {
       "locked": {
-        "not_draft": "Tahrirlash uchun avval hujjatni qoralamaga qaytaring",
+        "not_draft": "Tahrirlaş uçun avval hujjatni qoralamaga qaytaring",
         "approved": "Tasdiqlangan qöşimça kelişuvni tahrirlab bölmaydi",
         "command_approved": "Kelişuv asosidagi buyruq tasdiqlangan — tahrirlab bölmaydi",
         "no_form_state": "Bu kelişuv tahrir imkoniyati qöşilişidan oldin yaratilgan — tahrirlab bölmaydi",
@@ -6033,6 +6074,9 @@
     },
     "markAllAsRead": "Barçasi öqilgan deb belgilaş",
     "unreadPlural": "Öqilmagan bildirişnomalar",
+    "panelTitle": "Bildirişnomalar",
+    "readSection": "Öqilganlar",
+    "drawerTitle": "Bildirişnoma",
     "status": {
       "info": "Ma'lumot",
       "success": "Muvaffaqiyat",
