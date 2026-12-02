@@ -11,12 +11,21 @@ import {
   Warning24Regular
 } from '@vicons/fluent'
 import i18n from '@/i18n/index.js'
+import bannerInfo from '@/assets/images/notify/info.webp'
+import bannerSuccess from '@/assets/images/notify/success.webp'
+import bannerWarning from '@/assets/images/notify/warning.webp'
+import bannerError from '@/assets/images/notify/error.webp'
+import bannerInfoDark from '@/assets/images/notify/info-dark.webp'
+import bannerSuccessDark from '@/assets/images/notify/success-dark.webp'
+import bannerWarningDark from '@/assets/images/notify/warning-dark.webp'
+import bannerErrorDark from '@/assets/images/notify/error-dark.webp'
 
 const { t } = i18n.global
 
 // Tizim xabari — ikonka va rang xabar darajasidan (alert).
 const SYSTEM_BY_ALERT = {
-  info: { icon: markRaw(Info24Regular), color: 'var(--textColor3)', tone: 'neutral' },
+  // Ma'lumot — ko'k (standart rasm ham ko'k); hujjatdan ikonkasi bilan ajraladi.
+  info: { icon: markRaw(Info24Regular), color: 'var(--info-color)', tone: 'brand' },
   success: { icon: markRaw(CheckmarkCircle24Regular), color: 'var(--success-color)', tone: 'green' },
   warning: { icon: markRaw(Warning24Regular), color: 'var(--warning-color)', tone: 'amber' },
   error: { icon: markRaw(ErrorCircle24Regular), color: 'var(--danger-color)', tone: 'red' }
@@ -69,4 +78,20 @@ export const notificationTarget = (data = {}) => {
   if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) return null
   const query = src.params && typeof src.params === 'object' ? src.params : undefined
   return { path, query }
+}
+
+// Admin «Bildirishnomalar» sahifasidan hammaga yuboriladigan (tizim) xabarlarning standart
+// yuqori rasmi — xabar darajasi bo'yicha. Admin o'z rasmini qo'shsa yoki xabar boshqa turda
+// (hujjat / xavfsizlik / yangilik) bo'lsa — null. Qaytaradi: { light, dark } — ikkala <img> chiziladi,
+// mavzuga qarab bittasi `.nk-theme-light` / `.nk-theme-dark` (style.css) orqali yashiriladi.
+const BANNERS = {
+  info: { light: bannerInfo, dark: bannerInfoDark },
+  success: { light: bannerSuccess, dark: bannerSuccessDark },
+  warning: { light: bannerWarning, dark: bannerWarningDark },
+  error: { light: bannerError, dark: bannerErrorDark }
+}
+export const notificationBanner = (data = {}) => {
+  if (data.image_url) return null
+  const kind = notificationKind(data)
+  return kind.key === 'system' ? BANNERS[kind.alert] || BANNERS.info : null
 }

@@ -18,7 +18,12 @@
   import { usePushDetail } from '@/composables/usePushDetail.js'
   import NotificationItem from './NotificationItem.vue'
   import NotificationListState from './NotificationListState.vue'
-  import { kindTileStyle, notificationKind, notificationTarget } from './notificationKind.js'
+  import {
+    kindTileStyle,
+    notificationBanner,
+    notificationKind,
+    notificationTarget
+  } from './notificationKind.js'
   const store = useNotificationStore()
   const router = useRouter()
   const { visible, view, detail, open, back, close } = usePushDetail()
@@ -67,6 +72,8 @@
   // ---- Bitta xabar ----
   const data = computed(() => detail.value?.data || {})
   const kindInfo = computed(() => notificationKind(data.value))
+  // Hammaga yuborilgan (tizim) xabarning standart yuqori rasmi — tur bo'yicha.
+  const banner = computed(() => notificationBanner(data.value))
   const title = computed(() => pickI18nText(data.value.title))
   const message = computed(() => pickI18nText(data.value.message))
   const isHtml = computed(() => /<[a-z][\s\S]*>/i.test(message.value))
@@ -299,6 +306,11 @@
             <div ref="detailEl" class="nk-scroll flex-1 min-h-0 overflow-y-auto">
               <Transition name="nd-fade" mode="out-in">
                 <article :key="detail.id">
+                  <!-- 0. Hammaga yuborilgan xabar (rasmsiz) — tur bo'yicha standart yuqori rasm. -->
+                  <div v-if="banner" class="px-5 pt-5">
+                    <img :src="banner.light" alt="" class="nd-banner nk-theme-light" />
+                    <img :src="banner.dark" alt="" class="nd-banner nk-theme-dark" />
+                  </div>
                   <!-- 1. Kim / nima / qachon: tur plitkasi, sarlavha, tur chipi va vaqt. -->
                   <header class="flex gap-3.5 px-5 pt-5 pb-4">
                     <div
@@ -379,6 +391,14 @@
     color: var(--textColor1);
     font-size: 14px;
     line-height: 22px;
+  }
+
+  /* Standart yuqori rasm: o'z nisbatida (keng), yumaloq; tungi rejimda — alohida tungi rasm. */
+  .nd-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
   }
 
   .nd-image {
