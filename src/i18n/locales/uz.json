@@ -6035,6 +6035,18 @@
     "unreadPlural": "O'qilmagan bildirishnomalar",
     "panelTitle": "Bildirishnomalar",
     "readSection": "O'qilganlar",
+    "newSection": "Yangi",
+    "openDocument": "Hujjatni ochish",
+    "emptyTitle": "Bildirishnomalar yo'q",
+    "emptyHint": "Yangi xabarlar shu yerda paydo bo'ladi",
+    "notFound": "Hech narsa topilmadi",
+    "loadError": "Bildirishnomalarni yuklab bo'lmadi",
+    "kinds": {
+      "document": "Hujjat",
+      "security": "Xavfsizlik",
+      "news": "Yangilik",
+      "system": "Tizim"
+    },
     "drawerTitle": "Bildirishnoma",
     "status": {
       "info": "Ma'lumot",
