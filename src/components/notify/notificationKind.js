@@ -33,6 +33,8 @@ const KINDS = {
  * Qaytaradi: { key, label, icon, color (CSS rang), tone (UIChip), alert }.
  * Xato darajasidagi (error) xabar har qanday turda qizil bo'ladi — ko'zdan qochmasin.
  */
+// BACKEND: payload'da hali `category` / `kind` va `action.page` yo'q — real xabarlar «Tizim», tugmasiz
+// (docs/api/notifications-payload.md, DAS-18847, Jamshid'ga DM 2026-12-02).
 export const notificationKind = (data = {}) => {
   const kind = String(data.kind || '')
   const category = String(data.category || '')
