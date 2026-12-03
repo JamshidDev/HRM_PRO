@@ -8644,5 +8644,33 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "seasonalThemesPage": {
+    "name": "Mavsumiy bezaklar",
+    "table": {
+      "name": "Bezak",
+      "description": "Izoh",
+      "places": "Qayerda chiqadi",
+      "status": "Holati"
+    },
+    "places": {
+      "login": "Login sahifasi",
+      "sidebar": "Sidebar mavzusi"
+    },
+    "actions": {
+      "on": "Yoqish",
+      "off": "O'chirish"
+    },
+    "confirm": {
+      "on": "«{name}» bezaklari hozir hamma uchun yoqilsinmi?",
+      "off": "«{name}» bezaklari o'chirilsinmi? Shu mavzudagi foydalanuvchilar odatiy mavzuga qaytadi."
+    },
+    "saved": "Saqlandi",
+    "themes": {
+      "new_year": {
+        "name": "Yangi yil",
+        "description": "Login sahifasida qor va bezaklar hammaga chiqadi; Sozlamalarda «Yangi yil» sidebar mavzusi paydo bo'ladi — har kim o'zi tanlaydi."
+      }
+    }
   }
 }

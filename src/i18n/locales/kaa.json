@@ -8509,5 +8509,33 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "seasonalThemesPage": {
+    "name": "Máwsimlik bezewler",
+    "table": {
+      "name": "Bezew",
+      "description": "Túsindirme",
+      "places": "Qay jerde shıǵadı",
+      "status": "Jaǵdayı"
+    },
+    "places": {
+      "login": "Login betı",
+      "sidebar": "Sidebar teması"
+    },
+    "actions": {
+      "on": "Qosıw",
+      "off": "Óshiriw"
+    },
+    "confirm": {
+      "on": "«{name}» bezewleri házir hámme ushın qosılsın ba?",
+      "off": "«{name}» bezewleri óshirilsin be? Usı temadaǵı paydalanıwshılar ádettegi temaǵa qaytadı."
+    },
+    "saved": "Saqlandı",
+    "themes": {
+      "new_year": {
+        "name": "Jańa jıl",
+        "description": "Login betinde qar hám bezewler hámmege shıǵadı; Sazlawlarda «Jańa jıl» sidebar teması payda boladı — hár kim ózi tańlaydı."
+      }
+    }
   }
 }

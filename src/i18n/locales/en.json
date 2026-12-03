@@ -8448,5 +8448,33 @@
     },
     "empty": "No links created yet",
     "newLink": "New link created"
+  },
+  "seasonalThemesPage": {
+    "name": "Seasonal decorations",
+    "table": {
+      "name": "Decoration",
+      "description": "Description",
+      "places": "Where it shows",
+      "status": "Status"
+    },
+    "places": {
+      "login": "Login page",
+      "sidebar": "Sidebar theme"
+    },
+    "actions": {
+      "on": "Turn on",
+      "off": "Turn off"
+    },
+    "confirm": {
+      "on": "Turn on «{name}» decorations for everyone now?",
+      "off": "Turn off «{name}» decorations? Users with this theme go back to the default theme."
+    },
+    "saved": "Saved",
+    "themes": {
+      "new_year": {
+        "name": "New Year",
+        "description": "Snow and decorations show on the login page for everyone; the «New Year» sidebar theme appears in Settings — each user picks it themselves."
+      }
+    }
   }
 }

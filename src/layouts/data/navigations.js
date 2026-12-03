@@ -1291,6 +1291,14 @@ export const navigations = withRawIcons([
         permission: appPermissions.holidayGreetingsRead
       },
       {
+        label: 'seasonalThemesPage.name', // Mavsumiy bezaklar
+        path: Utils.routePathMaker(AppPaths.SeasonalThemes),
+        icon: AdminFolderIcon,
+        color: 'bg-dark',
+        // BACKEND: `seasonal-themes-read` hali yo'q (DAS-19171) — shu vaqtgacha ruxsatlarni boshqaradigan admin ko'radi
+        permission: [appPermissions.seasonalThemesRead, appPermissions.permissionsRead]
+      },
+      {
         label: 'documentTemplate.name', // Shablon
         path: Utils.routePathMaker(AppPaths.DocumentTemplate),
         icon: AdminFolderIcon,

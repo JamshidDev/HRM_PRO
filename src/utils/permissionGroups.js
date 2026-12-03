@@ -686,6 +686,8 @@ export const MEANINGFUL = new Set([
   'schedules-delete',
   'schedules-read',
   'schedules-write',
+  'seasonal-themes-read',
+  'seasonal-themes-write',
   'specialities-delete',
   'specialities-read',
   'specialities-write',
@@ -1286,6 +1288,14 @@ export const PERMISSION_GROUPS = [
         actions: [{ slug: 'db-backup-read', label: "Ko'rish" }]
       },
       { prefix: 'holiday-greetings', label: 'holidayGreetingPage.name' },
+      {
+        prefix: 'seasonal-themes',
+        label: 'seasonalThemesPage.name',
+        actions: [
+          { slug: 'seasonal-themes-read', label: "Ko'rish" },
+          { slug: 'seasonal-themes-write', label: 'Rejimni o\'zgartirish' }
+        ]
+      },
       { prefix: 'vacancy-approve', label: 'vacancyApprovePage.menuName' },
       { prefix: 'worker-reports', label: 'workerReport.name' }
     ]

@@ -210,6 +210,14 @@ export const adminRoutes = [
     }
   },
   {
+    path: Utils.routePathMaker(AppPaths.SeasonalThemes),
+    name: AppPaths.SeasonalThemes.substring(1),
+    component: () => import('@/pages/admin/seasonalThemes/SeasonalThemesPage.vue'),
+    meta: {
+      layout: AppLayouts.main
+    }
+  },
+  {
     path: Utils.routePathMaker(AppPaths.DocumentTemplate),
     name: AppPaths.DocumentTemplate.substring(1),
     component: () => import('@/pages/admin/documentTemplate/DocumentTemplatePage.vue'),
