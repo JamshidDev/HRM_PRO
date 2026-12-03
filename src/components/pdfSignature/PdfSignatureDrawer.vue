@@ -190,7 +190,7 @@
     () =>
       isRouteDoc.value &&
       accountStore.checkPermission(ROUTE_WRITE[store.model]) &&
-      (accountStore.account?.role?.name === 'Admin' ||
+      (accountStore.checkPermission(accountStore.pn.systemAdmin) ||
         accountStore.account?.organization?.id === store.document?.document?.organization_id)
   )
   // HR kartasi: kelishuvchi + rahbar bo'yicha holat (xodim va tanishuvchi sanalmaydi).
@@ -500,7 +500,7 @@
         store.document.document.file_name = Utils.fileNameFromUrl(v.document?.doc_url)
         store.pdfUrl = v.document.url
         store.docxUrl = v.document?.doc_url
-        const accountRoleName = accountStore?.account?.role?.name
+        const isSystemAdmin = accountStore.checkPermission(accountStore.pn.systemAdmin)
         const accountOrgId = accountStore?.account?.organization?.id
         const documentOrgId = v.document.organization_id
 
@@ -512,7 +512,7 @@
           !v.document.is_legacy &&
           !appRejected &&
           v.document.confirmation.id !== 3 &&
-          (accountRoleName === 'Admin' || accountOrgId === documentOrgId)
+          (isSystemAdmin || accountOrgId === documentOrgId)
         store.permissions.canSignature = v.signature.signature
         store.permissions.turnWaiting = !!v.signature.turn_waiting
         store.permissions.disagreed = v.signature.disagreed || []

@@ -54,8 +54,8 @@ export const useSalary1cStore = defineStore('salary1cStore', {
     payslip: null,
     payslipLoading: false,
 
-    // Bitta xodimni 1C dan qayta tortish — qaysi pinfl hozir tortilyapti (tugma spinner/disable).
-    repullPinfl: null,
+    // Bitta xodimni 1C dan qayta tortish — qaysi qator (line id) hozir tortilyapti.
+    repullLineId: null,
 
     // Tarix modal
     historyVisible: false,
@@ -443,24 +443,23 @@ export const useSalary1cStore = defineStore('salary1cStore', {
           this.payslipLoading = false
         })
     },
-    // Bitta xodimni (pinfl) 1C dan qayta tortish. `row` — ro'yxat qatori yoki payslip
-    // (ikkalasida ham organization_id, pinfl bor). Payslip modal ochiq bo'lsa uni yangilaydi.
+    // Bitta xodimni 1C dan qayta tortish — `row.id` (line id) bo'yicha, PINFL serverda olinadi.
     _pullOne(row) {
-      const pinfl = row?.pinfl
+      const line_id = row?.id
       const organization_id = row?.organization_id ?? this.params.organization_id
-      if (!pinfl || !organization_id) {
+      if (!line_id || !organization_id) {
         $Alert.validation(t('salary1c.selectOrg'))
         return
       }
-      this.repullPinfl = pinfl
+      this.repullLineId = line_id
       $ApiService.salary1cService
         ._pullOne({
-          data: { organization_id, year: this.params.year, month: this.params.month, pinfl }
+          data: { organization_id, year: this.params.year, month: this.params.month, line_id }
         })
         .then((res) => {
           const p = res.data.data
           // Payslip modal ochiq va shu xodim bo'lsa — yangilangan kareshotni ko'rsatamiz.
-          if (p && this.payslipVisible && this.payslip?.pinfl === pinfl) {
+          if (p && this.payslipVisible && this.payslip?.id === line_id) {
             this.payslip = p
           }
           $Toast.success(t('salary1c.repullDone'))
@@ -470,7 +469,7 @@ export const useSalary1cStore = defineStore('salary1cStore', {
           $Alert.error(e, t('content.error'))
         })
         .finally(() => {
-          this.repullPinfl = null
+          this.repullLineId = null
         })
     },
     _history(row) {
@@ -486,7 +485,7 @@ export const useSalary1cStore = defineStore('salary1cStore', {
             organization_id: row.organization_id ?? this.params.organization_id,
             year: this.params.year,
             month: this.params.month,
-            pinfl: row.pinfl
+            line_id: row.id
           }
         })
         .then((res) => {

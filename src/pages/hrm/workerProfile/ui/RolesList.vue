@@ -129,6 +129,7 @@
         :user-uuid="store.data?.profile?.uuid"
         :self-worker-uuid="route.query.id"
         :role="edit.item?.roleKey"
+        :scope="edit.item?.roleScope"
         :role-label="edit.item?.roleName"
         :organization="edit.item ? { id: edit.item.id, name: edit.item.name } : null"
         :value="edit.item?.departments"

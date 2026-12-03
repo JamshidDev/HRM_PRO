@@ -14,7 +14,6 @@
 import {
   positionCategory,
   positionGroup,
-  pinAgeSex,
   isNightPosition,
   isShiftPosition,
   monthNormHours,
@@ -113,13 +112,13 @@ export function buildPeople(emps = []) {
   const solo = []
   for (const e of emps) {
     const seed = () => ({ ...e, lavs: [e.lav], v: { ...e.v }, ded: { ...e.ded } })
-    if (!e.j) {
+    if (!e.pk) {
       solo.push(seed())
       continue
     }
-    const p = byPin.get(e.j)
+    const p = byPin.get(e.pk)
     if (!p) {
-      byPin.set(e.j, seed())
+      byPin.set(e.pk, seed())
     } else {
       p.tot += num(e.tot)
       p.fot += num(e.fot)
@@ -231,7 +230,7 @@ export function evalRules(emps = [], { lists = {}, cap = null, fmt } = {}) {
           why =
             "Buyruq bo‘yicha ruxsat etilgan xodimlar ro‘yxati yuklanmagan" +
             (rule.k === '055' && c !== 'Ishchi' ? `; lavozim (${c.toLowerCase()}) tur tavsifiga mos emas` : '')
-        } else if (set.has(e.j)) {
+        } else if (set.has(e.pk)) {
           res = 'Asosli'
           why = "Ruxsat etilgan ro‘yxatda bor"
         } else {
@@ -281,7 +280,8 @@ export function evalRules(emps = [], { lists = {}, cap = null, fmt } = {}) {
           why = 'Chegara doirasida'
         }
       } else if (rule.r === 'age') {
-        const A = pinAgeSex(e.j)
+        // Yosh/jins backend'da PINFL'dan hisoblanadi (PINFL frontga kelmaydi).
+        const A = { age: e.age ?? null, sex: e.sex ?? null }
         const lim = A.sex === 'Ayol' ? CONST.RETIRE_F : CONST.RETIRE_M
         if (A.age != null && A.age >= lim) {
           res = 'Asosli'
@@ -316,7 +316,7 @@ export function computeFindings(emps = [], { fmt } = {}) {
   // 12-tekshiruv uchun: JSHSHIR qatorlar soni.
   const pinCount = new Map()
   for (const e of emps) {
-    if (e.j) pinCount.set(e.j, (pinCount.get(e.j) || 0) + 1)
+    if (e.pk) pinCount.set(e.pk, (pinCount.get(e.pk) || 0) + 1)
   }
   const dupReported = new Set()
 
@@ -451,15 +451,15 @@ export function computeFindings(emps = [], { fmt } = {}) {
     // 13. Bitta JSHSHIR — bir necha qator. DAS-16731: bu XAVF emas, MA'LUMOT belgisi
     //     (bir shaxs asosiy ish + o'rindoshlik/ikki lavozimda). `info:true` → KPI
     //     (shubhali summa / belgilangan holatlar) buni sanaMAYDI. summa=0.
-    if (e.j && (pinCount.get(e.j) || 0) > 1 && !dupReported.has(e.j)) {
-      dupReported.add(e.j)
+    if (e.pk && (pinCount.get(e.pk) || 0) > 1 && !dupReported.has(e.pk)) {
+      dupReported.add(e.pk)
       F.push({
         sev: 'Past',
         cat: 'Bitta JSHSHIR — bir necha qator',
         fio: e.fio,
         lav: e.lav,
         summa: 0,
-        txt: `Bitta JSHSHIR vedomostda ${pinCount.get(e.j)} marta uchraydi (asosiy ish / o'rindoshlik).`,
+        txt: `Bitta JSHSHIR vedomostda ${pinCount.get(e.pk)} marta uchraydi (asosiy ish / o'rindoshlik).`,
         chk: "Ikki lavozim/o'rindoshlik yoki dubl yozuv ekanini aniqlang.",
         info: true
       })

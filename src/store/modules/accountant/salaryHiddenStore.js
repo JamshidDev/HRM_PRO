@@ -10,7 +10,9 @@ export const useSalaryHiddenStore = defineStore('salaryHidden', {
     deleteLoading: false,
     search: '',
     // Yangi qo'shish formasi
+    // line_id — qidiruvdan tanlangan qator (maskali PINFL o'rniga), pinfl — qo'lda kiritilgan.
     form: {
+      line_id: null,
       pinfl: '',
       note: ''
     },
@@ -24,7 +26,7 @@ export const useSalaryHiddenStore = defineStore('salaryHidden', {
     viewerPage: 1,
     viewerLoading: false,
     canManageViewers: false, // GET /viewers 200 → true (tab ko'rinadi); 403 → false
-    viewerForm: { pinfl: '', note: '' },
+    viewerForm: { line_id: null, pinfl: '', note: '' },
     viewerCreateLoading: false,
     viewerDeleteLoading: false
   }),
@@ -44,14 +46,16 @@ export const useSalaryHiddenStore = defineStore('salaryHidden', {
     },
 
     async _create() {
-      if (!this.form.pinfl || this.form.pinfl.length !== 14) return
+      const pinfl = this.form.pinfl.trim()
+      if (pinfl.length !== 14 && !this.form.line_id) return
       this.createLoading = true
       try {
         await $ApiService.salaryHiddenService._create({
-          pinfl: this.form.pinfl.trim(),
+          ...(pinfl.length === 14 ? { pinfl } : { line_id: this.form.line_id }),
           note: this.form.note.trim() || undefined
         })
         $Toast.success("Qo'shildi")
+        this.form.line_id = null
         this.form.pinfl = ''
         this.form.note = ''
         this.showForm = false
@@ -97,14 +101,16 @@ export const useSalaryHiddenStore = defineStore('salaryHidden', {
     },
 
     async _addViewer() {
-      if (!this.viewerForm.pinfl || this.viewerForm.pinfl.length !== 14) return
+      const pinfl = this.viewerForm.pinfl.trim()
+      if (pinfl.length !== 14 && !this.viewerForm.line_id) return
       this.viewerCreateLoading = true
       try {
         await $ApiService.salaryHiddenService._addViewer({
-          pinfl: this.viewerForm.pinfl.trim(),
+          ...(pinfl.length === 14 ? { pinfl } : { line_id: this.viewerForm.line_id }),
           note: this.viewerForm.note.trim() || undefined
         })
         $Toast.success("Qo'shildi")
+        this.viewerForm.line_id = null
         this.viewerForm.pinfl = ''
         this.viewerForm.note = ''
         this._viewers()
@@ -137,7 +143,7 @@ export const useSalaryHiddenStore = defineStore('salaryHidden', {
         .then((res) => {
           this.workerOptions = (res.data.data || []).map((w) => ({
             label: `${w.fio || '—'} — ${w.pinfl}${w.organization?.name ? ' · ' + w.organization.name : ''}`,
-            value: w.pinfl,
+            value: w.id,
             disabled: w.already_hidden
           }))
         })

@@ -4,7 +4,6 @@
   import { useAccountStore, useOrganizationLeaderStore } from '@/store/modules/index.js'
   import UIHelper from '@/utils/UIHelper.js'
   import Utils from '@/utils/Utils.js'
-  import CopyIcon from '@/assets/icons/copyIcon.svg'
   import { Delete20Regular, Edit32Regular } from '@vicons/fluent'
   import { Mask } from 'maska'
 
@@ -15,13 +14,16 @@
   // Ichki raqam (5 xona) yoki to'liq raqam (9 xona) — formadagi niqob bilan bir xil
   const mask = new Mask({ mask: ['##-###-##-##', '##-###'] })
   const store = useOrganizationLeaderStore()
+  const phoneText = (p) => (Utils.isMasked(p) ? p : mask.masked(p))
 
   const onEdit = (row) => {
     if (!accStore.checkAction(accStore.pn.hrLeadersWrite)) return
     store.elementId = row.id
     store.editRow = row
     store.visibleType = false
-    store.payload.phones = row.phone?.length ? [...row.phone] : ['']
+    // Raqamlar maskali — maydonlar bo'sh, joriy qiymat placeholder'da.
+    store.payload.phones = row.phone?.length ? row.phone.map(() => '') : ['']
+    store.phoneKeep = row.phone?.length ? row.phone.map((_, i) => i) : []
     store.visible = true
   }
 
@@ -36,10 +38,6 @@
     store.params.per_page = v.per_page
     store._index()
   }
-
-  // Loyihadagi umumiy nusxalash (Nomzodlar, koordinatalar bilan bir xil): `Utils.copyToClipboard` + toast
-  const copyText = (text) =>
-    Utils.copyToClipboard(String(text), () => $Toast.success(t('content.copied')))
 
   // Hamma ustun qat'iy kenglikda — bo'sh joy proporsional bo'linadi (ustunlar orasida katta bo'shliq qolmaydi)
   const columns = computed(() => [
@@ -104,19 +102,11 @@
       />
     </template>
 
-    <!-- Telefonlar: oddiy matn + nusxalash, har raqam alohida qatorda -->
+    <!-- Telefonlar: oddiy matn (maskali), har raqam alohida qatorda -->
     <template #cell-phone="{ row }">
       <div v-if="row.phone?.length" class="flex flex-col gap-0.5">
         <div v-for="(p, idx) in row.phone" :key="idx" class="flex items-center gap-1">
-          <span class="whitespace-nowrap tabular-nums">{{ mask.masked(p) }}</span>
-          <n-icon
-            size="14"
-            class="cursor-pointer text-primary shrink-0"
-            :title="$t('content.copy')"
-            @click.stop="copyText(p)"
-          >
-            <CopyIcon />
-          </n-icon>
+          <span class="whitespace-nowrap tabular-nums">{{ phoneText(p) }}</span>
         </div>
       </div>
     </template>

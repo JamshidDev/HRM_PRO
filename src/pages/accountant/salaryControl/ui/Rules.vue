@@ -3,7 +3,7 @@
   // Baholash CLIENT TOMONDA (engine.evalRules — maketning evalAll ko'chirmasi):
   // 047/050/055/270 buyruq ro'yxati va 250 chegarasi localStorage'da, natija darhol
   // qayta hisoblanadi.
-  import { ref, reactive, computed } from 'vue'
+  import { ref, reactive, computed, watch } from 'vue'
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
   import { money, mln, chartTheme, tokenColor, normText } from '../helpers.js'
@@ -42,6 +42,38 @@
     return out
   })
 
+  // Ro'yxat JSHSHIR'lari backend'da opaque kalitga (pk) aylantiriladi — emps'da PINFL yo'q.
+  const listKeySets = ref({})
+  let keysTimer = null
+  let keysReq = 0
+  const refreshListKeys = async () => {
+    const sets = listsSets.value
+    const pins = [...new Set(listCodes.flatMap((k) => [...sets[k]]))]
+    const req = ++keysReq
+    let map = new Map()
+    if (pins.length) {
+      try {
+        const res = await $ApiService.salaryControlService._salaryControlPinKeys({ data: { pins } })
+        const keys = res.data.data?.keys ?? []
+        map = new Map(pins.map((p, i) => [p, keys[i]]))
+      } catch {
+        return
+      }
+    }
+    if (req !== keysReq) return
+    const out = {}
+    for (const k of listCodes) out[k] = new Set([...sets[k]].map((p) => map.get(p)).filter(Boolean))
+    listKeySets.value = out
+  }
+  watch(
+    listsSets,
+    () => {
+      clearTimeout(keysTimer)
+      keysTimer = setTimeout(refreshListKeys, 400)
+    },
+    { immediate: true }
+  )
+
   const onListInput = (code) => {
     saveList(code, listText[code])
   }
@@ -54,7 +86,7 @@
   // GIBRID: mezon baholashi (audit) TANLANGAN OY bo'yicha — kumulyativ summani oylik
   // oklad/me'yorga solishtirish yolg'on natija berardi. `empsMonth` = oylik emps.
   const results = computed(() =>
-    evalRules(store.empsMonth, { lists: listsSets.value, cap: cap.value, fmt: money })
+    evalRules(store.empsMonth, { lists: listKeySets.value, cap: cap.value, fmt: money })
   )
 
   // —— KPI qatori: Asosli / Qo'shimcha tekshirish / Asossiz / Jami ——————————
@@ -262,7 +294,7 @@
       <Card
         title="Buyruq ro‘yxatlari va chegaralar"
         sub="47, 50, 55 va 270-turlar faqat buyruq bo‘yicha ruxsat etilgan xodimlarga to‘lanadi. JSHSHIR ro‘yxatini kiriting — natija darhol qayta hisoblanadi va shu kompyuterda saqlanadi."
-        info="JSHSHIR raqamlarini vergul, bo‘shliq yoki yangi qatorda kiriting (Excel ustunidan nusxa olsa bo‘ladi). Ma'lumot faqat shu brauzerda (localStorage) saqlanadi, serverga yuborilmaydi."
+        info="JSHSHIR raqamlarini vergul, bo‘shliq yoki yangi qatorda kiriting (Excel ustunidan nusxa olsa bo‘ladi). Ro‘yxat shu brauzerda (localStorage) saqlanadi; solishtirish uchun serverga yuboriladi, lekin u yerda saqlanmaydi."
       >
         <div class="sc-lists">
           <label v-for="code in listCodes" :key="code" class="sc-lbox">

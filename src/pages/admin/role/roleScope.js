@@ -7,7 +7,7 @@ export const SCOPE_LEVELS = ['organization', 'department']
 // Kesim bo'yicha ruxsat etilgan doira turlari (birinchisi — standart).
 export const SCOPE_TYPES = {
   organization: ['single', 'subtree', 'all'],
-  department: ['selected']
+  department: ['selected', 'timesheet']
 }
 
 export const defaultScopeType = (level) => SCOPE_TYPES[level]?.[0] ?? null
@@ -85,38 +85,36 @@ export function permissionGroupPrefix(slug) {
   return SANCTUM_PREFIXES.find((p) => slug.startsWith(`${p}-`)) ?? null
 }
 
-// Hozirgi backend bo'linma doirasini shu ruxsat orqali aniqlaydi; kesim bilan avtomatik boshqariladi.
-export const DEPT_SCOPE_PERMISSION = 'scope-departments'
+// Bo'linma doirasi turi → backend ruxsati; kesim/tur bilan avtomatik boshqariladi.
+export const DEPT_SCOPE_PERMISSIONS = { selected: 'scope-departments', timesheet: 'scope-timesheet-departments' }
+const DEPT_SCOPE_NAMES = Object.values(DEPT_SCOPE_PERMISSIONS)
 
 // Guruhga tushmagan ruxsat ham bo'linma kesimida ruxsat etilmaydi (xavfsiz tomon).
 export const isDeptScopedPermission = (slug) => {
-  if (slug === DEPT_SCOPE_PERMISSION) return true
+  if (DEPT_SCOPE_NAMES.includes(slug)) return true
   const prefix = permissionGroupPrefix(slug)
   return prefix != null && isDeptScopedGroup(prefix)
 }
 
-// Kesimga qarab `scope-departments` ruxsatini qo'shadi yoki olib tashlaydi.
-export function syncDeptScopePermission(permissionIds, level, allPermissions) {
-  const id = (allPermissions || []).find((p) => p.name === DEPT_SCOPE_PERMISSION)?.id
-  if (id == null) return permissionIds
-  const rest = permissionIds.filter((x) => x !== id)
-  return level === 'department' ? [...rest, id] : rest
+// Kesim va turga qarab doira ruxsatini qo'yadi, qolgan doira ruxsatlarini olib tashlaydi.
+export function syncDeptScopePermission(permissionIds, level, type, allPermissions) {
+  const idOf = new Map((allPermissions || []).filter((p) => DEPT_SCOPE_NAMES.includes(p.name)).map((p) => [p.name, p.id]))
+  const scopeIds = new Set(idOf.values())
+  const rest = permissionIds.filter((x) => !scopeIds.has(x))
+  const want = level === 'department' ? idOf.get(DEPT_SCOPE_PERMISSIONS[type]) : null
+  return want != null ? [...rest, want] : rest
 }
-
-// Backend scope_level qaytarguncha bo'linma rollari shu kalitlar bo'yicha aniqlanadi.
-const LEGACY_DEPARTMENT_KEYS = ['HRAsistent', 'onlyViewer', 'TimesheetHR']
 
 // API qatori → forma maydonlari.
 export function fromApiRole(row) {
   const key = row.key ?? row.name
-  // `scope-departments` ruxsati bor rol — bo'linma kesimi (hozirgi backend ham shunga qaraydi).
-  const hasDeptPermission = (row.permissions ?? []).some((p) => p.name === 'scope-departments')
-  const level =
-    row.scope_level ??
-    (hasDeptPermission || LEGACY_DEPARTMENT_KEYS.includes(key) ? 'department' : 'organization')
+  // Doira ruxsati bor rol — bo'linma kesimi (backend ham shu ruxsatlarga qaraydi).
+  const names = new Set((row.permissions ?? []).map((p) => p.name))
+  const deptType = Object.keys(DEPT_SCOPE_PERMISSIONS).find((k) => names.has(DEPT_SCOPE_PERMISSIONS[k])) ?? null
+  const level = row.scope_level ?? (deptType ? 'department' : 'organization')
   let type = row.scope_kind ?? null
   if (!type) {
-    if (level === 'department') type = 'selected'
+    if (level === 'department') type = deptType ?? 'selected'
     else if (row.scope_type === 'all') type = 'all'
     else type = row.scope_type === 'global' ? 'subtree' : 'single'
   }
@@ -142,6 +140,7 @@ export function toApiPayload(p) {
     guard_name: p.guard_name,
     scope_type: legacyScope,
     permissions: p.permissions,
+    ...(integration ? {} : { is_default: !!p.is_default }),
     // Yangi kontrakt maydonlari — backend tayyor bo'lganda o'qiladi.
     display_name: p.name,
     scope_level: integration ? null : p.scope_level,

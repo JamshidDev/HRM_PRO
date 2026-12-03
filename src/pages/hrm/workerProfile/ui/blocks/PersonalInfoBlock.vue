@@ -133,10 +133,16 @@
 
         <UIFigField
           :label="$t('createWorkerPage.form.pin')"
-          :value="store.payload.pin"
+          :value="store.payload.pin || Utils.formatPin(store.pinMasked)"
           :editing="editing"
         >
-          <n-input v-model:value="store.payload.pin" class="w-full" v-mask="`####-####-####-##`" />
+          <!-- Joriy JSHSHIR maskali — bo'sh qoldirilsa o'zgarmaydi. -->
+          <n-input
+            v-model:value="store.payload.pin"
+            class="w-full"
+            v-mask="`####-####-####-##`"
+            :placeholder="Utils.formatPin(store.pinMasked) || undefined"
+          />
         </UIFigField>
 
         <!-- Maketda yo'q, lekin mavjud maydonlar — tahrirlash imkoni yo'qolmasligi uchun saqlab qolindi -->

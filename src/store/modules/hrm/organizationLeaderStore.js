@@ -26,6 +26,8 @@ export const useOrganizationLeaderStore = defineStore('organizationLeaderStore',
       worker_position_id: null,
       phones: ['']
     },
+    // Tahrirda har qatorga mos saqlangan raqam indeksi (maskali raqam qayta yuborilmaydi).
+    phoneKeep: [],
     structureCheck2: []
   }),
   actions: {
@@ -67,7 +69,14 @@ export const useOrganizationLeaderStore = defineStore('organizationLeaderStore',
     },
     _update() {
       this.saveLoading = true
-      const data = { phones: this.payload.phones }
+      // Bo'sh qoldirilgan eski qator — indeks bilan saqlanadi, yangisi to'liq raqam bilan.
+      const phones = []
+      const keep = []
+      this.payload.phones.forEach((p, i) => {
+        if (p) phones.push(p)
+        else if (this.phoneKeep[i] != null) keep.push(this.phoneKeep[i])
+      })
+      const data = { phones, keep_phone_indexes: keep }
       $ApiService.organizationLeaderService
         ._update({
           data,
@@ -99,6 +108,7 @@ export const useOrganizationLeaderStore = defineStore('organizationLeaderStore',
         worker_position_id: null,
         phones: ['']
       }
+      this.phoneKeep = []
     },
     openVisible(v) {
       this.visible = v

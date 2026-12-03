@@ -9,7 +9,6 @@
     Handshake24Filled,
     CheckmarkCircle20Filled,
     Call20Filled,
-    Copy20Regular,
   } from '@vicons/fluent'
   import {
     useAccountStore,
@@ -21,7 +20,6 @@
   import { useDebounceFn } from '@vueuse/core'
   import { useRouter } from 'vue-router'
   import { AppPaths, Utils } from '@/utils/index.js'
-  import i18n from "@/i18n"
 
   const router = useRouter()
   const store = useComponentStore()
@@ -29,7 +27,6 @@
   const contractStore = useContractStore()
   const accStore = useAccountStore()
   const hrContacts = ref([])
-  const t = i18n.global.t
 
   const searchEvent = useDebounceFn(() => {
     store.submitted = false
@@ -59,12 +56,6 @@
 
   const onShowHrContacts = (v) => {
     hrContacts.value = v.hrs
-  }
-
-  const onCopyToClipboard = (text) => {
-    Utils.copyToClipboard(text, ()=>{
-      $Toast.info(t('content.successCopied'))
-    })
   }
 
   onMounted(() => {
@@ -185,12 +176,11 @@
                             }"
                           >
                             <template #position>
+                              <!-- Raqam maskali — nusxalash yo'q. -->
                               <div
-                                @click="onCopyToClipboard(`+998${hr.phone}`)"
-                                class="flex gap-2 items-center text-xs font-medium bg-surface-ground border border-surface-line rounded-lg w-fit px-2 py-0.5 cursor-pointer"
+                                class="flex gap-2 items-center text-xs font-medium bg-surface-ground border border-surface-line rounded-lg w-fit px-2 py-0.5"
                               >
-                                +998{{ hr.phone }}
-                                <n-icon size="16"><Copy20Regular /></n-icon>
+                                {{ Utils.formatPhoneDisplay(hr.phone) }}
                               </div>
                             </template>
                           </UIUser>

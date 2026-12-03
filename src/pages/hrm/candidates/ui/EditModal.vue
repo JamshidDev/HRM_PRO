@@ -3,6 +3,7 @@
   import { UIModal } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
   import { isValidPinfl } from '@/utils/pinfl.js'
+  import Utils from '@/utils/Utils.js'
 
   const { t } = i18n.global
   const visible = defineModel('visible', { type: Boolean, default: false })
@@ -12,22 +13,20 @@
   const formRef = ref(null)
   const formKey = ref(0)
   const saving = ref(false)
-  const form = reactive({ last_name: '', first_name: '', middle_name: '', pin: '', phone: '+998' })
+  const form = reactive({ last_name: '', first_name: '', middle_name: '', pin: '', phone: '' })
+  // Joriy JSHSHIR/telefon maskali — faqat placeholder; bo'sh qoldirilsa yuborilmaydi.
+  const current = reactive({ pin: '', phone: '' })
 
   const digits = (v) => String(v ?? '').replace(/\D/g, '')
 
-  // v-mask faqat yozilganda formatlaydi — boshlang'ich qiymat shu yerda mask ko'rinishiga keltiriladi.
   const fill = (src) => {
     form.last_name = src?.last_name ?? ''
     form.first_name = src?.first_name ?? ''
     form.middle_name = src?.middle_name ?? ''
-    const n = digits(src?.pin)
-    form.pin = [n.slice(0, 4), n.slice(4, 8), n.slice(8, 12), n.slice(12, 14)]
-      .filter(Boolean)
-      .join('-')
-    const p = digits(src?.phone).replace(/^998(?=\d{9}$)/, '')
-    const parts = [p.slice(0, 2), p.slice(2, 5), p.slice(5, 7), p.slice(7, 9)].filter(Boolean)
-    form.phone = `+998${parts.join('-')}`
+    form.pin = ''
+    form.phone = ''
+    current.pin = src?.pin ? Utils.formatPin(src.pin) : ''
+    current.phone = src?.phone ? Utils.formatPhoneDisplay(src.phone) : ''
   }
 
   watch(visible, (v) => {
@@ -43,7 +42,7 @@
     pin: {
       trigger: ['blur', 'input'],
       validator: (_, v) => {
-        if (!digits(v)) return new Error(t('rules.requiredJSHSHIR'))
+        if (!digits(v)) return current.pin ? true : new Error(t('rules.requiredJSHSHIR'))
         if (!isValidPinfl(digits(v))) return new Error(t('rules.unExpectedFormat'))
         return true
       }
@@ -52,7 +51,7 @@
       trigger: ['blur', 'input'],
       validator: (_, v) => {
         const p = digits(v).replace(/^998/, '')
-        if (!p) return new Error(t('rules.phone'))
+        if (!p) return current.phone ? true : new Error(t('rules.phone'))
         if (p.length !== 9) return new Error(t('rules.unExpectedFormat'))
         return true
       }
@@ -70,8 +69,8 @@
             last_name: form.last_name.trim(),
             first_name: form.first_name.trim(),
             middle_name: form.middle_name?.trim() || null,
-            pin: digits(form.pin),
-            phone: digits(form.phone).replace(/^998/, '')
+            pin: digits(form.pin) || undefined,
+            phone: digits(form.phone).replace(/^998/, '') || undefined
           }
         })
         .then(() => {
@@ -122,14 +121,24 @@
           :label="$t('workerPage.candidates.pin')"
           path="pin"
         >
-          <n-input v-model:value="form.pin" v-mask="`####-####-####-##`" />
+          <n-input
+            v-model:value="form.pin"
+            v-mask="`####-####-####-##`"
+            :placeholder="current.pin || undefined"
+          />
         </n-form-item>
         <n-form-item
           class="col-span-12 md:col-span-6"
           :label="$t('workerPage.candidates.phone')"
           path="phone"
         >
-          <n-input v-model:value="form.phone" v-mask="`+998##-###-##-##`" />
+          <n-input
+            v-model:value="form.phone"
+            v-mask="`+998##-###-##-##`"
+            :placeholder="current.phone || '+998'"
+            @focus="form.phone ||= '+998'"
+            @blur="form.phone === '+998' && (form.phone = '')"
+          />
         </n-form-item>
       </div>
     </n-form>

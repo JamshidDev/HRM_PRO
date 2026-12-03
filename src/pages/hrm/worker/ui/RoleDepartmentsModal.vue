@@ -9,6 +9,7 @@
     userUuid: { type: String, default: null },
     selfWorkerUuid: { type: String, default: null },
     role: { type: String, default: null },
+    scope: { type: String, default: null },
     roleLabel: { type: String, default: null },
     organization: { type: Object, default: null },
     value: { type: Object, default: null }
@@ -30,7 +31,7 @@
     }
   )
 
-  const canSave = computed(() => departmentsValid(props.role, model.value))
+  const canSave = computed(() => departmentsValid(props.scope, model.value))
 
   const save = (transfer) => {
     saving.value = true
@@ -40,7 +41,7 @@
           uuid: props.userUuid,
           role: props.role,
           organization_id: props.organization?.id,
-          ...departmentsPayload(props.role, model.value),
+          ...departmentsPayload(props.scope, model.value),
           transfer
         }
       })
@@ -68,7 +69,7 @@
       </div>
       <RoleDepartmentsField
         v-model="model"
-        :role="role"
+        :scope="scope"
         :organization-id="organization?.id"
         :self-worker-uuid="selfWorkerUuid"
         @conflicts="(v) => (conflicts = v)"

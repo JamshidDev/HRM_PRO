@@ -68,6 +68,13 @@
 
   const removePhone = (idx) => {
     store.payload.phones.splice(idx, 1)
+    store.phoneKeep.splice(idx, 1)
+  }
+
+  // Eski (maskali) raqam qatori — bo'sh qoldirilsa o'zgarmaydi.
+  const keptPhone = (idx) => {
+    const i = store.phoneKeep[idx]
+    return i != null ? (store.editRow?.phone?.[i] ?? null) : null
   }
 
   // Telefonlar Naive qoidasi bilan EMAS, o'zimiz tekshiriladi: form-item holati ichidagi
@@ -75,7 +82,7 @@
   // Har qator — 5 xonali ichki yoki 9 xonali to'liq raqam (bo'sh qator ham xato: o'chirib qo'yiladi).
   // Xato birinchi blur / «Saqlash» dan keyin ko'rinadi, to'g'rilangan zahoti yo'qoladi.
   const phoneTouched = ref(false)
-  const badPhone = (p) => p.length !== 5 && p.length !== 9
+  const badPhone = (p, idx) => (p === '' && keptPhone(idx) ? false : p.length !== 5 && p.length !== 9)
   const phoneError = computed(() =>
     phoneTouched.value && store.payload.phones.some(badPhone)
       ? t('organizationLeaderPage.invalidPhone')
@@ -157,9 +164,9 @@
         >
           <n-input
             :value="mask.masked(item)"
-            placeholder="90-123-45-67"
+            :placeholder="keptPhone(idx) ?? '90-123-45-67'"
             class="flex-1"
-            :status="phoneTouched && badPhone(item) ? 'error' : undefined"
+            :status="phoneTouched && badPhone(item, idx) ? 'error' : undefined"
             @update:value="(v) => onPhoneInput(idx, v)"
             @blur="phoneTouched = true"
           />
