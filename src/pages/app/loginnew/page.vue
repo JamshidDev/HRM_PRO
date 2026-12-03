@@ -21,7 +21,6 @@ import SeasonEffect from './ui/SeasonEffect.vue'
 import OfferModal from '@/components/OfferModal.vue'
 import SsoRedirectOverlay from './ui/SsoRedirectOverlay.vue'
 import AppChooser from './ui/AppChooser.vue'
-import EimzoNoticeBar from '@/components/general/EimzoNoticeBar.vue'
 import { useRoute } from 'vue-router'
 import loginPatternUrl from '@/assets/images/svg/login-pattern.png?url'
 import loginPatternBottomUrl from '@/assets/images/svg/pattern-bottom.png?url'
@@ -213,8 +212,6 @@ const onDone = () => {
 </script>
 
 <template>
-  <!-- Tepada suzib turuvchi «faqat E-IMZO» ogohlantirishi + taymer (joy egallamaydi; muddat o'tgach yo'qoladi) -->
-  <EimzoNoticeBar />
   <div
     class="login-new min-h-screen w-full flex items-stretch text-login-ink bg-login-page gap-4 lg:gap-8"
   >
