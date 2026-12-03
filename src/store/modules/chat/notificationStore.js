@@ -2,6 +2,11 @@ import { defineStore } from 'pinia'
 import dayjs from 'dayjs'
 import i18n from '@/i18n/index.js'
 const { t } = i18n.global
+// Ko'p tilli matn: bo'sh qolgan tillar yuborilmaydi (ixtiyoriy kaa / ru / en). `uz` = yangi alifbodagi o'zbekcha.
+// BACKEND: `kaa` kalitini saqlashi kerak (DAS-18847).
+const langText = (value = {}) =>
+  Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'string' && v.trim()))
+
 export const useNotificationStore = defineStore('notificationStore', {
   state: () => ({
     list: [],
@@ -55,11 +60,13 @@ export const useNotificationStore = defineStore('notificationStore', {
       // Ko'p tilli — {uz, ru, en}. Mock (example) data bilan to'ldirilgan.
       title: {
         uz: 'Tizimda yangilanish',
+        kaa: '',
         ru: 'Обновление системы',
         en: 'System update'
       },
       message: {
-        uz: "Iltimos, biroz kuting — tizim tez orada tayyor bo'ladi.",
+        uz: 'Iltimos, biroz kuting — tizim tez orada tayyor böladi.',
+        kaa: '',
         ru: 'Пожалуйста, подождите — система скоро будет готова.',
         en: 'Please wait — the system will be ready soon.'
       },
@@ -194,8 +201,8 @@ export const useNotificationStore = defineStore('notificationStore', {
       this.saveLoading = true
       let payload = {
         type: 'notification',
-        title: this.payload.title,
-        message: this.payload.message,
+        title: langText(this.payload.title),
+        message: langText(this.payload.message),
         userId: undefined,
         filter: undefined,
         // action — {type, page, params}. alert = action.type (backend backward-compat).
@@ -239,8 +246,8 @@ export const useNotificationStore = defineStore('notificationStore', {
       const payload = {
         topic: this.payload.topic,
         type: 'notification',
-        title: this.payload.title,
-        message: this.payload.message,
+        title: langText(this.payload.title),
+        message: langText(this.payload.message),
         alert: this.payload.action.type,
         action: this.payload.action,
         scheduled_at: this.payload.scheduled_at || undefined
@@ -296,11 +303,13 @@ export const useNotificationStore = defineStore('notificationStore', {
       this.payload.unCheck = []
       this.payload.title = {
         uz: 'Tizimda yangilanish',
+        kaa: '',
         ru: 'Обновление системы',
         en: 'System update'
       }
       this.payload.message = {
-        uz: "Iltimos, biroz kuting — tizim tez orada tayyor bo'ladi.",
+        uz: 'Iltimos, biroz kuting — tizim tez orada tayyor böladi.',
+        kaa: '',
         ru: 'Пожалуйста, подождите — система скоро будет готова.',
         en: 'Please wait — the system will be ready soon.'
       }
