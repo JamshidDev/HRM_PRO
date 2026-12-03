@@ -65,8 +65,6 @@
   >
     <div class="alert-dialog__stage">
       <span class="alert-dialog__glow"></span>
-      <span class="alert-dialog__ring"></span>
-      <span class="alert-dialog__ring alert-dialog__ring--late"></span>
       <div class="alert-dialog__float">
         <img :src="ICONS[type] || ICONS.warning" alt="" class="alert-dialog__icon" draggable="false" />
       </div>
@@ -169,36 +167,21 @@
     width: 112px;
     height: 112px;
   }
-  .alert-dialog__glow,
-  .alert-dialog__ring {
+  .alert-dialog__glow {
     position: absolute;
     inset: 8px;
     border-radius: 9999px;
     background: var(--alert-glow);
   }
-  .alert-dialog__glow {
-    animation: alert-glow-in 420ms ease-out both;
-  }
-  .alert-dialog__ring {
-    opacity: 0;
-    animation: alert-ring 1400ms ease-out 250ms 2;
-  }
-  .alert-dialog__ring--late {
-    animation-delay: 950ms;
-  }
   .alert-dialog__float {
     position: relative;
     z-index: 1;
-    animation: alert-float 3s ease-in-out 1.6s infinite;
   }
   .alert-dialog__icon {
     width: 112px;
     height: 112px;
     filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.18));
     user-select: none;
-    animation:
-      alert-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
-      var(--alert-gesture) 900ms ease-in-out 520ms;
   }
   .alert-dialog__shadow {
     position: absolute;
@@ -210,66 +193,13 @@
     border-radius: 9999px;
     background: rgb(0 0 0 / 0.12);
     filter: blur(3px);
-    animation: alert-shadow 3s ease-in-out 1.6s infinite;
   }
   .alert-dialog__err {
     animation: alert-err-in 260ms ease-out both;
   }
 
-  /* Har tur o'z «imo-ishorasi» bilan */
-  .alert-dialog--forbidden .alert-dialog__icon { --alert-gesture: alert-stop; transform-origin: 50% 90%; }
-  .alert-dialog--validation .alert-dialog__icon { --alert-gesture: alert-write; transform-origin: 60% 80%; }
-  .alert-dialog--warning .alert-dialog__icon { --alert-gesture: alert-shake; }
-  .alert-dialog--notfound .alert-dialog__icon { --alert-gesture: alert-search; }
-  .alert-dialog--network .alert-dialog__icon { --alert-gesture: alert-shake; }
-  .alert-dialog--delete .alert-dialog__icon { --alert-gesture: alert-shake; }
-  .alert-dialog--confirm .alert-dialog__icon { --alert-gesture: alert-write; transform-origin: 50% 90%; }
-  .alert-dialog--success .alert-dialog__icon { --alert-gesture: alert-stop; transform-origin: 50% 90%; }
+  /* Ikonkalar harakatsiz (Shahriyor, 2026-12-03): pop / tebranish / suzish / halqa animatsiyalari olib tashlandi */
 
-  @keyframes alert-pop {
-    0% { opacity: 0; transform: translateY(24px) scale(0.3) rotate(-12deg); }
-    100% { opacity: 1; transform: none; }
-  }
-  @keyframes alert-glow-in {
-    0% { opacity: 0; transform: scale(0.4); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-  @keyframes alert-ring {
-    0% { opacity: 0.7; transform: scale(0.9); }
-    100% { opacity: 0; transform: scale(1.55); }
-  }
-  @keyframes alert-stop {
-    0%, 100% { transform: none; }
-    30% { transform: scale(1.16) rotate(-6deg); }
-    55% { transform: scale(1.04) rotate(7deg); }
-    75% { transform: scale(1.08) rotate(-3deg); }
-  }
-  @keyframes alert-write {
-    0%, 100% { transform: none; }
-    20% { transform: rotate(-7deg) translateX(-3px); }
-    40% { transform: rotate(6deg) translateX(3px); }
-    60% { transform: rotate(-5deg) translateX(-2px); }
-    80% { transform: rotate(3deg) translateX(1px); }
-  }
-  @keyframes alert-shake {
-    0%, 100% { transform: none; }
-    15%, 55% { transform: translateX(-7px) rotate(-4deg); }
-    35%, 75% { transform: translateX(7px) rotate(4deg); }
-  }
-  @keyframes alert-search {
-    0%, 100% { transform: none; }
-    25% { transform: translate(-8px, -4px) rotate(-6deg); }
-    50% { transform: translate(6px, -6px) rotate(4deg); }
-    75% { transform: translate(4px, 4px) rotate(2deg); }
-  }
-  @keyframes alert-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-  @keyframes alert-shadow {
-    0%, 100% { transform: scaleX(1); opacity: 1; }
-    50% { transform: scaleX(0.8); opacity: 0.6; }
-  }
   @keyframes alert-err-in {
     0% { opacity: 0; transform: translateY(6px); }
     100% { opacity: 1; transform: none; }
