@@ -275,7 +275,8 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
                 ...x,
                 roleName: role?.name,
                 roleId: role?.id,
-                roleKey: role?.key
+                roleKey: role?.key,
+                roleScope: role?.department_scope
               }))
               this.rolesList = [...this.rolesList, ...roles]
             }

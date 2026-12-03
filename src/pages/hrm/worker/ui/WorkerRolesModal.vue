@@ -20,7 +20,7 @@
     departmentsPayload,
     departmentsValid,
     emptyDepartments,
-    isDepartmentRole
+    scopeOfRole
   } from './roleDepartments.js'
   import { confirmDelete } from '@/components/notify/alertDialog.js'
   import i18n from '@/i18n/index.js'
@@ -48,7 +48,8 @@
     }
   )
 
-  // HR yordamchisi / tabelchi — bo'limlar rol bilan birga tanlanadi.
+  // Bo'lim doirali rol — bo'limlar rol bilan birga tanlanadi.
+  const scope = computed(() => scopeOfRole(componentStore.roles, store.rolePayload.role))
   const dept = ref(emptyDepartments())
   const conflicts = ref([])
   const orgId = computed(() => Number(store.rolePayload.organization_id?.[0]?.id) || null)
@@ -61,13 +62,13 @@
     () =>
       !!store.rolePayload.role &&
       store.rolePayload.organization_id.length > 0 &&
-      departmentsValid(store.rolePayload.role, dept.value)
+      departmentsValid(scope.value, dept.value)
   )
 
   const onAttach = () => {
     if (!canAttach.value) return
     confirmTransfer(conflicts.value, (transfer) =>
-      store._attachWorkerRole({ ...departmentsPayload(store.rolePayload.role, dept.value), transfer })
+      store._attachWorkerRole({ ...departmentsPayload(scope.value, dept.value), transfer })
     )
   }
 
@@ -127,10 +128,10 @@
           @onSearch="componentStore._structures"
         />
       </div>
-      <div v-if="isDepartmentRole(store.rolePayload.role)" class="col-span-12 order-last">
+      <div v-if="scope" class="col-span-12 order-last">
         <RoleDepartmentsField
           v-model="dept"
-          :role="store.rolePayload.role"
+          :scope="scope"
           :organization-id="orgId"
           :self-worker-uuid="store.rolesWorkerUuid"
           @conflicts="(v) => (conflicts = v)"
@@ -221,6 +222,7 @@
     :user-uuid="store.rolesUserUuid"
     :self-worker-uuid="store.rolesWorkerUuid"
     :role="edit.row?.name"
+    :scope="edit.row?.department_scope"
     :role-label="roleLabel(edit.row?.name)"
     :organization="edit.row?.organization"
     :value="edit.row?.departments"

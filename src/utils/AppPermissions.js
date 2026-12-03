@@ -1,6 +1,8 @@
 export const appPermissions = {
   users: 'users',
   admin: 'admin',
+  // To'liq admin (rol nomi o'rniga) — barcha korxonalar.
+  systemAdmin: 'system-admin',
   // Admin modulidagi ayrim sahifalar uchun ALOHIDA sluglar — ilgari ular
   // `admin` (module-access) bilan gate qilingan edi, ya'ni bandni ko'rish
   // uchun butun Admin moduli ochilishi kerak edi (juda qo'pol).
