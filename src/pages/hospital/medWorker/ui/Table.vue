@@ -75,14 +75,7 @@
             <span
               class="inline-flex items-center gap-1 rounded bg-surface-ground px-1.5 py-[1px] text-xs font-medium text-textColor2"
             >
-              {{ row.pin }}
-              <n-icon
-                size="12"
-                class="cursor-pointer opacity-70 hover:opacity-100"
-                @click.stop="copyText(row.pin)"
-              >
-                <Copy20Regular />
-              </n-icon>
+              {{ Utils.formatPin(row.pin) }}
             </span>
           </div>
         </template>

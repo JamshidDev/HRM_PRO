@@ -18,7 +18,6 @@
 
   const store = useComponentStore()
   const accStore = useAccountStore()
-  const masked = ref(true)
   const activeTab = ref(1)
   const previewPanelRef = ref(null)
   const { t } = i18n.global
@@ -98,7 +97,6 @@
         >
           <div class="shrink-0 bg-(--table-header) -mx-4 -mt-4 px-4 pt-4 rounded-t-3xl">
             <TopBar
-              v-model:masked="masked"
               :title="$t('workerView.header.title')"
               :resume-loading="store.resumeLoading"
               :t2-loading="store.t2Loading"
@@ -108,7 +106,7 @@
             />
           </div>
 
-          <MainInfo v-model:masked="masked" class="shrink-0" />
+          <MainInfo class="shrink-0" />
 
           <div class="preview-body flex w-full flex-1 min-h-0 gap-4">
             <!-- Oq fon — skroll ichidagi alohida yumaloq kartada: scrollbar uning yonida (sahifa fonida)

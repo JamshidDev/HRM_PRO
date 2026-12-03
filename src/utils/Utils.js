@@ -36,6 +36,8 @@ const maskPin = (value) => {
 const maskPassport = (value) => {
   const v = String(value ?? '').trim()
   if (!v) return ''
+  // Backend allaqachon maskalagan — qayta maskalanmaydi (seriyasiz pasportda raqam yo'qolardi).
+  if (v.includes('*')) return v
   const series = (v.match(/^[A-Za-zА-Яа-яЎўҚқҒғҲҳ]+/) || [''])[0]
   const digits = v.slice(series.length)
   if (digits.length <= 2) return v
@@ -51,9 +53,12 @@ const maskAddress = (value) => {
 
 const onlyAllowNumber = (value) => !value || /^\d+$/.test(value)
 
+// Backend maskalagan qiymat (`*` bor) — to'liq qiymat emas, yozuvga yuborilmaydi.
+const isMasked = (value) => String(value ?? '').includes('*')
+
 // Masklangan JSHSHIR ("1234-5678-9012-34") → raqamli qiymat (12345678901234) yoki null.
 const unmaskPin = (value) => {
-  if (value === null || value === undefined || value === '') return null
+  if (value === null || value === undefined || value === '' || isMasked(value)) return null
   const digits = String(value).replace(/\D/g, '')
   return digits ? Number(digits) : null
 }
@@ -61,8 +66,10 @@ const unmaskPin = (value) => {
 // Raqamli JSHSHIR (12345678901234) → masklangan ko'rinish ("1234-5678-9012-34"). Bo'sh → ''.
 const formatPin = (value) => {
   if (value === null || value === undefined || value === '') return ''
-  const d = String(value).replace(/\D/g, '')
+  const d = String(value).replace(/[^\d*]/g, '')
   if (!d) return ''
+  // Maskali qiymat standart ko'rinishda (`**********0059`) qoladi.
+  if (d.includes('*')) return d
   const parts = [d.slice(0, 4), d.slice(4, 8), d.slice(8, 12), d.slice(12, 14)]
   return parts.filter(Boolean).join('-')
 }
@@ -478,14 +485,29 @@ const checkRequestBody = (body) => {
   }
 }
 
+// Ko'rsatish uchun telefon: "90*****67" / "99890*****67" → "+998 90 ***-**-67" (to'liq raqam ham shu shaklda).
+const formatPhoneDisplay = (phone) => {
+  const raw = String(phone ?? '').trim()
+  let d = raw.replace(/[^\d*]/g, '')
+  if (d.length === 12 && d.startsWith('998')) d = d.slice(3)
+  if (d.length !== 9) return raw
+  if (d.includes('*')) return d
+  return `+998 ${d.slice(0, 2)} ${d.slice(2, 5)}-${d.slice(5, 7)}-${d.slice(7)}`
+}
+
 function formatPhoneWithMask(phone, mask) {
-  const digits = phone?.toString()?.replace(/\D/g, '')
+  let digits = phone?.toString()?.replace(/[^\d*]/g, '') ?? ''
+
+  // Maskali telefon standart ko'rinishda (`90*****67`) qoladi.
+  if (digits.includes('*')) return digits.length === 12 && digits.startsWith('998') ? digits.slice(3) : digits
 
   if (!mask || !mask.includes('#')) {
     return "Iltimos, to'g'ri maska kiriting (# belgisi bo'lishi kerak)"
   }
 
   const maskDigitCount = (mask.match(/#/g) || []).length
+  // "998" prefiksli qiymat 9 xonali maskaga — prefiks tashlanadi.
+  if (digits.length === maskDigitCount + 3 && digits.startsWith('998')) digits = digits.slice(3)
 
   let result = mask
   let digitIndex = 0
@@ -644,6 +666,8 @@ export default {
   onlyAllowNumber,
   unmaskPin,
   formatPin,
+  isMasked,
+  formatPhoneDisplay,
   getMyLocation,
   timeToZone,
   dateRangeParams,

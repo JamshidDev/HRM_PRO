@@ -2,6 +2,7 @@
   // Asosiy (login) telefon raqamini almashtirish — arxiv va admin «Foydalanuvchilar» uchun umumiy.
   import { UIUser } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
+  import Utils from '@/utils/Utils.js'
 
   const { t } = i18n.global
 
@@ -20,8 +21,11 @@
     return digits.length > PHONE_LENGTH && digits.startsWith('998') ? digits.slice(3) : digits.slice(0, PHONE_LENGTH)
   }
 
-  const value = ref(normalize(props.phone))
-  const initial = normalize(props.phone)
+  // Joriy raqam maskali keladi — maydon bo'sh boshlanadi, maska placeholder'da ko'rinadi.
+  const masked = Utils.isMasked(props.phone)
+  const initial = masked ? '' : normalize(props.phone)
+  const value = ref(initial)
+  const placeholder = masked ? Utils.formatPhoneDisplay(props.phone).replace(/^\+998\s*/, '') : '941821126'
 
   const isValid = computed(() => new RegExp(`^\\d{${PHONE_LENGTH}}$`).test(value.value))
   const isDirty = computed(() => value.value !== initial)
@@ -60,7 +64,7 @@
       <n-input
         :value="value"
         :input-props="{ inputmode: 'numeric' }"
-        placeholder="941821126"
+        :placeholder="placeholder"
         clearable
         @update:value="(v) => (value = normalize(v))"
       >

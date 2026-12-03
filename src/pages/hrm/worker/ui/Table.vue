@@ -35,6 +35,25 @@
   const exportStore = useExportStore()
   const componentStore = useComponentStore()
 
+  // Niqoblangan qiymatda faqat ochiq qismlar (boshi/oxiri) qidiruv so'ziga mos kelsa belgilanadi.
+  const maskedQuery = (text) => {
+    const value = String(text ?? '').toLocaleLowerCase()
+    const query = store.searchHighlight || ''
+    if (!value.includes('*')) return query
+    const [head, tail] = [value.match(/^[^*]*/)[0], value.match(/[^*]*$/)[0]]
+    const hit = query
+      .toLocaleLowerCase()
+      .split(/\s+/)
+      .some(
+        (w) =>
+          w.length >= head.length + tail.length &&
+          (head || tail) &&
+          w.startsWith(head) &&
+          w.endsWith(tail)
+      )
+    return hit ? [head, tail].filter(Boolean).join(' ') : ''
+  }
+
   onMounted(() => {
     if (componentStore.maritalList.length === 0) componentStore._enums()
   })
@@ -318,11 +337,14 @@
 
     <!-- Qidiruv mosligi sariq bilan (Tashkilotlar kabi) -->
     <template #[`cell-worker.pin`]="{ row }">
-      <UIHighlight :text="row?.worker?.pin" :query="store.searchHighlight" />
+      <UIHighlight :text="row?.worker?.pin" :query="maskedQuery(row?.worker?.pin)" />
     </template>
 
     <template #[`cell-worker.passport.serial_number`]="{ row }">
-      <UIHighlight :text="row?.worker?.passport?.serial_number" :query="store.searchHighlight" />
+      <UIHighlight
+        :text="row?.worker?.passport?.serial_number"
+        :query="maskedQuery(row?.worker?.passport?.serial_number)"
+      />
     </template>
 
     <template #cell-group="{ row }">

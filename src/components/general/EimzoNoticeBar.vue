@@ -13,35 +13,12 @@ const dismissed = ref(false)
 
 <script setup>
 const now = ref(Date.now())
-const barRef = ref(null)
 let timer = null
-let observer = null
-
-// Panel balandligi `--eimzo-bar-h` ga yoziladi — login sahifasi `min-height`dan ayiradi
-// (telefonda matn 2 qatorga o'tsa ham to'g'ri bo'ladi; yashirilganda 0).
-const setBarHeight = () => {
-  const h = barRef.value?.offsetHeight ?? 0
-  document.documentElement.style.setProperty('--eimzo-bar-h', `${h}px`)
-}
 
 onMounted(() => {
   timer = setInterval(() => (now.value = Date.now()), 1000)
-  observer = new ResizeObserver(setBarHeight)
-  watch(
-    barRef,
-    (el, old) => {
-      if (old) observer.unobserve(old)
-      if (el) observer.observe(el)
-      setBarHeight()
-    },
-    { immediate: true, flush: 'post' }
-  )
 })
-onBeforeUnmount(() => {
-  clearInterval(timer)
-  observer?.disconnect()
-  document.documentElement.style.removeProperty('--eimzo-bar-h')
-})
+onBeforeUnmount(() => clearInterval(timer))
 
 const left = computed(() => Math.max(0, DEADLINE - now.value))
 const visible = computed(() => left.value > 0 && !dismissed.value)
@@ -67,45 +44,44 @@ const pad = (n) => String(n).padStart(2, '0')
 </script>
 
 <template>
-  <!-- Tor, markazdagi karta — ilova ranglari (surface + primary), to'liq eni chiziq emas -->
-  <div
-    v-if="visible"
-    ref="barRef"
-    class="sticky top-0 z-50 w-full flex justify-center px-3 pt-2 pb-1 pointer-events-none"
-    role="status"
-  >
-    <div
-      class="pointer-events-auto max-w-full flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-3 py-1.5 rounded-xl border border-surface-line bg-surface-section shadow-sm"
-    >
-      <div class="flex items-center gap-1.5 min-w-0 text-[13px] font-medium text-textColor1">
-        <component :is="icons.figAlertCircle" class="w-4 h-4 shrink-0 text-primary" />
-        <span>
-          {{
-            parts.days > 0
-              ? $t('eimzoNotice.text', { days: parts.days })
-              : $t('eimzoNotice.soon')
-          }}
-        </span>
-      </div>
-
-      <div class="flex items-center gap-1">
-        <template v-for="(u, i) in units" :key="u.key">
-          <span v-if="i" class="text-textColor3 text-xs font-semibold">:</span>
-          <span class="flex items-baseline gap-0.5 rounded-md px-1.5 py-0.5 bg-brand-surface text-primary">
-            <span class="text-[13px] font-bold tabular-nums">{{ pad(u.value) }}</span>
-            <span class="text-[10px] font-medium opacity-80">{{ $t(`eimzoNotice.${u.key}`) }}</span>
-          </span>
-        </template>
-      </div>
-
-      <button
-        type="button"
-        class="-mr-1 w-6 h-6 shrink-0 flex items-center justify-center rounded-md text-textColor3 hover:text-textColor1 hover:bg-surface-ground transition-colors cursor-pointer"
-        :aria-label="$t('content.close')"
-        @click="dismissed = true"
+  <!-- Tor, markazdagi karta — ilova ranglari (surface + primary), to'liq eni chiziq emas.
+       Balandligi 0 bo'lgan sticky qator: karta sahifa USTIDA suzib turadi, joy egallamaydi —
+       ✕ bosilganda sahifa siljimaydi. -->
+  <div v-if="visible" class="sticky top-0 z-50 h-0 w-full" role="status">
+    <div class="flex justify-center px-3 pt-2 pointer-events-none">
+      <div
+        class="pointer-events-auto max-w-full flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-3 py-1.5 rounded-xl border border-surface-line bg-surface-section shadow-md"
       >
-        <n-icon :size="14"><Dismiss16Regular /></n-icon>
-      </button>
+        <div class="flex items-center gap-1.5 min-w-0 text-[13px] font-medium text-textColor1">
+          <component :is="icons.figAlertCircle" class="w-4 h-4 shrink-0 text-primary" />
+          <span>
+            {{
+              parts.days > 0
+                ? $t('eimzoNotice.text', { days: parts.days })
+                : $t('eimzoNotice.soon')
+            }}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <template v-for="(u, i) in units" :key="u.key">
+            <span v-if="i" class="text-textColor3 text-xs font-semibold">:</span>
+            <span class="flex items-baseline gap-0.5 rounded-md px-1.5 py-0.5 bg-brand-surface text-primary">
+              <span class="text-[13px] font-bold tabular-nums">{{ pad(u.value) }}</span>
+              <span class="text-[10px] font-medium opacity-80">{{ $t(`eimzoNotice.${u.key}`) }}</span>
+            </span>
+          </template>
+        </div>
+
+        <button
+          type="button"
+          class="-mr-1 w-6 h-6 shrink-0 flex items-center justify-center rounded-md text-textColor3 hover:text-textColor1 hover:bg-surface-ground transition-colors cursor-pointer"
+          :aria-label="$t('content.close')"
+          @click="dismissed = true"
+        >
+          <n-icon :size="14"><Dismiss16Regular /></n-icon>
+        </button>
+      </div>
     </div>
   </div>
 </template>

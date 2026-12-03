@@ -9,6 +9,9 @@ export const useNotificationStore = defineStore('notificationStore', {
     userUnreadNotifications: [],
     userNotificationsLoading: false,
     userUnreadNotificationsLoading: false,
+    // Ro'yxat yuklanmadi — panel / drawer'da «Qayta urinish» holati.
+    userNotificationsError: false,
+    userUnreadNotificationsError: false,
     viewingNotification: null,
     loading: false,
     saveLoading: false,
@@ -91,10 +94,14 @@ export const useNotificationStore = defineStore('notificationStore', {
         })
     },
     _userUnreadNotifications() {
+      // Eskirgan javob (panel qayta ochilib, ro'yxat yangidan so'ralgan) tashlab yuboriladi.
+      const reqId = (this._unreadReqId = (this._unreadReqId || 0) + 1)
       this.userUnreadNotificationsLoading = true
+      this.userUnreadNotificationsError = false
       $ApiService.notificationService
         ._user_index({ params: { ...this.userUnreadNotificationsParams, unread_first: true } })
         .then((res) => {
+          if (reqId !== this._unreadReqId) return
           this.userUnreadNotificationsTotal = res.data.data.total || 0
           // Jonli qo'shilgan (socket) yozuvlar bilan takrorlanmasin — dedup (id bo'yicha).
           const fresh = (res.data.data.data || []).filter(
@@ -102,8 +109,11 @@ export const useNotificationStore = defineStore('notificationStore', {
           )
           this.userUnreadNotifications.push(...fresh)
         })
+        .catch(() => {
+          if (reqId === this._unreadReqId) this.userUnreadNotificationsError = true
+        })
         .finally(() => {
-          this.userUnreadNotificationsLoading = false
+          if (reqId === this._unreadReqId) this.userUnreadNotificationsLoading = false
         })
     },
     // Yangi o'qilmagan bildirishnomani ro'yxat BOSHIGA qo'shadi (panelga jonli
@@ -129,18 +139,25 @@ export const useNotificationStore = defineStore('notificationStore', {
       const { search, page, per_page } = this.userNotificationsParams
       const params = { page, per_page, unread_first: true }
       if (search) params.search = search
+      // Qidiruv tez o'zgarsa eski javob yangi natijalar orasiga aralashmasin.
+      const reqId = (this._historyReqId = (this._historyReqId || 0) + 1)
       this.userNotificationsLoading = true
+      this.userNotificationsError = false
       $ApiService.notificationService
         ._user_index({ params })
         .then((res) => {
+          if (reqId !== this._historyReqId) return
           const rows = (res.data.data.data || []).filter(
             (n) => !this.userNotifications.some((i) => i.id === n.id)
           )
           this.userNotifications.push(...rows)
           this.userNotificationsTotal = res.data.data.total || 0
         })
+        .catch(() => {
+          if (reqId === this._historyReqId) this.userNotificationsError = true
+        })
         .finally(() => {
-          this.userNotificationsLoading = false
+          if (reqId === this._historyReqId) this.userNotificationsLoading = false
         })
     },
     _mark_read(payload = { ids: [], all: false }, callback) {

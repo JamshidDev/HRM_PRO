@@ -13,10 +13,14 @@
   const onSubmit = () => {
     formRef.value?.validate((error) => {
       if (!error) {
+        // Tahrirda bo'sh qoldirilgan JSHSHIR/pasport/telefon yuborilmaydi (eski qiymat saqlanadi).
         const data = {
           ...store.payload,
-          phone: store.payload.phone.replace(/-/g, ''),
-          pin: store.payload.pin.replace(/-/g, '').replace(')', '').replace('(', ''),
+          phone: store.payload.phone ? store.payload.phone.replace(/-/g, '') : undefined,
+          pin: store.payload.pin
+            ? store.payload.pin.replace(/-/g, '').replace(')', '').replace('(', '')
+            : undefined,
+          passport: store.payload.passport || undefined,
           afghan: Boolean(store.payload.afghan),
           chernobyl: Boolean(store.payload.chernobyl),
           railway_title: Boolean(store.payload.railway_title),
@@ -104,25 +108,27 @@
       <n-form-item
         class="col-span-12 md:col-span-6 lg:col-span-4"
         :label="$t(`pensioner.form.passport`)"
-        :rule-path="validationRules.rulesNames.requiredStringField"
+        :rule-path="store.visibleType ? validationRules.rulesNames.requiredStringField : undefined"
         path="passport"
       >
         <n-input
           class="w-full"
           type="text"
           v-mask="`AA#######`"
+          :placeholder="store.visibleType ? undefined : (store.masked.passport ?? undefined)"
           v-model:value="store.payload.passport"
         />
       </n-form-item>
       <n-form-item
         class="col-span-12 md:col-span-6 lg:col-span-4"
         :label="$t(`createWorkerPage.form.pin`)"
-        :rule-path="validationRules.rulesNames.requiredPinField"
+        :rule-path="store.visibleType ? validationRules.rulesNames.requiredPinField : undefined"
         path="pin"
       >
         <n-input
           class="w-full"
           type="text"
+          :placeholder="store.visibleType ? undefined : Utils.formatPin(store.masked.pin) || undefined"
           v-model:value="store.payload.pin"
           v-mask="`####-####-####-##`"
         />
@@ -160,14 +166,14 @@
       <n-form-item
         class="col-span-12 md:col-span-6 lg:col-span-4"
         :label="$t(`pensioner.form.phone`)"
-        :rule-path="validationRules.rulesNames.requiredStringField"
+        :rule-path="store.visibleType ? validationRules.rulesNames.requiredStringField : undefined"
         path="phone"
       >
         <n-input
           class="w-full"
           type="text"
           v-mask="'(##)-###-##-##'"
-          placeholder="(##)-###-##-##"
+          :placeholder="store.visibleType ? '(##)-###-##-##' : (store.masked.phone ?? '(##)-###-##-##')"
           v-model:value="store.payload.phone"
         />
       </n-form-item>

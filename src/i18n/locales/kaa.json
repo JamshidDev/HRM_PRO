@@ -5892,6 +5892,19 @@
     }
   },
   "notification": {
+    "newSection": "Jańa",
+    "openDocument": "Hújjetti ashıw",
+    "more": "Kóbirek",
+    "emptyTitle": "Bildiriwler joq",
+    "emptyHint": "Jańa xabarlar usı jerde payda boladı",
+    "notFound": "Hesh nárse tabılmadı",
+    "loadError": "Bildiriwlerdi júklew múmkin bolmadı",
+    "kinds": {
+      "document": "Hújjet",
+      "security": "Qáwipsizlik",
+      "news": "Jańalıq",
+      "system": "Sistema"
+    },
     "name": "Xabarnama",
     "createTitle": "Úskene biriktiriw",
     "updateTitle": "Ózgertiw",

@@ -311,12 +311,13 @@ export function formatCardDate(iso) {
   return y && m && d ? `${d}.${m}.${y}` : iso
 }
 
-function digitsOnly(value) {
-  return (value || '').toString().replace(/\D/g, '')
+// Maskali qiymat: `*` → `>` (to'ldiruvchi), raqamlar joyida qoladi.
+function maskedDigits(value) {
+  return (value || '').toString().replace(/[^\d*]/g, '').replace(/\*/g, '>')
 }
 
 function padLine(value, length = MRZ_LINE_LENGTH) {
-  const str = digitsOnly(value)
+  const str = (value || '').toString().replace(/[^\d>]/g, '')
   return str.length >= length ? str.slice(0, length) : str + '>'.repeat(length - str.length)
 }
 
@@ -331,14 +332,16 @@ function dateDigits(iso) {
 export function buildIdRailWayStrip(d) {
   const sexDigit = d.sex === 'M' ? '1' : d.sex === 'F' ? '0' : ''
   return [
-    padLine(`${d.personalNumber || ''}${digitsOnly(d.cardNumber)}`),
+    padLine(`${maskedDigits(d.personalNumber)}${maskedDigits(d.cardNumber)}`),
     padLine(`${dateDigits(d.birthDate)}${sexDigit}${dateDigits(d.expiryDate)}`),
-    padLine(`${dateDigits(d.issueDate)}${digitsOnly(d.cardNumber)}`)
+    padLine(`${dateDigits(d.issueDate)}${maskedDigits(d.cardNumber)}`)
   ]
 }
 
 export function idRailWayQrText(d) {
-  return d.qrValue || d.personalNumber
+  // Maskali JSHSHIR QR ga yozilmaydi — joriy sahifa havolasi (useQrCode fallback'i).
+  const pin = String(d.personalNumber ?? '')
+  return d.qrValue || (pin.includes('*') ? '' : pin)
 }
 
 export function workerPhotoUrl(worker) {

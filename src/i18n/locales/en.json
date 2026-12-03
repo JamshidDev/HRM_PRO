@@ -5990,6 +5990,19 @@
     "unreadPlural": "Unread notifications",
     "panelTitle": "Notifications",
     "readSection": "Read",
+    "newSection": "New",
+    "openDocument": "Open document",
+    "more": "More",
+    "emptyTitle": "No notifications",
+    "emptyHint": "New messages will appear here",
+    "notFound": "Nothing found",
+    "loadError": "Couldn't load notifications",
+    "kinds": {
+      "document": "Document",
+      "security": "Security",
+      "news": "News",
+      "system": "System"
+    },
     "drawerTitle": "Notification",
     "status": {
       "info": "Info",

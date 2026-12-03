@@ -31,6 +31,8 @@ export const usePensionerStore = defineStore('pensionerStore', {
       chernobyl: null,
       railway_title: null
     },
+    // Tahrirda joriy maskali qiymatlar — faqat placeholder uchun.
+    masked: { pin: null, passport: null, phone: null },
     params: {
       page: 1,
       per_page: 15,
@@ -122,6 +124,7 @@ export const usePensionerStore = defineStore('pensionerStore', {
       this.payload.invalid = 0
       this.payload.chernobyl = 0
       this.payload.railway_title = 0
+      this.masked = { pin: null, passport: null, phone: null }
     }
   }
 })

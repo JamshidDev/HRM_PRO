@@ -29,7 +29,13 @@ const _salaryControlExport = (payload) => {
   })
 }
 
+// Kiritilgan JSHSHIR ro'yxati → opaque kalitlar (pk), tartib saqlanadi.
+const _salaryControlPinKeys = (payload) => {
+  return axios.post('/v1/economist/salary-control/pin-keys', payload?.data, { silentSuccess: true })
+}
+
 export default {
+  _salaryControlPinKeys,
   _salaryControlLatestPeriod,
   _salaryControlSummary,
   _salaryControlRisks,

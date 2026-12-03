@@ -41,7 +41,12 @@
     store._index()
   }
 
-  const maskPin = (p) => (p ? `${p.slice(0, 4)}******${p.slice(-4)}` : '')
+  // Backend maskali (`*`) bersa — o'zgarishsiz ko'rsatiladi.
+  const maskPin = (p) => {
+    const v = String(p ?? '')
+    if (!v) return ''
+    return v.includes('*') ? v : `${v.slice(0, 4)}******${v.slice(-4)}`
+  }
   const fullName = (g) => [g.last_name, g.first_name, g.middle_name].filter(Boolean).join(' ')
   const initials = (g) =>
     [g.last_name, g.first_name]

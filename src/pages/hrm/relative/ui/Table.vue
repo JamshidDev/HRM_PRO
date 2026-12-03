@@ -31,7 +31,8 @@
     store.visibleType = false
     store.elementId = v.id
     store.payload.relative = v.relative.id
-    store.payload.pin = v.pin != null ? String(v.pin) : null
+    // JSHSHIR maskali keladi — formada maydoni yo'q, yuborilmaydi (backend eski qiymatni saqlaydi).
+    store.payload.pin = null
     store.payload.last_name = v.last_name
     store.payload.first_name = v.first_name
     store.payload.middle_name = v.middle_name
