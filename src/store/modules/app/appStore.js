@@ -262,7 +262,8 @@ export const useAppStore = defineStore('appStore', {
       this.sidebarTheme =
         localStorage.getItem(useAppSetting.sidebarThemeKey) || useAppSetting.defaultSidebarTheme
       this.applySidebarTheme()
-      this._checkSeasonalSidebarTheme()
+      // Bayramona mavzu tekshiruvi faqat server javobidan keyin (_loadSeasonalThemes ichida): oldin tekshirilsa,
+      // rejimlar hali bo'sh (= o'chiq) bo'lib, «Yangi yil» mavzusini tanlagan foydalanuvchi har yangilashda uni yo'qotardi
       this._loadSeasonalThemes()
 
       this.uiStyle = localStorage.getItem(useAppSetting.uiStyleKey) || useAppSetting.defaultUiStyle
