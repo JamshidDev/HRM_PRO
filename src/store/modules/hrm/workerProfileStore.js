@@ -217,9 +217,10 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
             this.payload.nationality_id = this.data.nationality?.id
             this.payload.sex = this.data?.sex
             this.payload.education = this.data?.education
-            // JSHSHIR maskali keladi — maydon bo'sh, joriy qiymat faqat ko'rsatish uchun.
-            this.pinMasked = this.data.pin?.toString() ?? null
-            this.payload.pin = null
+            // JSHSHIR: `pii-edit-full` bo'lsa haqiqiy qiymat keladi, aks holda maskali — maydon bo'sh, placeholder'da.
+            const pin = this.data.pin?.toString() ?? null
+            this.pinMasked = Utils.isMasked(pin) ? pin : null
+            this.payload.pin = Utils.isMasked(pin) ? null : pin
             // this.payload.inn = this.data.inn?.toString()
             this.payload.marital_status = this.data.marital_status?.id
             this.payload.table_number = this.data.table_number?.toString() ?? null
@@ -254,9 +255,9 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
               Array.isArray(this.data.phones) && this.data.phones?.length > 0
                 ? this.data.phones.map((v, index) => ({
                     id: v.id,
-                    // Mavjud raqam maskali — maydon bo'sh, `masked` placeholder'da; yozilsagina yuboriladi.
-                    phone: '',
-                    masked: v.phone,
+                    // Maskali raqam — maydon bo'sh, `masked` placeholder'da; haqiqiy raqam to'g'ridan-to'g'ri maydonda.
+                    phone: Utils.isMasked(v.phone) ? '' : '+998' + v.phone,
+                    masked: Utils.isMasked(v.phone) ? v.phone : null,
                     main: this.data.profile ? Boolean(v.main) : index === 0,
                     exist: true
                   }))

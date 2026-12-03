@@ -8488,5 +8488,14 @@
         "description": "Snow and decorations show on the login page for everyone; the «New Year» sidebar theme appears in Settings — each user picks it themselves."
       }
     }
+  },
+  "piiReveal": {
+    "show": "Show personal data",
+    "hide": "Hide personal data",
+    "title": "Security check",
+    "hint": "Enter your password.",
+    "password": "Password",
+    "confirm": "Verify",
+    "audit": "Open for {n} min · views are logged"
   }
 }
