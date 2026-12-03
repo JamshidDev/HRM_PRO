@@ -60,37 +60,59 @@
   // Yangi hujjatda rahbar kelishuvchilardan keyin imzolaydi — ro'yxatda ham oxirida, kutayotgani belgilanadi.
   const directorLast = computed(() => !!store.document?.document?.director_after_signers)
   const directorWaiting = (c) =>
-    directorLast.value && c.type === 'd' && pending(c) && (store.confirmations || []).some((x) => x.type === 's' && x.status?.id !== STATUS.success)
+    directorLast.value &&
+    c.type === 'd' &&
+    pending(c) &&
+    (store.confirmations || []).some((x) => x.type === 's' && x.status?.id !== STATUS.success)
   // Rad etilgan hujjatda navbat yo'q — HR qayta yubormaguncha hamma kutadi.
   const docRejected = computed(() => store.document?.document?.confirmation?.id === 4)
   const isCurrent = (c) =>
-    !docRejected.value && isSequential.value && c.type === 's' && pending(c) && c.order === currentOrder.value
+    !docRejected.value &&
+    isSequential.value &&
+    c.type === 's' &&
+    pending(c) &&
+    c.order === currentOrder.value
   const isWaiting = (c) =>
     (docRejected.value && ['s', 'd'].includes(c.type) && pending(c)) ||
-    directorWaiting(c) || (isSequential.value && c.type === 's' && pending(c) && c.order > currentOrder.value)
+    directorWaiting(c) ||
+    (isSequential.value && c.type === 's' && pending(c) && c.order > currentOrder.value)
   // Asl indeks saqlanadi — tarix (`history.bySigner`) shu indeks bo'yicha.
-  const rows = computed(() => {
+  // Ro'yxat bo'limlarga bo'linadi; har bo'lim o'z timeline'i (oxirgi kartada ulovchi chiziq yo'q).
+  const sections = computed(() => {
     const list = (store.confirmations || []).map((item, idx) => ({ item, idx }))
     const is = (t) => (r) => r.item.type === t
-    // Marshrutli hujjat: kelishuvchilar (order bo'yicha) → rahbar → xodim → tanishuvchilar.
     if (showRoute.value) {
-      const rank = (t) => {
-        const i = ['s', 'd', 'w', 'r'].indexOf(t)
-        return i === -1 ? 3 : i
-      }
-      return [...list].sort(
-        (a, b) =>
-          rank(a.item.type) - rank(b.item.type) ||
-          (a.item.order ?? 0) - (b.item.order ?? 0) ||
-          a.idx - b.idx
-      )
+      const byOrder = (a, b) => (a.item.order ?? 0) - (b.item.order ?? 0) || a.idx - b.idx
+      // Bloklar: 1) kelishuvchilar (order bo'yicha) 2) rahbar 3) tanishuvchilar 4) xodimlar (va noma'lum turlar) — eng pastda
+      return [
+        {
+          key: 'signers',
+          title: t('documentPage.signature.approval.sectionSigners'),
+          // Marshrut turi (ketma-ket / parallel) — timeline chizig'i yonida tik yoziladi
+          sideHint: `${t(isSequential.value ? 'documentPage.command.form.route.sequential' : 'documentPage.command.form.route.parallel')} · ${t(isSequential.value ? 'documentPage.signature.approval.modeSequentialHint' : 'documentPage.signature.approval.modeParallelHint')}`,
+          rows: list.filter(is('s')).sort(byOrder)
+        },
+        {
+          key: 'director',
+          title: t('documentPage.signature.approval.roles.d'),
+          hint: directorLast.value ? t('documentPage.signature.approval.directorAfter') : null,
+          rows: list.filter(is('d'))
+        },
+        {
+          key: 'viewers',
+          title: t('documentPage.signature.approval.viewers'),
+          rows: list.filter(is('r'))
+        },
+        {
+          key: 'workers',
+          title: t('documentPage.signature.approval.sectionWorkers'),
+          rows: list.filter((r) => !['s', 'd', 'r'].includes(r.item.type))
+        }
+      ].filter((sec) => sec.rows.length)
     }
     // Rahbar (`d`) boshqa hujjatlarda (ariza...) eng tepada — qolganlar backend bergan tartibda.
-    return [...list.filter(is('d')), ...list.filter((r) => !is('d')(r))]
+    return [{ key: 'all', rows: [...list.filter(is('d')), ...list.filter((r) => !is('d')(r))] }]
   })
-  const firstViewerIdx = computed(() =>
-    showRoute.value ? rows.value.findIndex((r) => r.item.type === 'r') : -1
-  )
 
   // Marshrutli hujjatda link har imzolovchi kartasida (faqat HR), boshqalarda — faqat xodimda.
   const LINK_PERMS = {
@@ -207,7 +229,9 @@
             </span>
           </div>
           <div v-else class="slide-pane flex items-center gap-2 min-w-0 w-full h-6">
-            <span class="font-semibold text-textColor0 truncate">{{ $t('documentPage.signature.approval.title') }}</span>
+            <span class="font-semibold text-textColor0 truncate">{{
+              $t('documentPage.signature.approval.title')
+            }}</span>
             <n-badge v-if="store.document?.chats" :value="store.document.chats" :max="99" />
           </div>
         </Transition>
@@ -243,56 +267,55 @@
           </UITabs>
 
           <div v-if="activeTab === 'signers'">
-            <!-- Marshrut turi: parallel yoki tartibli -->
-            <div
-              v-if="signers.length"
-              class="flex items-center gap-2 mb-1.5 px-1 text-xs text-textColor3"
-            >
-              <span
-                class="shrink-0 whitespace-nowrap text-[11px] font-semibold rounded-full px-2 py-0.5 bg-fig-chip-brand text-fig-chip-brand-text"
-              >
-                {{
-                  $t(
-                    isSequential
-                      ? 'documentPage.command.form.route.sequential'
-                      : 'documentPage.command.form.route.parallel'
-                  )
-                }}
-              </span>
-              <span class="leading-snug">
-                {{
-                  $t(
-                    isSequential
-                      ? 'documentPage.signature.approval.modeSequentialHint'
-                      : 'documentPage.signature.approval.modeParallelHint'
-                  )
-                }}
-              </span>
-            </div>
-            <template v-for="(row, i) in rows" :key="row.item.id ?? row.idx">
-              <div
-                v-if="i === firstViewerIdx"
-                class="mt-1 mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-textColor3"
-              >
-                {{ $t('documentPage.signature.approval.viewers') }}
+            <section v-for="(sec, si) in sections" :key="sec.key" :class="si > 0 && 'mt-2'">
+              <!-- Blok sarlavhasi — kartalar ustida, o'rtada -->
+              <div v-if="sec.title" class="mb-2 px-1 text-center text-textColor3">
+                <div class="flex items-center gap-2">
+                  <span class="flex-1 h-px bg-surface-line" />
+                  <span class="text-[11px] font-semibold uppercase tracking-wide">{{
+                    sec.title
+                  }}</span>
+                  <span class="flex-1 h-px bg-surface-line" />
+                </div>
+                <div v-if="sec.hint" class="mt-0.5 text-[11px] leading-snug">{{ sec.hint }}</div>
               </div>
-              <SignerCard
-                :item="row.item"
-                :is-last="i === rows.length - 1 || i + 1 === firstViewerIdx"
-                :is-self="isSelf(row.item)"
-                :events="history.bySigner[row.idx] || []"
-                :step="stepOf.get(row.item) ?? null"
-                :current="isCurrent(row.item)"
-                :waiting="isWaiting(row.item)"
-                :can-link="canLink(row.item)"
-                :link-disabled="isWaiting(row.item)"
-                :link-loading="store.linkLoading"
-                :can-manage="canManage(row.item)"
-                @link="generateLink"
-                @chat="onOpenChat"
-                @action="onSignerAction"
-              />
-            </template>
+              <!-- Marshrut ko'rinishida hamma bloklar bir xil chap joy oladi — timeline doiralari bir ustunda -->
+              <div class="flex" :class="sec.key !== 'all' && 'relative pl-3'">
+                <!-- Marshrut turi — timeline yonida tik matn (pastdan yuqoriga), chap joyda -->
+                <div
+                  v-if="sec.sideHint"
+                  class="absolute left-0 inset-y-0 w-3 flex items-center justify-center overflow-hidden text-[10px] leading-3 text-textColor3"
+                >
+                  <!-- Qisqargan bo'lsa ham hover'da to'liq matn -->
+                  <n-tooltip placement="right" :style="{ maxWidth: '260px' }">
+                    <template #trigger>
+                      <span class="side-hint cursor-default">{{ sec.sideHint }}</span>
+                    </template>
+                    {{ sec.sideHint }}
+                  </n-tooltip>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <SignerCard
+                    v-for="(row, i) in sec.rows"
+                    :key="row.item.id ?? row.idx"
+                    :item="row.item"
+                    :is-last="i === sec.rows.length - 1"
+                    :is-self="isSelf(row.item)"
+                    :events="history.bySigner[row.idx] || []"
+                    :step="stepOf.get(row.item) ?? null"
+                    :current="isCurrent(row.item)"
+                    :waiting="isWaiting(row.item)"
+                    :can-link="canLink(row.item)"
+                    :link-disabled="isWaiting(row.item)"
+                    :link-loading="store.linkLoading"
+                    :can-manage="canManage(row.item)"
+                    @link="generateLink"
+                    @chat="onOpenChat"
+                    @action="onSignerAction"
+                  />
+                </div>
+              </div>
+            </section>
           </div>
 
           <ApprovalHistory
@@ -318,7 +341,8 @@
         <n-spin :show="store.linkLoading">
           <span
             class="block text-lg select-none text-center uppercase font-semibold text-primary"
-          >{{ $t('signature.linkText') }}</span>
+            >{{ $t('signature.linkText') }}</span
+          >
           <!-- Havola qutisi; qolgan vaqt uning o'ng pastki burchagida -->
           <div
             class="mt-3 text-sm border border-surface-line bg-surface-ground border-dashed p-3 rounded-md"
@@ -326,7 +350,8 @@
             <span
               class="block text-textColor2 break-all"
               :class="{ 'line-through opacity-50': linkExpired }"
-            >{{ store.link }}</span>
+              >{{ store.link }}</span
+            >
             <div v-if="store.link" class="mt-1.5 text-right text-xs tabular-nums">
               <span v-if="!linkExpired" class="text-textColor3">
                 {{ $t('signature.linkExpiresIn', { time: linkLeftText }) }}
@@ -390,6 +415,15 @@
 </template>
 
 <style scoped>
+  /* Timeline yonidagi tik izoh: pastdan yuqoriga o'qiladi, kartalar balandligida o'rtada */
+  .side-hint {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    max-height: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   /* Havola oynasidagi tugmalar orasidagi tik chiziq */
   .link-divider {
     flex-shrink: 0;
