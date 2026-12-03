@@ -251,7 +251,9 @@
       }
     },
     "deviceWeb": "Veb",
-    "deviceMobile": "Mobil"
+    "deviceMobile": "Mobil",
+    "deviceComputerShort": "Kompyuter",
+    "devicePhoneShort": "Telefon"
   },
   "content": {
     "viewPhoto": "Rasmni köriş",

@@ -251,7 +251,9 @@
       }
     },
     "deviceWeb": "Веб",
-    "deviceMobile": "Мобильный"
+    "deviceMobile": "Мобильный",
+    "deviceComputerShort": "Компьютер",
+    "devicePhoneShort": "Телефон"
   },
   "content": {
     "viewPhoto": "Просмотреть фото",

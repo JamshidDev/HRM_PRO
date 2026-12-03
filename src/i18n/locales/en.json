@@ -247,7 +247,9 @@
       }
     },
     "deviceWeb": "Web",
-    "deviceMobile": "Mobile"
+    "deviceMobile": "Mobile",
+    "deviceComputerShort": "Computer",
+    "devicePhoneShort": "Phone"
   },
   "content": {
     "viewPhoto": "View photo",

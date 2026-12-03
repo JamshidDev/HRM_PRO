@@ -176,7 +176,9 @@
       }
     },
     "deviceWeb": "Веб",
-    "deviceMobile": "Мобил"
+    "deviceMobile": "Мобил",
+    "deviceComputerShort": "Компьютер",
+    "devicePhoneShort": "Телефон"
   },
   "content": {
     "viewPhoto": "Расмни кўриш",
