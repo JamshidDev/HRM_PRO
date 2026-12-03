@@ -176,7 +176,9 @@
       }
     },
     "deviceWeb": "Веб",
-    "deviceMobile": "Мобил"
+    "deviceMobile": "Мобил",
+    "deviceComputerShort": "Компьютер",
+    "devicePhoneShort": "Телефон"
   },
   "content": {
     "viewPhoto": "Расмни кўриш",
@@ -322,6 +324,7 @@
     "sidebarThemeIndigo": "Индиго",
     "sidebarThemeBlue": "Блю",
     "sidebarThemeGreen": "Грин",
+    "sidebarThemeNewYear": "Янги йил",
     "sidebarThemeNavy": "Нэви",
     "customColor": "Махсус ранг",
     "customColorDesc": "Сайт рангларини ўзгартиринг",
@@ -576,6 +579,7 @@
   },
   "loginPage": {
     "copyright": "© ДАСУТЙ. Барча ҳуқуқлар ҳимояланган. \"ДАС УТЙ\" МЧЖ томонидан ишлаб чиқилган.",
+    "clearSnow": "Қорни тозалаш",
     "name": "Хуш келибсиз",
     "title": "Кириш",
     "subtitle": "Тизимга кириш учун телефон рақамингиз ва паролингизни киритинг.",
@@ -8174,5 +8178,33 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "seasonalThemesPage": {
+    "name": "Мавсумий безаклар",
+    "table": {
+      "name": "Безак",
+      "description": "Изоҳ",
+      "places": "Қаерда чиқади",
+      "status": "Ҳолати"
+    },
+    "places": {
+      "login": "Логин саҳифаси",
+      "sidebar": "Сайдбар мавзуси"
+    },
+    "actions": {
+      "on": "Ёқиш",
+      "off": "Ўчириш"
+    },
+    "confirm": {
+      "on": "«{name}» безаклари ҳозир ҳамма учун ёқилсинми?",
+      "off": "«{name}» безаклари ўчирилсинми? Шу мавзудаги фойдаланувчилар одатий мавзуга қайтади."
+    },
+    "saved": "Сақланди",
+    "themes": {
+      "new_year": {
+        "name": "Янги йил",
+        "description": "Логин саҳифасида қор ва безаклар ҳаммага чиқади; Созламаларда «Янги йил» сайдбар мавзуси пайдо бўлади — ҳар ким ўзи танлайди."
+      }
+    }
   }
 }

@@ -36,6 +36,11 @@
   const visibleUsers = computed(() => displayUsers.value.slice(-allowedUserCount))
   const othersUserCount = computed(() => displayUsers.value.length - allowedUserCount)
 
+  // Qurilma bo'yicha sonlar — avatar belgisi bilan bir xil qoida: `type === 'mobile'`
+  // mobil, qolgani veb. «Batafsil» ochmasdan kartaning o'zida ko'rinadi.
+  const mobileCount = computed(() => displayUsers.value.filter((u) => u.type === 'mobile').length)
+  const webCount = computed(() => displayUsers.value.length - mobileCount.value)
+
   const onReactionEv = (emoji, user) => {
     store.sendNotification({ emoji, toUserId: user.id })
   }
@@ -80,12 +85,29 @@
   >
     <!-- Son maketdagidan kattaroq va socket'dan yangi qiymat kelganda
          "odometr" bo'lib aylanadi (`RollingNumber.vue`). -->
-    <p
-      class="flex items-center gap-1.5 text-[20px] leading-[26px] font-semibold text-fig-text-primary"
-    >
-      <RollingNumber :value="displayUsers.length" />
-      <span>{{ $t('homePage.countSuffix') }}</span>
-    </p>
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <p
+        class="flex items-center gap-1.5 text-[20px] leading-[26px] font-semibold text-fig-text-primary"
+      >
+        <RollingNumber :value="displayUsers.length" />
+        <span>{{ $t('homePage.countSuffix') }}</span>
+      </p>
+
+      <!-- Qurilma bo'yicha sonlar — o'ng tomonda bitta qutida; ikonka avatarlardagi belgi bilan bir xil. -->
+      <div class="online-users__devices">
+        <span class="online-users__device" :title="$t('homePage.deviceWeb')">
+          <span class="online-users__device-icon"><LaptopIcon /></span>
+          <span class="text-fig-text-tertiary">{{ $t('homePage.deviceComputerShort') }}</span>
+          <b class="font-semibold text-fig-text-primary">{{ webCount }}</b>
+        </span>
+        <span class="online-users__devices-divider" />
+        <span class="online-users__device" :title="$t('homePage.deviceMobile')">
+          <span class="online-users__device-icon"><MobileIcon /></span>
+          <span class="text-fig-text-tertiary">{{ $t('homePage.devicePhoneShort') }}</span>
+          <b class="font-semibold text-fig-text-primary">{{ mobileCount }}</b>
+        </span>
+      </div>
+    </div>
 
     <!-- Avatarlar har doim kartaning pastida (maket: node 3257:112547).
          O'lchamlar CSS o'zgaruvchilarida — mobilda ular kichrayadi, aks holda
@@ -215,6 +237,47 @@
   .online-users__badge :deep(svg) {
     width: var(--badge-icon);
     height: var(--badge-icon);
+  }
+
+  /* Qurilma sonlari qutisi: kartadan bir pog'ona to'qroq fon, ichida ikki bo'lak va ingichka ajratgich. */
+  .online-users__devices {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    background: var(--fig-bg-secondary);
+  }
+
+  .online-users__devices-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--fig-br-secondary);
+  }
+
+  .online-users__device {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Avatardagi belgi bilan bir xil: brend rangli doira, ichida oq ikonka. */
+  .online-users__device-icon {
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: #fff;
+    background: var(--fig-icon-brand);
+  }
+
+  .online-users__device-icon :deep(svg) {
+    width: 12px;
+    height: 12px;
   }
 
   .online-users__reaction {

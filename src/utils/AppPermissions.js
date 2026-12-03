@@ -17,6 +17,9 @@ export const appPermissions = {
   holidayGreetings: 'holiday-greetings',
   holidayGreetingsRead: 'holiday-greetings-read',
   holidayGreetingsWrite: 'holiday-greetings-write',
+  // Mavsumiy bezaklar (Yangi yil va keyingi bayramlar). BACKEND: ruxsatlar hali yaratilmagan (docs/api/seasonal-themes.md)
+  seasonalThemesRead: 'seasonal-themes-read',
+  seasonalThemesWrite: 'seasonal-themes-write',
   usersWrite: 'users-write',
   usersRead: 'users-read',
 

@@ -60,6 +60,8 @@
     border-radius: 32px;
     // clip — watermark kesiladi, lekin fokusda blok gorizontal surilmaydi.
     overflow: clip;
+    // Sahifa foni oq (`--app-bg`) — blok chegarasi bilan ajralib turadi (sidebar kartasi bilan bir xil rang)
+    border: 1px solid var(--fig-br-disable);
     background: var(--fig-block-bg);
   }
 

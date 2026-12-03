@@ -251,7 +251,9 @@
       }
     },
     "deviceWeb": "Veb",
-    "deviceMobile": "Mobil"
+    "deviceMobile": "Mobil",
+    "deviceComputerShort": "Kompyuter",
+    "devicePhoneShort": "Telefon"
   },
   "content": {
     "viewPhoto": "Súwretti kóriw",
@@ -398,6 +400,7 @@
     "sidebarThemeIndigo": "Indigo",
     "sidebarThemeBlue": "Blue",
     "sidebarThemeGreen": "Green",
+    "sidebarThemeNewYear": "Jańa jıl",
     "sidebarThemeNavy": "Navy",
     "customColor": "Arnawlı reń",
     "customColorDesc": "Sayt reńlerin ózgertiń",
@@ -662,6 +665,7 @@
   },
   "loginPage": {
     "copyright": "© DASUTY. Barlıq huqıqlar qorǵalǵan. \"DAS UTY\" MCHJ tárepinen islep shıǵılǵan.",
+    "clearSnow": "Qardı tazalaw",
     "name": "Xosh keldińiz",
     "title": "Kiriw",
     "subtitle": "Sistemaǵa kiriw ushın telefon nomerińizdi hám parolińizdi kiritiń.",
@@ -8513,5 +8517,33 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "seasonalThemesPage": {
+    "name": "Máwsimlik bezewler",
+    "table": {
+      "name": "Bezew",
+      "description": "Túsindirme",
+      "places": "Qay jerde shıǵadı",
+      "status": "Jaǵdayı"
+    },
+    "places": {
+      "login": "Login betı",
+      "sidebar": "Sidebar teması"
+    },
+    "actions": {
+      "on": "Qosıw",
+      "off": "Óshiriw"
+    },
+    "confirm": {
+      "on": "«{name}» bezewleri házir hámme ushın qosılsın ba?",
+      "off": "«{name}» bezewleri óshirilsin be? Usı temadaǵı paydalanıwshılar ádettegi temaǵa qaytadı."
+    },
+    "saved": "Saqlandı",
+    "themes": {
+      "new_year": {
+        "name": "Jańa jıl",
+        "description": "Login betinde qar hám bezewler hámmege shıǵadı; Sazlawlarda «Jańa jıl» sidebar teması payda boladı — hár kim ózi tańlaydı."
+      }
+    }
   }
 }

@@ -198,7 +198,8 @@
  */
 [data-sidebar-theme='indigo'],
 [data-sidebar-theme='blue'],
-[data-sidebar-theme='green'] {
+[data-sidebar-theme='green'],
+[data-sidebar-theme='newyear'] {
   --sidebar-icon-gradient: url(#sidebarIconBright);
   --sidebar-icon-active-filter: none;
 }
@@ -220,6 +221,12 @@
 
 [data-sidebar-theme='green'] {
   @include sidebar-color-theme(#008838, #00220e, #005222, #006c2d, #00a652);
+}
+
+// 🎄 «Yangi yil» (admin «Yangi yil rejimi»ni yoqqanda Sozlamalarda chiqadi — appStore.newYearOn):
+// to'q bayramona qizil rail va panel, tanlangan element archa yashil (oq matn kontrasti ~5:1).
+[data-sidebar-theme='newyear'] {
+  @include sidebar-color-theme(#a3192a, #4a0710, #8a1422, #4f0912, #1d7a46);
 }
 
 // Yagona OCH panelli tema: rail qora, panel mint→lavanda, matnlar to'q.

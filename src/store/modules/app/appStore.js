@@ -8,6 +8,7 @@ import dayjs from 'dayjs'
 import { getActivePinia } from 'pinia'
 import { useAccountStore } from '@/store/modules/app/accountStore.js'
 import { findAppFont, fontStack, loadAppFont } from '@/utils/appFonts.js'
+import { SEASONAL_MODES, seasonForSidebarTheme } from '@/utils/seasonalThemes.js'
 
 dayjs.extend(updateLocale)
 dayjs.updateLocale('uz', {
@@ -64,6 +65,11 @@ export const useAppStore = defineStore('appStore', {
     theme: customTheme(),
     themeMode: 'system',
     sidebarTheme: useAppSetting.defaultSidebarTheme,
+    // Mavsumiy bezaklar rejimlari { new_year: 'on' | 'off' } — admin «Mavsumiy bezaklar» sahifasida
+    // yoqadi / o'chiradi (GET /v1/seasonal-themes). Kalit yo'q = 'off'. Sana yo'q — o'chirilguncha turadi.
+    seasonalModes: {},
+    seasonalLoading: false,
+    seasonalSavingKey: null,
     uiStyle: useAppSetting.defaultUiStyle,
     soundEnabled: true,
     screenFilter: useAppSetting.defaultScreenFilter,
@@ -205,6 +211,46 @@ export const useAppStore = defineStore('appStore', {
       this.profileSettingsVisible = true
     },
 
+    // Mavsumiy bezaklar rejimlari (ochiq endpoint, login sahifasida ham). Xato / API yo'q — hammasi 'off'
+    _loadSeasonalThemes() {
+      this.seasonalLoading = true
+      return $ApiService.seasonalThemeService
+        ._index()
+        .then((res) => {
+          const list = Array.isArray(res.data?.data) ? res.data.data : []
+          const modes = {}
+          list.forEach((item) => {
+            if (item?.key && SEASONAL_MODES.includes(item.mode)) modes[item.key] = item.mode
+          })
+          this.seasonalModes = modes
+          this._checkSeasonalSidebarTheme()
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.seasonalLoading = false
+        })
+    },
+    // Admin sahifasidan mavzuni yoqish / o'chirish: 'on' | 'off'
+    _saveSeasonalTheme(key, mode) {
+      this.seasonalSavingKey = key
+      return $ApiService.seasonalThemeService
+        ._update({ key, data: { mode } })
+        .then(() => {
+          this.seasonalModes = { ...this.seasonalModes, [key]: mode }
+          this._checkSeasonalSidebarTheme()
+        })
+        .finally(() => {
+          this.seasonalSavingKey = null
+        })
+    },
+    // Mavzu o'chgan bo'lsa, saqlanib qolgan bayramona sidebar mavzusi odatiy mavzuga qaytariladi
+    _checkSeasonalSidebarTheme() {
+      const season = seasonForSidebarTheme(this.sidebarTheme)
+      if (season && !this.seasonalOn(season)) {
+        this.setSidebarTheme(useAppSetting.defaultSidebarTheme)
+      }
+    },
+
     initApp() {
       const savedMode = localStorage.getItem(useAppSetting.themeKey) || 'system'
       i18n.global.locale =
@@ -216,6 +262,9 @@ export const useAppStore = defineStore('appStore', {
       this.sidebarTheme =
         localStorage.getItem(useAppSetting.sidebarThemeKey) || useAppSetting.defaultSidebarTheme
       this.applySidebarTheme()
+      // Bayramona mavzu tekshiruvi faqat server javobidan keyin (_loadSeasonalThemes ichida): oldin tekshirilsa,
+      // rejimlar hali bo'sh (= o'chiq) bo'lib, «Yangi yil» mavzusini tanlagan foydalanuvchi har yangilashda uni yo'qotardi
+      this._loadSeasonalThemes()
 
       this.uiStyle = localStorage.getItem(useAppSetting.uiStyleKey) || useAppSetting.defaultUiStyle
       this.applyUiStyle()
@@ -246,6 +295,12 @@ export const useAppStore = defineStore('appStore', {
 
   getters: {
     isDark: (state) =>
-      state.themeMode === 'system' ? systemPrefersDark() : state.themeMode === 'dark'
+      state.themeMode === 'system' ? systemPrefersDark() : state.themeMode === 'dark',
+    // Mavsumiy mavzu yoqilganmi — admin yoqqan bo'lsa (kalit yo'q → o'chiq)
+    seasonalOn: (state) => (key) => state.seasonalModes[key] === 'on',
+    // Yangi yil bezaklari (login qori, Sozlamalardagi «Yangi yil» sidebar mavzusi)
+    newYearOn() {
+      return this.seasonalOn('new_year')
+    }
   }
 })

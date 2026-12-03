@@ -251,7 +251,9 @@
       }
     },
     "deviceWeb": "Veb",
-    "deviceMobile": "Mobil"
+    "deviceMobile": "Mobil",
+    "deviceComputerShort": "Kompyuter",
+    "devicePhoneShort": "Telefon"
   },
   "content": {
     "viewPhoto": "Rasmni köriş",
@@ -402,6 +404,7 @@
     "sidebarThemeIndigo": "Indigo",
     "sidebarThemeBlue": "Blue",
     "sidebarThemeGreen": "Green",
+    "sidebarThemeNewYear": "Yangi yil",
     "sidebarThemeNavy": "Navy",
     "customColor": "Maxsus rang",
     "customColorDesc": "Sayt ranglarini özgartiring",
@@ -666,6 +669,7 @@
   },
   "loginPage": {
     "copyright": "© DASUTY. Barça huquqlar himoyalangan. \"DAS UTY\" MÇJ tomonidan işlab çiqilgan.",
+    "clearSnow": "Qorni tozalaş",
     "name": "Xuş kelibsiz",
     "title": "Kiriş",
     "subtitle": "Tizimga kiriş uçun telefon raqamingiz va parolingizni kiriting.",
@@ -8689,5 +8693,33 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "seasonalThemesPage": {
+    "name": "Mavsumiy bezaklar",
+    "table": {
+      "name": "Bezak",
+      "description": "Izoh",
+      "places": "Qayerda çiqadi",
+      "status": "Holati"
+    },
+    "places": {
+      "login": "Login sahifasi",
+      "sidebar": "Sidebar mavzusi"
+    },
+    "actions": {
+      "on": "Yoqiş",
+      "off": "Öçiriş"
+    },
+    "confirm": {
+      "on": "«{name}» bezaklari hozir hamma uçun yoqilsinmi?",
+      "off": "«{name}» bezaklari öçirilsinmi? Şu mavzudagi foydalanuvçilar odatiy mavzuga qaytadi."
+    },
+    "saved": "Saqlandi",
+    "themes": {
+      "new_year": {
+        "name": "Yangi yil",
+        "description": "Login sahifasida qor va bezaklar hammaga çiqadi; Sozlamalarda «Yangi yil» sidebar mavzusi paydo böladi — har kim özi tanlaydi."
+      }
+    }
   }
 }

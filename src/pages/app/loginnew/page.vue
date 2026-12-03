@@ -21,7 +21,8 @@ import SeasonEffect from './ui/SeasonEffect.vue'
 import OfferModal from '@/components/OfferModal.vue'
 import SsoRedirectOverlay from './ui/SsoRedirectOverlay.vue'
 import AppChooser from './ui/AppChooser.vue'
-import EimzoNoticeBar from '@/components/general/EimzoNoticeBar.vue'
+import SnowFall from '@/components/effects/SnowFall.vue'
+import SnowCap from '@/components/effects/SnowCap.vue'
 import { useRoute } from 'vue-router'
 import loginPatternUrl from '@/assets/images/svg/login-pattern.png?url'
 import loginPatternBottomUrl from '@/assets/images/svg/pattern-bottom.png?url'
@@ -213,8 +214,6 @@ const onDone = () => {
 </script>
 
 <template>
-  <!-- Tepada suzib turuvchi «faqat E-IMZO» ogohlantirishi + taymer (joy egallamaydi; muddat o'tgach yo'qoladi) -->
-  <EimzoNoticeBar />
   <div
     class="login-new min-h-screen w-full flex items-stretch text-login-ink bg-login-page gap-4 lg:gap-8"
   >
@@ -258,105 +257,113 @@ const onDone = () => {
 
     <!-- Right form panel -->
     <div class="login-new__form-side relative flex-1 flex items-center justify-center px-4 py-6">
-      <div
-        class="login-new__card relative w-full max-w-[520px] flex flex-col items-center px-6 sm:px-9 pt-20 lg:pt-7 pb-9 overflow-hidden"
-      >
+      <!-- Karta o'ramasi: ustiga to'planadigan qor + archa shoxchasi (SnowCap) karta chetidan
+           tashqariga chiqadi, karta esa `overflow-hidden` — shuning uchun ular o'ramada. -->
+      <div class="relative z-[2] w-full max-w-[520px]">
+        <SnowCap v-if="appStore.newYearOn" />
         <div
-          class="login-new__card-pattern absolute inset-0 pointer-events-none"
-          :style="{ '--login-hero-pattern': `url(${loginPatternBottomUrl})` }" aria-hidden="true"
-        ></div>
-
-        <!-- Mobile logo — lang-select bilan bir qatorda (faqat mobile).
-             Gorizontal chetlash kartaning `px-6 sm:px-9` padding'i bilan bir xil
-             bo'lishi shart, aks holda absolyut joylashgan elementlar tab qatori
-             va forma chegarasidan chiqib ketadi. -->
-        <div class="absolute top-6 left-6 sm:left-9 z-20 flex lg:hidden items-center gap-3">
-          <img :src="useAppSetting.appLogoUrl" alt=" " class="h-10 object-center" />
-          <span class="form-title text-xl font-bold uppercase">
-            {{ $t('loginPage.description.title') }}
-          </span>
-        </div>
-
-        <!-- Maketda (node 2646:184433) boshqaruvlar orasi 12px.
-             `right-*` kartaning `px-6 sm:px-9` padding'ini takrorlaydi —
-             shunda o'ng cheti tab qatori va forma bilan bir tekisda turadi. -->
-        <div class="absolute top-6 right-6 sm:right-9 z-20 flex items-center gap-3">
-          <UIThemeSwitch />
-          <LangDropdown pill />
-        </div>
-
-        <div class="relative z-10 w-full login-new__fade-in login-new__fade-in-delay-1">
-          <!-- Telefonda tashqi tizimdan kelinganda — avval HR Rail ilovasi tavsiya qilinadi -->
-          <div v-if="ssoChecking" class="h-[360px]"></div>
-          <AppChooser v-else-if="showAppChooser" class="mt-10 lg:mt-9" @browser="appChooserDismissed = true" />
-          <template v-else>
-          <!-- Kirish usuli: Login / ERI / QR-kod.
-               ⚠️ Tab qatori BARCHA qadamlarda ko'rinadi (2FA / parol tiklashda ham):
-               yashirilsa yo joyi yo'qolib karta ~100px sakrardi, yo `invisible`
-               qilinganda tepada bo'sh oraliq qolardi. Ko'rinib turgani ham qulay —
-               parol tiklashdan tab bosib chiqib ketish mumkin. -->
+          class="login-new__card relative w-full max-w-[520px] flex flex-col items-center px-6 sm:px-9 pt-20 lg:pt-7 pb-9 overflow-hidden"
+        >
           <div
-            class="login-new__tabs mb-5 lg:mt-9 grid gap-1 p-1 rounded-xl"
-            :style="{ gridTemplateColumns: `repeat(${tabList.length}, minmax(0, 1fr))` }"
-          >
-            <button
-              v-for="t in tabList"
-              :key="t.key"
-              type="button"
-              class="login-new__tab h-9 rounded-lg text-[13px] font-semibold transition-colors"
-              :class="tab === t.key ? 'login-new__tab--active' : ''"
-              @click="selectTab(t.key)"
+            class="login-new__card-pattern absolute inset-0 pointer-events-none"
+            :style="{ '--login-hero-pattern': `url(${loginPatternBottomUrl})` }" aria-hidden="true"
+          ></div>
+
+          <!-- Mobile logo — lang-select bilan bir qatorda (faqat mobile).
+               Gorizontal chetlash kartaning `px-6 sm:px-9` padding'i bilan bir xil
+               bo'lishi shart, aks holda absolyut joylashgan elementlar tab qatori
+               va forma chegarasidan chiqib ketadi. -->
+          <div class="absolute top-6 left-6 sm:left-9 z-20 flex lg:hidden items-center gap-3">
+            <img :src="useAppSetting.appLogoUrl" alt=" " class="h-10 object-center" />
+            <span class="form-title text-xl font-bold uppercase">
+              {{ $t('loginPage.description.title') }}
+            </span>
+          </div>
+
+          <!-- Maketda (node 2646:184433) boshqaruvlar orasi 12px.
+               `right-*` kartaning `px-6 sm:px-9` padding'ini takrorlaydi —
+               shunda o'ng cheti tab qatori va forma bilan bir tekisda turadi. -->
+          <div class="absolute top-6 right-6 sm:right-9 z-20 flex items-center gap-3">
+            <UIThemeSwitch />
+            <LangDropdown pill />
+          </div>
+
+          <div class="relative z-10 w-full login-new__fade-in login-new__fade-in-delay-1">
+            <!-- Telefonda tashqi tizimdan kelinganda — avval HR Rail ilovasi tavsiya qilinadi -->
+            <div v-if="ssoChecking" class="h-[360px]"></div>
+            <AppChooser v-else-if="showAppChooser" class="mt-10 lg:mt-9" @browser="appChooserDismissed = true" />
+            <template v-else>
+            <!-- Kirish usuli: Login / ERI / QR-kod.
+                 ⚠️ Tab qatori BARCHA qadamlarda ko'rinadi (2FA / parol tiklashda ham):
+                 yashirilsa yo joyi yo'qolib karta ~100px sakrardi, yo `invisible`
+                 qilinganda tepada bo'sh oraliq qolardi. Ko'rinib turgani ham qulay —
+                 parol tiklashdan tab bosib chiqib ketish mumkin. -->
+            <div
+              class="login-new__tabs mb-5 lg:mt-9 grid gap-1 p-1 rounded-xl"
+              :style="{ gridTemplateColumns: `repeat(${tabList.length}, minmax(0, 1fr))` }"
             >
-              {{ t.label }}
-            </button>
+              <button
+                v-for="t in tabList"
+                :key="t.key"
+                type="button"
+                class="login-new__tab h-9 rounded-lg text-[13px] font-semibold transition-colors"
+                :class="tab === t.key ? 'login-new__tab--active' : ''"
+                @click="selectTab(t.key)"
+              >
+                {{ t.label }}
+              </button>
+            </div>
+
+            <!-- qadamlar yo'nalishli slide bilan almashadi.
+                 ⚠️ Transition FAQAT qadam (login/twofa/reset) almashuvini kuzatadi —
+                 tab'lar uning ICHIDA almashadi. Aks holda `mode="out-in"` tez ketma-ket
+                 bosishda leave fazasida "qotib" qolib, yangi komponentni MOUNT QILMAYDI
+                 (natijada QrForm'ning `onMounted`i ishlamay, QR yuklanmay qolardi). -->
+            <div
+              class="login-new__viewport overflow-hidden -mx-2 px-2"
+              :style="baseHeight ? { minHeight: `${baseHeight}px` } : null"
+            >
+              <Transition :name="transitionName" mode="out-in">
+                <TwoFactorForm v-if="step === steps.twofa" key="twofa" @back="toLogin" />
+                <ExpiredForm
+                  v-else-if="step === steps.expired"
+                  key="expired"
+                  @back="toLogin"
+                  @reset="onExpiredReset"
+                />
+                <ResetForm v-else-if="step === steps.reset" key="reset" @back="toLogin" @done="onDone" />
+                <!-- Balandlik tab'lar bo'ylab QOTIB turadi — o'lchov asosiy (Login) tabdan -->
+                <div v-else key="login" ref="paneRef" class="w-full login-new__tab-pane">
+                  <!-- Tab almashuvi animatsiyasi — loyihadagi `tab-fade` patterni
+                       (`pages/app/profile/ui/Tabs.vue`) asosida, kalitlangan o'rovchi.
+                       ⚠️ `mode="out-in"` ATAYLAB YO'Q: tez ketma-ket bosishda leave
+                       fazasi uzilib qolib, kirayotgan komponent MOUNT BO'LMAY qolardi
+                       (QR yuklanmasdi). Bir vaqtda (default) rejimda chiquvchi element
+                       `position: absolute` bilan ustma-ust so'nadi — sakrash yo'q. -->
+                  <Transition name="tab-fade">
+                    <div :key="tab">
+                      <EriForm v-if="tab === tabs.eri" />
+                      <QrForm v-else-if="tab === tabs.qr" />
+                      <LoginForm v-else @forgot="onForgot" />
+                    </div>
+                  </Transition>
+                </div>
+              </Transition>
+            </div>
+            </template>
           </div>
 
-          <!-- qadamlar yo'nalishli slide bilan almashadi.
-               ⚠️ Transition FAQAT qadam (login/twofa/reset) almashuvini kuzatadi —
-               tab'lar uning ICHIDA almashadi. Aks holda `mode="out-in"` tez ketma-ket
-               bosishda leave fazasida "qotib" qolib, yangi komponentni MOUNT QILMAYDI
-               (natijada QrForm'ning `onMounted`i ishlamay, QR yuklanmay qolardi). -->
-          <div
-            class="login-new__viewport overflow-hidden -mx-2 px-2"
-            :style="baseHeight ? { minHeight: `${baseHeight}px` } : null"
-          >
-            <Transition :name="transitionName" mode="out-in">
-              <TwoFactorForm v-if="step === steps.twofa" key="twofa" @back="toLogin" />
-              <ExpiredForm
-                v-else-if="step === steps.expired"
-                key="expired"
-                @back="toLogin"
-                @reset="onExpiredReset"
-              />
-              <ResetForm v-else-if="step === steps.reset" key="reset" @back="toLogin" @done="onDone" />
-              <!-- Balandlik tab'lar bo'ylab QOTIB turadi — o'lchov asosiy (Login) tabdan -->
-              <div v-else key="login" ref="paneRef" class="w-full login-new__tab-pane">
-                <!-- Tab almashuvi animatsiyasi — loyihadagi `tab-fade` patterni
-                     (`pages/app/profile/ui/Tabs.vue`) asosida, kalitlangan o'rovchi.
-                     ⚠️ `mode="out-in"` ATAYLAB YO'Q: tez ketma-ket bosishda leave
-                     fazasi uzilib qolib, kirayotgan komponent MOUNT BO'LMAY qolardi
-                     (QR yuklanmasdi). Bir vaqtda (default) rejimda chiquvchi element
-                     `position: absolute` bilan ustma-ust so'nadi — sakrash yo'q. -->
-                <Transition name="tab-fade">
-                  <div :key="tab">
-                    <EriForm v-if="tab === tabs.eri" />
-                    <QrForm v-else-if="tab === tabs.qr" />
-                    <LoginForm v-else @forgot="onForgot" />
-                  </div>
-                </Transition>
-              </div>
-            </Transition>
-          </div>
-          </template>
+          <!-- Mualliflik huquqi -->
+          <p class="relative z-10 w-full mt-4 px-2 text-center text-xs text-login-foot">
+            {{ $t('loginPage.copyright') }}
+          </p>
         </div>
-
-        <!-- Mualliflik huquqi -->
-        <p class="relative z-10 w-full mt-4 px-2 text-center text-xs text-login-foot">
-          {{ $t('loginPage.copyright') }}
-        </p>
       </div>
     </div>
 
+    <!-- Yangi yil qori (admin «Mavsumiy bezaklar», utils/seasonalThemes.js): fonlar ustida, matn / banner / forma kartasi ortida
+         (hero matni z-10, karta o'ramasi z-[2]). Bosishlarga xalaqit bermaydi. -->
+    <SnowFall v-if="appStore.newYearOn" class="z-[1]" />
     <!-- Offerta modali — login javobida `offer:true` kelsa ochiladi (teleport) -->
     <OfferModal />
     <SsoRedirectOverlay />

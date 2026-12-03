@@ -92,7 +92,8 @@
 </template>
 
 <style lang="scss" scoped>
-  // Maketda tana 16px chetdan turadi va sahifa foni kartalardan ochroq.
+  // Maketda tana 16px chetdan turadi. Fon = ilova foni (`--app-bg`), sidebar ustuni va boshqa sahifalar bilan
+  // bir xil — ilgari `--surface-ground` (kulrang) edi, sidebar atrofi oq qolib, chegara ko'rinib turardi.
   // Tepa padding sarlavha panelining o'zida — u chetdan chetgacha yopishib turadi.
   // `flex: 1 0 auto` — kontent qisqa boblarda (Qo'shimcha) fon ekran tubigacha
   // yetadi, aks holda pastida boshqa rangli bo'sh maydon qolardi.
@@ -104,7 +105,7 @@
     // Pastki joy AI tugmasidan (64px, pastdan 80px yuqorida → 144px) baland bo'lsin —
     // oxirgi blokning «Saqlash» tugmasi uning ostida qolmasin (QA-20)
     padding: 0 16px 160px;
-    background: var(--surface-ground);
+    background: var(--app-bg);
   }
 
   // Manfiy margin sahifa gorizontal paddingini qoplaydi, shunda yopishgan panel
@@ -119,7 +120,7 @@
     gap: 16px;
     margin: 0 -16px;
     padding: 16px;
-    background: var(--surface-ground);
+    background: var(--app-bg);
   }
 
   // Tarix tugmasi qator oxirida (boblardan keyin) turadi; balandligi tab yo'lagi bilan bir xil.
@@ -136,7 +137,7 @@
     padding: 0 16px 0 12px;
     border: none;
     border-radius: 10px;
-    background: var(--fig-block-bg);
+    background: var(--fig-bg-tertiary);
     color: var(--fig-text-secondary);
     font-size: 14px;
     font-weight: 500;

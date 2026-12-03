@@ -25,10 +25,11 @@ const onSelectType = (v)=> {
 const filteredUsers = computed(()=>{
   let options = store.allOnlineUsers
 
+  // Avatar belgisi va bosh sahifadagi karta bilan bir xil qoida: `type === 'mobile'` mobil, qolgani veb.
   if (loginType.value === 'w') {
-    options = options.filter(item => item.type === 'sanctum')
+    options = options.filter(item => item.type !== 'mobile')
   } else if (loginType.value === 'm') {
-    options = options.filter(item => item.type !== 'sanctum')
+    options = options.filter(item => item.type === 'mobile')
   }
 
   if (searchQuery.value) {
