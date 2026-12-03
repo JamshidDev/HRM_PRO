@@ -8721,5 +8721,14 @@
         "description": "Login sahifasida qor va bezaklar hammaga çiqadi; Sozlamalarda «Yangi yil» sidebar mavzusi paydo böladi — har kim özi tanlaydi."
       }
     }
+  },
+  "piiReveal": {
+    "show": "Şaxsiy ma'lumotni körsatiş",
+    "hide": "Şaxsiy ma'lumotni yaşiriş",
+    "title": "Xavfsizlik tekşiruvi",
+    "hint": "Parolingizni kiriting.",
+    "password": "Parol",
+    "confirm": "Tekşiriş",
+    "audit": "{n} daqiqa oçiq turadi · körişlar qayd etiladi"
   }
 }

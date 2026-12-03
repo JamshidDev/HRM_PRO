@@ -3,6 +3,8 @@ export const appPermissions = {
   admin: 'admin',
   // To'liq admin (rol nomi o'rniga) — barcha korxonalar.
   systemAdmin: 'system-admin',
+  piiReveal: 'pii-reveal',
+  piiEditFull: 'pii-edit-full',
   // Admin modulidagi ayrim sahifalar uchun ALOHIDA sluglar — ilgari ular
   // `admin` (module-access) bilan gate qilingan edi, ya'ni bandni ko'rish
   // uchun butun Admin moduli ochilishi kerak edi (juda qo'pol).

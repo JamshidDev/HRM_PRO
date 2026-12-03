@@ -668,6 +668,8 @@ export const MEANINGFUL = new Set([
   'permissions-delete',
   'permissions-read',
   'permissions-write',
+  'pii-edit-full',
+  'pii-reveal',
   'positions',
   'positions-delete',
   'positions-read',
@@ -843,6 +845,8 @@ export const PERMISSION_GROUPS = [
           // faqat "Boshqa" tabida xom slug bo'lib turardi — admin bu ruxsat
           // Xodimlar sahifasiga tegishli ekanini bilmasdi.
           { slug: 'hr-check-worker', label: "JSHSHIR bo'yicha tekshirish" },
+          { slug: 'pii-reveal', label: "Shaxsiy ma'lumotni ochish (parol bilan)" },
+          { slug: 'pii-edit-full', label: "Tahrirda to'liq shaxsiy ma'lumot" },
           { slug: 'filter-search-workers', label: 'Kengaytirilgan qidiruv' },
           // 2026-08-25 — «Yuklash» (eksport) tugmasi shu slug bilan gate qilinadi
           // va backend ham tekshiradi, lekin karta yo'qligi uchun faqat "Boshqa"

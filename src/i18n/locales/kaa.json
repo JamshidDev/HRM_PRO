@@ -8545,5 +8545,14 @@
         "description": "Login betinde qar hám bezewler hámmege shıǵadı; Sazlawlarda «Jańa jıl» sidebar teması payda boladı — hár kim ózi tańlaydı."
       }
     }
+  },
+  "piiReveal": {
+    "show": "Jeke maǵlıwmattı kórsetiw",
+    "hide": "Jeke maǵlıwmattı jasırıw",
+    "title": "Qáwipsizlik tekseriwi",
+    "hint": "Parolińizdi kiritiń.",
+    "password": "Parol",
+    "confirm": "Tekseriw",
+    "audit": "{n} minut ashıq turadı · kóriwler dizimge alınadı"
   }
 }

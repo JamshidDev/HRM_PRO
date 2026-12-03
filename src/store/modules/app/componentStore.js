@@ -211,6 +211,8 @@ export const useComponentStore = defineStore('componentStore', {
     previewVisible: false,
     previewLoading: false,
     workerPreview: null,
+    // Ko'rish modalida shaxsiy ma'lumot ochiqmi (ko'z tugmasi + parol).
+    previewRevealed: false,
 
     timesheetWorkplace: null,
     timesheetWorkplaceLoading: false,
@@ -960,13 +962,14 @@ export const useComponentStore = defineStore('componentStore', {
           this.allCityLoading = false
         })
     },
-    _workerPreview(id) {
+    _workerPreview(id, reveal = false) {
       this.previewLoading = true
       this.resumeId = id
-      $ApiService.workerService
-        ._preview({ id })
+      return $ApiService.workerService
+        ._preview({ id, headers: reveal ? { 'X-Pii-Reveal': '1' } : undefined })
         .then((res) => {
           this.workerPreview = res.data.data
+          this.previewRevealed = reveal
         })
         .finally(() => {
           this.previewLoading = false
