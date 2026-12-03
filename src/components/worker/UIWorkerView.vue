@@ -40,13 +40,19 @@
     if (!panel) return
     const panelTop = panel.getBoundingClientRect().top
     panel.querySelectorAll('.section-header-top').forEach((el) => {
-      const cardTop = el.parentElement.getBoundingClientRect().top
+      const card = el.parentElement.getBoundingClientRect()
+      const head = el.getBoundingClientRect()
+      const cardTop = card.top
       // Faqat aynan 8px da turganda: karta oxirida sarlavha yuqoriga surib chiqarilayotganda
       // emas — aks holda ostidagi xira o'tish kartalar orasidagi bo'shliqqa tushardi.
       const stuck = cardTop < panelTop
-      const pinned = stuck && Math.abs(el.getBoundingClientRect().top - panelTop - STICKY_TOP) <= 1
+      // Karta oxiri: sarlavha ostida kartadan 24px dan kam qoldi — sarlavha pastki burchaklari ham yumaloq
+      // (kartaning yumaloq pastidan to'rtburchak bo'lib chiqib turmasin), xira o'tish ham yo'q (keyingi kartaga tushardi)
+      const ending = stuck && card.bottom - head.bottom < 24
+      const pinned = stuck && !ending && Math.abs(head.top - panelTop - STICKY_TOP) <= 1
       el.classList.toggle('is-stuck', stuck)
       el.classList.toggle('is-pinned', pinned)
+      el.classList.toggle('is-ending', ending)
     })
   }
   const onPanelScroll = () => {
@@ -232,6 +238,8 @@
        ma'lumot keskin kesilmay, xira bo'lib yo'qoladi. `-4px` — kartaning `p-1` ichki chekinishi. */
     .section-header-top {
       --cover: #fff;
+      /* Panel foni (oyna `bg-surface-ground`) — karta tashqarisidagi burchak joyi */
+      --panel-bg: var(--surface-ground);
       position: sticky;
       top: 4px;
       z-index: 5;
@@ -244,17 +252,34 @@
         right: -4px;
         pointer-events: none;
       }
-      /* Ustidagi 12px to'liq + burchak bo'laklari (24×20): bo'lak ichida radius 20 li doiradan tashqarisi
-         bo'yaladi, doira ichi (sarlavhaning o'zi) shaffof qoladi. */
+      /* Ustidagi 12px to'liq + burchak bo'laklari (24×32). Burchakda ikki doira bir markazli: radius 20 ichi
+         (sarlavha) shaffof, 20–24 oralig'i karta rangi (kartaning `p-1` hoshiyasi), 24 dan tashqarisi panel foni —
+         yopishgan sarlavha ustida karta tashqi burchagi ham yumaloq ko'rinadi (to'rtburchak emas). */
       &.is-stuck::before {
         top: -12px;
         height: 32px;
         background:
-          linear-gradient(var(--cover), var(--cover)) top / 100% 12px no-repeat,
-          radial-gradient(circle at 24px 32px, transparent 19.5px, var(--cover) 20px) left top / 24px 100%
-            no-repeat,
-          radial-gradient(circle at 0 32px, transparent 19.5px, var(--cover) 20px) right top / 24px 100%
-            no-repeat;
+          radial-gradient(
+              circle at 24px 32px,
+              transparent 19.5px,
+              var(--cover) 20px,
+              var(--cover) 23.5px,
+              var(--panel-bg) 24px
+            )
+            left top / 24px 100% no-repeat,
+          radial-gradient(
+              circle at 0 32px,
+              transparent 19.5px,
+              var(--cover) 20px,
+              var(--cover) 23.5px,
+              var(--panel-bg) 24px
+            )
+            right top / 24px 100% no-repeat,
+          linear-gradient(var(--panel-bg), var(--panel-bg)) top / 100% 8px no-repeat,
+          linear-gradient(var(--cover), var(--cover)) top / 100% 12px no-repeat;
+      }
+      &.is-ending {
+        border-radius: 20px;
       }
       &.is-pinned::after {
         top: 100%;

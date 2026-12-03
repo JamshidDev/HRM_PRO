@@ -426,7 +426,7 @@
     transition:
       transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
       opacity 0.45s ease;
-    will-change: transform, opacity;
+    will-change: transform;
   }
 
   .story-viewer__card.is-active {
@@ -467,6 +467,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Maket: rasm tepadan ko'rinadi (markazdan kesilmaydi), pastki qismi matn kartochkasi ostida qoladi */
+    object-position: center top;
   }
 
   .story-viewer__overlay {
@@ -524,7 +526,13 @@
     padding: 16px 20px;
     border-radius: 24px;
     color: #fff;
-    background: rgba(0, 0, 0, 0.5);
+    /* Maket: chapda to'q, o'ngga qarab ochilib boradi (orqadagi rasm xira ko'rinadi) */
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.62) 0%,
+      rgba(0, 0, 0, 0.5) 45%,
+      rgba(0, 0, 0, 0.18) 100%
+    );
     backdrop-filter: blur(29.5px);
     -webkit-backdrop-filter: blur(29.5px);
   }
@@ -731,7 +739,7 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
     color: #f9fafb;
-    background: rgba(10, 18, 32, 0.72);
+    background: rgba(10, 18, 32, 0.8);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -746,7 +754,7 @@
     border: 1.125px solid rgba(255, 255, 255, 0.08);
     border-radius: 11.25px;
     color: #f9fafb;
-    background: rgba(10, 18, 32, 0.72);
+    background: rgba(10, 18, 32, 0.8);
     backdrop-filter: blur(11.25px);
     -webkit-backdrop-filter: blur(11.25px);
   }
