@@ -15,10 +15,12 @@
   const store = useNotificationStore()
   const componentStore = useComponentStore()
 
-  // Ko'p tilli — title/message {uz, ru, en}. Til tab bilan almashadi.
+  // Ko'p tilli — title/message {uz, kaa, ru, en}. Til tab bilan almashadi; faqat uz majburiy.
+  // O'zbekcha BITTA — yangi alifboda yoziladi (`uz` kalitida, tab «ÖZB»): uz, uz_kr, uz_new tilidagilar shuni ko'radi.
   const activeLang = ref('uz')
   const langs = [
-    { key: 'uz', label: t('content.uz') },
+    { key: 'uz', label: t('content.langUzNew') },
+    { key: 'kaa', label: t('content.langKaa') },
     { key: 'ru', label: t('content.ru') },
     { key: 'en', label: t('content.en') }
   ]
@@ -58,11 +60,13 @@
   // Sarlavha / tavsif uchun til bo'yicha example (placeholder).
   const titleExamples = {
     uz: 'Masalan: Tizimda yangilanmoqda..',
+    kaa: 'Mısalı: Sistema jańalanbaqta..',
     ru: 'Например: Идёт обновление системы..',
     en: 'e.g. System is updating..'
   }
   const messageExamples = {
-    uz: "Masalan: Iltimos, biroz kuting, tizim tez orada tayyor bo'ladi.",
+    uz: 'Masalan: Iltimos, biroz kuting, tizim tez orada tayyor böladi.',
+    kaa: 'Mısalı: Ótinish, azǵana kútiń, sistema tez arada tayın boladı.',
     ru: 'Например: Пожалуйста, подождите, система скоро будет готова.',
     en: 'e.g. Please wait, the system will be ready soon.'
   }

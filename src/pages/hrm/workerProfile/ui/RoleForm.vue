@@ -11,13 +11,14 @@
     departmentsPayload,
     departmentsValid,
     emptyDepartments,
-    isDepartmentRole
+    scopeOfRole
   } from '@/pages/hrm/worker/ui/roleDepartments.js'
 
   const store = useWorkerProfileStore()
   const componentStore = useComponentStore()
 
-  // HR yordamchisi / tabelchi — bo'limlar rol bilan birga tanlanadi.
+  // Bo'lim doirali rol — bo'limlar rol bilan birga tanlanadi.
+  const scope = computed(() => scopeOfRole(componentStore.roles, store.rolePayload.role))
   const dept = ref(emptyDepartments())
   const conflicts = ref([])
   const orgIdSelected = computed(() => Number(store.rolePayload.organization_id?.[0]?.id) || null)
@@ -25,7 +26,7 @@
     () => [store.rolePayload.role, orgIdSelected.value],
     () => (dept.value = emptyDepartments())
   )
-  const deptValid = computed(() => departmentsValid(store.rolePayload.role, dept.value))
+  const deptValid = computed(() => departmentsValid(scope.value, dept.value))
   // Profil — route'dagi xodim, «Foydalanuvchilar» — tanlangan qator xodimi.
   const selfWorkerUuid = computed(() => store.roleSelfWorkerUuid || route.query.id || null)
 
@@ -38,7 +39,7 @@
   const submit = (transfer) => {
     const orgId = store.rolePayload.organization_id[0].id
     const roleId = store.rolePayload.role
-    const extra = isDepartmentRole(roleId) ? { ...departmentsPayload(roleId, dept.value), transfer } : {}
+    const extra = scope.value ? { ...departmentsPayload(scope.value, dept.value), transfer } : {}
 
     if (store.roleWorkerPositionId) {
       const roleName = componentStore.roles.find((r) => r.id === roleId)?.name
@@ -104,9 +105,9 @@
         />
       </n-form-item>
       <RoleDepartmentsField
-        v-if="isDepartmentRole(store.rolePayload.role)"
+        v-if="scope"
         v-model="dept"
-        :role="store.rolePayload.role"
+        :scope="scope"
         :organization-id="orgIdSelected"
         :self-worker-uuid="selfWorkerUuid"
         @conflicts="(v) => (conflicts = v)"

@@ -153,6 +153,13 @@
 
   // login sahifasi (Claude Design "Login Page") ranglari
   --login-page-bg: #eef1f6;
+  /* Yangi yil qori (SnowFall / SnowCap). Och rejimda yog'ayotgan qor yumshoq ko'k — oq och fonda ko'rinmaydi */
+  --snow-color: #8fb3e3;
+  --snow-edge: rgba(143, 179, 227, 0.35);
+  --snow-cap-top: #ffffff;
+  --snow-cap-bottom: #dce7f6;
+  --snow-cap-shadow: rgba(40, 80, 140, 0.45);
+  --snow-wind: rgba(110, 140, 190, 0.55);
   --login-form-bg: #ffffff;
   --login-form-border: #e5eaf2;
   --login-ink: #0f1114;
@@ -322,6 +329,12 @@
 
   // login sahifasi (Claude Design "Login Page") ranglari
   --login-page-bg: #0b1220;
+  --snow-color: #ffffff;
+  --snow-edge: rgba(150, 190, 255, 0.35);
+  --snow-cap-top: #f4f8ff;
+  --snow-cap-bottom: #c9d8ee;
+  --snow-cap-shadow: rgba(0, 0, 0, 0.45);
+  --snow-wind: rgba(255, 255, 255, 0.5);
   --login-form-bg: #10182a;
   --login-form-border: rgba(255, 255, 255, 0.06);
   --login-ink: #ffffff;

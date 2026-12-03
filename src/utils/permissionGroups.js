@@ -344,6 +344,7 @@ export const ENFORCED = new Set([
 export const MEANINGFUL = new Set([
   // 2026-11-26 QA: frontend/backend tekshiradi — rol formasida beriladigan bo'lsin.
   'exam-monitoring-read',
+  'mbm-topics',
   'economist-payment-analysis-read',
   'economist-payment-analysis-write',
   'economist-payment-analysis-export',
@@ -668,6 +669,8 @@ export const MEANINGFUL = new Set([
   'permissions-delete',
   'permissions-read',
   'permissions-write',
+  'pii-edit-full',
+  'pii-reveal',
   'positions',
   'positions-delete',
   'positions-read',
@@ -686,6 +689,8 @@ export const MEANINGFUL = new Set([
   'schedules-delete',
   'schedules-read',
   'schedules-write',
+  'seasonal-themes-read',
+  'seasonal-themes-write',
   'specialities-delete',
   'specialities-read',
   'specialities-write',
@@ -841,6 +846,8 @@ export const PERMISSION_GROUPS = [
           // faqat "Boshqa" tabida xom slug bo'lib turardi — admin bu ruxsat
           // Xodimlar sahifasiga tegishli ekanini bilmasdi.
           { slug: 'hr-check-worker', label: "JSHSHIR bo'yicha tekshirish" },
+          { slug: 'pii-reveal', label: "Shaxsiy ma'lumotni ochish (parol bilan)" },
+          { slug: 'pii-edit-full', label: "Tahrirda to'liq shaxsiy ma'lumot" },
           { slug: 'filter-search-workers', label: 'Kengaytirilgan qidiruv' },
           // 2026-08-25 — «Yuklash» (eksport) tugmasi shu slug bilan gate qilinadi
           // va backend ham tekshiradi, lekin karta yo'qligi uchun faqat "Boshqa"
@@ -944,7 +951,17 @@ export const PERMISSION_GROUPS = [
     label: 'navigation.attestation',
     groups: [
       { prefix: 'exam', label: 'userRole.form.moduleAccess' },
-      { prefix: 'exam-topics', label: 'topicPage.name' },
+      {
+        prefix: 'exam-topics',
+        label: 'topicPage.name',
+        actions: [
+          { slug: 'exam-topics-read', label: "Ko'rish" },
+          { slug: 'exam-topics-write', label: 'Yaratish / Tahrirlash' },
+          { slug: 'exam-topics-delete', label: "O'chirish" },
+          // 2-3 tur (lavozimga loyiqlik, malaka sinovi) mavzularga imtihon yaratish.
+          { slug: 'mbm-topics', label: 'Lavozimga loyiqlik va malaka sinovi imtihonlari' }
+        ]
+      },
       { prefix: 'exam-categories', label: 'categoryPage.name' },
       { prefix: 'exam-exams', label: 'examPage.name' },
       { prefix: 'exam-results', label: 'examPage.result' },
@@ -1286,6 +1303,14 @@ export const PERMISSION_GROUPS = [
         actions: [{ slug: 'db-backup-read', label: "Ko'rish" }]
       },
       { prefix: 'holiday-greetings', label: 'holidayGreetingPage.name' },
+      {
+        prefix: 'seasonal-themes',
+        label: 'seasonalThemesPage.name',
+        actions: [
+          { slug: 'seasonal-themes-read', label: "Ko'rish" },
+          { slug: 'seasonal-themes-write', label: 'Rejimni o\'zgartirish' }
+        ]
+      },
       { prefix: 'vacancy-approve', label: 'vacancyApprovePage.menuName' },
       { prefix: 'worker-reports', label: 'workerReport.name' }
     ]

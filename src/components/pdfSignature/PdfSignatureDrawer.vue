@@ -4,21 +4,25 @@
     Dismiss20Regular,
     Signature20Regular,
     DismissCircle20Filled,
-    Checkmark20Filled,
     LockClosed20Filled,
-    Dismiss20Filled,
-    Eye20Regular,
-    DocumentCheckmark20Regular,
     Attach20Regular,
     People20Regular,
     ArrowUndo20Regular,
     LockClosed20Regular,
-    Clock20Regular,
-    Warning20Filled
   } from '@vicons/fluent'
   import { useMediaQuery } from '@vueuse/core'
   import { useAppBreakpoints } from '@/composables/useBreakpoint.js'
   import { UIUser, UILottieReader, UISegmentTabs } from '@/components/index.js'
+  import { confirmDialog } from '@/components/notify/alertDialog.js'
+  // Holat kartasi ikonkalari = jadvaldagi holat chiplari (UIStatus) bilan bir xil
+  import {
+    Folder16Filled,
+    Timer16Regular,
+    Eye16Filled,
+    ShieldCheckmark20Filled,
+    CheckmarkCircle20Filled
+  } from '@vicons/fluent'
+  import icons from '@/assets/icons'
   import CommandDataTab from '@/pages/docFlow/document/command/CommandDataTab.vue'
   import LegacyCommandDataTab from '@/pages/docFlow/document/command/LegacyCommandDataTab.vue'
   import DocumentFormDataTab from '@/pages/docFlow/document/DocumentFormDataTab.vue'
@@ -30,7 +34,6 @@
   import {
     ArrowDownload20Regular,
     ChevronDown16Regular,
-    Drafts20Regular as DraftDocIcon,
     Edit20Regular,
     Send20Regular
   } from '@vicons/fluent'
@@ -74,6 +77,8 @@
   ])
 
   const store = usePdfViewerStore()
+  // Hujjat holati (6 qoralama, 1/2 jarayonda, 3 tasdiqlangan, 4 rad etilgan, 7 muammoli)
+  const docStatusId = computed(() => store.document?.document?.confirmation?.id)
   const accountStore = useAccountStore()
   const signatureStore = useSignatureStore()
   const applicationStore = useApplicationStore()
@@ -169,8 +174,8 @@
   // Ro'yxatdan o'tkazilgan (qog'ozdagi) buyruq — tizimda imzolanmagan.
   const isLegacyDoc = computed(() => !!store.document?.document?.is_legacy)
   // Joriy foydalanuvchining shu hujjatdagi qatori turi (w — hujjat xodimi).
-  const mineType = computed(
-    () => store.confirmations?.find((c) => c.id === store.signatureId)?.type
+  const mineType = computed(() =>
+    store.confirmations?.find((c) => c.id === store.signatureId)?.type
   )
   const signState = computed(() => {
     if (isLegacyDoc.value) return 'registered'
@@ -190,76 +195,99 @@
     () =>
       isRouteDoc.value &&
       accountStore.checkPermission(ROUTE_WRITE[store.model]) &&
-      (accountStore.account?.role?.name === 'Admin' ||
+      (accountStore.checkPermission(accountStore.pn.systemAdmin) ||
         accountStore.account?.organization?.id === store.document?.document?.organization_id)
   )
   // HR kartasi: kelishuvchi + rahbar bo'yicha holat (xodim va tanishuvchi sanalmaydi).
   const manageMeta = computed(() => {
-    const docStatus = store.document?.document?.confirmation?.id
+    const docStatus = docStatusId.value
     const route = (store.confirmations || []).filter((c) => c.type === 's' || c.type === 'd')
     const done = route.filter((c) => c.status?.id === 3).length
     // Qoralama: HR tasdiqlab kelishuvga yubormaguncha imzolovchilar ko'rmaydi.
     if (docStatus === 6 && isDraftModel(store.model))
       return {
-        icon: DraftDocIcon,
-        label: 'documentPage.draft.badge',
-        sub: 'documentPage.draft.hint',
+        icon: Folder16Filled,
+        label: 'documentPage.signature.approval.card.titleDraft',
+        sub: 'documentPage.signature.approval.card.draftSub',
         text: 'text-fig-text-secondary',
         badge: 'bg-surface-ground text-fig-text-secondary',
         border: 'border-surface-line'
       }
     if (docStatus === 3)
       return {
-        icon: LockClosed20Filled,
-        label: 'documentPage.signature.approval.manage.approved',
+        icon: icons.figBadgeCheck,
+        label: 'documentPage.signature.approval.card.titleApproved',
+        sub: 'documentPage.signature.approval.card.approvedSub',
         text: 'text-fig-chip-green-text',
         badge: 'bg-fig-green text-white',
         border: 'border-fig-green-100'
       }
     if (docStatus === 4)
       return {
-        icon: Dismiss20Filled,
-        label: 'documentPage.signature.approval.manage.rejected',
-        sub: 'documentPage.signature.approval.manage.rejectedSub',
+        icon: icons.figFileReject,
+        label: isClosedDoc.value ? 'documentPage.signature.approval.card.titleClosed' : 'documentPage.signature.approval.card.rejectedOther',
+        sub: isClosedDoc.value
+          ? 'documentPage.signature.approval.card.closedSub'
+          : isDraftModel(store.model)
+            ? 'documentPage.signature.approval.card.rejectedSub'
+            : 'documentPage.signature.approval.card.rejectedSubNoDraft',
         text: 'text-fig-text-red',
         badge: 'bg-fig-red text-white',
         border: 'border-fig-red-100'
       }
     if (docStatus === 7)
       return {
-        icon: Warning20Filled,
-        label: 'documentPage.signature.approval.manage.problem',
-        text: 'text-fig-orange',
-        badge: 'bg-fig-orange-100 text-fig-orange',
-        border: 'border-fig-orange-100'
+        icon: icons.figAlertCircle,
+        label: 'documentPage.signature.approval.card.titleProblem',
+        sub: 'documentPage.signature.approval.card.problemSub',
+        text: 'text-fig-text-red',
+        badge: 'bg-fig-red-100 text-fig-text-red',
+        border: 'border-fig-red-100'
       }
     const signersLeft = route.some((c) => c.type === 's' && c.status?.id !== 3)
     return {
-      icon: Clock20Regular,
-      label: 'documentPage.signature.approval.manage.inProgress',
+      icon: Timer16Regular,
+      label: route.length
+        ? 'documentPage.signature.approval.card.titleInProgress'
+        : 'documentPage.signature.approval.card.titleInProgressPlain',
       args: { n: done, t: route.length },
       sub: signersLeft
         ? 'documentPage.signature.approval.manage.waitSigners'
         : 'documentPage.signature.approval.manage.waitDirector',
-      text: 'text-fig-chip-brand-text',
-      badge: 'bg-fig-chip-brand text-fig-chip-brand-text',
-      border: 'border-fig-blue-100'
+      text: 'text-fig-orange',
+      badge: 'bg-fig-orange-100 text-fig-orange',
+      border: 'border-fig-orange-100'
     }
   })
   // Rahbar imzolaguncha o'z qarorini bekor qilish (buyruq kelishuvchisi/xodimi).
   const canCancelDecision = computed(
-    () => !!store.permissions?.canCancel && ['signed', 'rejected'].includes(signState.value)
+    () =>
+      !!store.permissions?.canCancel &&
+      ['signed', 'rejected'].includes(signState.value)
   )
   // Hujjat tasdiqlangan — o'z qarori qotgan (ikonka ichida qulf).
   const decisionLocked = computed(
     () =>
-      store.document?.document?.confirmation?.id === 3 &&
+      docStatusId.value === 3 &&
       ['signed', 'rejected'].includes(signState.value)
   )
   const cancelLoading = ref(false)
+  // «Qarorni bekor qilish» — umumiy $Alert tasdiq oynasi orqali (n-popconfirm o'rniga)
+  const askCancelDecision = () =>
+    confirmDialog({
+      type: 'confirm',
+      message: t(
+        signState.value === 'rejected'
+          ? 'documentPage.signature.decision.confirmRejected'
+          : 'documentPage.signature.decision.confirmSigned'
+      ),
+      confirmText: t('documentPage.signature.decision.confirmYes'),
+      cancelText: t('documentPage.signature.decision.confirmNo'),
+      onConfirm: onCancelDecision
+    })
   const onCancelDecision = () => {
     cancelLoading.value = true
-    $ApiService.documentService
+    return $ApiService.documentService
       ._cancelDecision({
         data: { model: store.model, confirmation_id: store.signatureId },
         silentSuccess: true
@@ -281,47 +309,107 @@
     return lastActionDate(events)
   })
 
+  // Imzolovchi bo'lmagan / navbat kutayotganlar uchun hujjat holatiga qarab matn (DAS-19178 matritsasi)
+  const otherMeta = computed(() => {
+    const docStatus = docStatusId.value
+    const neutral = { text: 'text-fig-chip-indigo-text', badge: 'bg-fig-chip-indigo text-fig-chip-indigo-text', border: 'border-fig-indigo-100' }
+    if (selfConfirmation.value?.type === 'r')
+      return { ...neutral, icon: Eye16Filled, label: 'documentPage.signature.approval.card.viewerTitle', sub: 'documentPage.signature.approval.card.viewerSub' }
+    if (docStatus === 6)
+      return { ...neutral, icon: Folder16Filled, label: 'documentPage.signature.approval.card.titleDraft', sub: 'documentPage.signature.approval.card.draftOtherSub' }
+    if (docStatus === 3)
+      return {
+        icon: icons.figBadgeCheck,
+        label: 'documentPage.signature.approval.card.titleApproved',
+        sub: 'documentPage.signature.approval.card.approvedOtherSub',
+        text: 'text-fig-chip-green-text',
+        badge: 'bg-fig-green text-white',
+        border: 'border-fig-green-100'
+      }
+    if (docStatus === 4)
+      return {
+        icon: icons.figFileReject,
+        label: isClosedDoc.value ? 'documentPage.signature.approval.card.titleClosed' : 'documentPage.signature.approval.card.rejectedOther',
+        sub: isClosedDoc.value ? 'documentPage.signature.approval.card.closedOtherSub' : 'documentPage.signature.approval.card.rejectedOtherSub',
+        text: 'text-fig-text-red',
+        badge: 'bg-fig-red text-white',
+        border: 'border-fig-red-100'
+      }
+    if (docStatus === 7)
+      return {
+        icon: icons.figAlertCircle,
+        label: 'documentPage.signature.approval.card.titleProblem',
+        sub: 'documentPage.signature.approval.card.problemOtherSub',
+        text: 'text-fig-text-red',
+        badge: 'bg-fig-red-100 text-fig-text-red',
+        border: 'border-fig-red-100'
+      }
+    return null
+  })
+  // Imzolash navbati izohi — rolga va hujjat holatiga qarab (DAS-19178)
+  const signAfterApproved = computed(() => docStatusId.value === 3 && mineType.value === 'w')
+  const signTurnSub = computed(() => {
+    if (signAfterApproved.value) return 'documentPage.signature.approval.card.signApproved'
+    if (docStatusId.value === 7) return 'documentPage.signature.approval.card.signProblem'
+    if (mineType.value === 'd') return 'documentPage.signature.approval.card.signDirector'
+    if (mineType.value === 'w') return 'documentPage.signature.approval.card.signWorker'
+    return 'documentPage.signature.approval.yourTurnSub'
+  })
+  // O'z qarori: tasdiqlangan hujjatda qotgan, aks holda bekor qilish mumkinligi aytiladi
+  const signedSub = computed(() => {
+    if (decisionLocked.value) return 'documentPage.signature.approval.card.lockedSub'
+    // Hujjat rad etilgan — imzo kuchini yo'qotdi, HR qayta yuborsa imzolash qaytadan boshlanadi
+    if (docStatusId.value === 4) return isClosedDoc.value ? 'documentPage.signature.approval.card.closedOtherSub' : 'documentPage.signature.approval.card.rejectedOtherSub'
+    return canCancelDecision.value ? 'documentPage.signature.approval.card.signedSub' : null
+  })
+
   const signStateMeta = computed(() =>
     signState.value === 'manage'
       ? manageMeta.value
-      : ({
+      : signState.value === 'none' && otherMeta.value
+        ? otherMeta.value
+        : ({
         signed: {
-          icon: Checkmark20Filled,
+          icon: CheckmarkCircle20Filled,
           label: 'documentPage.signature.approval.youSigned',
-          sub: null,
+          sub: signedSub.value,
           text: 'text-fig-chip-green-text',
           badge: 'bg-fig-green text-white',
           border: 'border-fig-green-100'
         },
         rejected: {
-          icon: Dismiss20Filled,
+          icon: DismissCircle20Filled,
           label: 'documentPage.signature.approval.youRejected',
-          sub: null,
+          sub: decisionLocked.value
+            ? 'documentPage.signature.approval.card.lockedSub'
+            : isClosedDoc.value
+              ? 'documentPage.signature.approval.card.closedOtherSub'
+              : 'documentPage.signature.approval.card.rejectedSelfSub',
           text: 'text-fig-text-red',
           badge: 'bg-fig-red text-white',
           border: 'border-fig-red-100'
         },
         registered: {
-          icon: DocumentCheckmark20Regular,
-          label: 'commandPage.legacy.viewerTitle',
-          sub: 'commandPage.legacy.viewerSub',
+          icon: ShieldCheckmark20Filled,
+          label: 'documentPage.signature.approval.card.registeredTitle',
+          sub: 'documentPage.signature.approval.card.registeredSub',
           text: 'text-fig-chip-brand-text',
           badge: 'bg-fig-chip-brand text-fig-chip-brand-text',
           border: 'border-fig-blue-100'
         },
         waiting: {
-          icon: Clock20Regular,
-          label: 'documentPage.signature.approval.turnWaiting',
-          sub: 'documentPage.signature.approval.turnWaitingSub',
+          icon: Timer16Regular,
+          label: 'documentPage.signature.approval.card.waitTitle',
+          sub: mineType.value === 'd' ? 'documentPage.signature.approval.card.waitDirector' : 'documentPage.signature.approval.card.waitSigner',
           text: 'text-fig-orange',
           badge: 'bg-fig-orange-100 text-fig-orange',
           border: 'border-fig-orange-100'
         },
         none: {
-          icon: Eye20Regular,
+          icon: Eye16Filled,
           label: 'documentPage.signature.approval.notForYou',
           sub: 'documentPage.signature.approval.notForYouSub',
-          text: 'text-textColor0',
+          text: 'text-fig-chip-indigo-text',
           badge: 'bg-fig-chip-indigo text-fig-chip-indigo-text',
           border: 'border-fig-indigo-100'
         }
@@ -500,7 +588,7 @@
         store.document.document.file_name = Utils.fileNameFromUrl(v.document?.doc_url)
         store.pdfUrl = v.document.url
         store.docxUrl = v.document?.doc_url
-        const accountRoleName = accountStore?.account?.role?.name
+        const isSystemAdmin = accountStore.checkPermission(accountStore.pn.systemAdmin)
         const accountOrgId = accountStore?.account?.organization?.id
         const documentOrgId = v.document.organization_id
 
@@ -512,7 +600,7 @@
           !v.document.is_legacy &&
           !appRejected &&
           v.document.confirmation.id !== 3 &&
-          (accountRoleName === 'Admin' || accountOrgId === documentOrgId)
+          (isSystemAdmin || accountOrgId === documentOrgId)
         store.permissions.canSignature = v.signature.signature
         store.permissions.turnWaiting = !!v.signature.turn_waiting
         store.permissions.disagreed = v.signature.disagreed || []
@@ -733,12 +821,12 @@
   })
   const draftModel = computed(() => isDraftModel(store.model))
   const isDraftDoc = computed(
-    () => draftModel.value && store.document?.document?.confirmation?.id === 6
+    () => draftModel.value && docStatusId.value === 6
   )
   const canReturnDraft = computed(
     () =>
       draftModel.value &&
-      [1, 4, 7].includes(store.document?.document?.confirmation?.id) &&
+      [1, 4, 7].includes(docStatusId.value) &&
       !store.document?.document?.is_legacy
   )
   const canRoute = computed(
@@ -751,6 +839,7 @@
   const cardSendDraft = computed(
     () => signState.value === 'manage' && isDraftDoc.value && canRoute.value
   )
+  // Faqat HR kartasida: hujjatni boshqaruvchi imzolovchi bo'lmaydi (backend) — «Qarorni bekor qilish» bilan birga chiqmaydi
   const cardReturnDraft = computed(
     () => signState.value === 'manage' && canReturnDraft.value && canRoute.value
   )
@@ -865,18 +954,7 @@
                   </n-icon>
                 </template>
               </n-button>
-              <!-- Qoralamani yuborish — faqat pastdagi qoralama kartasida. -->
-              <n-button
-                v-if="!isDraftDoc && canReturnDraft && canRoute"
-                secondary
-                :loading="draft.loading.value"
-                @click="draft.toDraft(store.document_id)"
-              >
-                <template #icon>
-                  <n-icon size="16"><ArrowUndo20Regular /></n-icon>
-                </template>
-                <template v-if="isWide">{{ $t('documentPage.draft.toDraft') }}</template>
-              </n-button>
+              <!-- Qoralamaga yuborish / qaytarish — faqat hujjat ustidagi holat kartasida (sarlavhada takrorlanmaydi). -->
               <n-button
                 v-if="canEditDoc && showEditButton && (!draftModel || isDraftDoc)"
                 @click="onEdit"
@@ -1178,18 +1256,23 @@
                   >
                     <div
                       class="pointer-events-auto floating-sign-panel"
-                      :class="
-                        showConfirmButtons || signState === 'sign'
-                          ? 'border-fig-blue-100'
-                          : docRejectedPanel
-                            ? 'border-fig-red-100 rejected-panel'
-                            : signStateMeta.border
-                      "
+                      :class="docRejectedPanel && 'rejected-panel'"
                     >
+                      <!-- Pastki chetdagi holat rangi chizig'i (rang = jadvaldagi holat chipi) -->
+                      <span
+                        class="floating-sign-panel__strip"
+                        :class="
+                          showConfirmButtons || signState === 'sign'
+                            ? 'text-fig-chip-brand-text'
+                            : docRejectedPanel
+                              ? 'text-fig-text-red'
+                              : signStateMeta.text
+                        "
+                      />
                       <!-- HR: arizani rad etish yoki imzolab kelishuvchilarga yo'naltirish (buyruqlardagi kabi) -->
                       <div v-if="showConfirmButtons" class="flex items-center gap-3 sm:pl-1">
                         <div
-                          class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-fig-chip-brand text-fig-chip-brand-text"
+                          class="w-8 h-8 flex items-center justify-center shrink-0 text-fig-chip-brand-text"
                         >
                           <n-icon size="18"><Signature20Regular /></n-icon>
                         </div>
@@ -1269,7 +1352,7 @@
                       <!-- Imzolash navbati: chapda izoh, o'ngda amallar — holat kartochkasi bilan bir uslubda -->
                       <div v-else-if="signState === 'sign'" class="flex items-center gap-3 sm:pl-1">
                         <div
-                          class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-fig-chip-brand text-fig-chip-brand-text"
+                          class="w-8 h-8 flex items-center justify-center shrink-0 text-fig-chip-brand-text"
                         >
                           <n-icon size="18"><Signature20Regular /></n-icon>
                         </div>
@@ -1296,13 +1379,13 @@
                             {{ returnedInfo.reason }}
                           </div>
                           <div v-else class="text-[11px] text-textColor3 mt-0.5 whitespace-nowrap">
-                            {{ $t(isOwnDraftApplication ? 'applicationPage.draftBarSub' : 'documentPage.signature.approval.yourTurnSub') }}
+                            {{ $t(isOwnDraftApplication ? 'applicationPage.draftBarSub' : signTurnSub) }}
                           </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                           <!-- Ariza egasi rad etmaydi — faqat tasdiqlaydi. -->
                           <n-button
-                            v-if="!isOwnDraftApplication"
+                            v-if="!isOwnDraftApplication && !signAfterApproved"
                             type="error"
                             secondary
                             round
@@ -1335,7 +1418,7 @@
                         class="flex items-start gap-3 pl-1 pr-4 py-1"
                       >
                         <div
-                          class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-fig-red-100 text-fig-text-red"
+                          class="w-8 h-8 flex items-center justify-center shrink-0 text-fig-text-red"
                         >
                           <n-icon size="18"><DismissCircle20Filled /></n-icon>
                         </div>
@@ -1386,16 +1469,16 @@
                         :class="canCancelDecision || cardSendDraft || cardReturnDraft ? 'pr-1' : 'pr-4'"
                       >
                         <div
-                          class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                          :class="signStateMeta.badge"
+                          class="w-8 h-8 flex items-center justify-center shrink-0"
+                          :class="signStateMeta.text"
                           :title="decisionLocked ? $t('documentPage.signature.decision.locked') : undefined"
                         >
-                          <n-icon size="18"
+                          <n-icon size="20"
                             ><component :is="decisionLocked ? LockClosed20Filled : signStateMeta.icon"
                           /></n-icon>
                         </div>
                         <div class="min-w-0 leading-tight">
-                          <div class="text-[13px] font-semibold" :class="signStateMeta.text">
+                          <div class="text-[13px] font-semibold text-textColor0">
                             {{ $t(signStateMeta.label, signStateMeta.args || {}) }}
                           </div>
                           <div
@@ -1411,33 +1494,19 @@
                             }}</template>
                           </div>
                         </div>
-                        <n-popconfirm
+                        <n-button
                           v-if="canCancelDecision"
-                          :positive-text="$t('documentPage.signature.decision.confirmYes')"
-                          :negative-text="$t('documentPage.signature.decision.confirmNo')"
-                          @positive-click="onCancelDecision"
+                          secondary
+                          round
+                          class="ml-2 px-4! shrink-0"
+                          :loading="cancelLoading"
+                          @click="askCancelDecision"
                         >
-                          <template #trigger>
-                            <n-button
-                              secondary
-                              round
-                              class="ml-2 px-4! shrink-0"
-                              :loading="cancelLoading"
-                            >
-                              <template #icon>
-                                <n-icon><ArrowUndo20Regular /></n-icon>
-                              </template>
-                              {{ $t('documentPage.signature.decision.cancel') }}
-                            </n-button>
+                          <template #icon>
+                            <n-icon><ArrowUndo20Regular /></n-icon>
                           </template>
-                          {{
-                            $t(
-                              signState === 'rejected'
-                                ? 'documentPage.signature.decision.confirmRejected'
-                                : 'documentPage.signature.decision.confirmSigned'
-                            )
-                          }}
-                        </n-popconfirm>
+                          {{ $t('documentPage.signature.approval.card.cancelDecision') }}
+                        </n-button>
                         <!-- Qoralama kartasi: HR shu yerdan kelishuvga yuboradi -->
                         <n-button
                           v-if="cardSendDraft"
@@ -1525,20 +1594,26 @@
   .vertical-text {
     writing-mode: vertical-rl;
   }
+  /* Holat kartasi: oq karta, pastda holat rangidagi chiziq, qolgani neytral */
   .floating-sign-panel {
-    padding: 6px;
-    border-radius: 9999px;
-    /* Rang holatga qarab Tailwind klassi bilan beriladi */
-    border-width: 1px;
-    border-style: solid;
+    position: relative;
+    overflow: hidden;
+    padding: 6px 6px 8px 8px;
+    border-radius: 14px;
+    border: 1px solid var(--surface-line);
     background-color: var(--surface-section);
     box-shadow: 0 8px 24px rgb(16 24 40 / 0.12);
   }
+  .floating-sign-panel__strip {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: currentColor;
+  }
   /* Rad etilgan ariza — ko'p qatorli karta, pastdan chiqadi */
   .floating-sign-panel.rejected-panel {
-    border-radius: 16px;
     max-width: 560px;
-    padding: 10px 12px;
+    padding: 10px 12px 12px;
     animation: rejected-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes rejected-panel-in {

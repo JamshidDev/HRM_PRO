@@ -61,8 +61,21 @@
       to: '#05602A',
       bgFrom: '#66B888',
       bgTo: '#69A07F'
+    },
+    {
+      // 🎄 Yangi yil — faqat «Yangi yil» mavsumiy mavzusi yoqilganda ko'rinadi (admin «Mavsumiy bezaklar»)
+      key: 'newyear',
+      labelKey: 'content.sidebarThemeNewYear',
+      from: '#A3192A',
+      to: '#4A0710',
+      bgFrom: '#C96A72',
+      bgTo: '#9A5A60',
+      season: 'new_year'
     }
   ]
+  const visibleSidebarThemes = computed(() =>
+    sidebarThemes.filter((item) => !item.season || store.seasonalOn(item.season))
+  )
 
   // «Dizayn uslubi»: Standart yoki Minimal (Grow — oq-kulrang, ingichka chegaralar).
   const uiStyles = [
@@ -195,7 +208,7 @@
             <span class="text-sm text-textColor0 font-medium">{{ t('content.sidebarColor') }}</span>
             <div class="grid grid-cols-2 gap-4">
               <div
-                v-for="item in sidebarThemes"
+                v-for="item in visibleSidebarThemes"
                 :key="item.key"
                 class="flex flex-col items-center gap-2 py-3 rounded-xl cursor-pointer transition-all"
                 :class="store.sidebarTheme !== item.key && 'bg-surface-ground'"

@@ -33,6 +33,7 @@
     const integration = store.payload.guard_name === 'integration'
     store.payload.scope_level = integration ? null : r.scope_level
     store.payload.scope_type = integration ? null : r.scope_type
+    store.payload.is_default = !integration && !!row.is_default
     store.pendingLevel = null
     store.formTab = 'settings'
     store.payload.permissions = row.permissions.map((x) => x.id)
@@ -92,7 +93,8 @@
     all: Utils.colorTypes.error,
     subtree: Utils.colorTypes.success,
     single: Utils.colorTypes.info,
-    selected: Utils.colorTypes.warning
+    selected: Utils.colorTypes.warning,
+    timesheet: Utils.colorTypes.warning
   }
 
   const actions = computed(() => [

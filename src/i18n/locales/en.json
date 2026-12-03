@@ -247,7 +247,9 @@
       }
     },
     "deviceWeb": "Web",
-    "deviceMobile": "Mobile"
+    "deviceMobile": "Mobile",
+    "deviceComputerShort": "Computer",
+    "devicePhoneShort": "Phone"
   },
   "content": {
     "viewPhoto": "View photo",
@@ -395,6 +397,7 @@
     "sidebarThemeIndigo": "Indigo",
     "sidebarThemeBlue": "Blue",
     "sidebarThemeGreen": "Green",
+    "sidebarThemeNewYear": "New Year",
     "sidebarThemeNavy": "Navy",
     "customColor": "Custom color",
     "customColorDesc": "Change the site's colors",
@@ -651,6 +654,7 @@
   },
   "loginPage": {
     "copyright": "© DASUTY. All rights reserved. Developed by \"DAS UTY\" LLC.",
+    "clearSnow": "Clear the snow",
     "name": "Welcome",
     "title": "Login",
     "subtitle": "Enter your phone number and password to log in.",
@@ -830,7 +834,11 @@
       "integrationScopeInfo": "Integration roles are for external systems — no visibility scope is selected.",
       "scope_all_desc": "The whole system",
       "scope_selected": "Selected departments",
-      "scope_selected_desc": "Sub-departments are not included automatically",
+      "scope_selected_desc": "Including sub-departments",
+      "scope_timesheet": "Timekeeper departments",
+      "scope_timesheet_desc": "Only the selected departments, without sub-departments",
+      "isDefault": "Default role",
+      "isDefaultHint": "Given automatically to a new employee's account. Only one role can be the default.",
       "grantAdminOnly": "Only Admin assigns it.",
       "grantDelegated": "Admin and users who can assign roles assign it.",
       "askNone": "Nothing is selected when assigning.",
@@ -1955,6 +1963,10 @@
         },
         "title": "Signing process",
         "signers": "Approvers",
+        "directorAfter": "Signs after the approvers",
+        "sectionSigners": "Approvers",
+        "sectionWorkers": "Employees",
+        "card": {"draftSub":"Approvers can't see it yet — edit it and send for approval","approvedSub":"The document is in force — it can't be changed","rejectedSub":"Return it to draft, fix it and send again","problemSub":"See who hasn't signed in the «Signers» tab","signedSub":"You can cancel your decision until the director signs","lockedSub":"The document is approved — your decision can't be changed","rejectedSelfSub":"HR will see your reason, fix the document and send it again","waitTitle":"It's not your turn yet","waitSigner":"Previous approvers sign first","waitDirector":"You sign after the approvers","viewerTitle":"Sent for review","viewerSub":"You only review the document — no signature needed","draftOtherSub":"The document hasn't been sent for approval yet","approvedOtherSub":"The document is in force","rejectedOther":"Document rejected","rejectedOtherSub":"Signing starts again once HR fixes and resends it","problemOtherSub":"The document wasn't approved within the deadline","cancelDecision":"Cancel decision","signDirector":"All approvers have signed — approve with E-IMZO","signWorker":"Read the document and sign it with E-IMZO","signProblem":"The deadline has passed — sign or reject soon","signApproved":"The document is approved — now it's your turn to sign","titleDraft":"Document is a draft","titleInProgress":"In approval — {n}/{t} signed","titleApproved":"Document approved","titleProblem":"Approval deadline passed","registeredTitle":"Registered on paper","registeredSub":"Signed on paper — no signing needed in the system","titleClosed":"Document closed","closedSub":"The director rejected and closed it — it can't be resent, create a new one if needed","rejectedSubNoDraft":"Fix it and send it for approval again","titleInProgressPlain":"Document in approval","closedOtherSub":"The document is closed — no further action needed"},
         "history": "Action history",
         "progress": "{done} of {total} approved",
         "you": "You",
@@ -8448,5 +8460,42 @@
     },
     "empty": "No links created yet",
     "newLink": "New link created"
+  },
+  "seasonalThemesPage": {
+    "name": "Seasonal decorations",
+    "table": {
+      "name": "Decoration",
+      "description": "Description",
+      "places": "Where it shows",
+      "status": "Status"
+    },
+    "places": {
+      "login": "Login page",
+      "sidebar": "Sidebar theme"
+    },
+    "actions": {
+      "on": "Turn on",
+      "off": "Turn off"
+    },
+    "confirm": {
+      "on": "Turn on «{name}» decorations for everyone now?",
+      "off": "Turn off «{name}» decorations? Users with this theme go back to the default theme."
+    },
+    "saved": "Saved",
+    "themes": {
+      "new_year": {
+        "name": "New Year",
+        "description": "Snow and decorations show on the login page for everyone; the «New Year» sidebar theme appears in Settings — each user picks it themselves."
+      }
+    }
+  },
+  "piiReveal": {
+    "show": "Show personal data",
+    "hide": "Hide personal data",
+    "title": "Security check",
+    "hint": "Enter your password.",
+    "password": "Password",
+    "confirm": "Verify",
+    "audit": "Open for {n} min · views are logged"
   }
 }

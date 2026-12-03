@@ -251,7 +251,9 @@
       }
     },
     "deviceWeb": "Veb",
-    "deviceMobile": "Mobil"
+    "deviceMobile": "Mobil",
+    "deviceComputerShort": "Kompyuter",
+    "devicePhoneShort": "Telefon"
   },
   "content": {
     "viewPhoto": "Rasmni ko'rish",
@@ -402,6 +404,7 @@
     "sidebarThemeIndigo": "Indigo",
     "sidebarThemeBlue": "Blue",
     "sidebarThemeGreen": "Green",
+    "sidebarThemeNewYear": "Yangi yil",
     "sidebarThemeNavy": "Navy",
     "customColor": "Maxsus rang",
     "customColorDesc": "Sayt ranglarini o'zgartiring",
@@ -666,6 +669,7 @@
   },
   "loginPage": {
     "copyright": "© DASUTY. Barcha huquqlar himoyalangan. \"DAS UTY\" MCHJ tomonidan ishlab chiqilgan.",
+    "clearSnow": "Qorni tozalash",
     "name": "Xush kelibsiz",
     "title": "Kirish",
     "subtitle": "Tizimga kirish uchun telefon raqamingiz va parolingizni kiriting.",
@@ -845,7 +849,11 @@
       "scope_all": "Global",
       "scope_all_desc": "Butun tizim",
       "scope_selected": "Tanlangan bo'linmalar",
-      "scope_selected_desc": "Pastki bo'linmalar avtomatik kirmaydi",
+      "scope_selected_desc": "Pastki bo'linmalari bilan birga",
+      "scope_timesheet": "Tabelchi bo'linmalari",
+      "scope_timesheet_desc": "Faqat tanlangan bo'linmalar, pastki bo'linmalarsiz",
+      "isDefault": "Bazaviy rol",
+      "isDefaultHint": "Yangi xodim hisobiga avtomatik beriladi. Faqat bitta rol bazaviy bo'ladi.",
       "grantAdminOnly": "Faqat Admin beradi.",
       "grantDelegated": "Admin va rol berish huquqi borlar beradi.",
       "askNone": "Berishda hech narsa tanlanmaydi.",
@@ -1971,6 +1979,10 @@
         },
         "title": "Imzolash jarayoni",
         "signers": "Kelishuvchilar",
+        "directorAfter": "Kelishuvchilardan keyin imzolaydi",
+        "sectionSigners": "Kelishuvchilar",
+        "sectionWorkers": "Xodimlar",
+        "card": {"draftSub":"Kelishuvchilar hali ko'rmaydi — tahrirlang va kelishuvga yuboring","approvedSub":"Hujjat kuchga kirdi — endi o'zgartirib bo'lmaydi","rejectedSub":"Qoralamaga olib tuzating va qayta yuboring","problemSub":"Kim imzolamaganini «Imzolovchilar» tabida ko'ring","signedSub":"Rahbar imzolaguncha qaroringizni bekor qila olasiz","lockedSub":"Hujjat tasdiqlangan — qarorni o'zgartirib bo'lmaydi","rejectedSelfSub":"Sababingiz kadrlar bo'limiga ko'rinadi — ular tuzatib qayta yuboradi","waitTitle":"Navbatingiz hali kelmagan","waitSigner":"Avval oldingi kelishuvchilar imzolaydi","waitDirector":"Kelishuvchilar imzolagach siz imzolaysiz","viewerTitle":"Tanishish uchun yuborilgan","viewerSub":"Siz hujjatni faqat ko'rib chiqasiz — imzo talab qilinmaydi","draftOtherSub":"Hujjat hali kelishuvga yuborilmagan","approvedOtherSub":"Hujjat kuchga kirgan","rejectedOther":"Hujjat rad etildi","rejectedOtherSub":"Kadrlar bo'limi tuzatib qayta yuborgach imzolash qayta boshlanadi","problemOtherSub":"Hujjat kelishuv muddatida tasdiqlanmadi","cancelDecision":"Qarorni bekor qilish","signDirector":"Barcha kelishuvchilar imzoladi — E-IMZO bilan tasdiqlang","signWorker":"Hujjat bilan tanishib, E-IMZO bilan imzolang","signProblem":"Muddat o'tgan — tezroq imzolang yoki rad eting","signApproved":"Hujjat tasdiqlandi — endi siz imzolang","titleDraft":"Hujjat qoralamada","titleInProgress":"Kelishuvda — {n}/{t} imzolandi","titleApproved":"Hujjat tasdiqlangan","titleProblem":"Kelishuv muddati o'tgan","registeredTitle":"Qog'ozda ro'yxatga olingan","registeredSub":"Imzolar qog'ozda qo'yilgan — tizimda imzolash talab qilinmaydi","titleClosed":"Hujjat yopildi","closedSub":"Rahbar rad etib yopdi — qayta yuborilmaydi, kerak bo'lsa yangisini yarating","rejectedSubNoDraft":"Tuzatib, kelishuvga qayta yuboring","titleInProgressPlain":"Hujjat kelishuvda","closedOtherSub":"Hujjat yopilgan — boshqa amal talab qilinmaydi"},
         "history": "Harakatlar tarixi",
         "progress": "{done} / {total} tasdiqlandi",
         "you": "Siz",
@@ -8644,5 +8656,42 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "seasonalThemesPage": {
+    "name": "Mavsumiy bezaklar",
+    "table": {
+      "name": "Bezak",
+      "description": "Izoh",
+      "places": "Qayerda chiqadi",
+      "status": "Holati"
+    },
+    "places": {
+      "login": "Login sahifasi",
+      "sidebar": "Sidebar mavzusi"
+    },
+    "actions": {
+      "on": "Yoqish",
+      "off": "O'chirish"
+    },
+    "confirm": {
+      "on": "«{name}» bezaklari hozir hamma uchun yoqilsinmi?",
+      "off": "«{name}» bezaklari o'chirilsinmi? Shu mavzudagi foydalanuvchilar odatiy mavzuga qaytadi."
+    },
+    "saved": "Saqlandi",
+    "themes": {
+      "new_year": {
+        "name": "Yangi yil",
+        "description": "Login sahifasida qor va bezaklar hammaga chiqadi; Sozlamalarda «Yangi yil» sidebar mavzusi paydo bo'ladi — har kim o'zi tanlaydi."
+      }
+    }
+  },
+  "piiReveal": {
+    "show": "Shaxsiy ma'lumotni ko'rsatish",
+    "hide": "Shaxsiy ma'lumotni yashirish",
+    "title": "Xavfsizlik tekshiruvi",
+    "hint": "Parolingizni kiriting.",
+    "password": "Parol",
+    "confirm": "Tekshirish",
+    "audit": "{n} daqiqa ochiq turadi · ko'rishlar qayd etiladi"
   }
 }

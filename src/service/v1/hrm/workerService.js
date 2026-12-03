@@ -33,8 +33,16 @@ const _show = async (payload) => {
 }
 
 const _preview = async (payload) => {
-  return await axios.get(`/v1/hr/worker-positions/${payload.id}`, { params: payload.params })
+  return await axios.get(`/v1/hr/worker-positions/${payload.id}`, {
+    params: payload.params,
+    headers: payload.headers
+  })
 }
+
+// Shaxsiy ma'lumotni ochish (parol bilan, joriy sessiyaga 15 daqiqa).
+const _piiRevealStatus = async () => axios.get(`/v1/security/pii-reveal`)
+const _piiRevealUnlock = async (payload) => axios.post(`/v1/security/pii-reveal`, payload.data)
+const _piiRevealLock = async () => axios.delete(`/v1/security/pii-reveal`)
 const _create = async (payload) => {
   return await axios.post(`/v1/hr/workers`, payload.data)
 }
@@ -121,6 +129,9 @@ const _updateUserPassword = async (payload) => {
 }
 
 export default {
+  _piiRevealStatus,
+  _piiRevealUnlock,
+  _piiRevealLock,
   _checkWorker,
   _index,
   _candidates,

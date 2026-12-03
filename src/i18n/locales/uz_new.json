@@ -251,7 +251,9 @@
       }
     },
     "deviceWeb": "Veb",
-    "deviceMobile": "Mobil"
+    "deviceMobile": "Mobil",
+    "deviceComputerShort": "Kompyuter",
+    "devicePhoneShort": "Telefon"
   },
   "content": {
     "viewPhoto": "Rasmni köriş",
@@ -402,6 +404,7 @@
     "sidebarThemeIndigo": "Indigo",
     "sidebarThemeBlue": "Blue",
     "sidebarThemeGreen": "Green",
+    "sidebarThemeNewYear": "Yangi yil",
     "sidebarThemeNavy": "Navy",
     "customColor": "Maxsus rang",
     "customColorDesc": "Sayt ranglarini özgartiring",
@@ -666,6 +669,7 @@
   },
   "loginPage": {
     "copyright": "© DASUTY. Barça huquqlar himoyalangan. \"DAS UTY\" MÇJ tomonidan işlab çiqilgan.",
+    "clearSnow": "Qorni tozalaş",
     "name": "Xuş kelibsiz",
     "title": "Kiriş",
     "subtitle": "Tizimga kiriş uçun telefon raqamingiz va parolingizni kiriting.",
@@ -845,7 +849,11 @@
       "scope_all": "Global",
       "scope_all_desc": "Butun tizim",
       "scope_selected": "Tanlangan bölinmalar",
-      "scope_selected_desc": "Pastki bölinmalar avtomatik kirmaydi",
+      "scope_selected_desc": "Pastki bölinmalari bilan birga",
+      "scope_timesheet": "Tabelçi bölinmalari",
+      "scope_timesheet_desc": "Faqat tanlangan bölinmalar, pastki bölinmalarsiz",
+      "isDefault": "Bazaviy rol",
+      "isDefaultHint": "Yangi xodim hisobiga avtomatik beriladi. Faqat bitta rol bazaviy böladi.",
       "grantAdminOnly": "Faqat Admin beradi.",
       "grantDelegated": "Admin va rol beriş huquqi borlar beradi.",
       "askNone": "Berişda heç narsa tanlanmaydi.",
@@ -1999,6 +2007,44 @@
         },
         "title": "Imzolaş jarayoni",
         "signers": "Kelişuvçilar",
+        "directorAfter": "Kelişuvçilardan keyin imzolaydi",
+        "sectionSigners": "Kelişuvçilar",
+        "sectionWorkers": "Xodimlar",
+        "card": {
+          "draftSub": "Kelişuvçilar hali körmaydi — tahrirlang va kelişuvga yuboring",
+          "approvedSub": "Hujjat kuçga kirdi — endi özgartirib bölmaydi",
+          "rejectedSub": "Qoralamaga olib tuzating va qayta yuboring",
+          "problemSub": "Kim imzolamaganini «Imzolovçilar» tabida köring",
+          "signedSub": "Rahbar imzolagunça qaroringizni bekor qila olasiz",
+          "lockedSub": "Hujjat tasdiqlangan — qarorni özgartirib bölmaydi",
+          "rejectedSelfSub": "Sababingiz kadrlar bölimiga körinadi — ular tuzatib qayta yuboradi",
+          "waitTitle": "Navbatingiz hali kelmagan",
+          "waitSigner": "Avval oldingi kelişuvçilar imzolaydi",
+          "waitDirector": "Kelişuvçilar imzolagaç siz imzolaysiz",
+          "viewerTitle": "Tanişiş uçun yuborilgan",
+          "viewerSub": "Siz hujjatni faqat körib çiqasiz — imzo talab qilinmaydi",
+          "draftOtherSub": "Hujjat hali kelişuvga yuborilmagan",
+          "approvedOtherSub": "Hujjat kuçga kirgan",
+          "rejectedOther": "Hujjat rad etildi",
+          "rejectedOtherSub": "Kadrlar bölimi tuzatib qayta yuborgaç imzolaş qayta boşlanadi",
+          "problemOtherSub": "Hujjat kelişuv muddatida tasdiqlanmadi",
+          "cancelDecision": "Qarorni bekor qiliş",
+          "signDirector": "Barça kelişuvçilar imzoladi — E-IMZO bilan tasdiqlang",
+          "signWorker": "Hujjat bilan tanişib, E-IMZO bilan imzolang",
+          "signProblem": "Muddat ötgan — tezroq imzolang yoki rad eting",
+          "signApproved": "Hujjat tasdiqlandi — endi siz imzolang",
+          "titleDraft": "Hujjat qoralamada",
+          "titleInProgress": "Kelişuvda — {n}/{t} imzolandi",
+          "titleApproved": "Hujjat tasdiqlangan",
+          "titleProblem": "Kelişuv muddati ötgan",
+          "registeredTitle": "Qoğozda röyxatga olingan",
+          "registeredSub": "Imzolar qoğozda qöyilgan — tizimda imzolaş talab qilinmaydi",
+          "titleClosed": "Hujjat yopildi",
+          "closedSub": "Rahbar rad etib yopdi — qayta yuborilmaydi, kerak bölsa yangisini yarating",
+          "rejectedSubNoDraft": "Tuzatib, kelişuvga qayta yuboring",
+          "titleInProgressPlain": "Hujjat kelişuvda",
+          "closedOtherSub": "Hujjat yopilgan — boşqa amal talab qilinmaydi"
+        },
         "history": "Harakatlar tarixi",
         "progress": "{done} / {total} tasdiqlandi",
         "you": "Siz",
@@ -8685,5 +8731,42 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "seasonalThemesPage": {
+    "name": "Mavsumiy bezaklar",
+    "table": {
+      "name": "Bezak",
+      "description": "Izoh",
+      "places": "Qayerda çiqadi",
+      "status": "Holati"
+    },
+    "places": {
+      "login": "Login sahifasi",
+      "sidebar": "Sidebar mavzusi"
+    },
+    "actions": {
+      "on": "Yoqiş",
+      "off": "Öçiriş"
+    },
+    "confirm": {
+      "on": "«{name}» bezaklari hozir hamma uçun yoqilsinmi?",
+      "off": "«{name}» bezaklari öçirilsinmi? Şu mavzudagi foydalanuvçilar odatiy mavzuga qaytadi."
+    },
+    "saved": "Saqlandi",
+    "themes": {
+      "new_year": {
+        "name": "Yangi yil",
+        "description": "Login sahifasida qor va bezaklar hammaga çiqadi; Sozlamalarda «Yangi yil» sidebar mavzusi paydo böladi — har kim özi tanlaydi."
+      }
+    }
+  },
+  "piiReveal": {
+    "show": "Şaxsiy ma'lumotni körsatiş",
+    "hide": "Şaxsiy ma'lumotni yaşiriş",
+    "title": "Xavfsizlik tekşiruvi",
+    "hint": "Parolingizni kiriting.",
+    "password": "Parol",
+    "confirm": "Tekşiriş",
+    "audit": "{n} daqiqa oçiq turadi · körişlar qayd etiladi"
   }
 }

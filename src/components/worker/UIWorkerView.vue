@@ -27,20 +27,32 @@
     nextTick(markStuckHeaders)
   })
 
-  // Skrollda tepaga yopishgan bo'lim sarlavhasiga `is-stuck` qo'yiladi — faqat shunda uning
-  // ustida bo'sh joy va ostida xira o'tish ko'rinadi (DAS-11664). Tinch holatda hech narsa o'zgarmaydi.
-  const STICKY_TOP = 8
+  // Skrollda yopishgan bo'lim sarlavhasi (DAS-11664):
+  // `is-stuck` — karta tepasi panel tepasidan o'tgan (sarlavha yopishgan YOKI karta oxirida yuqoriga surilmoqda):
+  //   ustidagi joy va yumaloq burchaklar ortidagi joy karta rangi bilan yopiladi — ostidagi ma'lumot ko'rinmaydi;
+  // `is-pinned` — aynan STICKY_TOP da turibdi: ostida xira o'tish (surilayotganda emas — aks holda xira o'tish
+  //   kartalar orasidagi bo'shliqqa tushardi).
+  // STICKY_TOP = kartaning `p-1` chekinishi (4px): tinch holatda birinchi karta sarlavhasi ham boshqalari kabi
+  // 4px da turadi (8px bo'lganda birinchisi 4px pastga surilib, ustki qismi qalinroq ko'rinardi).
+  const STICKY_TOP = 4
   const markStuckHeaders = () => {
     const panel = previewPanelRef.value
     if (!panel) return
     const panelTop = panel.getBoundingClientRect().top
     panel.querySelectorAll('.section-header-top').forEach((el) => {
-      const cardTop = el.parentElement.getBoundingClientRect().top
+      const card = el.parentElement.getBoundingClientRect()
+      const head = el.getBoundingClientRect()
+      const cardTop = card.top
       // Faqat aynan 8px da turganda: karta oxirida sarlavha yuqoriga surib chiqarilayotganda
       // emas — aks holda ostidagi xira o'tish kartalar orasidagi bo'shliqqa tushardi.
-      const stuck =
-        cardTop < panelTop && Math.abs(el.getBoundingClientRect().top - panelTop - STICKY_TOP) <= 1
+      const stuck = cardTop < panelTop
+      // Karta oxiri: sarlavha ostida kartadan 24px dan kam qoldi — sarlavha pastki burchaklari ham yumaloq
+      // (kartaning yumaloq pastidan to'rtburchak bo'lib chiqib turmasin), xira o'tish ham yo'q (keyingi kartaga tushardi)
+      const ending = stuck && card.bottom - head.bottom < 24
+      const pinned = stuck && !ending && Math.abs(head.top - panelTop - STICKY_TOP) <= 1
       el.classList.toggle('is-stuck', stuck)
+      el.classList.toggle('is-pinned', pinned)
+      el.classList.toggle('is-ending', ending)
     })
   }
   const onPanelScroll = () => {
@@ -220,43 +232,65 @@
     .section-header {
       overflow: visible;
     }
-    /* Skrollda bo'lim sarlavhasi tepaga yopishib qolmasin — 8px joy qoladi (DAS-11664).
-       Yopishgan paytdagina (`is-stuck`, skriptdan): ustidagi joy kartaning o'z rangi bilan
-       yopiladi (ostidagi ma'lumot ko'rinmasin), ostida esa ma'lumot keskin kesilmay, xira
-       bo'lib yo'qoladi. `-4px` — kartaning `p-1` ichki chekinishi. */
+    /* Skrollda bo'lim sarlavhasi yopishadi — tepada kartaning `p-1` chekinishi (4px) qoladi (DAS-11664).
+       `is-stuck` (skriptdan): ustidagi joy VA yumaloq (20px) burchaklar ortidagi joy karta rangi bilan
+       yopiladi — ostidan skroll qilinayotgan ma'lumot hech qayerdan ko'rinmaydi. `is-pinned`: ostida
+       ma'lumot keskin kesilmay, xira bo'lib yo'qoladi. `-4px` — kartaning `p-1` ichki chekinishi. */
     .section-header-top {
+      --cover: #fff;
+      /* Panel foni (oyna `bg-surface-ground`) — karta tashqarisidagi burchak joyi */
+      --panel-bg: var(--surface-ground);
       position: sticky;
-      top: 8px;
+      top: 4px;
       z-index: 5;
 
       &.is-stuck::before,
-      &.is-stuck::after {
+      &.is-pinned::after {
         content: '';
         position: absolute;
         left: -4px;
         right: -4px;
         pointer-events: none;
       }
+      /* Ustidagi 12px to'liq + burchak bo'laklari (24×32). Burchakda ikki doira bir markazli: radius 20 ichi
+         (sarlavha) shaffof, 20–24 oralig'i karta rangi (kartaning `p-1` hoshiyasi), 24 dan tashqarisi panel foni —
+         yopishgan sarlavha ustida karta tashqi burchagi ham yumaloq ko'rinadi (to'rtburchak emas). */
       &.is-stuck::before {
-        bottom: 100%;
-        height: 12px;
-        background: #fff;
+        top: -12px;
+        height: 32px;
+        background:
+          radial-gradient(
+              circle at 24px 32px,
+              transparent 19.5px,
+              var(--cover) 20px,
+              var(--cover) 23.5px,
+              var(--panel-bg) 24px
+            )
+            left top / 24px 100% no-repeat,
+          radial-gradient(
+              circle at 0 32px,
+              transparent 19.5px,
+              var(--cover) 20px,
+              var(--cover) 23.5px,
+              var(--panel-bg) 24px
+            )
+            right top / 24px 100% no-repeat,
+          linear-gradient(var(--panel-bg), var(--panel-bg)) top / 100% 8px no-repeat,
+          linear-gradient(var(--cover), var(--cover)) top / 100% 12px no-repeat;
       }
-      &.is-stuck::after {
+      &.is-ending {
+        border-radius: 20px;
+      }
+      &.is-pinned::after {
         top: 100%;
         height: 14px;
-        background: linear-gradient(#fff, rgb(255 255 255 / 0));
+        background: linear-gradient(var(--cover), transparent);
       }
     }
   }
 
-  [data-theme='dark'] .preview-panel .section-header-top.is-stuck {
-    &::before {
-      background: var(--surface-section);
-    }
-    &::after {
-      background: linear-gradient(var(--surface-section), transparent);
-    }
+  [data-theme='dark'] .preview-panel .section-header-top {
+    --cover: var(--surface-section);
   }
 
   /* Tailwind `md` (768px) bilan bir xil chegara — ilgari 769px edi va 768px'da

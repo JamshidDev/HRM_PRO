@@ -58,6 +58,16 @@
 
       <!-- Doim ko'rinadi (integration — o'chiq), kartochka o'lchami o'zgarmasin. -->
       <ScopePanel :disabled="store.payload.guard_name !== 'sanctum'" />
+
+      <n-form-item v-if="store.payload.guard_name === 'sanctum'" :show-label="false">
+        <div class="flex items-start gap-3">
+          <n-switch v-model:value="store.payload.is_default" />
+          <div class="flex flex-col">
+            <span class="text-sm">{{ $t('userRole.form.isDefault') }}</span>
+            <span class="text-xs text-textColor3">{{ $t('userRole.form.isDefaultHint') }}</span>
+          </div>
+        </div>
+      </n-form-item>
     </div>
   </div>
 </template>

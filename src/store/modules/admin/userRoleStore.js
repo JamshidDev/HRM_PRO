@@ -26,8 +26,10 @@ export const useUserRoleStore = defineStore('userRole', {
       guard_name: 'sanctum',
       // Kesim: 'organization' | 'department'. Integration'da null.
       scope_level: 'organization',
-      // Doira: organization → single | subtree | all; department → selected.
+      // Doira: organization → single | subtree | all; department → selected | timesheet.
       scope_type: 'single',
+      // Bazaviy rol — yangi xodim hisobiga avtomatik beriladi (bitta rol).
+      is_default: false,
       permissions: []
     },
     // Kesim almashganda olib tashlanadigan ruxsatlar tasdig'i: { level, ids }.
@@ -46,11 +48,16 @@ export const useUserRoleStore = defineStore('userRole', {
     query: null
   }),
   actions: {
-    // Saqlanadigan body: kesimga mos `scope-departments` bilan (sanctum rollarda).
+    // Saqlanadigan body: kesim/turga mos doira ruxsati bilan (sanctum rollarda).
     _body() {
       const p = { ...this.payload }
       if (p.guard_name === 'sanctum')
-        p.permissions = syncDeptScopePermission(p.permissions, p.scope_level, this.originAllPermissionList)
+        p.permissions = syncDeptScopePermission(
+          p.permissions,
+          p.scope_level,
+          p.scope_type,
+          this.originAllPermissionList
+        )
       return toApiPayload(p)
     },
     _index() {
@@ -187,6 +194,7 @@ export const useUserRoleStore = defineStore('userRole', {
       this.payload.guard_name = 'sanctum'
       this.payload.scope_level = 'organization'
       this.payload.scope_type = defaultScopeType('organization')
+      this.payload.is_default = false
       this.payload.permissions = []
       this.pendingLevel = null
       this.formTab = 'settings'

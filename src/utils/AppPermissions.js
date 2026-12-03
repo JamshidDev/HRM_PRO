@@ -1,6 +1,10 @@
 export const appPermissions = {
   users: 'users',
   admin: 'admin',
+  // To'liq admin (rol nomi o'rniga) — barcha korxonalar.
+  systemAdmin: 'system-admin',
+  piiReveal: 'pii-reveal',
+  piiEditFull: 'pii-edit-full',
   // Admin modulidagi ayrim sahifalar uchun ALOHIDA sluglar — ilgari ular
   // `admin` (module-access) bilan gate qilingan edi, ya'ni bandni ko'rish
   // uchun butun Admin moduli ochilishi kerak edi (juda qo'pol).
@@ -15,6 +19,9 @@ export const appPermissions = {
   holidayGreetings: 'holiday-greetings',
   holidayGreetingsRead: 'holiday-greetings-read',
   holidayGreetingsWrite: 'holiday-greetings-write',
+  // Mavsumiy bezaklar (Yangi yil va keyingi bayramlar). BACKEND: ruxsatlar hali yaratilmagan (docs/api/seasonal-themes.md)
+  seasonalThemesRead: 'seasonal-themes-read',
+  seasonalThemesWrite: 'seasonal-themes-write',
   usersWrite: 'users-write',
   usersRead: 'users-read',
 

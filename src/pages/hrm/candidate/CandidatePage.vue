@@ -197,7 +197,7 @@
 </template>
 
 <style lang="scss" scoped>
-  // Maketda tana 16px chetdan turadi, bloklar orasi 16.
+  // Maketda tana 16px chetdan turadi, bloklar orasi 16. Fon = ilova foni (`--app-bg`) — Xodim sahifasi bilan bir xil.
   // Tepa padding sarlavha panelining o'zida — u chetdan chetgacha yopishib turadi.
   .candidate-page {
     display: flex;
@@ -205,7 +205,7 @@
     gap: 16px;
     width: 100%;
     padding: 0 16px 16px;
-    background: var(--surface-ground);
+    background: var(--app-bg);
   }
 
   // Manfiy margin sahifa gorizontal paddingini qoplaydi, shunda yopishgan panel
@@ -222,7 +222,7 @@
     gap: 16px;
     margin: 0 -16px;
     padding: 16px;
-    background: var(--surface-ground);
+    background: var(--app-bg);
   }
 
   // Tor ekranda muvozanatlovchi ustun joy yeydi — panel qolgan joyni oladi

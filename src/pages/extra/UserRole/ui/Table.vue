@@ -353,6 +353,7 @@
     :user-uuid="edit.row?.uuid"
     :self-worker-uuid="edit.row?.worker?.uuid"
     :role="edit.role?.key"
+    :scope="edit.role?.department_scope"
     :role-label="edit.role?.name"
     :organization="edit.org"
     :value="edit.org?.departments"

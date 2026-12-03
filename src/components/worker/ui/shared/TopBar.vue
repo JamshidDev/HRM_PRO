@@ -6,6 +6,7 @@
   import i18n from '@/i18n/index.js'
   import DownloadIcon from '@/assets/icons/downloadIcon.svg'
   import CloseIcon from '@/assets/icons/closeIcon.svg'
+  import PiiRevealButton from './PiiRevealButton.vue'
 
   const { t } = i18n.global
   const store = useComponentStore()
@@ -61,6 +62,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2 ml-auto">
+      <PiiRevealButton />
       <n-dropdown
         trigger="click"
         :options="downloadOptions"

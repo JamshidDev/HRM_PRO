@@ -3,26 +3,24 @@ import { showAlert } from '@/components/notify/alertDialog.js'
 
 const { t } = i18n.global
 
-// Bo'lim bilan beriladigan rollar (xom nomi).
-export const HR_ASSISTANT_ROLE = 'HRAsistent'
-export const TIMEKEEPER_ROLE = 'TimesheetHR'
-export const isDepartmentRole = (role) => role === HR_ASSISTANT_ROLE || role === TIMEKEEPER_ROLE
+// Rolning bo'lim doirasi (backend `department_scope`): assistant — butun/qisman, timesheet — tabelchi bo'limlari.
+export const SCOPE_ASSISTANT = 'assistant'
+export const SCOPE_TIMESHEET = 'timesheet'
+
+// Tanlanayotgan rol (enums `id` = rol kaliti) doirasi.
+export const scopeOfRole = (roles, role) => roles?.find((r) => r.id === role)?.department_scope ?? null
 
 export const emptyDepartments = () => ({ whole: false, departments: [] })
 
-// Bo'limli rolda kamida bitta bo'lim (yoki HR yordamchisi uchun «butun korxona») shart.
-export const departmentsValid = (role, value) =>
-  !isDepartmentRole(role) ||
-  (role === HR_ASSISTANT_ROLE && value?.whole) ||
-  (value?.departments?.length ?? 0) > 0
+// Bo'limli rolda kamida bitta bo'lim (yoki assistant doirasida «butun korxona») shart.
+export const departmentsValid = (scope, value) =>
+  !scope || (scope === SCOPE_ASSISTANT && value?.whole) || (value?.departments?.length ?? 0) > 0
 
-export const departmentsPayload = (role, value) =>
-  isDepartmentRole(role)
-    ? {
-        whole: role === HR_ASSISTANT_ROLE ? !!value?.whole : false,
-        departments: value?.whole && role === HR_ASSISTANT_ROLE ? [] : (value?.departments ?? [])
-      }
-    : {}
+export const departmentsPayload = (scope, value) => {
+  if (!scope) return {}
+  const whole = scope === SCOPE_ASSISTANT && !!value?.whole
+  return { whole, departments: whole ? [] : (value?.departments ?? []) }
+}
 
 const fullName = (w) => [w?.last_name, w?.first_name, w?.middle_name].filter(Boolean).join(' ')
 

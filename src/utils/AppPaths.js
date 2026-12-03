@@ -175,6 +175,7 @@ export const AppPaths = {
   DbBackups: '/db-backups',
   WorkerReport: '/worker-report',
   HolidayGreeting: '/holiday-greetings',
+  SeasonalThemes: '/seasonal-themes',
   DocumentTemplate: '/document-templates'
 }
 

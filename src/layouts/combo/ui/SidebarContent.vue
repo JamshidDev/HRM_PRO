@@ -15,6 +15,10 @@
   import { MiniMenuBadge, UIProfile, DownloadTask } from '@components'
   import NotificationsWidget from '@/components/ui/NotificationsWidget.vue'
   import SidebarPanelItem from './SidebarPanelItem.vue'
+  import DoorWreath from '@/components/effects/DoorWreath.vue'
+  import BorderGarland from '@/components/effects/BorderGarland.vue'
+  import SnowFall from '@/components/effects/SnowFall.vue'
+  import { seasonForSidebarTheme } from '@/utils/seasonalThemes.js'
   import { MenuItemBadge } from '@components'
 
   const { t } = i18n.global
@@ -23,6 +27,15 @@
 
   const store = useAccountStore()
   const appStore = useAppStore()
+  // «Yangi yil» mavzusi bezaklari (admin rejimni yoqqanda va foydalanuvchi shu mavzuni tanlaganda):
+  // tugmadagi chambar, chet bo'ylab archa shoxi, sidebar ichida qor, qor parchalari naqshi
+  const newYearOn = computed(
+    () => seasonForSidebarTheme(appStore.sidebarTheme) === 'new_year' && appStore.newYearOn
+  )
+  // Tugma bosilganda chambar tebranadi
+  const wreathSwing = ref(0)
+  // 1 — sidebar ochilmoqda (bezaklar avval chapga silkinadi), -1 — yopilmoqda (o'ngga)
+  const swingDirection = ref(1)
   const menuStore = useSidebarMenuStore()
   const emits = defineEmits(['onChange', 'onOpen', 'onClose'])
 
@@ -30,6 +43,7 @@
     indigo: '#2F2C7F',
     blue: '#0C4089',
     green: '#00220E',
+    newyear: '#4A0710',
     // Mint temada tooltip qora rail yonida chiqadi — shuning uchun to'q fon + oq matn
     mint: '#111111'
   }
@@ -529,6 +543,8 @@
 
   const onClick = () => {
     if (panelMenu.value?.length) {
+      swingDirection.value = document.querySelector('.close_panel') ? 1 : -1
+      wreathSwing.value++
       emits('onChange')
     }
   }
@@ -629,7 +645,20 @@
       </defs>
     </svg>
 
-    <div class="sidebar-card m-2 rounded-3xl overflow-hidden flex">
+    <div
+      class="sidebar-card m-2 rounded-3xl overflow-hidden flex"
+      :class="{
+        'sidebar-card--newyear': newYearOn,
+        'sidebar-card--pattern': newYearOn
+      }"
+    >
+      <SnowFall
+        v-if="newYearOn"
+        class="sidebar-snow"
+        contained
+        :density="0.6"
+        color="#ffffff"
+      />
       <div class="mini-content">
         <div class="mini-top-group">
           <div
@@ -896,6 +925,8 @@
         <ChevronDoubleLeft16Filled />
       </n-icon>
     </div>
+    <BorderGarland v-if="newYearOn" class="sidebar-border-garland" />
+    <DoorWreath v-if="newYearOn" class="sidebar-wreath" :swing="wreathSwing" :direction="swingDirection" />
   </div>
 </template>
 
@@ -965,10 +996,60 @@
 
   [data-sidebar-theme='indigo'],
   [data-sidebar-theme='blue'],
-  [data-sidebar-theme='green'] {
+  [data-sidebar-theme='green'],
+  [data-sidebar-theme='newyear'] {
     .sidebar-card {
       border-color: rgba(255, 255, 255, 0.15);
     }
+  }
+
+  /* Gulchambar — karta tepasida, burchak yoylaridan ichkarida; kontent uning ostidan boshlanadi */
+  .sidebar-card--newyear {
+    position: relative;
+  }
+
+  /* Archa shoxi — karta (m-2 = 8px) kattaligida: o'ng chet bo'ylab pastga, burchakda aylanib, pastki chet bo'ylab */
+  .sidebar-border-garland {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 18;
+  }
+
+  /* Chambar — tugmaga teshigi bilan kiydirilgan: halqa markazi = tugma markazi
+     (tugma 26px, top 30, right -6 → markaz top 43, o'ng chetdan 7px ichkarida). 92px chambarda markaz (46, 46) */
+  .sidebar-wreath {
+    position: absolute;
+    top: -3px;
+    right: -39px;
+    z-index: 19;
+  }
+
+  /* Telefonda yopilgan sidebar ekran chetidan tashqarida — chambar chetdan ko'rinib qolmasin (tugma ham yashirin) */
+  @media screen and (max-width: 899.5px) {
+    :global(.close_panel .sidebar-wreath),
+    :global(.close_panel .sidebar-border-garland) {
+      display: none;
+    }
+  }
+
+  /* Qor — menyu ustida, lekin bosishlarga xalaqit bermaydi */
+  .sidebar-snow {
+    z-index: 15;
+  }
+
+  /* Qor parchalari naqshi — butun karta ustida juda xira qatlam (mask + rang: och «Muz» da to'q rang) */
+  .sidebar-card--pattern::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-color: rgba(255, 255, 255, 0.09);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'%3E%3Cg transform='translate(28 30)'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2-7.5 0-5.5 2-7.5M-2 7.5 0 5.5 2 7.5'/%3E%3C/g%3E%3Cg transform='translate(88 78) scale(.7)'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2-7.5 0-5.5 2-7.5M-2 7.5 0 5.5 2 7.5'/%3E%3C/g%3E%3Cg transform='translate(80 18) scale(.45)'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5'/%3E%3C/g%3E%3Cg transform='translate(22 96) scale(.5)'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'%3E%3Cg transform='translate(28 30)'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2-7.5 0-5.5 2-7.5M-2 7.5 0 5.5 2 7.5'/%3E%3C/g%3E%3Cg transform='translate(88 78) scale(.7)'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2-7.5 0-5.5 2-7.5M-2 7.5 0 5.5 2 7.5'/%3E%3C/g%3E%3Cg transform='translate(80 18) scale(.45)'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5'/%3E%3C/g%3E%3Cg transform='translate(22 96) scale(.5)'%3E%3Cpath d='M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
   }
 
   /* Mint — och panelli tema: oq border ko'rinmaydi, to'q shaffof kerak (faqat yorug' rejada) */
