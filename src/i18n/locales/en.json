@@ -651,6 +651,7 @@
   },
   "loginPage": {
     "copyright": "© DASUTY. All rights reserved. Developed by \"DAS UTY\" LLC.",
+    "clearSnow": "Clear the snow",
     "name": "Welcome",
     "title": "Login",
     "subtitle": "Enter your phone number and password to log in.",
