@@ -213,12 +213,10 @@ const onDone = () => {
 </script>
 
 <template>
-  <!-- Tepada qotirilgan «faqat E-IMZO» ogohlantirishi + taymer (muddat o'tgach yo'qoladi).
-       Sahifa balandligidan panel balandligi (`--eimzo-bar-h`) ayriladi — ortiqcha scroll bo'lmasin.
-       Panel qatoriga sahifa foni beriladi — uning ortidagi chiziq oq bo'lib qolmasin. -->
-  <EimzoNoticeBar class="bg-login-page" />
+  <!-- Tepada suzib turuvchi «faqat E-IMZO» ogohlantirishi + taymer (joy egallamaydi; muddat o'tgach yo'qoladi) -->
+  <EimzoNoticeBar />
   <div
-    class="login-new min-h-[calc(100vh-var(--eimzo-bar-h,0px))] w-full flex items-stretch text-login-ink bg-login-page gap-4 lg:gap-8"
+    class="login-new min-h-screen w-full flex items-stretch text-login-ink bg-login-page gap-4 lg:gap-8"
   >
     <!-- Left brand / hero panel -->
     <div class="login-new__hero relative hidden lg:flex flex-col overflow-hidden p-12 xl:px-14">
