@@ -87,11 +87,12 @@
     })
   }
 
-  // FCM topic'lari — backend `send-topic` (all/hr/economist).
+  // FCM topic'lari — backend `send-topic` (all/hr/economist/turnstile).
   const topicOptions = computed(() => [
     { label: t('notificationPage.topics.all'), value: 'all' },
     { label: t('notificationPage.topics.hr'), value: 'hr' },
-    { label: t('notificationPage.topics.economist'), value: 'economist' }
+    { label: t('notificationPage.topics.economist'), value: 'economist' },
+    { label: t('notificationPage.topics.turnstile'), value: 'turnstile' }
   ])
 
   // Yuborish rejimi — select (topic / qo'lda).
