@@ -6713,9 +6713,20 @@
       "system_updated": "Tizim yangilandi",
       "mobile_update": "Mobil ilovani yangilang"
     },
+    "image": {
+      "title": "Rasm",
+      "default": "Standart rasm",
+      "custom": "Sizning rasmingiz",
+      "upload": "Standart rasm o'rniga o'zingiznikini yuklang",
+      "hint": "PNG, JPG yoki WEBP · 1200 × 509 ga qirqiladi",
+      "remove": "Rasmni olib tashlash",
+      "tooBig": "Rasm {n} MB dan katta bo'lmasin",
+      "wrongType": "Faqat rasm yuklash mumkin (PNG, JPG, WEBP)"
+    },
     "send": "Push yuborish",
     "logs": "Loglar",
     "message": "Xabar",
+    "clearTexts": "Tozalash",
     "sentList": "Yuborilgan bildirishnomalar",
     "schedule": "Rejalashtirish",
     "sendTime": "Rejalashtirilgan",

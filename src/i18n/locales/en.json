@@ -6705,9 +6705,20 @@
       "system_updated": "System updated",
       "mobile_update": "Update the mobile app"
     },
+    "image": {
+      "title": "Image",
+      "default": "Default image",
+      "custom": "Your image",
+      "upload": "Upload your own instead of the default",
+      "hint": "PNG, JPG or WEBP · cropped to 1200 × 509",
+      "remove": "Remove image",
+      "tooBig": "The image must not be larger than {n} MB",
+      "wrongType": "Only images can be uploaded (PNG, JPG, WEBP)"
+    },
     "send": "Send push",
     "logs": "Logs",
     "message": "Message",
+    "clearTexts": "Clear",
     "sentList": "Sent notifications",
     "schedule": "Schedule",
     "sendTime": "Scheduled",

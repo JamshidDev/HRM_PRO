@@ -68,7 +68,9 @@ export const useNotificationStore = defineStore('notificationStore', {
       // Qurilma turi — faqat qo'lda yuborishda; ikkalasi ham standart yoqiq.
       platforms: ['mobile', 'web'],
       // Rejalashtirilgan yuborish vaqti (null = darhol).
-      scheduled_at: null
+      scheduled_at: null,
+      // Admin o'z rasmi (File). null = qabul qiluvchida xabar turiga qarab standart rasm chiqadi.
+      image: null
     },
     params: {
       page: 1,
@@ -186,8 +188,23 @@ export const useNotificationStore = defineStore('notificationStore', {
           this.loading = false
         })
     },
-    _send() {
+    // O'z rasmi tanlangan bo'lsa — avval yuklab, URL ni oladi. Yuklanmasa xabar ham yuborilmaydi.
+    async _uploadImage() {
+      if (!this.payload.image) return undefined
+      const data = new FormData()
+      data.append('image', this.payload.image)
+      const res = await $ApiService.notificationService._upload_image({ data })
+      return res.data?.data?.url
+    },
+    async _send() {
       this.saveLoading = true
+      let image_url
+      try {
+        image_url = await this._uploadImage()
+      } catch {
+        this.saveLoading = false
+        return
+      }
       let payload = {
         type: 'notification',
         title: langText(this.payload.title),
@@ -198,7 +215,8 @@ export const useNotificationStore = defineStore('notificationStore', {
         alert: this.payload.action.type,
         action: this.payload.action,
         platforms: this.payload.platforms,
-        scheduled_at: this.payload.scheduled_at || undefined
+        scheduled_at: this.payload.scheduled_at || undefined,
+        image_url
       }
       if (this.payload.userIds.length > 1) {
         payload.filter = {
@@ -230,8 +248,15 @@ export const useNotificationStore = defineStore('notificationStore', {
           })
       }
     },
-    _send_topic() {
+    async _send_topic() {
       this.saveLoading = true
+      let image_url
+      try {
+        image_url = await this._uploadImage()
+      } catch {
+        this.saveLoading = false
+        return
+      }
       const payload = {
         topic: this.payload.topic,
         type: 'notification',
@@ -239,7 +264,8 @@ export const useNotificationStore = defineStore('notificationStore', {
         message: langText(this.payload.message),
         alert: this.payload.action.type,
         action: this.payload.action,
-        scheduled_at: this.payload.scheduled_at || undefined
+        scheduled_at: this.payload.scheduled_at || undefined,
+        image_url
       }
       $ApiService.notificationService
         ._send_topic({ data: payload })
@@ -298,6 +324,7 @@ export const useNotificationStore = defineStore('notificationStore', {
       this.payload.topic = 'all'
       this.payload.platforms = ['mobile', 'web']
       this.payload.scheduled_at = null
+      this.payload.image = null
     }
   }
 })
