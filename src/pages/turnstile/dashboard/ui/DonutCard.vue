@@ -84,7 +84,7 @@
           ></span>
           <span class="min-w-0 flex-1">
             <span class="flex min-w-0 items-center gap-1">
-              <span class="truncate text-[13px] leading-[18px] font-semibold text-fig-text-primary">
+              <span class="truncate text-[13px] leading-[18px] font-normal text-fig-text-primary">
                 {{ $t(item.label) }}
               </span>
               <n-tooltip v-if="item.infoIcon && item.info" :style="{ maxWidth: '260px' }">
@@ -97,7 +97,7 @@
                 {{ $t(item.info) }}
               </n-tooltip>
             </span>
-            <span class="block text-[12px] leading-4 font-medium" :style="{ color: `var(${item.token})` }">
+            <span class="block text-[12px] leading-4 font-bold" :style="{ color: `var(${item.token})` }">
               {{ share(item.count) }}%
             </span>
           </span>
