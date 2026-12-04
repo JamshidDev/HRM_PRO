@@ -30,7 +30,7 @@ export const timekeeperConflicts = (departments, holders, nodes, selfWorkerUuid)
     .map((id) => {
       const others = holders.filter((h) => h.department_id === id && h.worker?.uuid !== selfWorkerUuid)
       if (!others.length) return null
-      return { id, name: nodes[id]?.name ?? `#${id}`, holders: others.map((h) => fullName(h.worker)).join(', ') }
+      return { id, name: nodes[id]?.name ?? others[0].department_name ?? `#${id}`, holders: others.map((h) => fullName(h.worker)).join(', ') }
     })
     .filter(Boolean)
 

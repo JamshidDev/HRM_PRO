@@ -1,7 +1,8 @@
 <script setup>
   import { UIModal } from '@components'
   import RoleDepartmentsField from './RoleDepartmentsField.vue'
-  import { confirmTransfer, departmentsPayload, departmentsValid } from './roleDepartments.js'
+  import { Building16Regular, CalendarLtr16Regular, PeopleTeam16Regular } from '@vicons/fluent'
+  import { SCOPE_ASSISTANT, confirmTransfer, departmentsPayload, departmentsValid } from './roleDepartments.js'
 
   // Mavjud HR yordamchisi / tabelchi rolining bo'limlarini tahrirlash (rolni qayta bermasdan).
   const props = defineProps({
@@ -63,9 +64,22 @@
     @update:visible="(v) => emits('update:visible', v)"
   >
     <div class="flex flex-col gap-4 text-sm">
-      <div class="rounded-xl border border-surface-line px-3 py-2">
-        <div class="font-medium">{{ roleLabel || role }}</div>
-        <div class="text-xs text-textColor3">{{ organization?.name }}</div>
+      <div class="flex items-center gap-3 rounded-xl border border-surface-line px-3 py-2.5">
+        <span
+          class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-fig-chip-amber text-fig-chip-amber-text"
+        >
+          <n-icon size="20">
+            <PeopleTeam16Regular v-if="scope === SCOPE_ASSISTANT" />
+            <CalendarLtr16Regular v-else />
+          </n-icon>
+        </span>
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <span class="truncate text-sm font-semibold text-textColor0">{{ roleLabel || role }}</span>
+          <span class="flex min-w-0 items-center gap-1 text-xs text-textColor2">
+            <n-icon size="12" class="shrink-0"><Building16Regular /></n-icon>
+            <n-ellipsis>{{ organization?.name }}</n-ellipsis>
+          </span>
+        </div>
       </div>
       <RoleDepartmentsField
         v-model="model"

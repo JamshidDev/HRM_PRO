@@ -2,7 +2,8 @@
   import validationRules from '@/utils/validationRules.js'
   const formRef = ref(null)
   import { useUserStore, useComponentStore, useAccountStore } from '@/store/modules/index.js'
-  import { UIMenuButton, UISelect, UISegmentTabs } from '@/components/index.js'
+  import { UIChip, UIMenuButton, UISelect, UISegmentTabs, UIUser } from '@/components/index.js'
+  import icons from '@/assets/icons'
   import { Globe16Regular, Building16Regular, ShieldKeyhole16Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
   import Utils from '@/utils/Utils.js'
@@ -23,6 +24,19 @@
   })
 
   const { t } = i18n.global
+
+  // Kimga rol berilayotgani — xodim kartasi (qisqa ism + telefon).
+  const person = computed(() => {
+    const row = store.list.find((r) => r.uuid === store.elementId)
+    const w = row?.worker
+    return {
+      photo: w?.photo,
+      firstName: w?.first_name,
+      middleName: w?.middle_name,
+      lastName: w?.last_name,
+      position: row?.phone ? Utils.formatPhoneDisplay(row.phone) : null
+    }
+  })
   const modeTabs = computed(() => [
     { id: 'org', name: t('userPage.assignToOrg') },
     { id: 'global', name: t('userPage.assignGlobal') }
@@ -78,6 +92,12 @@
   <n-form ref="formRef" :rules="rules" :model="store.payload">
     <!-- Tugmalar drawer pastida turishi uchun kontent kamida ekran balandligida. -->
     <div style="min-height: calc(100vh - 150px)">
+      <div
+        v-if="store.elementId"
+        class="mb-4 rounded-xl border border-surface-line bg-surface-ground px-3 py-2.5"
+      >
+        <UIUser :data="person" :short="true" />
+      </div>
       <n-form-item :label="$t(`userRole.form.name`)" path="role_id">
         <n-select
           v-model:value="store.payload.role_id"
@@ -137,23 +157,35 @@
           <div
             v-for="(item, idx) in store.myRoleList"
             :key="idx"
-            class="flex items-center gap-3 rounded-xl border border-surface-line px-3 py-2.5 transition-colors hover:bg-surface-ground"
+            class="flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors"
+            :class="
+              item.is_active
+                ? 'border-success/40 bg-success/5'
+                : 'border-surface-line hover:bg-surface-ground'
+            "
           >
             <span
-              class="flex size-9 shrink-0 items-center justify-center rounded-lg"
+              class="flex size-10 shrink-0 items-center justify-center rounded-lg"
               :class="
-                item.is_global
-                  ? 'bg-fig-chip-brand text-fig-chip-brand-text'
-                  : 'bg-fig-chip-indigo text-fig-chip-indigo-text'
+                item.is_active
+                  ? 'bg-fig-chip-green text-fig-chip-green-text'
+                  : item.is_global
+                    ? 'bg-fig-chip-brand text-fig-chip-brand-text'
+                    : 'bg-fig-chip-indigo text-fig-chip-indigo-text'
               "
             >
-              <n-icon size="18">
+              <n-icon size="20">
                 <Globe16Regular v-if="item.is_global" />
                 <ShieldKeyhole16Regular v-else />
               </n-icon>
             </span>
-            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span class="truncate text-sm font-semibold text-textColor0">{{ item.name }}</span>
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="truncate text-sm font-semibold text-textColor0">{{ item.name }}</span>
+                <UIChip v-if="item.is_active" tone="success" :icon="icons.figBadgeCheck" compact>
+                  {{ $t('content.active') }}
+                </UIChip>
+              </div>
               <span v-if="item.is_global" class="text-xs font-medium text-fig-chip-brand-text">
                 {{ $t('userPage.globalBadge') }}
               </span>

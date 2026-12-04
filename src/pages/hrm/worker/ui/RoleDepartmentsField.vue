@@ -1,5 +1,6 @@
 <script setup>
   import { UIDepartmentSelect } from '@/components/index.js'
+  import { Warning16Regular } from '@vicons/fluent'
   import { SCOPE_ASSISTANT, SCOPE_TIMESHEET, timekeeperConflicts } from './roleDepartments.js'
 
   // Rol doirasiga qarab bo'lim tanlash: assistant — butun/qisman, timesheet — bo'limlar + band ogohlantirishi.
@@ -66,9 +67,15 @@
       </div>
     </template>
 
-    <div v-if="conflicts.length" class="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-warning">
-      <div class="font-medium mb-1">{{ $t('workerRole.dept.transferTitle') }}</div>
-      <div v-for="c in conflicts" :key="c.id">«{{ c.name }}» — {{ c.holders }}</div>
+    <div v-if="conflicts.length" class="flex gap-2 rounded-lg border border-surface-line bg-fig-chip-amber px-3 py-2 text-xs">
+      <n-icon size="16" class="mt-px shrink-0 text-fig-chip-amber-text"><Warning16Regular /></n-icon>
+      <div class="flex min-w-0 flex-col gap-1">
+        <span class="font-medium text-fig-chip-amber-text">{{ $t('workerRole.dept.transferTitle') }}</span>
+        <div v-for="c in conflicts" :key="c.id" class="text-textColor1">
+          <span class="font-medium">{{ c.name }}</span>
+          <span class="text-textColor2"> — {{ c.holders }}</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>

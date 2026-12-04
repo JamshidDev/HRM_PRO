@@ -1,7 +1,7 @@
 <script setup>
   import { useWorkerProfileStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
-  import { UIBadge, UIMenuButton, UIModal } from '@/components/index.js'
+  import { UIBadge, UIDrawer, UIMenuButton } from '@/components/index.js'
   import { RibbonStar24Filled, AddCircle20Regular } from '@vicons/fluent'
   import { useRoute } from 'vue-router'
   import RoleForm from './RoleForm.vue'
@@ -41,6 +41,7 @@
 
   const onAdd = () => {
     store.roleSelfWorkerUuid = null
+    store.roleWorkerPositionId = null
     store.rolePayload.role = null
     store.rolePayload.organization_id = []
     store.roleVisible = true
@@ -116,14 +117,11 @@
     </div>
 
     <div class="col-span-12">
-      <UIModal
-        :width="600"
-        :visible="store.roleVisible"
-        @update:visible="(v) => (store.roleVisible = v)"
-        :title="$t('content.attachment')"
-      >
-        <RoleForm />
-      </UIModal>
+      <UIDrawer v-model:visible="store.roleVisible" :title="$t('workerRole.attachRole')">
+        <template #content>
+          <RoleForm v-if="store.roleVisible" />
+        </template>
+      </UIDrawer>
       <RoleDepartmentsModal
         v-model:visible="edit.visible"
         :user-uuid="store.data?.profile?.uuid"
