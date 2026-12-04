@@ -1,6 +1,6 @@
 <script setup>
   // «Kelmaslik sabablari» (ilgari «Imtiyozli xodimlar» — dam olish kuni imtiyoz emas) — umumiy `DonutCard` qolipida: kelmasa ham sababi bor xodimlar
-  // (ta'til, grafik bo'yicha dam olish kuni, sababli). Ranglar shu karta uchun: ta'til — binafsha,
+  // (ta'til, grafik bo'yicha dam olish kuni, sababli). Ranglar (palette.js dan): ta'til — qizil,
   // dam olish — ko'k, sababli — amber («Reja bo'yicha davomat» dagi «Sababli» bilan bir xil).
   import DonutCard from './DonutCard.vue'
   import { PALETTE } from './palette.js'
@@ -17,7 +17,7 @@
       label: 'turnStileDashboard.attendance.vacation',
       info: 'turnStileDashboard.attendance.vacationInfo',
       count: store.attendance?.vacation || 0,
-      token: '--fig-icon-purple',
+      token: PALETTE.bad,
       previewType: 'att_vacation'
     },
     {
