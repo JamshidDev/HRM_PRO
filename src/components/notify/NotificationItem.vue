@@ -3,7 +3,8 @@
   // Chapda tur plitkasi (hujjat / xavfsizlik / yangilik / tizim), o'ngda rasm miniatyurasi.
   import dayjs from 'dayjs'
   import { pickI18nText } from '@/utils/i18nText.js'
-  import { kindTileStyle, notificationBanner, notificationKind } from './notificationKind.js'
+  import { notificationBanner, notificationKind } from './notificationKind.js'
+  import KindTile from './KindTile.vue'
 
   const props = defineProps({
     item: { type: Object, required: true }
@@ -40,13 +41,9 @@
     :class="unread ? 'ni--unread' : 'ni--read hover:bg-surface-ground'"
     @click="$emit('open', item)"
   >
-    <div
-      class="ni-tile relative size-10 shrink-0 rounded-[11px] flex items-center justify-center"
-      :style="kindTileStyle(kind.color)"
-    >
-      <n-icon size="22" class="nk-bold-icon"><component :is="kind.icon" /></n-icon>
+    <KindTile class="ni-tile relative" :color="kind.color" :icon="kind.icon" :size="40">
       <span v-if="unread" class="ni-dot" />
-    </div>
+    </KindTile>
 
     <div class="min-w-0 flex-1">
       <p
