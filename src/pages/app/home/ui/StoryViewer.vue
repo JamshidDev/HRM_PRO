@@ -343,8 +343,10 @@
                   <div
                     :key="shotSrc(item)"
                     class="story-viewer__shot"
-                    :class="{ 'is-loading': !loaded[shotSrc(item)], 'is-cover': shotFit[shotSrc(item)] === 'cover',
-                              'is-wide': shotFit[shotSrc(item)] === 'wide'
+                    :class="{
+                      'is-loading': !loaded[shotSrc(item)],
+                      'is-cover': shotFit[shotSrc(item)] === 'cover',
+                      'is-wide': shotFit[shotSrc(item)] === 'wide'
                     }"
                   >
                     <img

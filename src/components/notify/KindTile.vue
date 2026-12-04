@@ -2,6 +2,7 @@
   // Bildirishnoma turi plitkasi (ikonka qutisi) — panel / drawer ro'yxati, ochilgan xabar va admin
   // «Yuborilgan bildirishnomalar» ro'yxatida bir xil. «Shisha» ko'rinish: tur rangida yuqoridan pastga
   // gradient, nozik chegara, yorug' yuqori qirra (toast ham shunday — GlobalNotification `.toast__icon`).
+  // Ikonka = qutining 55% i (40 → 22, 48 → 26, 34 → 19 — avvalgi o'lchamlar).
   defineProps({
     color: { type: String, required: true },
     icon: { type: [Object, Function], required: true },
@@ -11,7 +12,7 @@
 
 <template>
   <div class="kt" :style="{ '--kc': color, '--kt-size': `${size}px` }">
-    <n-icon :size="Math.round(size / 2)" class="nk-bold-icon"><component :is="icon" /></n-icon>
+    <n-icon :size="Math.round(size * 0.55)" class="nk-bold-icon"><component :is="icon" /></n-icon>
     <slot />
   </div>
 </template>

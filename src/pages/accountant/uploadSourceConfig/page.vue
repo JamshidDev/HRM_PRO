@@ -221,8 +221,8 @@ const onReset = () => store._delete()
                             </n-icon>
                             <n-icon size="20">
                               <template v-if="item.isHasChildren">
-                                <FolderOpen24Filled v-if="isOpen(item.id)" class="text-[#a312df]" />
-                                <Folder20Filled v-else class="text-[#a312df]" />
+                                <FolderOpen24Filled v-if="isOpen(item.id)" class="text-primary" />
+                                <Folder20Filled v-else class="text-primary" />
                               </template>
                               <DocumentBulletList24Filled v-else class="text-primary" />
                             </n-icon>

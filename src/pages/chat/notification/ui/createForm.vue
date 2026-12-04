@@ -146,6 +146,9 @@
   const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
   // Asl fayl chegarasi; qirqilgandan keyin rasm standart rasm o'lchamiga (1200 × 509) keltiriladi.
   const IMAGE_MAX_MB = 10
+  // Backend `POST /v1/notifications/image` 2 MB dan katta faylni qabul qilmaydi (422) — tayyor 1200 × 509 fayl
+  // shundan katta bo'lsa (detali ko'p PNG ~2.3 MB), WEBP qilib siqiladi.
+  const UPLOAD_MAX_BYTES = 2 * 1024 * 1024
   const IMAGE_SIZE = { width: 1200, height: 509 }
   const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
   const cropperRef = ref(null)
@@ -175,7 +178,7 @@
       return false
     }
     if (bmp.width === IMAGE_SIZE.width && bmp.height === IMAGE_SIZE.height) {
-      store.payload.image = file
+      await onCropped({ blob: file })
     } else {
       const canvas = document.createElement('canvas')
       canvas.width = IMAGE_SIZE.width
@@ -184,7 +187,7 @@
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(bmp, 0, 0, IMAGE_SIZE.width, IMAGE_SIZE.height)
       const blob = await new Promise((r) => canvas.toBlob(r, file.type, 0.92))
-      onCropped({ blob })
+      await onCropped({ blob })
     }
     bmp.close()
     return true
@@ -208,11 +211,28 @@
       .catch(() => cropperRef.value?.openWith(file))
     return false
   }
-  // Qirqilgan natija — aniq 1200 × 509.
-  const onCropped = ({ blob }) => {
+  // 2 MB dan katta bo'lsa — WEBP qilib, sifatni pasaytirib siqadi (0.9 → 0.5), sig'guncha.
+  const fitUploadLimit = async (blob) => {
+    if (blob.size <= UPLOAD_MAX_BYTES) return blob
+    const bmp = await createImageBitmap(blob)
+    const canvas = document.createElement('canvas')
+    canvas.width = bmp.width
+    canvas.height = bmp.height
+    canvas.getContext('2d').drawImage(bmp, 0, 0)
+    bmp.close()
+    let out = blob
+    for (const q of [0.9, 0.8, 0.7, 0.6, 0.5]) {
+      out = (await new Promise((r) => canvas.toBlob(r, 'image/webp', q))) || out
+      if (out.size <= UPLOAD_MAX_BYTES) break
+    }
+    return out
+  }
+  // Qirqilgan natija — aniq 1200 × 509, ≤ 2 MB.
+  const onCropped = async ({ blob }) => {
     if (!blob) return
-    const type = blob.type || 'image/png'
-    store.payload.image = new File([blob], `notification.${IMAGE_EXT[type] || 'png'}`, { type })
+    const fitted = await fitUploadLimit(blob)
+    const type = fitted.type || 'image/png'
+    store.payload.image = new File([fitted], `notification.${IMAGE_EXT[type] || 'png'}`, { type })
   }
   const removeImage = () => {
     store.payload.image = null
