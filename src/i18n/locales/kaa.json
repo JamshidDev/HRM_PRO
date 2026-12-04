@@ -8559,5 +8559,6 @@
     "password": "Parol",
     "confirm": "Tekseriw",
     "audit": "{n} minut ashıq turadı · kóriwler dizimge alınadı"
-  }
+  },
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan ko'rish rejimi (faqat o'qish)", "exit": "Chiqish"}
 }

@@ -8694,5 +8694,6 @@
     "password": "Parol",
     "confirm": "Tekshirish",
     "audit": "{n} daqiqa ochiq turadi · ko'rishlar qayd etiladi"
-  }
+  },
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan ko'rish rejimi (faqat o'qish)", "exit": "Chiqish"}
 }

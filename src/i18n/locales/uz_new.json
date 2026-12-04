@@ -8769,5 +8769,6 @@
     "password": "Parol",
     "confirm": "Tekşiriş",
     "audit": "{n} daqiqa oçiq turadi · körişlar qayd etiladi"
-  }
+  },
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan ko'rish rejimi (faqat o'qish)", "exit": "Chiqish"}
 }
