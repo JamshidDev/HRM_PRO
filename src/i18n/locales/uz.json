@@ -6705,6 +6705,14 @@
     "name": "Turniket grafiki"
   },
   "notificationPage": {
+    "templates": {
+      "works_in_progress": "Texnik ishlar olib borilmoqda",
+      "maintenance_tonight": "Rejali profilaktika",
+      "slow_work": "Tizim sekin ishlamoqda",
+      "issue_fixed": "Muammo bartaraf etildi",
+      "system_updated": "Tizim yangilandi",
+      "mobile_update": "Mobil ilovani yangilang"
+    },
     "send": "Push yuborish",
     "logs": "Loglar",
     "sentList": "Yuborilgan bildirishnomalar",

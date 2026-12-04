@@ -6708,6 +6708,14 @@
     }
   },
   "notificationPage": {
+    "templates": {
+      "works_in_progress": "Идут технические работы",
+      "maintenance_tonight": "Плановая профилактика",
+      "slow_work": "Система работает медленно",
+      "issue_fixed": "Проблема устранена",
+      "system_updated": "Система обновлена",
+      "mobile_update": "Обновите мобильное приложение"
+    },
     "send": "Отправить push",
     "logs": "Логи",
     "sentList": "Отправленные уведомления",

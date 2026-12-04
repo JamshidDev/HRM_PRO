@@ -2,8 +2,7 @@ import { defineStore } from 'pinia'
 import dayjs from 'dayjs'
 import i18n from '@/i18n/index.js'
 const { t } = i18n.global
-// Ko'p tilli matn: bo'sh qolgan tillar yuborilmaydi (ixtiyoriy kaa / ru / en). `uz` = yangi alifbodagi o'zbekcha.
-// BACKEND: `kaa` kalitini saqlashi kerak (DAS-18847).
+// Ko'p tilli matn: bo'sh qolgan tillar yuborilmaydi (ixtiyoriy ru / en). `uz` = yangi alifbodagi o'zbekcha.
 const langText = (value = {}) =>
   Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'string' && v.trim()))
 
@@ -57,19 +56,9 @@ export const useNotificationStore = defineStore('notificationStore', {
       },
       all: false,
       unCheck: [],
-      // Ko'p tilli — {uz, ru, en}. Mock (example) data bilan to'ldirilgan.
-      title: {
-        uz: 'Tizimda yangilanish',
-        kaa: '',
-        ru: 'Обновление системы',
-        en: 'System update'
-      },
-      message: {
-        uz: 'Iltimos, biroz kuting — tizim tez orada tayyor böladi.',
-        kaa: '',
-        ru: 'Пожалуйста, подождите — система скоро будет готова.',
-        en: 'Please wait — the system will be ready soon.'
-      },
+      // Ko'p tilli — {uz, ru, en}. Bo'sh boshlanadi; «Tayyor xabar» bilan to'ldirish mumkin.
+      title: { uz: '', ru: '', en: '' },
+      message: { uz: '', ru: '', en: '' },
       organizations: [],
       userIds: [],
       // action — hozircha faqat {type (xabar turi)}; page/params keyin. Default 'info'.
@@ -301,18 +290,8 @@ export const useNotificationStore = defineStore('notificationStore', {
       this.payload.filter.roles = []
       this.payload.all = false
       this.payload.unCheck = []
-      this.payload.title = {
-        uz: 'Tizimda yangilanish',
-        kaa: '',
-        ru: 'Обновление системы',
-        en: 'System update'
-      }
-      this.payload.message = {
-        uz: 'Iltimos, biroz kuting — tizim tez orada tayyor böladi.',
-        kaa: '',
-        ru: 'Пожалуйста, подождите — система скоро будет готова.',
-        en: 'Please wait — the system will be ready soon.'
-      }
+      this.payload.title = { uz: '', ru: '', en: '' }
+      this.payload.message = { uz: '', ru: '', en: '' }
       this.payload.organizations = []
       this.payload.userIds = []
       this.payload.action = { type: 'info' }

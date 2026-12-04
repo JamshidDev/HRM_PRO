@@ -1,5 +1,10 @@
 <script setup>
-  import { Checkmark12Regular, Desktop20Regular, Phone20Regular } from '@vicons/fluent'
+  import {
+    Checkmark12Regular,
+    Desktop20Regular,
+    Notepad20Regular,
+    Phone20Regular
+  } from '@vicons/fluent'
 
   import validationRules from '@/utils/validationRules.js'
 
@@ -8,6 +13,7 @@
   import { notificationTypes } from '@utils'
   import NotificationBadge from './NotificationBadge.vue'
   import UserRoleInfiniteSelect from '@pages/chat/notification/ui/UserRoleInfiniteSelect.vue'
+  import { notificationTemplates } from './notificationTemplates.js'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
@@ -15,17 +21,41 @@
   const store = useNotificationStore()
   const componentStore = useComponentStore()
 
-  // Ko'p tilli — title/message {uz, kaa, ru, en}. Til tab bilan almashadi; faqat uz majburiy.
+  // Ko'p tilli — title/message {uz, ru, en}. Til tab bilan almashadi; faqat uz majburiy.
   // O'zbekcha BITTA — yangi alifboda yoziladi (`uz` kalitida, tab «ÖZB»): uz, uz_kr, uz_new tilidagilar shuni ko'radi.
   const activeLang = ref('uz')
   const langs = [
     { key: 'uz', label: t('content.langUzNew') },
-    { key: 'kaa', label: t('content.langKaa') },
     { key: 'ru', label: t('content.ru') },
     { key: 'en', label: t('content.en') }
   ]
   const langFilled = (lang) =>
     Boolean(store.payload.title?.[lang]?.trim() || store.payload.message?.[lang]?.trim())
+
+  // Tayyor xabarlar — tanlansa sarlavha + matn 3 tilda birdan to'ladi (keyin tahrirlash mumkin).
+  const selectedTemplate = ref(null)
+  const templateOptions = computed(() =>
+    notificationTemplates.map((tpl) => ({
+      label: t(`notificationPage.templates.${tpl.key}`),
+      value: tpl.key
+    }))
+  )
+  const applyTemplate = (key) => {
+    const tpl = notificationTemplates.find((i) => i.key === key)
+    if (!tpl) return
+    store.payload.title = { ...tpl.title }
+    store.payload.message = { ...tpl.message }
+    // Avvalgi «majburiy» xatosi qolib ketmasin — matn endi to'la.
+    formRef.value?.restoreValidation()
+  }
+  // Sarlavha boshqa bo'lib qolsa (qo'lda o'zgartirildi yoki forma tozalandi) — tanlov bo'shaydi.
+  watch(
+    () => store.payload.title?.uz,
+    (uz) => {
+      const tpl = notificationTemplates.find((i) => i.key === selectedTemplate.value)
+      if (tpl && tpl.title.uz !== uz) selectedTemplate.value = null
+    }
+  )
 
   const onSubmit = () => {
     // uz majburiy — bo'sh bo'lsa uz tabiga qaytaramiz.
@@ -60,13 +90,11 @@
   // Sarlavha / tavsif uchun til bo'yicha example (placeholder).
   const titleExamples = {
     uz: 'Masalan: Tizimda yangilanmoqda..',
-    kaa: 'Mısalı: Sistema jańalanbaqta..',
     ru: 'Например: Идёт обновление системы..',
     en: 'e.g. System is updating..'
   }
   const messageExamples = {
     uz: 'Masalan: Iltimos, biroz kuting, tizim tez orada tayyor böladi.',
-    kaa: 'Mısalı: Ótinish, azǵana kútiń, sistema tez arada tayın boladı.',
     ru: 'Например: Пожалуйста, подождите, система скоро будет готова.',
     en: 'e.g. Please wait, the system will be ready soon.'
   }
@@ -154,18 +182,35 @@
 
         <!-- Row 2: bitta qatorda — o'ngда platforma tanlovi va til tab -->
         <div class="col-span-2 mb-1 flex flex-wrap items-center justify-between gap-2">
-          <div class="tg-lang shrink-0">
-            <button
-              v-for="l in langs"
-              :key="l.key"
-              type="button"
-              class="tg-lang__btn"
-              :class="{ 'tg-lang__btn--active': activeLang === l.key }"
-              @click="activeLang = l.key"
+          <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <div class="tg-lang shrink-0">
+              <button
+                v-for="l in langs"
+                :key="l.key"
+                type="button"
+                class="tg-lang__btn"
+                :class="{ 'tg-lang__btn--active': activeLang === l.key }"
+                @click="activeLang = l.key"
+              >
+                {{ l.label }}
+                <span v-if="langFilled(l.key)" class="tg-lang__dot" />
+              </button>
+            </div>
+
+            <!-- Tayyor xabar — Telegram formasidagi bilan bir xil -->
+            <n-select
+              v-model:value="selectedTemplate"
+              class="min-w-[180px] flex-1"
+              size="small"
+              clearable
+              :options="templateOptions"
+              :placeholder="$t('telegramBroadcast.templatePlaceholder')"
+              @update:value="applyTemplate"
             >
-              {{ l.label }}
-              <span v-if="langFilled(l.key)" class="tg-lang__dot" />
-            </button>
+              <template #prefix>
+                <n-icon size="15" class="text-textColor3"><Notepad20Regular /></n-icon>
+              </template>
+            </n-select>
           </div>
 
           <!-- Topic rejimida platforma qat'iy: ikkalasi ham oladi, o'zgartirilmaydi -->

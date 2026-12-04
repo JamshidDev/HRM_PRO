@@ -6697,6 +6697,14 @@
     }
   },
   "notificationPage": {
+    "templates": {
+      "works_in_progress": "Technical work in progress",
+      "maintenance_tonight": "Scheduled maintenance",
+      "slow_work": "System is running slowly",
+      "issue_fixed": "Issue resolved",
+      "system_updated": "System updated",
+      "mobile_update": "Update the mobile app"
+    },
     "send": "Send push",
     "logs": "Logs",
     "sentList": "Sent notifications",
