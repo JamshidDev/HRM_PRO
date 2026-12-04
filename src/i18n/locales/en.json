@@ -6707,6 +6707,7 @@
     },
     "send": "Send push",
     "logs": "Logs",
+    "message": "Message",
     "sentList": "Sent notifications",
     "schedule": "Schedule",
     "sendTime": "Scheduled",

@@ -15,6 +15,11 @@
     ErrorCircle12Filled
   } from '@vicons/fluent'
   import icons from '@/assets/icons'
+  import {
+    kindTileStyle,
+    notificationBanner,
+    notificationKind
+  } from '@/components/notify/notificationKind.js'
 
   const { t } = i18n.global
   const store = useNotificationStore()
@@ -60,16 +65,15 @@
       warning: Timer16Regular,
       error: ErrorCircle12Filled
     })[statusView(s).type] ?? null
-  const dotClass = (s) => {
-    const type = (STATUS_MAP[s] || {}).type
-    return {
-      info: 'bg-info',
-      warning: 'bg-warning',
-      success: 'bg-success',
-      error: 'bg-error',
-      default: 'bg-gray-300'
-    }[type || 'default']
-  }
+  // Xabar turi (Ma'lumot / Muvaffaqiyat / …) — qo'ng'iroq panelidagi bilan bir xil ikonka plitkasi.
+  const kindOf = (row) => notificationKind({ alert: row.alert })
+  const typeLabel = (row) => t(`notification.status.${row.alert || 'info'}`)
+  // Ko'rish oynasidagi rasm: admin rasmi bo'lsa shu, aks holda turga qarab standart rasm.
+  const viewBanner = computed(() =>
+    viewRow.value ? notificationBanner({ alert: viewRow.value.alert, image_url: viewRow.value.image_url }) : null
+  )
+
+  const formatCount = (n) => (n || n === 0 ? Number(n).toLocaleString('ru-RU') : '')
 
   const channelLabel = (row) => {
     if (row.channel === 'topic') return t(`notificationPage.topics.${row.topic}`)
@@ -129,11 +133,11 @@
   ])
 
   const columns = computed(() => [
-    { key: 'status', title: t('content.status'), width: 130 },
-    { key: 'title', title: t('content.title'), minWidth: 200 },
-    { key: 'channel', title: t('notificationPage.channel'), width: 170 },
-    { key: 'recipients', title: t('notificationPage.recipients'), width: 140, align: 'center' },
-    { key: 'time', title: t('content.time'), width: 170 }
+    { key: 'title', title: t('notificationPage.message'), minWidth: 220 },
+    { key: 'status', title: t('content.status'), width: 135 },
+    { key: 'channel', title: t('notificationPage.channel'), width: 110 },
+    { key: 'recipients', title: t('notificationPage.recipients'), width: 140, align: 'right' },
+    { key: 'time', title: t('content.time'), width: 110 }
   ])
 </script>
 
@@ -141,9 +145,14 @@
   <div class="flex h-full flex-col">
     <!-- Filtr -->
     <div class="mb-3 flex shrink-0 items-center justify-between gap-3">
-      <span class="truncate text-sm font-semibold text-gray-500">
-        {{ $t('notificationPage.sentList') }}
-      </span>
+      <div class="flex min-w-0 items-center gap-2">
+        <span class="truncate text-sm font-semibold text-gray-500">
+          {{ $t('notificationPage.sentList') }}
+        </span>
+        <UIChip v-if="store.pushLogsTotal" tone="neutral" compact>
+          {{ formatCount(store.pushLogsTotal) }}
+        </UIChip>
+      </div>
       <div class="w-44 shrink-0">
         <n-select
           size="small"
@@ -169,7 +178,7 @@
         :per-page="store.pushLogsParams.per_page"
         :total="store.pushLogsTotal"
         :show-index="false"
-        storage-key="chat-notification-history"
+        storage-key="chat-notification-history-v3"
         @change-page="changePage"
         @row-click="openView"
       >
@@ -194,9 +203,20 @@
         </template>
 
         <template #cell-title="{ row }">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="h-2 w-2 shrink-0 rounded-full" :class="dotClass(row.status)" />
-            <span class="truncate font-medium text-textColor0">{{ row.title }}</span>
+          <div class="flex min-w-0 items-center gap-3 py-0.5">
+            <span
+              class="nh-tile nk-bold-icon"
+              :style="kindTileStyle(kindOf(row).color)"
+              :title="typeLabel(row)"
+            >
+              <n-icon :size="18"><component :is="kindOf(row).icon" /></n-icon>
+            </span>
+            <div class="min-w-0">
+              <div class="truncate font-medium text-textColor0">{{ row.title }}</div>
+              <div v-if="row.message" class="truncate text-xs text-textColor3">
+                {{ row.message }}
+              </div>
+            </div>
           </div>
         </template>
 
@@ -205,13 +225,14 @@
         </template>
 
         <template #cell-recipients="{ row }">
-          {{ row.recipients }}
+          <span class="font-medium tabular-nums text-textColor0">{{ formatCount(row.recipients) }}</span>
         </template>
 
         <template #cell-time="{ row }">
-          <span v-if="rowTime(row)" class="whitespace-nowrap text-textColor2">
-            {{ Utils.dateTimeShortLabel(rowTime(row)) }}
-          </span>
+          <div v-if="rowTime(row)" class="whitespace-nowrap leading-5">
+            <div class="text-textColor1">{{ Utils.timeOnlyDate(rowTime(row)) }}</div>
+            <div class="text-xs text-textColor3">{{ Utils.timeOnlyHour(rowTime(row)) }}</div>
+          </div>
         </template>
       </UITable>
     </div>
@@ -224,21 +245,27 @@
       :title="$t('content.view')"
     >
       <div v-if="viewRow" class="flex flex-col gap-4 text-sm">
-        <!-- Sarlavha + tavsif + holat -->
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <h4 class="truncate text-base font-semibold text-textColor0">
-              {{ viewRow.title || '—' }}
-            </h4>
-            <p v-if="viewRow.message" class="mt-1 whitespace-pre-line text-sm text-textColor2">
-              {{ viewRow.message }}
-            </p>
-          </div>
-          <span class="shrink-0">
+        <!-- Rasm — qabul qiluvchi ko'rgan rasm (admin rasmi yoki turga qarab standart) -->
+        <div class="nh-banner">
+          <img v-if="viewRow.image_url" :src="viewRow.image_url" alt="" class="nh-banner__img" />
+          <template v-else-if="viewBanner">
+            <img :src="viewBanner.light" alt="" class="nh-banner__img nk-theme-light" />
+            <img :src="viewBanner.dark" alt="" class="nh-banner__img nk-theme-dark" />
+          </template>
+        </div>
+
+        <!-- Sarlavha + tavsif, ostida tur va holat -->
+        <div class="min-w-0">
+          <h4 class="text-base font-semibold text-textColor0 break-words">{{ viewRow.title }}</h4>
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            <UIChip :tone="kindOf(viewRow).tone">{{ typeLabel(viewRow) }}</UIChip>
             <UIChip :tone="statusView(viewRow.status).type" :icon="statusIcon(viewRow.status)">
               {{ statusView(viewRow.status).label }}
             </UIChip>
-          </span>
+          </div>
+          <p v-if="viewRow.message" class="mt-3 whitespace-pre-line text-sm leading-6 text-textColor1">
+            {{ viewRow.message }}
+          </p>
         </div>
 
         <!-- Xato bo'lsa — tushunarli xabar banneri -->
@@ -259,7 +286,7 @@
               <n-icon size="13"><Person20Regular /></n-icon>
               {{ $t('notificationPage.recipients') }}
             </span>
-            <span class="kv-val">{{ viewRow.recipients }}</span>
+            <span class="kv-val tabular-nums">{{ formatCount(viewRow.recipients) }}</span>
           </div>
           <div class="kv-row">
             <span class="kv-label">
@@ -273,35 +300,33 @@
               </span>
             </span>
           </div>
-          <div class="kv-row">
+          <div v-if="viewRow.scheduled_at" class="kv-row">
             <span class="kv-label">
               <n-icon size="13"><CalendarLtr20Regular /></n-icon>
               {{ $t('notificationPage.sendTime') }}
             </span>
-            <span class="kv-val">{{ viewRow.scheduled_at || '—' }}</span>
+            <span class="kv-val">{{ Utils.dateTimeShortLabel(viewRow.scheduled_at) }}</span>
           </div>
-          <div class="kv-row">
+          <div v-if="viewRow.sent_at" class="kv-row">
             <span class="kv-label">
               <n-icon size="13"><CalendarLtr20Regular /></n-icon>
               {{ $t('notificationPage.sentAt') }}
             </span>
-            <span class="kv-val">{{ viewRow.sent_at || '—' }}</span>
+            <span class="kv-val">{{ Utils.dateTimeShortLabel(viewRow.sent_at) }}</span>
           </div>
-          <div class="kv-row">
+          <div v-if="viewRow.sender" class="kv-row">
             <span class="kv-label">
               <n-icon size="13"><Person20Regular /></n-icon>
               {{ $t('notificationPage.sender') }}
             </span>
             <span class="kv-val">
               <UIUser
-                v-if="viewRow.sender"
                 :data="{
                   lastName: viewRow.sender.last_name,
                   firstName: viewRow.sender.first_name,
                   middleName: viewRow.sender.middle_name
                 }"
               />
-              <span v-else>—</span>
             </span>
           </div>
         </div>
@@ -311,6 +336,41 @@
 </template>
 
 <style scoped>
+  /* Tur ikonkasi plitkasi — qo'ng'iroq panelidagi ro'yxat bilan bir xil. */
+  .nh-tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .nh-banner {
+    position: relative;
+    aspect-ratio: 1200 / 509;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--surface-ground);
+  }
+
+  .nh-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--surface-line);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .nh-banner__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   .kv-card {
     border: 1px solid var(--surface-line);
     border-radius: 12px;
