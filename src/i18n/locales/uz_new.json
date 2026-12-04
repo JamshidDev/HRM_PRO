@@ -8794,5 +8794,5 @@
     "confirm": "Tekşiriş",
     "audit": "{n} daqiqa oçiq turadi · körişlar qayd etiladi"
   },
-  "impersonation": {"login": "Kirish", "banner": "{name} nomidan ko'rish rejimi (faqat o'qish)", "exit": "Chiqish"}
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan kirilgan", "exit": "Chiqish"}
 }
