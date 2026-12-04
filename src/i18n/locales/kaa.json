@@ -6570,6 +6570,14 @@
     "name": "Turniket grafigi"
   },
   "notificationPage": {
+    "templates": {
+      "works_in_progress": "Texnikalıq jumıslar alıp barılmaqta",
+      "maintenance_tonight": "Rejeli profilaktika",
+      "slow_work": "Sistema áste islemekte",
+      "issue_fixed": "Mashqala saplastırıldı",
+      "system_updated": "Sistema jańalandı",
+      "mobile_update": "Mobil qosımshanı jańalań"
+    },
     "send": "Push jiberiw",
     "logs": "Loglar",
     "sentList": "Jiberilgen bildiriwler",
