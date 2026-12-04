@@ -30,6 +30,8 @@ export const useUserRoleStore = defineStore('userRole', {
       scope_type: 'single',
       // Bazaviy rol — yangi xodim hisobiga avtomatik beriladi (bitta rol).
       is_default: false,
+      // Bu rol egasi bera oladigan rollar (id'lar).
+      grantable_roles: [],
       permissions: []
     },
     // Kesim almashganda olib tashlanadigan ruxsatlar tasdig'i: { level, ids }.
@@ -195,6 +197,7 @@ export const useUserRoleStore = defineStore('userRole', {
       this.payload.scope_level = 'organization'
       this.payload.scope_type = defaultScopeType('organization')
       this.payload.is_default = false
+      this.payload.grantable_roles = []
       this.payload.permissions = []
       this.pendingLevel = null
       this.formTab = 'settings'

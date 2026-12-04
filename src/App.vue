@@ -8,6 +8,7 @@
   import SignatureInstance from '@/pages/app/e-imzo/SignatureInstance.vue'
   import AIConversationModal from '@/pages/app/ai/AIConversationModal.vue'
   import SessionEndedView from '@/features/sessionEnded/SessionEndedView.vue'
+  import SudoBanner from '@/features/impersonation/SudoBanner.vue'
   import { naiveBreakpoints, naiveIcons } from '@/assets/theme/theme.js'
   import { useLocaleProvider, useAppInit } from '@/composables/index.js'
   import { useAppStore } from '@/store/modules/index.js'
@@ -35,6 +36,7 @@
           <SignatureInstance />
           <AIConversationModal />
           <SessionEndedView />
+          <SudoBanner />
         </n-dialog-provider>
       </n-message-provider>
     </n-notification-provider>

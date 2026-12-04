@@ -850,6 +850,9 @@
       "scope_timesheet_desc": "Tek tańlanǵan bólimler, tómengi bólimlersiz",
       "isDefault": "Bazalıq rol",
       "isDefaultHint": "Jańa xızmetker esabına avtomat túrde beriledi. Tek bir rol bazalıq boladı.",
+      "grantableRoles": "Bere alatuǵın roller",
+      "grantableRolesHint": "Bul rol iyesi xızmetkerlerge tek usı rollerdi bere aladı. Global rollerdi tek Admin beredi.",
+      "grantableRolesPlaceholder": "Rollerdi saylań",
       "grantAdminOnly": "Tek Admin beredi.",
       "grantDelegated": "Admin hám rol beriw huqıqı barlar beredi.",
       "askNone": "Beriwde hesh nárse tańlanbaydı.",
@@ -6194,6 +6197,7 @@
     "attendanceReason": {
       "sick_leave": "Kesellik paraǵı",
       "business_trip": "Xızmet saparı",
+      "military_training": "Áskeriy jıyın",
       "no_turnstile": "Turniketten ótpeydi",
       "exempt": "Esaptan azat",
       "vacation": "Miynet dem alısı",
@@ -8578,5 +8582,6 @@
     "password": "Parol",
     "confirm": "Tekseriw",
     "audit": "{n} minut ashıq turadı · kóriwler dizimge alınadı"
-  }
+  },
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan ko'rish rejimi (faqat o'qish)", "exit": "Chiqish"}
 }

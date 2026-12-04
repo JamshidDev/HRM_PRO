@@ -5,6 +5,7 @@ import Utils from '@/utils/Utils.js'
 import i18n from '@/i18n/index.js'
 import { reportApiError } from '@/utils/errorReporter.js'
 import { getDeviceUuid } from '@/utils/webPush.js'
+import { isSudo, restoreAdmin } from '@/features/impersonation/sudoState.js'
 import { showAlert, alertFromAxiosError, isToastOnlyPage } from '@/components/notify/alertDialog.js'
 import {
   endSessionIfForeign,
@@ -119,6 +120,12 @@ instance.interceptors.response.use(
         return instance(error.config)
       }
       error.__notified = true
+      return Promise.reject(error)
+    }
+    // «User nomidan kirish» muddati tugadi/yopildi — login emas, admin akkauntiga qaytiladi.
+    if (error.response?.status === 401 && isSudo()) {
+      error.__notified = true
+      restoreAdmin()
       return Promise.reject(error)
     }
     // Seans tugadi (socket yoki 401 session_ended) — toast/redirect yo'q, alert o'zi login'ga olib o'tadi.

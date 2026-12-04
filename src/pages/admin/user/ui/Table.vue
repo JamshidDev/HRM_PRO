@@ -9,15 +9,32 @@
     OpenFolder24Filled,
     Delete20Regular,
     Edit20Regular,
-    Phone20Regular
+    Phone20Regular,
+    Key16Filled
   } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
   import UIHelper from '@/utils/UIHelper.js'
   import i18n from '@/i18n/index.js'
+  import { useAppSetting } from '@/utils/index.js'
+  import {
+    canImpersonate,
+    impersonationLoading,
+    loadCanImpersonate,
+    startImpersonation
+  } from '@/features/impersonation/impersonation.js'
 
   const { t } = i18n.global
   const store = useUserStore()
   const accStore = useAccountStore()
+
+  // «Nomidan kirish» tugmasi faqat egasiga (backend tekshiradi) — o'zi va bloklanganlarda yo'q.
+  loadCanImpersonate()
+  const myId = String(localStorage.getItem(useAppSetting.accountUserId) || '')
+  const showImpersonate = (row) => canImpersonate.value && row.status && String(row.id) !== myId
+  const onImpersonate = (row) => {
+    const w = row?.worker || {}
+    startImpersonation(row.uuid, Utils.shortFio(w.last_name, w.first_name, w.middle_name))
+  }
 
   const onAttachment = (row) => {
     if (!accStore.checkAction(accStore.pn.usersWrite)) return
@@ -180,7 +197,17 @@
         <template #position>
           <div class="text-xs w-full text-secondary">
             <template v-if="row.status">
-              {{ row?.phone }}
+              <!-- Egasiga telefon o'rnida «Kirish» badge'i (user nomidan kirish). -->
+              <UIBadge
+                v-if="showImpersonate(row)"
+                :label="$t('impersonation.login')"
+                :type="Utils.colorTypes.error"
+                :icon="Key16Filled"
+                class="cursor-pointer w-fit"
+                :class="impersonationLoading && 'pointer-events-none opacity-60'"
+                @click.stop="onImpersonate(row)"
+              />
+              <template v-else>{{ row?.phone }}</template>
             </template>
             <template v-else>
               <span class="text-danger bg-danger/4 px-2 rounded-2xl font-medium">Bloklangan</span>

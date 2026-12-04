@@ -10,6 +10,7 @@ import componentService from '@/service/v1/app/componentService.js'
 import aiConversationService from '@/service/v1/app/aiConversationService.js'
 import pushService from '@/service/v1/app/pushService.js'
 import seasonalThemeService from '@/service/v1/app/seasonalThemeService.js'
+import impersonationService from '@/service/v1/app/impersonationService.js'
 
 import countryService from '@/service/v1/admin/countryService.js'
 import regionService from '@/service/v1/admin/regionService.js'
@@ -250,6 +251,7 @@ export default {
   holidayService,
   holidayGreetingService,
   seasonalThemeService,
+  impersonationService,
   applicationService,
   applicationLinkService,
   vacationService,

@@ -34,6 +34,7 @@
     store.payload.scope_level = integration ? null : r.scope_level
     store.payload.scope_type = integration ? null : r.scope_type
     store.payload.is_default = !integration && !!row.is_default
+    store.payload.grantable_roles = integration ? [] : [...(row.grantable_roles ?? [])]
     store.pendingLevel = null
     store.formTab = 'settings'
     store.payload.permissions = row.permissions.map((x) => x.id)

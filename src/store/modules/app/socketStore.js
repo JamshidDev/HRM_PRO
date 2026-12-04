@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { currentTokenId, endSessionIfForeign } from '@/features/sessionEnded/sessionEnded.js'
+import { isSudo } from '@/features/impersonation/sudoState.js'
 import { useAppSetting } from '@/utils/index.js'
 import io from 'socket.io-client'
 import { dpopProof } from '@/service/dpop.js'
@@ -58,6 +59,8 @@ export const useSocketStore = defineStore('useSocketStore', {
   },
   actions: {
     initSocket(token, userId) {
+      // «User nomidan kirish»da socket ochilmaydi — user online bo'lmasin, xabarlar o'qilmasin.
+      if (isSudo()) return
       const appStore = useAppStore()
       const notificationSound = useNotificationSound()
       const notificationStore = useNotificationStore()
