@@ -6019,6 +6019,7 @@
     "attendanceReason": {
       "sick_leave": "Касаллик варақаси",
       "business_trip": "Хизмат сафари",
+      "military_training": "Ҳарбий йиғин",
       "no_turnstile": "Турникетдан ўтмайди",
       "exempt": "Ҳисобдан озод",
       "vacation": "Таътил",

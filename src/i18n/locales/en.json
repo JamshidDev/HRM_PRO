@@ -6283,6 +6283,7 @@
     "attendanceReason": {
       "sick_leave": "Sick leave",
       "business_trip": "Business trip",
+      "military_training": "Military training",
       "no_turnstile": "No turnstile",
       "exempt": "Exempt from tracking",
       "vacation": "Vacation",

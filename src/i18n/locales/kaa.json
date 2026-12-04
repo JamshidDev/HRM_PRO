@@ -6194,6 +6194,7 @@
     "attendanceReason": {
       "sick_leave": "Kesellik paraǵı",
       "business_trip": "Xızmet saparı",
+      "military_training": "Áskeriy jıyın",
       "no_turnstile": "Turniketten ótpeydi",
       "exempt": "Esaptan azat",
       "vacation": "Miynet dem alısı",

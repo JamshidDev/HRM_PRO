@@ -6329,6 +6329,7 @@
     "attendanceReason": {
       "sick_leave": "Kasallik varaqasi",
       "business_trip": "Xizmat safari",
+      "military_training": "Harbiy yig'in",
       "no_turnstile": "Turniketdan o'tmaydi",
       "exempt": "Hisobdan ozod",
       "vacation": "Ta'til",
