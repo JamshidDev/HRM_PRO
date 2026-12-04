@@ -16,6 +16,12 @@ const _send_topic = async (payload) => {
   return await axios.post(`/v1/notifications/send-topic`, payload.data)
 }
 
+// Admin o'z rasmini qo'shsa — avval shu yerga yuklanadi, qaytgan URL `image_url` bo'lib yuboriladi.
+// BACKEND: endpoint hali yo'q (docs/api/notification-image.md) — multipart `image` → { data: { url } }.
+const _upload_image = async (payload) => {
+  return await axios.post(`/v1/notifications/image`, payload.data, { silentSuccess: true })
+}
+
 const _push_logs = async (payload) => {
   return await axios.get(`/v1/notifications/push-logs`, { params: payload.params })
 }
@@ -39,6 +45,7 @@ export default {
   _send,
   _send_batch,
   _send_topic,
+  _upload_image,
   _push_logs,
   _cancel_push,
   _user_index,

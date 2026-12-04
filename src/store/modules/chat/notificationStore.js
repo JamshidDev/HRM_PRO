@@ -2,8 +2,7 @@ import { defineStore } from 'pinia'
 import dayjs from 'dayjs'
 import i18n from '@/i18n/index.js'
 const { t } = i18n.global
-// Ko'p tilli matn: bo'sh qolgan tillar yuborilmaydi (ixtiyoriy kaa / ru / en). `uz` = yangi alifbodagi o'zbekcha.
-// BACKEND: `kaa` kalitini saqlashi kerak (DAS-18847).
+// Ko'p tilli matn: bo'sh qolgan tillar yuborilmaydi (ixtiyoriy ru / en). `uz` = yangi alifbodagi o'zbekcha.
 const langText = (value = {}) =>
   Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'string' && v.trim()))
 
@@ -57,19 +56,9 @@ export const useNotificationStore = defineStore('notificationStore', {
       },
       all: false,
       unCheck: [],
-      // Ko'p tilli — {uz, ru, en}. Mock (example) data bilan to'ldirilgan.
-      title: {
-        uz: 'Tizimda yangilanish',
-        kaa: '',
-        ru: 'Обновление системы',
-        en: 'System update'
-      },
-      message: {
-        uz: 'Iltimos, biroz kuting — tizim tez orada tayyor böladi.',
-        kaa: '',
-        ru: 'Пожалуйста, подождите — система скоро будет готова.',
-        en: 'Please wait — the system will be ready soon.'
-      },
+      // Ko'p tilli — {uz, ru, en}. Bo'sh boshlanadi; «Tayyor xabar» bilan to'ldirish mumkin.
+      title: { uz: '', ru: '', en: '' },
+      message: { uz: '', ru: '', en: '' },
       organizations: [],
       userIds: [],
       // action — hozircha faqat {type (xabar turi)}; page/params keyin. Default 'info'.
@@ -79,7 +68,9 @@ export const useNotificationStore = defineStore('notificationStore', {
       // Qurilma turi — faqat qo'lda yuborishda; ikkalasi ham standart yoqiq.
       platforms: ['mobile', 'web'],
       // Rejalashtirilgan yuborish vaqti (null = darhol).
-      scheduled_at: null
+      scheduled_at: null,
+      // Admin o'z rasmi (File). null = qabul qiluvchida xabar turiga qarab standart rasm chiqadi.
+      image: null
     },
     params: {
       page: 1,
@@ -197,8 +188,23 @@ export const useNotificationStore = defineStore('notificationStore', {
           this.loading = false
         })
     },
-    _send() {
+    // O'z rasmi tanlangan bo'lsa — avval yuklab, URL ni oladi. Yuklanmasa xabar ham yuborilmaydi.
+    async _uploadImage() {
+      if (!this.payload.image) return undefined
+      const data = new FormData()
+      data.append('image', this.payload.image)
+      const res = await $ApiService.notificationService._upload_image({ data })
+      return res.data?.data?.url
+    },
+    async _send() {
       this.saveLoading = true
+      let image_url
+      try {
+        image_url = await this._uploadImage()
+      } catch {
+        this.saveLoading = false
+        return
+      }
       let payload = {
         type: 'notification',
         title: langText(this.payload.title),
@@ -209,7 +215,8 @@ export const useNotificationStore = defineStore('notificationStore', {
         alert: this.payload.action.type,
         action: this.payload.action,
         platforms: this.payload.platforms,
-        scheduled_at: this.payload.scheduled_at || undefined
+        scheduled_at: this.payload.scheduled_at || undefined,
+        image_url
       }
       if (this.payload.userIds.length > 1) {
         payload.filter = {
@@ -241,8 +248,15 @@ export const useNotificationStore = defineStore('notificationStore', {
           })
       }
     },
-    _send_topic() {
+    async _send_topic() {
       this.saveLoading = true
+      let image_url
+      try {
+        image_url = await this._uploadImage()
+      } catch {
+        this.saveLoading = false
+        return
+      }
       const payload = {
         topic: this.payload.topic,
         type: 'notification',
@@ -250,7 +264,8 @@ export const useNotificationStore = defineStore('notificationStore', {
         message: langText(this.payload.message),
         alert: this.payload.action.type,
         action: this.payload.action,
-        scheduled_at: this.payload.scheduled_at || undefined
+        scheduled_at: this.payload.scheduled_at || undefined,
+        image_url
       }
       $ApiService.notificationService
         ._send_topic({ data: payload })
@@ -301,24 +316,15 @@ export const useNotificationStore = defineStore('notificationStore', {
       this.payload.filter.roles = []
       this.payload.all = false
       this.payload.unCheck = []
-      this.payload.title = {
-        uz: 'Tizimda yangilanish',
-        kaa: '',
-        ru: 'Обновление системы',
-        en: 'System update'
-      }
-      this.payload.message = {
-        uz: 'Iltimos, biroz kuting — tizim tez orada tayyor böladi.',
-        kaa: '',
-        ru: 'Пожалуйста, подождите — система скоро будет готова.',
-        en: 'Please wait — the system will be ready soon.'
-      }
+      this.payload.title = { uz: '', ru: '', en: '' }
+      this.payload.message = { uz: '', ru: '', en: '' }
       this.payload.organizations = []
       this.payload.userIds = []
       this.payload.action = { type: 'info' }
       this.payload.topic = 'all'
       this.payload.platforms = ['mobile', 'web']
       this.payload.scheduled_at = null
+      this.payload.image = null
     }
   }
 })

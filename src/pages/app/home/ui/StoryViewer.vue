@@ -19,7 +19,8 @@
    */
   import { useHomeStore } from '@/store/modules/index.js'
   import { useAppSetting, Utils } from '@/utils/index.js'
-  import { Dismiss24Regular, ArrowLeft24Filled, ArrowRight24Filled } from '@vicons/fluent'
+  import { Dismiss24Regular } from '@vicons/fluent'
+  import icons from '@/assets/icons'
   // Maketdagi naqsh (4054:30040) — oq, 4% shaffof vektor; 90° burilib, vertikal aks ettirilgan.
   import patternUrl from '@/assets/images/home/story-pattern.svg?url'
 
@@ -27,7 +28,6 @@
 
   // Rasm slaydi uchun ko'rsatish vaqti (backend faqat videoga `duration` beradi).
   const IMAGE_DURATION = 6000
-  const TICK = 50
 
   // Faol kartadan qancha qo'shni DOM'da turadi. ±1 — maketda ko'rinadiganlar,
   // ±2 — keyingi qadamda silliq suzib kirishi uchun oldindan mount qilinadi.
@@ -36,7 +36,28 @@
 
   const slideIndex = ref(0)
   const elapsed = ref(0)
-  let timer = null
+  // Faol kartani bosib turilsa — vaqt to'xtaydi (story'larda odatiy).
+  const held = ref(false)
+  let raf = null
+  let lastTick = 0
+
+  /* Yuklangan rasm/videolar: vaqt faqat joriy slayd ko'ringandan keyin yuradi, yuklanayotgan
+     rasm esa shaffof turadi va tayyor bo'lgach silliq paydo bo'ladi. */
+  const loaded = reactive({})
+  const markLoaded = (url) => {
+    if (url) loaded[url] = true
+  }
+  const onShotError = (e, url) => {
+    Utils.onImgError(e)
+    markLoaded(url) // buzuq rasmda ham vaqt to'xtab qolmasin
+  }
+  // Qo'shni story'lar va joriy story'ning barcha rasmlari oldindan yuklanadi — o'tishda kutish yo'q.
+  const preload = (url) => {
+    if (!url || loaded[url]) return
+    const img = new Image()
+    img.onload = () => markLoaded(url)
+    img.src = url
+  }
 
   const sortedSlides = (story) =>
     [...(story?.slides ?? [])].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))
@@ -94,18 +115,33 @@
   )
 
   const stopTimer = () => {
-    if (timer) clearInterval(timer)
-    timer = null
+    if (raf) cancelAnimationFrame(raf)
+    raf = null
+  }
+
+  const currentReady = computed(() => Boolean(currentSlide.value && loaded[currentSlide.value.url]))
+
+  /* Vaqt — har kadrda (requestAnimationFrame): progress chizig'i 50ms qadamlar bilan emas, silliq to'ladi.
+     Bir kadrdagi siljish 100ms bilan cheklangan — fon tabdan qaytganda chiziq birdan sakramaydi. */
+  const tick = (now) => {
+    const delta = lastTick ? Math.min(now - lastTick, 100) : 0
+    lastTick = now
+    if (currentReady.value && !held.value) {
+      elapsed.value += delta
+      if (elapsed.value >= slideDuration.value) {
+        autoAdvance()
+        return
+      }
+    }
+    raf = requestAnimationFrame(tick)
   }
 
   const startTimer = () => {
     stopTimer()
     elapsed.value = 0
+    lastTick = 0
     if (!currentSlide.value) return
-    timer = setInterval(() => {
-      elapsed.value += TICK
-      if (elapsed.value >= slideDuration.value) autoAdvance()
-    }, TICK)
+    raf = requestAnimationFrame(tick)
   }
 
   /** Slayddan slaydga; story chegarasida qo'shni story'ga o'tadi. */
@@ -142,10 +178,13 @@
   )
 
   // Ko'ruvchi ochiq turganda ortdagi sahifa skroll qilinmasin.
+  // `style.css` da html'da `scrollbar-gutter: stable` — u turganda `fixed` ko'ruvchi skrollbar joyigacha
+  // (~15px) qisqa chiqadi va o'ngda chiziq qoladi, markaz 7.5px chapga suriladi. Ochiq paytda — `auto`.
   watch(
     () => store.activeStoryIndex !== null,
     (open) => {
       document.body.style.overflow = open ? 'hidden' : ''
+      document.documentElement.style.scrollbarGutter = open ? 'auto' : ''
     }
   )
 
@@ -178,8 +217,13 @@
     window.removeEventListener('keydown', onKeyDown)
     window.removeEventListener('resize', updateStageScale)
     document.body.style.overflow = ''
+    document.documentElement.style.scrollbarGutter = ''
     stopTimer()
   })
+
+  /** Kartadagi rasm: faolda — joriy slayd, qo'shnida — muqova. */
+  const shotSrc = (item) =>
+    (item.offset === 0 ? currentSlide.value?.url : coverOf(item.story)) || useAppSetting.noAvailableImage
 
   /** Yon kartalar uchun muqova — birinchi rasm slaydi. */
   const coverOf = (story) => {
@@ -190,6 +234,20 @@
       useAppSetting.noAvailableImage
     )
   }
+
+  watch(
+    () => store.activeStoryIndex,
+    (active) => {
+      if (active === null) return
+      for (let i = active - 1; i <= active + 1; i += 1) {
+        const story = store.stories[i]
+        if (!story) continue
+        if (i === active) sortedSlides(story).forEach((sl) => sl.media_type === 'image' && preload(sl.url))
+        else preload(coverOf(story))
+      }
+    },
+    { immediate: true }
+  )
 
   // 0..1 — faol kartadagi segment to'ldirilganlik ulushi.
   const segmentFill = (index) => {
@@ -242,35 +300,40 @@
               :class="{ 'is-active': item.offset === 0 }"
               :style="cardStyle(item.offset)"
               @click="item.offset !== 0 && store.openStory(item.index)"
+              @pointerdown="item.offset === 0 && (held = true)"
+              @pointerup="held = false"
+              @pointerleave="held = false"
+              @pointercancel="held = false"
             >
               <div class="story-viewer__inner">
-                <!-- Faol kartada joriy slayd, qo'shnilarda muqova -->
-                <template v-if="item.offset === 0">
-                  <video
-                    v-if="currentSlide?.media_type === 'video'"
-                    :key="`v-${currentSlide.id}`"
-                    :src="currentSlide.url"
-                    class="story-viewer__media"
-                    autoplay
-                    muted
-                    playsinline
-                  />
-                  <img
-                    v-else
-                    :key="`i-${currentSlide?.id}`"
-                    :src="currentSlide?.url || useAppSetting.noAvailableImage"
-                    alt=""
-                    class="story-viewer__media"
-                    @error="Utils.onImgError"
-                  />
-                </template>
-                <img
-                  v-else
-                  :src="coverOf(item.story)"
-                  alt=""
+                <!-- Faol kartada joriy slayd, qo'shnilarda muqova. Ikkalasi BITTA element: rasm manzili bo'yicha
+                     kalitlangan, shuning uchun yon karta faol bo'lganda (muqova = 1-slayd) rasm qayta yaratilmaydi
+                     va miltillamaydi. Slayd almashganda eski va yangi rasm ustma-ust silliq almashadi. -->
+                <video
+                  v-if="item.offset === 0 && currentSlide?.media_type === 'video'"
+                  :key="`v-${currentSlide.id}`"
+                  :src="currentSlide.url"
                   class="story-viewer__media"
-                  @error="Utils.onImgError"
+                  autoplay
+                  muted
+                  playsinline
+                  @loadeddata="markLoaded(currentSlide.url)"
                 />
+                <Transition v-else name="story-shot">
+                  <div
+                    :key="shotSrc(item)"
+                    class="story-viewer__shot"
+                    :class="{ 'is-loading': !loaded[shotSrc(item)] }"
+                  >
+                    <img
+                      :src="shotSrc(item)"
+                      alt=""
+                      class="story-viewer__shot-img"
+                      @load="markLoaded(shotSrc(item))"
+                      @error="onShotError($event, shotSrc(item))"
+                    />
+                  </div>
+                </Transition>
 
                 <div class="story-viewer__overlay">
                   <!-- Progress: slayd soniga qarab segmentlar. Bitta slaydda
@@ -320,7 +383,8 @@
               :aria-label="$t('content.back')"
               @click="onPrev"
             >
-              <n-icon :size="24"><ArrowLeft24Filled /></n-icon>
+              <!-- Maket: «arrow-sm» (12px o'q, 2px chiziq) -->
+              <n-icon :size="24"><component :is="icons.figArrowSmLeft" /></n-icon>
             </button>
             <button
               type="button"
@@ -329,7 +393,7 @@
               :aria-label="$t('content.next')"
               @click="onNext"
             >
-              <n-icon :size="24"><ArrowRight24Filled /></n-icon>
+              <n-icon :size="24"><component :is="icons.figArrowSmRight" /></n-icon>
             </button>
           </div>
         </div>
@@ -471,6 +535,67 @@
     object-position: center top;
   }
 
+  /*
+    Rasm slaydi — Figma «Stories Mobile» kadri foni (402x874, telefon x 37 / y 285). Desktop kartada
+    (450x663) maket o'sha telefonni ASLO kattalashtirmay x 61 / y 60 ga qo'yadi, ya'ni rasm
+    402px enida, 24px o'ngga va 225px yuqoriga suriladi. Foizlar karta ENIDAN olinadi
+    (abs. elementda `margin` foizi — eniga nisbatan): 24/450, 402/450, −225/450 = −50%.
+    `top: 0; bottom: 0` + `margin-top: −50%` → quti karta tubigacha cho'ziladi (663 + 225).
+  */
+  .story-viewer__shot {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5.3333%;
+    width: 89.3333%;
+    margin-top: -50%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Yon kartada maket telefonni 0.889 masshtabdagidan 2px chapga va 6px yuqoriga qo'yadi
+     (Figma bilan piksel solishtirib o'lchangan); karta 0.889 ga kichraytirilgani uchun /0.889. */
+  .story-viewer__shot {
+    transition:
+      transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.3s ease;
+  }
+
+  /* Rasm hali yuklanmagan — ko'rinmaydi, tayyor bo'lgach silliq paydo bo'ladi (yarim yuklangan rasm chizilmaydi). */
+  .story-viewer__shot.is-loading {
+    opacity: 0;
+  }
+
+  /* Slayd almashganda eski va yangi rasm ustma-ust: biri so'nadi, biri chiqadi (ikkalasi ham absolute). */
+  .story-shot-enter-active,
+  .story-shot-leave-active {
+    transition: opacity 0.35s ease;
+  }
+
+  .story-shot-enter-from,
+  .story-shot-leave-to {
+    opacity: 0;
+  }
+
+  .story-viewer__card:not(.is-active) .story-viewer__shot {
+    transform: translate(-2.25px, -6.75px);
+  }
+
+  .story-viewer__shot-img {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Rasm 874px da — karta tubidan 14px yuqorida tugaydi (telefon shu yerda kesiladi). Yo'qolgan qismni
+     oxirgi qatorni cho'zib to'ldirish rasmdagi har detalni chiziq-chiziq qilardi → rasm tubi matn
+     kartochkasi ortida silliq so'nadi, kartochkadan pastda — toza shisha (maketdagi yon kartadek). */
+  .story-viewer__shot-img {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  }
+
   .story-viewer__overlay {
     position: absolute;
     inset: 0;
@@ -487,6 +612,10 @@
     align-items: center;
     gap: 8px;
     padding: 16px 36px;
+    /* Yon karta faol bo'lganda chiziq o'lchami karta siljishi bilan birga o'zgaradi (sakramaydi) */
+    transition:
+      padding 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      gap 0.45s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .story-viewer__segment {
@@ -495,6 +624,9 @@
     overflow: hidden;
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.5);
+    transition:
+      height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      background-color 0.45s ease;
   }
 
   /*
@@ -526,27 +658,40 @@
     padding: 16px 20px;
     border-radius: 24px;
     color: #fff;
-    /* Maket: chapda to'q, o'ngga qarab ochilib boradi (orqadagi rasm xira ko'rinadi) */
-    background: linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.62) 0%,
-      rgba(0, 0, 0, 0.5) 45%,
-      rgba(0, 0, 0, 0.18) 100%
-    );
+    /* Maket: bir tekis qora 50% + blur. Chetlari to'qroq / o'rtasi ochroq ko'rinishi — ortidagi rasmdan
+       (o'rtada telefonning oq ekrani, chetlarda fon), gradient emas. */
+    background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(29.5px);
     -webkit-backdrop-filter: blur(29.5px);
+    /* Yon ↔ faol: o'lcham va rang karta `scale` i bilan bir vaqtda, bir xil egri bilan o'zgaradi —
+       ilgari sinf darhol almashib, matn avval kichrayib keyin kattalashardi. */
+    transition:
+      margin 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      padding 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      gap 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      border-radius 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      background-color 0.45s ease,
+      color 0.45s ease;
   }
 
   .story-viewer__caption-title {
     font-size: 24px;
     line-height: 30px;
     font-weight: 600;
+    transition:
+      font-size 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      line-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .story-viewer__caption-text {
     font-size: 16px;
     line-height: 24px;
     opacity: 0.8;
+    transition:
+      font-size 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      line-height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.45s ease,
+      opacity 0.45s ease;
   }
 
   /* Yon kartada — oq kartochka, to'q matn (maket: radius 10, ichki joy 16; /0.889) */
@@ -655,7 +800,13 @@
 
   /* Harakatni kamaytirish so'ralgan bo'lsa — o'tish darhol */
   @media (prefers-reduced-motion: reduce) {
-    .story-viewer__card {
+    .story-viewer__card,
+    .story-viewer__shot,
+    .story-viewer__caption,
+    .story-viewer__caption-title,
+    .story-viewer__caption-text,
+    .story-viewer__progress,
+    .story-viewer__segment {
       transition: none;
     }
   }
@@ -696,13 +847,27 @@
     -webkit-backdrop-filter: blur(6px);
   }
 
+  /* Chegara alohida qatlamda (::after): kartaning o'zida `border` bo'lsa ichidagi rasm chegara ICHIDAN
+     o'lchanadi va maketdagi joyidan 1–2px siljiydi. */
   [data-theme='dark'] .story-viewer__card {
-    border: 1.125px solid rgba(255, 255, 255, 0.06);
     background: rgba(255, 255, 255, 0.04);
   }
 
-  [data-theme='dark'] .story-viewer__card.is-active {
+  [data-theme='dark'] .story-viewer__card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: 1.125px solid rgba(255, 255, 255, 0.06);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  [data-theme='dark'] .story-viewer__card.is-active::after {
     border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  [data-theme='dark'] .story-viewer__card.is-active {
     background: transparent;
     box-shadow:
       0 0 80px 0 rgba(46, 144, 250, 0.18),

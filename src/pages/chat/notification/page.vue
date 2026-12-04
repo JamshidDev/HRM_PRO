@@ -72,7 +72,8 @@
         <div v-if="activeTab === 'push'" class="mb-3 shrink-0 text-sm font-semibold text-gray-500">
           {{ $t('notificationPage.create') }}
         </div>
-        <div class="md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">
+        <!-- Skroll quti yonlarni ham kesadi — input chegarasi / fokus halqasi uchun 6px joy (−mx bilan joyi o'zgarmaydi). -->
+        <div class="md:min-h-0 md:flex-1 md:overflow-y-auto md:-mx-1.5 md:px-1.5">
           <createFrom v-if="activeTab === 'push'" />
           <TelegramCreateForm v-else />
         </div>

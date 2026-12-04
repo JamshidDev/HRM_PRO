@@ -6574,8 +6574,28 @@
     "name": "Turniket grafigi"
   },
   "notificationPage": {
+    "templates": {
+      "works_in_progress": "Texnikalıq jumıslar alıp barılmaqta",
+      "maintenance_tonight": "Rejeli profilaktika",
+      "slow_work": "Sistema áste islemekte",
+      "issue_fixed": "Mashqala saplastırıldı",
+      "system_updated": "Sistema jańalandı",
+      "mobile_update": "Mobil qosımshanı jańalań"
+    },
+    "image": {
+      "title": "Súwret",
+      "default": "Standart súwret",
+      "custom": "Sizdiń súwretińiz",
+      "upload": "Standart súwrettiń ornına óz súwretińizdi júkleń",
+      "hint": "PNG, JPG yamasa WEBP · 1200 × 509 ǵa qırqıladı",
+      "remove": "Súwretti alıp taslaw",
+      "tooBig": "Súwret {n} MB dan úlken bolmawı kerek",
+      "wrongType": "Tek súwret júklew múmkin (PNG, JPG, WEBP)"
+    },
     "send": "Push jiberiw",
     "logs": "Loglar",
+    "message": "Xabar",
+    "clearTexts": "Tazalaw",
     "sentList": "Jiberilgen bildiriwler",
     "schedule": "Rejelestiriw",
     "sendTime": "Rejelestirilgen",

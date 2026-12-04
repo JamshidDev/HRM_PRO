@@ -6784,8 +6784,28 @@
     "name": "Turniket grafiki"
   },
   "notificationPage": {
+    "templates": {
+      "works_in_progress": "Texnik işlar olib borilmoqda",
+      "maintenance_tonight": "Rejali profilaktika",
+      "slow_work": "Tizim sekin işlamoqda",
+      "issue_fixed": "Muammo bartaraf etildi",
+      "system_updated": "Tizim yangilandi",
+      "mobile_update": "Mobil ilovani yangilang"
+    },
+    "image": {
+      "title": "Rasm",
+      "default": "Standart rasm",
+      "custom": "Sizning rasmingiz",
+      "upload": "Standart rasm örniga özingiznikini yuklang",
+      "hint": "PNG, JPG yoki WEBP · 1200 × 509 ga qirqiladi",
+      "remove": "Rasmni olib taşlaş",
+      "tooBig": "Rasm {n} MB dan katta bölmasin",
+      "wrongType": "Faqat rasm yuklaş mumkin (PNG, JPG, WEBP)"
+    },
     "send": "Push yuboriş",
     "logs": "Loglar",
+    "message": "Xabar",
+    "clearTexts": "Tozalaş",
     "sentList": "Yuborilgan bildirişnomalar",
     "schedule": "Rejalaştiriş",
     "sendTime": "Rejalaştirilgan",
