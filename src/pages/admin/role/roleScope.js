@@ -140,7 +140,7 @@ export function toApiPayload(p) {
     guard_name: p.guard_name,
     scope_type: legacyScope,
     permissions: p.permissions,
-    ...(integration ? {} : { is_default: !!p.is_default }),
+    ...(integration ? {} : { is_default: !!p.is_default, grantable_roles: p.grantable_roles ?? [] }),
     // Yangi kontrakt maydonlari — backend tayyor bo'lganda o'qiladi.
     display_name: p.name,
     scope_level: integration ? null : p.scope_level,
