@@ -401,8 +401,10 @@
               </button>
             </div>
           </template>
+          <!-- `skip-format` (RU): global `inputFormatter` kirill harflarini o'chiradi — ruscha matn uchun o'chiriladi. -->
           <n-input
             v-model:value="store.payload.title[activeLang]"
+            :class="{ 'skip-format': activeLang === 'ru' }"
             clearable
             :placeholder="titleExamples[activeLang]"
           />
@@ -424,6 +426,7 @@
         >
           <n-input
             v-model:value="store.payload.message[activeLang]"
+            :class="{ 'skip-format': activeLang === 'ru' }"
             type="textarea"
             clearable
             :rows="4"

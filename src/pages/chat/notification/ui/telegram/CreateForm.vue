@@ -161,8 +161,9 @@
           }
         ]"
       >
-        <!-- `key` — til almashganda muharrir yangi matn bilan qayta quriladi. -->
-        <div class="w-full">
+        <!-- `key` — til almashganda muharrir yangi matn bilan qayta quriladi.
+             `skip-format` (RU): global `inputFormatter` kirill harflarini o'chiradi — ruscha matn uchun o'chiriladi. -->
+        <div class="w-full" :class="{ 'skip-format': activeLang === 'ru' }">
           <MessageEditor
             :key="`${activeLang}-${editorKey}`"
             v-model="store.payload.message[activeLang]"
