@@ -10,6 +10,28 @@
 
   const emits = defineEmits(['onResult'])
 
+  // Hammasi ixtiyoriy — berilmasa avvalgidek (3:4, istalgan rasm, asl o'lcham).
+  const props = defineProps({
+    // Qirqish nisbati (eni / bo'yi).
+    aspectRatio: { type: Number, default: 3 / 4 },
+    // Fayl tanlash oynasidagi turlar.
+    accept: { type: String, default: 'image/*' },
+    // Natija aniq shu o'lchamga keltiriladi, masalan { width: 1200, height: 509 }.
+    outputSize: { type: Object, default: null },
+    // Fayl tanlangach tekshiruv: false qaytarsa qirqish oynasi ochilmaydi.
+    beforeOpen: { type: Function, default: null },
+    // Ramka boshida rasmning sig'adigan eng katta qismini oladi (aks holda kutubxona kichikroq ramka beradi).
+    fillDefault: { type: Boolean, default: false }
+  })
+
+  // Nisbatni saqlagan holda rasmga sig'adigan eng katta ramka.
+  const fullDefaultSize = ({ imageSize }) => {
+    const r = props.aspectRatio
+    return imageSize.width / imageSize.height > r
+      ? { width: imageSize.height * r, height: imageSize.height }
+      : { width: imageSize.width, height: imageSize.width / r }
+  }
+
   const image = ref({
     src: null,
     type: 'image/jpg'
@@ -21,15 +43,22 @@
 
   const uploadImage = (event) => {
     const { files } = event.target
-    if (files && files[0]) {
-      originFileSizeInBytes.value = files[0]?.size
-      if (image.value.src) {
-        URL.revokeObjectURL(image.value.src)
-      }
-      image.value.src = URL.createObjectURL(files[0])
-      image.value.type = files[0].type
-      visible.value = true
+    const file = files?.[0]
+    // Bir xil faylni qayta tanlash ham ishlashi uchun.
+    event.target.value = ''
+    if (file && props.beforeOpen && props.beforeOpen(file) === false) return
+    if (file) openWith(file)
+  }
+
+  // Tayyor faylni qirqish oynasida ochish (tekshiruvdan keyin chaqiruvchi o'zi ochishi mumkin).
+  const openWith = (file) => {
+    originFileSizeInBytes.value = file.size
+    if (image.value.src) {
+      URL.revokeObjectURL(image.value.src)
     }
+    image.value.src = URL.createObjectURL(file)
+    image.value.type = file.type
+    visible.value = true
   }
 
   const onSave = () => {
@@ -39,6 +68,13 @@
     }, image.value.type)
     visible.value = false
   }
+
+  // Aniq o'lcham: kutubxona faqat min / max oladi — ikkalasini bir xil beramiz.
+  const canvasOptions = computed(() => {
+    const o = props.outputSize
+    if (!o) return true
+    return { minWidth: o.width, maxWidth: o.width, minHeight: o.height, maxHeight: o.height }
+  })
 
   const originSize = computed(() => {
     if (!originFileSizeInBytes.value) return 0
@@ -70,7 +106,8 @@
   }
 
   defineExpose({
-    openFile
+    openFile,
+    openWith
   })
 </script>
 
@@ -87,8 +124,10 @@
         ref="cropperRef"
         class="cropper !max-h-[90vh] !max-w-[90vw] overflow-hidden"
         :stencil-props="{
-          aspectRatio: 3 / 4
+          aspectRatio: props.aspectRatio
         }"
+        :canvas="canvasOptions"
+        :default-size="props.fillDefault ? fullDefaultSize : undefined"
         :src="image.src"
         :autoZoom="true"
         @change="onChange"
@@ -117,5 +156,5 @@
       </template>
     </n-card>
   </n-modal>
-  <input type="file" accept="image/*" ref="imageRef" @change="uploadImage($event)" v-show="false" />
+  <input type="file" :accept="props.accept" ref="imageRef" @change="uploadImage($event)" v-show="false" />
 </template>

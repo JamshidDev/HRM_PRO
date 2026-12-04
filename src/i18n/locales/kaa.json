@@ -850,6 +850,9 @@
       "scope_timesheet_desc": "Tek tańlanǵan bólimler, tómengi bólimlersiz",
       "isDefault": "Bazalıq rol",
       "isDefaultHint": "Jańa xızmetker esabına avtomat túrde beriledi. Tek bir rol bazalıq boladı.",
+      "grantableRoles": "Bere alatuǵın roller",
+      "grantableRolesHint": "Bul rol iyesi xızmetkerlerge tek usı rollerdi bere aladı. Global rollerdi tek Admin beredi.",
+      "grantableRolesPlaceholder": "Rollerdi saylań",
       "grantAdminOnly": "Tek Admin beredi.",
       "grantDelegated": "Admin hám rol beriw huqıqı barlar beredi.",
       "askNone": "Beriwde hesh nárse tańlanbaydı.",
@@ -6194,6 +6197,7 @@
     "attendanceReason": {
       "sick_leave": "Kesellik paraǵı",
       "business_trip": "Xızmet saparı",
+      "military_training": "Áskeriy jıyın",
       "no_turnstile": "Turniketten ótpeydi",
       "exempt": "Esaptan azat",
       "vacation": "Miynet dem alısı",
@@ -6570,8 +6574,28 @@
     "name": "Turniket grafigi"
   },
   "notificationPage": {
+    "templates": {
+      "works_in_progress": "Texnikalıq jumıslar alıp barılmaqta",
+      "maintenance_tonight": "Rejeli profilaktika",
+      "slow_work": "Sistema áste islemekte",
+      "issue_fixed": "Mashqala saplastırıldı",
+      "system_updated": "Sistema jańalandı",
+      "mobile_update": "Mobil qosımshanı jańalań"
+    },
+    "image": {
+      "title": "Súwret",
+      "default": "Standart súwret",
+      "custom": "Sizdiń súwretińiz",
+      "upload": "Standart súwrettiń ornına óz súwretińizdi júkleń",
+      "hint": "PNG, JPG yamasa WEBP · 1200 × 509 ǵa qırqıladı",
+      "remove": "Súwretti alıp taslaw",
+      "tooBig": "Súwret {n} MB dan úlken bolmawı kerek",
+      "wrongType": "Tek súwret júklew múmkin (PNG, JPG, WEBP)"
+    },
     "send": "Push jiberiw",
     "logs": "Loglar",
+    "message": "Xabar",
+    "clearTexts": "Tazalaw",
     "sentList": "Jiberilgen bildiriwler",
     "schedule": "Rejelestiriw",
     "sendTime": "Rejelestirilgen",
@@ -8558,5 +8582,6 @@
     "password": "Parol",
     "confirm": "Tekseriw",
     "audit": "{n} minut ashıq turadı · kóriwler dizimge alınadı"
-  }
+  },
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan ko'rish rejimi (faqat o'qish)", "exit": "Chiqish"}
 }

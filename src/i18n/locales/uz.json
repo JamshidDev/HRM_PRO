@@ -854,6 +854,9 @@
       "scope_timesheet_desc": "Faqat tanlangan bo'linmalar, pastki bo'linmalarsiz",
       "isDefault": "Bazaviy rol",
       "isDefaultHint": "Yangi xodim hisobiga avtomatik beriladi. Faqat bitta rol bazaviy bo'ladi.",
+      "grantableRoles": "Bera oladigan rollar",
+      "grantableRolesHint": "Bu rol egasi xodimlarga faqat shu rollarni bera oladi. Global rollarni faqat Admin beradi.",
+      "grantableRolesPlaceholder": "Rollarni tanlang",
       "grantAdminOnly": "Faqat Admin beradi.",
       "grantDelegated": "Admin va rol berish huquqi borlar beradi.",
       "askNone": "Berishda hech narsa tanlanmaydi.",
@@ -6329,6 +6332,7 @@
     "attendanceReason": {
       "sick_leave": "Kasallik varaqasi",
       "business_trip": "Xizmat safari",
+      "military_training": "Harbiy yig'in",
       "no_turnstile": "Turniketdan o'tmaydi",
       "exempt": "Hisobdan ozod",
       "vacation": "Ta'til",
@@ -6705,8 +6709,28 @@
     "name": "Turniket grafiki"
   },
   "notificationPage": {
+    "templates": {
+      "works_in_progress": "Texnik ishlar olib borilmoqda",
+      "maintenance_tonight": "Rejali profilaktika",
+      "slow_work": "Tizim sekin ishlamoqda",
+      "issue_fixed": "Muammo bartaraf etildi",
+      "system_updated": "Tizim yangilandi",
+      "mobile_update": "Mobil ilovani yangilang"
+    },
+    "image": {
+      "title": "Rasm",
+      "default": "Standart rasm",
+      "custom": "Sizning rasmingiz",
+      "upload": "Standart rasm o'rniga o'zingiznikini yuklang",
+      "hint": "PNG, JPG yoki WEBP · 1200 × 509 ga qirqiladi",
+      "remove": "Rasmni olib tashlash",
+      "tooBig": "Rasm {n} MB dan katta bo'lmasin",
+      "wrongType": "Faqat rasm yuklash mumkin (PNG, JPG, WEBP)"
+    },
     "send": "Push yuborish",
     "logs": "Loglar",
+    "message": "Xabar",
+    "clearTexts": "Tozalash",
     "sentList": "Yuborilgan bildirishnomalar",
     "schedule": "Rejalashtirish",
     "sendTime": "Rejalashtirilgan",
@@ -8693,5 +8717,6 @@
     "password": "Parol",
     "confirm": "Tekshirish",
     "audit": "{n} daqiqa ochiq turadi · ko'rishlar qayd etiladi"
-  }
+  },
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan ko'rish rejimi (faqat o'qish)", "exit": "Chiqish"}
 }
