@@ -1,7 +1,9 @@
 <script setup>
   import {
-    Checkmark12Regular,
     Desktop20Regular,
+    Dismiss16Regular,
+    Eraser20Regular,
+    ImageAdd24Regular,
     Notepad20Regular,
     Phone20Regular
   } from '@vicons/fluent'
@@ -11,7 +13,8 @@
   const formRef = ref(null)
   import { useComponentStore, useNotificationStore } from '@/store/modules/index.js'
   import { notificationTypes } from '@utils'
-  import NotificationBadge from './NotificationBadge.vue'
+  import { notificationBanner } from '@/components/notify/notificationKind.js'
+  import { UICropper } from '@/components/index.js'
   import UserRoleInfiniteSelect from '@pages/chat/notification/ui/UserRoleInfiniteSelect.vue'
   import { notificationTemplates } from './notificationTemplates.js'
   import i18n from '@/i18n/index.js'
@@ -56,6 +59,16 @@
       if (tpl && tpl.title.uz !== uz) selectedTemplate.value = null
     }
   )
+
+  // «Tozalash» — sarlavha + matn barcha tillarda va «Tayyor xabar» tanlovi.
+  const hasTexts = computed(() => langs.some((l) => langFilled(l.key)))
+  const clearTexts = () => {
+    store.payload.title = { uz: '', ru: '', en: '' }
+    store.payload.message = { uz: '', ru: '', en: '' }
+    selectedTemplate.value = null
+    activeLang.value = 'uz'
+    formRef.value?.restoreValidation()
+  }
 
   const onSubmit = () => {
     // uz majburiy — bo'sh bo'lsa uz tabiga qaytaramiz.
@@ -121,28 +134,87 @@
     }
   }
 
-  const showTypeMenu = ref(false)
+  // Xabar turi — oddiy select (faqat matn).
+  const typeOptions = computed(() =>
+    Object.values(notificationTypes).map((i) => ({ label: i.label, value: i.value }))
+  )
 
-  const renderTypeOption = ({ option, selected }) => {
-    return h(
-      'div',
-      {
-        class:
-          'p-1 cursor-pointer transition-all hover:bg-info/10 flex items-center rounded-md justify-between',
-        onClick: () => {
-          store.payload.action.type = option.value
-          showTypeMenu.value = false
-        }
-      },
-      [
-        h(NotificationBadge, { alert: option.value }),
-        selected ? h(Checkmark12Regular, { class: 'size-6 text-info' }) : null
-      ]
-    )
+  // Rasm: chapda — tanlangan turdagi standart rasm (qabul qiluvchida shu chiqadi),
+  // o'ngda — o'rniga o'z rasmini yuklash. O'z rasmi bo'lsa standart ishlatilmaydi.
+  const defaultBanner = computed(() => notificationBanner({ alert: store.payload.action.type }))
+  const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+  // Asl fayl chegarasi; qirqilgandan keyin rasm standart rasm o'lchamiga (1200 × 509) keltiriladi.
+  const IMAGE_MAX_MB = 10
+  const IMAGE_SIZE = { width: 1200, height: 509 }
+  const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+  const cropperRef = ref(null)
+  const imagePreview = ref(null)
+
+  watch(
+    () => store.payload.image,
+    (file) => {
+      if (imagePreview.value) URL.revokeObjectURL(imagePreview.value)
+      imagePreview.value = file ? URL.createObjectURL(file) : null
+    }
+  )
+  onBeforeUnmount(() => {
+    if (imagePreview.value) URL.revokeObjectURL(imagePreview.value)
+  })
+
+  const pickImage = () => {
+    if (store.saveLoading) return
+    cropperRef.value?.openFile()
+  }
+  // Nisbati allaqachon to'g'ri rasm (1200 × 509 va shunga o'xshash) qirqilmaydi — faqat o'lchami keltiriladi.
+  const ASPECT = IMAGE_SIZE.width / IMAGE_SIZE.height
+  const useWithoutCrop = async (file) => {
+    const bmp = await createImageBitmap(file)
+    if (Math.abs(bmp.width / bmp.height - ASPECT) > 0.01) {
+      bmp.close()
+      return false
+    }
+    if (bmp.width === IMAGE_SIZE.width && bmp.height === IMAGE_SIZE.height) {
+      store.payload.image = file
+    } else {
+      const canvas = document.createElement('canvas')
+      canvas.width = IMAGE_SIZE.width
+      canvas.height = IMAGE_SIZE.height
+      const ctx = canvas.getContext('2d')
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(bmp, 0, 0, IMAGE_SIZE.width, IMAGE_SIZE.height)
+      const blob = await new Promise((r) => canvas.toBlob(r, file.type, 0.92))
+      onCropped({ blob })
+    }
+    bmp.close()
+    return true
   }
 
-  const renderTypeTag = ({ option }) => {
-    return h('div', { class: 'flex items-center' }, h(NotificationBadge, { alert: option.value }))
+  // Fayl tanlangach — qirqish oynasi ochilishidan oldin tur va hajm tekshiruvi.
+  // Nisbati to'g'ri bo'lsa oyna ochilmaydi; aks holda qirqish oynasi o'zi ochiladi.
+  const checkImage = (file) => {
+    if (!IMAGE_TYPES.includes(file.type)) {
+      $Toast.error(t('notificationPage.image.wrongType'))
+      return false
+    }
+    if (file.size > IMAGE_MAX_MB * 1024 * 1024) {
+      $Toast.error(t('notificationPage.image.tooBig', { n: IMAGE_MAX_MB }))
+      return false
+    }
+    useWithoutCrop(file)
+      .then((done) => {
+        if (!done) cropperRef.value?.openWith(file)
+      })
+      .catch(() => cropperRef.value?.openWith(file))
+    return false
+  }
+  // Qirqilgan natija — aniq 1200 × 509.
+  const onCropped = ({ blob }) => {
+    if (!blob) return
+    const type = blob.type || 'image/png'
+    store.payload.image = new File([blob], `notification.${IMAGE_EXT[type] || 'png'}`, { type })
+  }
+  const removeImage = () => {
+    store.payload.image = null
   }
 
   onMounted(() => {
@@ -170,13 +242,61 @@
         </n-form-item>
         <n-form-item :label="$t('content.type')">
           <n-select
-            v-model:show="showTypeMenu"
             v-model:value="store.payload.action.type"
-            :menu-props="{ class: 'p-2' }"
-            :options="Object.values(notificationTypes)"
-            :render-option="renderTypeOption"
-            :render-tag="renderTypeTag"
+            :options="typeOptions"
             :placeholder="$t('content.type')"
+          />
+        </n-form-item>
+
+        <!-- Rasm: standart (turga qarab) | o'z rasmini yuklash -->
+        <n-form-item class="col-span-2" :label="$t('notificationPage.image.title')" :show-feedback="false">
+          <div class="mb-4 grid w-full grid-cols-2 gap-3">
+            <div class="nf-img" :class="{ 'is-used': !store.payload.image }">
+              <template v-if="defaultBanner">
+                <img :src="defaultBanner.light" alt="" class="nf-img__pic nk-theme-light" />
+                <img :src="defaultBanner.dark" alt="" class="nf-img__pic nk-theme-dark" />
+              </template>
+              <span class="nf-img__label">{{ $t('notificationPage.image.default') }}</span>
+            </div>
+
+            <div
+              class="nf-img nf-img--upload"
+              :class="{ 'is-used': store.payload.image, 'is-empty': !imagePreview }"
+              role="button"
+              tabindex="0"
+              @click="pickImage"
+              @keydown.enter.prevent="pickImage"
+            >
+              <template v-if="imagePreview">
+                <img :src="imagePreview" alt="" class="nf-img__pic" />
+                <span class="nf-img__label">{{ $t('notificationPage.image.custom') }}</span>
+                <button
+                  type="button"
+                  class="nf-img__remove"
+                  :title="$t('notificationPage.image.remove')"
+                  :disabled="store.saveLoading"
+                  @click.stop="removeImage"
+                >
+                  <n-icon :size="14"><Dismiss16Regular /></n-icon>
+                </button>
+              </template>
+              <div v-else class="nf-img__empty">
+                <n-icon :size="24" class="text-primary"><ImageAdd24Regular /></n-icon>
+                <span class="nf-img__empty-title">{{ $t('notificationPage.image.upload') }}</span>
+                <span class="nf-img__empty-hint">
+                  {{ $t('notificationPage.image.hint') }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <UICropper
+            ref="cropperRef"
+            :aspect-ratio="IMAGE_SIZE.width / IMAGE_SIZE.height"
+            :output-size="IMAGE_SIZE"
+            :accept="IMAGE_TYPES.join(',')"
+            :before-open="checkImage"
+            fill-default
+            @on-result="onCropped"
           />
         </n-form-item>
 
@@ -235,8 +355,7 @@
 
         <!-- Row 3: Sarlavha (full) -->
         <n-form-item
-          class="col-span-2"
-          :label="$t('content.title')"
+          class="col-span-2 nf-title-item"
           path="title"
           :rule="[
             {
@@ -247,7 +366,25 @@
             }
           ]"
         >
-          <n-input v-model:value="store.payload.title[activeLang]" :placeholder="titleExamples[activeLang]" />
+          <template #label>
+            <div class="flex w-full items-center justify-between gap-2">
+              <span>{{ $t('content.title') }}</span>
+              <button
+                type="button"
+                class="nf-clear"
+                :disabled="!hasTexts || store.saveLoading"
+                @click="clearTexts"
+              >
+                <n-icon :size="15"><Eraser20Regular /></n-icon>
+                {{ $t('notificationPage.clearTexts') }}
+              </button>
+            </div>
+          </template>
+          <n-input
+            v-model:value="store.payload.title[activeLang]"
+            clearable
+            :placeholder="titleExamples[activeLang]"
+          />
         </n-form-item>
 
         <!-- Row 4: Matn — oddiy textarea (full) -->
@@ -267,6 +404,7 @@
           <n-input
             v-model:value="store.payload.message[activeLang]"
             type="textarea"
+            clearable
             :rows="4"
             :placeholder="messageExamples[activeLang]"
           />
@@ -349,6 +487,172 @@
 </template>
 
 <style scoped>
+  /* Label slot'i to'liq kenglikda bo'lsin — «Tozalash» o'ng chetga. */
+  .nf-title-item :deep(.n-form-item-label) {
+    width: 100%;
+  }
+
+  .nf-title-item :deep(.n-form-item-label__text) {
+    flex: 1;
+  }
+
+  .nf-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-danger, #e5484d);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .nf-clear:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-danger, #e5484d) 10%, transparent);
+  }
+
+  .nf-clear:disabled {
+    color: var(--textColor3);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  /* Rasm plitkalari — standart rasm nisbati (1200 × 509). */
+  .nf-img {
+    position: relative;
+    aspect-ratio: 1200 / 509;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--surface-ground);
+    transition: opacity 0.15s ease;
+  }
+
+  /* Ingichka ichki chegara — rasm ustida turadi, burchaklar toza qoladi. */
+  .nf-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--surface-line);
+    border-radius: inherit;
+    pointer-events: none;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  /* Yuboriladigan rasm — ichkarida ko'k chegara (tashqarida chizilsa ota-element kesib qo'yadi);
+     ishlatilmaydigani xiraroq. */
+  .nf-img.is-used::after {
+    border-color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+  }
+
+  .nf-img:not(.is-used):not(.is-empty) {
+    opacity: 0.55;
+  }
+
+  .nf-img__pic {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .nf-img__label {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 55%);
+    color: #fff;
+    font-size: 11px;
+    line-height: 16px;
+    /* Faqat hover'da ko'rinadi — rasmni to'sib turmasin. */
+    opacity: 0;
+    transform: translateY(2px);
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
+    pointer-events: none;
+  }
+
+  .nf-img:hover .nf-img__label,
+  .nf-img:focus-visible .nf-img__label {
+    opacity: 1;
+    transform: none;
+  }
+
+  .nf-img--upload {
+    cursor: pointer;
+  }
+
+  .nf-img--upload.is-empty {
+    background: transparent;
+  }
+
+  .nf-img--upload.is-empty::after {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--textColor3) 45%, transparent);
+  }
+
+  .nf-img--upload.is-empty:hover {
+    background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  }
+
+  .nf-img--upload.is-empty:hover::after {
+    border-color: var(--color-primary);
+  }
+
+  .nf-img__empty {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .nf-img__empty-title {
+    color: var(--textColor1);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+
+  .nf-img__empty-hint {
+    color: var(--textColor3);
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .nf-img__remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 55%);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .nf-img__remove:hover {
+    background: var(--color-danger, #e5484d);
+  }
+
   /* Til almashtirgich — Telegram formasi bilan bir xil segment «pill»lar. */
   .tg-lang {
     display: inline-flex;
