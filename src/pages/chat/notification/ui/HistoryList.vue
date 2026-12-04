@@ -16,10 +16,10 @@
   } from '@vicons/fluent'
   import icons from '@/assets/icons'
   import {
-    kindTileStyle,
     notificationBanner,
     notificationKind
   } from '@/components/notify/notificationKind.js'
+  import KindTile from '@/components/notify/KindTile.vue'
 
   const { t } = i18n.global
   const store = useNotificationStore()
@@ -204,13 +204,7 @@
 
         <template #cell-title="{ row }">
           <div class="flex min-w-0 items-center gap-3 py-0.5">
-            <span
-              class="nh-tile nk-bold-icon"
-              :style="kindTileStyle(kindOf(row).color)"
-              :title="typeLabel(row)"
-            >
-              <n-icon :size="18"><component :is="kindOf(row).icon" /></n-icon>
-            </span>
+            <KindTile :color="kindOf(row).color" :icon="kindOf(row).icon" :size="34" :title="typeLabel(row)" />
             <div class="min-w-0">
               <div class="truncate font-medium text-textColor0">{{ row.title }}</div>
               <div v-if="row.message" class="truncate text-xs text-textColor3">
@@ -337,15 +331,6 @@
 
 <style scoped>
   /* Tur ikonkasi plitkasi — qo'ng'iroq panelidagi ro'yxat bilan bir xil. */
-  .nh-tile {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-  }
 
   .nh-banner {
     position: relative;

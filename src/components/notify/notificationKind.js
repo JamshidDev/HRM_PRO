@@ -62,12 +62,6 @@ export const notificationKind = (data = {}) => {
   return { key, alert, label: t(`notification.kinds.${key}`), ...look }
 }
 
-// Ikonka plitkasi — hamma turda BIR XIL kuchdagi yumshoq fon (14%) + kontur ikonka (`nk-bold-icon`).
-export const kindTileStyle = (color) => ({
-  background: `color-mix(in srgb, ${color} 14%, transparent)`,
-  color
-})
-
 /**
  * Xabardan ilova ichidagi sahifa: `action.page` (+ `action.params`) yoki `tap.route` / `tap.page`.
  * Faqat ichki yo'l («/…») qabul qilinadi; yo'q bo'lsa — null (tugma chiqmaydi).

@@ -321,10 +321,23 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    /* Panel / drawer'dagi tur plitkasi bilan bir xil shakl. */
-    border-radius: 9px;
-    background: color-mix(in srgb, var(--toast-color) 14%, transparent);
+    /* Panel / drawer'dagi tur plitkasi (KindTile) bilan bir xil «shisha» ko'rinish. */
+    border: 1px solid color-mix(in srgb, var(--toast-color) 22%, transparent);
+    border-radius: 10px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--toast-color) 24%, transparent),
+      color-mix(in srgb, var(--toast-color) 6%, transparent)
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 55%),
+      0 4px 12px -6px color-mix(in srgb, var(--toast-color) 60%, transparent);
     color: var(--toast-color);
+  }
+  :global([data-theme='dark'] .toast__icon) {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 10%),
+      0 4px 12px -6px color-mix(in srgb, var(--toast-color) 60%, transparent);
   }
 
   .toast__body {

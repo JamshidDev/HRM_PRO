@@ -6,6 +6,7 @@
     ArrowLeft20Regular,
     ChevronDown20Regular,
     ChevronUp20Regular,
+    Clock16Regular,
     CommentMultipleCheckmark24Regular,
     Open16Regular,
     Search20Regular,
@@ -17,9 +18,9 @@
   import { pickI18nText } from '@/utils/i18nText.js'
   import { usePushDetail } from '@/composables/usePushDetail.js'
   import NotificationItem from './NotificationItem.vue'
+  import KindTile from './KindTile.vue'
   import NotificationListState from './NotificationListState.vue'
   import {
-    kindTileStyle,
     notificationBanner,
     notificationKind,
     notificationTarget
@@ -311,21 +312,19 @@
                     <img :src="banner.light" alt="" class="nd-banner nk-theme-light" />
                     <img :src="banner.dark" alt="" class="nd-banner nk-theme-dark" />
                   </div>
-                  <!-- 1. Kim / nima / qachon: tur plitkasi, sarlavha, tur chipi va vaqt. -->
-                  <header class="flex gap-3.5 px-5 pt-5 pb-4">
-                    <div
-                      class="size-11 shrink-0 rounded-xl flex items-center justify-center"
-                      :style="kindTileStyle(kindInfo.color)"
-                    >
-                      <n-icon size="24" class="nk-bold-icon"><component :is="kindInfo.icon" /></n-icon>
-                    </div>
+                  <!-- 1. Kim / nima / qachon: tur plitkasi, sarlavha; ostida chip (chapda) va vaqt (o'ngda). -->
+                  <header class="flex items-start gap-3.5 px-5 pt-5 pb-4">
+                    <KindTile :color="kindInfo.color" :icon="kindInfo.icon" :size="48" />
                     <div class="min-w-0 flex-1">
-                      <h3 class="text-[17px] font-semibold leading-[24px] text-textColor0 break-words">
+                      <h3 class="text-[18px] font-bold leading-[24px] text-textColor0 break-words">
                         {{ title }}
                       </h3>
-                      <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <div class="mt-2 flex items-center justify-between gap-2">
                         <UIChip compact :tone="kindInfo.tone" :label="kindInfo.label" />
-                        <span class="text-xs text-textColor3 tabular-nums">{{ date }}</span>
+                        <span class="nd-date">
+                          <n-icon size="14"><Clock16Regular /></n-icon>
+                          {{ date }}
+                        </span>
                       </div>
                     </div>
                   </header>
@@ -377,15 +376,16 @@
 </template>
 
 <style scoped>
-  .nd-section {
-    padding: 10px 12px 4px;
+  /* Sarlavha vaqti — o'ngda, soat ikonkasi bilan. */
+  .nd-date {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
     color: var(--textColor3);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
   }
-
   /* Matn — o'qish uchun qulay: 14px, keng qator oralig'i. */
   .nd-text {
     color: var(--textColor1);

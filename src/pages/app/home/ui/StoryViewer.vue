@@ -47,7 +47,24 @@
   const markLoaded = (url) => {
     if (url) loaded[url] = true
   }
+  // Rasm shakli: Figma «Stories Mobile» foni (402×874 yoki 2× 804×1748) → telefon maketdagi joyga suriladi
+  // ('design'). Boshqa shakldagi rasm (faqat telefon qirqib olingan 783×1242, foto, kvadrat banner…) suriladigan
+  // bo'lsa tepasi kesilib qolardi → kartani tepadan to'ldiradi ('cover'). Kartadan kengroq rasm (kvadrat banner)
+  // `cover` da yon tomonlari (matni) kesilardi → to'liq enida, tepadan ('wide'), qolgan joy — shisha.
+  const DESIGN_RATIO = 402 / 874
+  const CARD_RATIO = 450 / 663
+  const shotFit = reactive({})
+  const setFit = (url, w, h) => {
+    if (!url || !w || !h) return
+    const r = w / h
+    shotFit[url] = Math.abs(r - DESIGN_RATIO) / DESIGN_RATIO < 0.03 ? 'design' : r > CARD_RATIO ? 'wide' : 'cover'
+  }
+  const onShotLoad = (e, url) => {
+    setFit(url, e.target.naturalWidth, e.target.naturalHeight)
+    markLoaded(url)
+  }
   const onShotError = (e, url) => {
+    if (url) shotFit[url] = 'cover'
     Utils.onImgError(e)
     markLoaded(url) // buzuq rasmda ham vaqt to'xtab qolmasin
   }
@@ -55,7 +72,10 @@
   const preload = (url) => {
     if (!url || loaded[url]) return
     const img = new Image()
-    img.onload = () => markLoaded(url)
+    img.onload = () => {
+      setFit(url, img.naturalWidth, img.naturalHeight)
+      markLoaded(url)
+    }
     img.src = url
   }
 
@@ -323,13 +343,15 @@
                   <div
                     :key="shotSrc(item)"
                     class="story-viewer__shot"
-                    :class="{ 'is-loading': !loaded[shotSrc(item)] }"
+                    :class="{ 'is-loading': !loaded[shotSrc(item)], 'is-cover': shotFit[shotSrc(item)] === 'cover',
+                              'is-wide': shotFit[shotSrc(item)] === 'wide'
+                    }"
                   >
                     <img
                       :src="shotSrc(item)"
                       alt=""
                       class="story-viewer__shot-img"
-                      @load="markLoaded(shotSrc(item))"
+                      @load="onShotLoad($event, shotSrc(item))"
                       @error="onShotError($event, shotSrc(item))"
                     />
                   </div>
@@ -575,6 +597,24 @@
   .story-shot-enter-from,
   .story-shot-leave-to {
     opacity: 0;
+  }
+
+  /* Maket shaklida bo'lmagan rasm (qirqilgan telefon, foto, banner) — surilmaydi, kartani tepadan to'ldiradi. */
+  .story-viewer__shot.is-cover,
+  .story-viewer__shot.is-wide {
+    left: 0;
+    width: 100%;
+    margin-top: 0;
+  }
+  .story-viewer__shot.is-cover .story-viewer__shot-img {
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  /* Keng rasm — to'liq enida, tepadan; pastki qirrasi so'nmaydi (rasm o'zi tugaydi). */
+  .story-viewer__shot.is-wide .story-viewer__shot-img {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .story-viewer__card:not(.is-active) .story-viewer__shot {
