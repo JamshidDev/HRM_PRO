@@ -854,6 +854,9 @@
       "scope_timesheet_desc": "Faqat tanlangan bölinmalar, pastki bölinmalarsiz",
       "isDefault": "Bazaviy rol",
       "isDefaultHint": "Yangi xodim hisobiga avtomatik beriladi. Faqat bitta rol bazaviy böladi.",
+      "grantableRoles": "Bera oladigan rollar",
+      "grantableRolesHint": "Bu rol egasi xodimlarga faqat shu rollarni bera oladi. Global rollarni faqat Admin beradi.",
+      "grantableRolesPlaceholder": "Rollarni tanlang",
       "grantAdminOnly": "Faqat Admin beradi.",
       "grantDelegated": "Admin va rol beriş huquqi borlar beradi.",
       "askNone": "Berişda heç narsa tanlanmaydi.",
@@ -6404,6 +6407,7 @@
     "attendanceReason": {
       "sick_leave": "Kasallik varaqasi",
       "business_trip": "Xizmat safari",
+      "military_training": "Harbiy yig'in",
       "no_turnstile": "Turniketdan ötmaydi",
       "exempt": "Hisobdan ozod",
       "vacation": "Ta'til",
@@ -6827,7 +6831,8 @@
     "topics": {
       "all": "Barçaga",
       "hr": "Kadrlarga",
-      "economist": "Economistlarga"
+      "economist": "Economistlarga",
+      "turnstile": "Turniketçilarga"
     },
     "name": "Bildirişnomalar",
     "create": "Bildirişnoma yaratiş",
@@ -8788,5 +8793,6 @@
     "password": "Parol",
     "confirm": "Tekşiriş",
     "audit": "{n} daqiqa oçiq turadi · körişlar qayd etiladi"
-  }
+  },
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan kirilgan", "exit": "Chiqish"}
 }

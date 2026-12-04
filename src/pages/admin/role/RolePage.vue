@@ -7,6 +7,7 @@
   import { useEimzoGate } from './ui/useEimzoGate.js'
   import RoleSettings from './ui/RoleSettings.vue'
   import { isRoleSettingsValid } from './roleScope.js'
+  import { renderScopeLabel } from '@pages/hrm/worker/ui/roleDepartments.js'
   import i18n from '@/i18n/index.js'
   import {
     ArrowLeft20Regular,
@@ -67,8 +68,8 @@
   const scopeOptions = computed(() =>
     [
       ['local', 'single'],
-      ['global', 'subtree'],
-      ['all', 'all']
+      ['tree', 'subtree'],
+      ['global', 'all']
     ].map(([id, k]) => ({ id, name: t(`userRole.form.scope_${k}`) }))
   )
   const filterKeys = ['guard', 'scope_level', 'scope_type', 'permission_id']
@@ -142,6 +143,9 @@
               v-model:value="store.params.scope_type"
               clearable
               :options="scopeOptions"
+              :render-label="(o) => renderScopeLabel(o.name, o.id)"
+              :menu-props="{ class: 'role-select-menu' }"
+              :consistent-menu-width="false"
               label-field="name"
               value-field="id"
               @update:value="onFilter"

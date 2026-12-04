@@ -4,6 +4,7 @@
 // foreground'da qayta chizilmaydi. Sahifa yopiq holat `public/firebase-messaging-sw.js` da.
 
 import { useAppSetting } from '@/utils/AppSetting.js'
+import { isSudo } from '@/features/impersonation/sudoState.js'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -145,6 +146,8 @@ export const requestPushPermission = async () => {
  * Token o'zgarmagan bo'lsa so'rov yubormaydi.
  */
 export const syncPushOnHome = async () => {
+  // «User nomidan kirish»da brauzer push tokeni userga yozilmaydi.
+  if (isSudo()) return
   try {
     if (pushPermission() !== 'granted') return
     await saveToken(await fetchToken())

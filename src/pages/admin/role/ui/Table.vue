@@ -34,6 +34,7 @@
     store.payload.scope_level = integration ? null : r.scope_level
     store.payload.scope_type = integration ? null : r.scope_type
     store.payload.is_default = !integration && !!row.is_default
+    store.payload.grantable_roles = integration ? [] : [...(row.grantable_roles ?? [])]
     store.pendingLevel = null
     store.formTab = 'settings'
     store.payload.permissions = row.permissions.map((x) => x.id)
@@ -91,10 +92,10 @@
   }
   const SCOPE_BADGE = {
     all: Utils.colorTypes.error,
-    subtree: Utils.colorTypes.success,
-    single: Utils.colorTypes.info,
-    selected: Utils.colorTypes.warning,
-    timesheet: Utils.colorTypes.warning
+    subtree: Utils.colorTypes.warning,
+    single: Utils.colorTypes.success,
+    selected: Utils.colorTypes.info,
+    timesheet: Utils.colorTypes.info
   }
 
   const actions = computed(() => [
@@ -166,7 +167,7 @@
       />
     </template>
 
-    <!-- Scope: Global error, quyi korxonalar bilan success, o'z korxonasi info, bo'linmalar warning. -->
+    <!-- Scope: Global qizil, Tree sariq, Local yashil (select belgilari bilan bir xil), bo'linmalar info. -->
     <template #cell-scope_type="{ row }">
       <UIBadge
         v-if="scopeOf(row)"

@@ -1,9 +1,9 @@
 <script setup>
-  import { computed } from 'vue'
+  import { computed, onMounted, ref } from 'vue'
   import { useUserRoleStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
   import ScopePanel from './ScopePanel.vue'
-  import { isRoleKeyInvalid } from '../roleScope.js'
+  import { fromApiRole, isRoleKeyInvalid } from '../roleScope.js'
 
   // 1-qadam: kalit, nom, tur va ko'rinish doirasi — oddiy forma.
   const { t } = i18n.global
@@ -20,6 +20,18 @@
       store.payload.guard_name = v
       store.onGuardChange()
     }
+  })
+  // «Bera oladigan rollar» — faqat o'z korxonasi doirasidagi rollar (global rollarni faqat Admin beradi).
+  const grantableAll = ref([])
+  const grantableOptions = computed(() =>
+    grantableAll.value
+      .filter((r) => r.id !== store.elementId)
+      .map((r) => ({ value: r.id, label: fromApiRole(r).name }))
+  )
+  onMounted(() => {
+    $ApiService.userRoleService
+      ._index({ params: { guard: 'sanctum', scope_type: 'local', per_page: 100 } })
+      .then((res) => (grantableAll.value = res.data.data.data))
   })
   const keyError = computed(() =>
     isRoleKeyInvalid(store.payload.key, store.visibleType) ? t('userRole.form.keyInvalid') : null
@@ -67,6 +79,21 @@
             <span class="text-xs text-textColor3">{{ $t('userRole.form.isDefaultHint') }}</span>
           </div>
         </div>
+      </n-form-item>
+
+      <n-form-item
+        v-if="store.payload.guard_name === 'sanctum'"
+        :label="$t('userRole.form.grantableRoles')"
+        :feedback="$t('userRole.form.grantableRolesHint')"
+      >
+        <n-select
+          v-model:value="store.payload.grantable_roles"
+          :options="grantableOptions"
+          multiple
+          filterable
+          clearable
+          :placeholder="$t('userRole.form.grantableRolesPlaceholder')"
+        />
       </n-form-item>
     </div>
   </div>

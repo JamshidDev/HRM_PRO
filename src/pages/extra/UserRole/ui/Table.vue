@@ -1,11 +1,10 @@
 <script setup>
-  import { PasswordUpdateModal, UIBadge, UIModal, UITable, UIUser } from '@components'
+  import { PasswordUpdateModal, UIBadge, UIDrawer, UIModal, UITable, UIUser } from '@components'
   import { useAccountStore, useWorkerProfileStore } from '@stores'
   import Utils from '@utils/Utils.js'
   import UIHelper from '@/utils/UIHelper.js'
   import RoleForm from '@pages/hrm/workerProfile/ui/RoleForm.vue'
   import {
-    Delete20Regular,
     LockClosed16Filled,
     PersonAdd24Regular,
     RibbonStar24Filled
@@ -18,10 +17,7 @@
   const store = useWorkerProfileStore()
   const accStore = useAccountStore()
 
-  const deleteRoleVisible = ref(false)
   const createAccountError = ref(null)
-  const selectedItem = ref(null)
-  const selectedRoleId = ref(null)
 
   const onPasswordSubmit = (password) => {
     store.passwordPayload.password = password
@@ -50,14 +46,6 @@
         icon: UIHelper.renderIcon(RibbonStar24Filled),
         action: onAttachRole,
         perm: accStore.pn.hrUsersAttachRole,
-        visible: (row) => row.has_account
-      },
-      {
-        label: t('workerRole.deleteRole'),
-        key: 'delete_role',
-        icon: UIHelper.renderIcon(Delete20Regular),
-        action: onDeleteRoleClick,
-        perm: accStore.pn.hrUsersDetachRole,
         visible: (row) => row.has_account
       },
       {
@@ -114,13 +102,6 @@
     store.roleVisible = true
   }
 
-  const onDeleteRoleClick = (row) => {
-    if (row.roles?.length >= 1) {
-      selectedItem.value = row
-      selectedRoleId.value = row.roles.length === 1 ? row.roles[0].id : null
-      deleteRoleVisible.value = true
-    }
-  }
 
   const onUpdatePasswordClick = (row) => {
     store.passwordPayload.uuid = row.uuid
@@ -128,22 +109,6 @@
     store.passwordVisible = true
   }
 
-  const onDeleteRole = () => {
-    if (!selectedRoleId.value || !selectedItem.value) return
-    const role = selectedItem.value.roles.find((r) => r.id === selectedRoleId.value)
-    store
-      ._detachUserRole({
-        uuid: selectedItem.value.uuid,
-        role_id: role.id,
-        role: role.name,
-        organization_id: role?.organizations?.[0]?.id
-      })
-      .then(() => {
-        deleteRoleVisible.value = false
-        selectedItem.value = null
-        selectedRoleId.value = null
-      })
-  }
 
   const changePage = (v) => {
     store.userRoleParams.page = v.page
@@ -234,15 +199,12 @@
     </template>
   </UITable>
 
-  <!-- Rol biriktirish modal -->
-  <UIModal
-    :width="600"
-    :visible="store.roleVisible"
-    @update:visible="(v) => (store.roleVisible = v)"
-    :title="$t('content.attachment')"
-  >
-    <RoleForm />
-  </UIModal>
+  <!-- Rol biriktirish — Admin uslubidagi drawer -->
+  <UIDrawer v-model:visible="store.roleVisible" :title="$t('workerRole.attachRole')">
+    <template #content>
+      <RoleForm v-if="store.roleVisible" />
+    </template>
+  </UIDrawer>
 
   <!-- Hisob yaratish modal — faqat `has_account: false` qatorlar uchun -->
   <UIModal
@@ -306,47 +268,6 @@
     @submit="onPasswordSubmit"
   />
 
-  <!-- Rol o'chirish modal -->
-  <UIModal
-    :width="450"
-    :visible="deleteRoleVisible"
-    @update:visible="(v) => (deleteRoleVisible = v)"
-    :title="$t('workerRole.selectRoleToDelete')"
-  >
-    <div class="pb-[60px]">
-      <div class="flex flex-col gap-2">
-        <div
-          v-for="role in selectedItem?.roles"
-          :key="role.id"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg border cursor-pointer transition-all"
-          :class="
-            selectedRoleId === role.id
-              ? 'border-primary bg-primary/5'
-              : 'border-surface-line hover:border-primary/50'
-          "
-          @click="selectedRoleId = role.id"
-        >
-          <n-radio :checked="selectedRoleId === role.id" />
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-medium">{{ role.name }}</div>
-            <div v-if="role.organizations?.length" class="text-xs text-textColor2 truncate mt-0.5">
-              {{ role.organizations.map((o) => o.name).join(', ') }}
-            </div>
-            <div v-if="role.organizations?.[0]?.departments" class="text-xs text-warning mt-1">
-              {{ $t('workerRole.dept.detachWarn') }}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2">
-      <n-button @click="deleteRoleVisible = false" ghost> {{ $t('content.cancel') }} </n-button>
-      <n-button @click="onDeleteRole" type="error" :disabled="!selectedRoleId">
-        {{ $t('content.delete') }}
-      </n-button>
-    </div>
-  </UIModal>
 
   <RoleDepartmentsModal
     v-model:visible="edit.visible"

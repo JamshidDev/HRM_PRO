@@ -854,6 +854,9 @@
       "scope_timesheet_desc": "Faqat tanlangan bo'linmalar, pastki bo'linmalarsiz",
       "isDefault": "Bazaviy rol",
       "isDefaultHint": "Yangi xodim hisobiga avtomatik beriladi. Faqat bitta rol bazaviy bo'ladi.",
+      "grantableRoles": "Bera oladigan rollar",
+      "grantableRolesHint": "Bu rol egasi xodimlarga faqat shu rollarni bera oladi. Global rollarni faqat Admin beradi.",
+      "grantableRolesPlaceholder": "Rollarni tanlang",
       "grantAdminOnly": "Faqat Admin beradi.",
       "grantDelegated": "Admin va rol berish huquqi borlar beradi.",
       "askNone": "Berishda hech narsa tanlanmaydi.",
@@ -6329,6 +6332,7 @@
     "attendanceReason": {
       "sick_leave": "Kasallik varaqasi",
       "business_trip": "Xizmat safari",
+      "military_training": "Harbiy yig'in",
       "no_turnstile": "Turniketdan o'tmaydi",
       "exempt": "Hisobdan ozod",
       "vacation": "Ta'til",
@@ -6752,7 +6756,8 @@
     "topics": {
       "all": "Barchaga",
       "hr": "Kadrlarga",
-      "economist": "Economistlarga"
+      "economist": "Economistlarga",
+      "turnstile": "Turniketchilarga"
     },
     "name": "Bildirishnomalar",
     "create": "Bildirishnoma yaratish",
@@ -8713,5 +8718,6 @@
     "password": "Parol",
     "confirm": "Tekshirish",
     "audit": "{n} daqiqa ochiq turadi · ko'rishlar qayd etiladi"
-  }
+  },
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan kirilgan", "exit": "Chiqish"}
 }
