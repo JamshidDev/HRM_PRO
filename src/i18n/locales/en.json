@@ -8523,5 +8523,5 @@
     "confirm": "Verify",
     "audit": "Open for {n} min · views are logged"
   },
-  "impersonation": {"login": "Log in", "banner": "Viewing as {name} (read-only)", "exit": "Exit"}
+  "impersonation": {"login": "Log in", "banner": "Signed in as {name}", "exit": "Exit"}
 }
