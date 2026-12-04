@@ -6748,7 +6748,8 @@
     "topics": {
       "all": "Everyone",
       "hr": "HR",
-      "economist": "Economists"
+      "economist": "Economists",
+      "turnstile": "Turnstile staff"
     },
     "name": "Notifications",
     "create": "Create notification",
