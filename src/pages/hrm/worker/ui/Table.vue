@@ -1,6 +1,5 @@
 <script setup>
   import {
-    PasswordUpdateModal,
     UIGender,
     UIHighlight,
     UIPhoneNumber,
@@ -19,11 +18,8 @@
   import UIHelper from '@/utils/UIHelper.js'
   import Utils from '@/utils/Utils.js'
   import { useRouter } from 'vue-router'
-  import WorkerRolesModal from '@pages/hrm/worker/ui/WorkerRolesModal.vue'
   import EyeIcon from '@/assets/icons/eyeAlt.svg'
   import PenSquareIcon from '@/assets/icons/penSquareAlt.svg'
-  import AwardIcon from '@/assets/icons/awardIcon.svg'
-  import LockAltIcon from '@/assets/icons/lockAlt.svg'
 
   const { t } = i18n.global
 
@@ -71,24 +67,6 @@
       path: `${AppPaths.Hrm}${AppPaths.WorkerProfile}`,
       query: { id: row.worker.uuid }
     })
-  }
-
-  // «Rollar» — biriktirish va olib tashlash BITTA modalda (talab bo'yicha).
-  // Ruxsat `hr-users-attach-role` — modal `/extra/users/*` endpointlarini
-  // chaqiradi («Qo'shimchalar» sahifasi bilan bir xil), backend ham shu slugni
-  // tekshiradi. `hr-workers-write` bilan gate qilinsa 403 chiqardi.
-  const onWorkerRoles = (row) => {
-    if (!accStore.checkAction(accStore.pn.hrUsersAttachRole)) return
-    store.rolesWorkerUuid = row.worker?.uuid
-    store.rolesVisible = true
-  }
-
-  // «Parolni yangilash» — «Qo'shimchalar → Foydalanuvchilar» dagi bilan bir xil
-  // modal (`PasswordUpdateModal`). Backend `hr-workers-password` bilan gate qiladi.
-  const onUpdatePassword = (row) => {
-    if (!accStore.checkAction(accStore.pn.hrWorkersPassword)) return
-    store.passwordWorkerUuid = row.worker?.uuid
-    store.passwordVisible = true
   }
 
   const changePage = (v) => {
@@ -275,33 +253,12 @@
       icon: UIHelper.renderIcon(PenSquareIcon),
       action: onEdit
     },
-    {
-      label: t('workerRole.attachRole'),
-      key: 'worker_roles',
-      icon: UIHelper.renderIcon(AwardIcon),
-      action: onWorkerRoles,
-      disabled: !accStore.checkPermission(accStore.pn.hrUsersAttachRole)
-    },
-    {
-      label: t('workerRole.updatePassword'),
-      key: 'update_password',
-      icon: UIHelper.renderIcon(LockAltIcon),
-      action: onUpdatePassword,
-      disabled: !accStore.checkPermission(accStore.pn.hrWorkersPassword)
-    }
   ])
 </script>
 
 <template>
   <UIWorkerView ref="previewRef" />
 
-  <WorkerRolesModal />
-
-  <PasswordUpdateModal
-    v-model:visible="store.passwordVisible"
-    :loading="store.passwordLoading"
-    @submit="store._updateWorkerPassword"
-  />
 
   <UITable
     permission-prefix="hr-workers"

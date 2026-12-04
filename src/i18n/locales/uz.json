@@ -6756,7 +6756,8 @@
     "topics": {
       "all": "Barchaga",
       "hr": "Kadrlarga",
-      "economist": "Economistlarga"
+      "economist": "Economistlarga",
+      "turnstile": "Turniketchilarga"
     },
     "name": "Bildirishnomalar",
     "create": "Bildirishnoma yaratish",

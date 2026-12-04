@@ -544,10 +544,9 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
           this._index()
           this._userRole()
         })
+        .then(() => (this.rolePayload.role = null))
         .finally(() => {
           this.roleLoading = false
-          this.roleVisible = false
-          this.roleWorkerPositionId = null
         })
     },
     _attachUserRole(data) {
@@ -555,13 +554,15 @@ export const useWorkerProfileStore = defineStore('workerProfileStore', {
       $ApiService.workerService
         ._attachUserRole({ data })
         .then(() => {
+          this.rolePayload.role = null
           this._userRole()
         })
         .finally(() => {
           this.roleLoading = false
-          this.roleVisible = false
-          this.roleWorkerPositionId = null
         })
+    },
+    _setActiveUserRole(data) {
+      return $ApiService.workerService._setActiveUserRole({ data }).then(() => this._userRole())
     },
     _detachUserRole(data) {
       return $ApiService.workerService._detachUserRole({ data }).then(() => {

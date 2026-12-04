@@ -621,3 +621,9 @@ html .n-input--tiny-size {
 .n-date-panel.fade-in-scale-up-transition-leave-active {
   pointer-events: none;
 }
+
+// Rol select: tur belgisi option'ning o'ng chetida.
+.role-select-menu .n-base-select-option__content {
+  flex: 1;
+  min-width: 0;
+}

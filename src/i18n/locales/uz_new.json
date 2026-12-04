@@ -6831,7 +6831,8 @@
     "topics": {
       "all": "Barçaga",
       "hr": "Kadrlarga",
-      "economist": "Economistlarga"
+      "economist": "Economistlarga",
+      "turnstile": "Turniketçilarga"
     },
     "name": "Bildirişnomalar",
     "create": "Bildirişnoma yaratiş",
