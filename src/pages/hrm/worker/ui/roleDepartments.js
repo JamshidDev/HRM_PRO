@@ -1,5 +1,7 @@
+import { h } from 'vue'
 import i18n from '@/i18n/index.js'
 import { showAlert } from '@/components/notify/alertDialog.js'
+import UIChip from '@/components/ui/UIChip.vue'
 
 const { t } = i18n.global
 
@@ -12,15 +14,30 @@ export const scopeOfRole = (roles, role) => roles?.find((r) => r.id === role)?.d
 
 export const emptyDepartments = () => ({ whole: false, departments: [] })
 
-// Bo'limli rolda kamida bitta bo'lim (yoki assistant doirasida «butun korxona») shart.
-export const departmentsValid = (scope, value) =>
-  !scope || (scope === SCOPE_ASSISTANT && value?.whole) || (value?.departments?.length ?? 0) > 0
+// Bo'limli rolda kamida bitta bo'lim shart (butun korxona berilmaydi).
+export const departmentsValid = (scope, value) => !scope || (value?.departments?.length ?? 0) > 0
 
-export const departmentsPayload = (scope, value) => {
-  if (!scope) return {}
-  const whole = scope === SCOPE_ASSISTANT && !!value?.whole
-  return { whole, departments: whole ? [] : (value?.departments ?? []) }
+export const departmentsPayload = (scope, value) =>
+  scope ? { whole: false, departments: value?.departments ?? [] } : {}
+
+// Rol turi (roles.scope_type): local — o'z korxonasi, tree — korxona + quyi tarkibi, global — barcha korxonalar.
+const ROLE_KINDS = {
+  local: { order: 0, label: 'Local', tone: 'green' },
+  tree: { order: 1, label: 'Tree', tone: 'amber' },
+  global: { order: 2, label: 'Global', tone: 'red' }
 }
+const kindOf = (r) => ROLE_KINDS[r?.scope_type] ?? ROLE_KINDS.local
+export const sortRolesByScope = (list) => [...(list ?? [])].sort((a, b) => kindOf(a).order - kindOf(b).order)
+
+// Select option: matn chapda, tur belgisi o'ngda (scope — roles.scope_type).
+export const renderScopeLabel = (text, scope) => {
+  const kind = ROLE_KINDS[scope]
+  return h('div', { class: 'flex w-full items-center justify-between gap-2' }, [
+    h('span', { class: 'truncate' }, text),
+    kind ? h(UIChip, { tone: kind.tone, compact: true }, () => kind.label) : null
+  ])
+}
+export const renderRoleLabel = (option) => renderScopeLabel(option.name, option.scope_type ?? 'local')
 
 const fullName = (w) => [w?.last_name, w?.first_name, w?.middle_name].filter(Boolean).join(' ')
 

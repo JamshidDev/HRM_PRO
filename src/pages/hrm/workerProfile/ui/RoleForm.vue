@@ -19,6 +19,9 @@
     SCOPE_ASSISTANT,
     SCOPE_TIMESHEET,
     confirmTransfer,
+    departmentsCount,
+    renderRoleLabel,
+    sortRolesByScope,
     departmentsPayload,
     departmentsValid,
     emptyDepartments,
@@ -95,26 +98,15 @@
     )
   )
 
-  // Karta ko'rinishi: bo'lim doirali rollar alohida ikonka/rangda, faol rol yashil.
-  const DEPT_SHOWN = 3
+  // Karta: bo'lim doirali rollar o'z ikonkasida, bo'limlar soni korxona nomidan keyin.
   const iconOf = (item) =>
     item.roleScope === SCOPE_ASSISTANT
       ? PeopleTeam16Regular
       : item.roleScope === SCOPE_TIMESHEET
         ? CalendarLtr16Regular
         : ShieldKeyhole16Regular
-  const toneOf = (item) =>
-    item.active
-      ? 'bg-fig-chip-green text-fig-chip-green-text'
-      : item.roleScope
-        ? 'bg-fig-chip-amber text-fig-chip-amber-text'
-        : 'bg-fig-chip-indigo text-fig-chip-indigo-text'
-  const deptChips = (v) => {
-    if (v?.whole) return { names: [t('workerRole.dept.whole')], more: 0 }
-    const names = (v?.departments ?? []).map((d) => d.name)
-    if (!names.length) return { names: [t('workerRole.dept.none')], more: 0 }
-    return { names: names.slice(0, DEPT_SHOWN), more: Math.max(0, names.length - DEPT_SHOWN) }
-  }
+  const deptShort = (v) =>
+    v?.whole ? t('workerRole.dept.whole') : t('workerRole.dept.count', { n: departmentsCount(v) })
 
   const can = (perm) => accStore.checkPermission(perm)
   const canDetach = computed(() =>
@@ -136,7 +128,7 @@
       disabled: !canActive.value
     },
     {
-      label: t('workerRole.dept.editTitle'),
+      label: t('content.edit'),
       key: 'edit_departments',
       icon: Edit20Regular,
       visible: !!item.departments,
@@ -196,7 +188,7 @@
   <n-form ref="formRef" :rules="rules" :model="store.rolePayload">
     <div style="min-height: calc(100vh - 150px)">
       <div class="mb-4 rounded-xl border border-surface-line bg-surface-ground px-3 py-2.5">
-        <UIUser :data="person" :short="true" />
+        <UIUser :data="person" :short="false" />
       </div>
       <n-form-item
         :label="$t('userRole.form.name')"
@@ -205,7 +197,9 @@
         <n-select
           v-model:value="store.rolePayload.role"
           filterable
-          :options="componentStore.roles"
+          :options="sortRolesByScope(componentStore.roles)"
+          :render-label="renderRoleLabel"
+          :menu-props="{ class: 'role-select-menu' }"
           :loading="componentStore.enumLoading"
           label-field="name"
           value-field="id"
@@ -253,16 +247,10 @@
         <div
           v-for="item in items"
           :key="item.key"
-          class="flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors"
-          :class="
-            item.active
-              ? 'border-success/40 bg-success/5'
-              : 'border-surface-line hover:bg-surface-ground'
-          "
+          class="flex items-center gap-3 rounded-xl border border-surface-line px-3 py-2.5 transition-colors hover:bg-surface-ground"
         >
           <span
-            class="flex size-10 shrink-0 items-center justify-center rounded-lg"
-            :class="toneOf(item)"
+            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-fig-chip-indigo text-fig-chip-indigo-text"
           >
             <n-icon size="20"><component :is="iconOf(item)" /></n-icon>
           </span>
@@ -277,21 +265,8 @@
               <n-icon size="12" class="shrink-0"><Building16Regular /></n-icon>
               <n-ellipsis>{{ item.org.name }}</n-ellipsis>
             </span>
-            <div v-if="item.departments" class="flex flex-wrap items-center gap-1">
-              <span
-                v-for="(name, i) in deptChips(item.departments).names"
-                :key="i"
-                class="max-w-[220px] truncate rounded-md bg-surface-ground px-1.5 py-0.5 text-[11px] text-textColor1"
-                :title="name"
-              >
-                {{ name }}
-              </span>
-              <span
-                v-if="deptChips(item.departments).more"
-                class="rounded-md bg-surface-ground px-1.5 py-0.5 text-[11px] font-medium text-textColor2"
-              >
-                +{{ deptChips(item.departments).more }}
-              </span>
+            <div v-if="item.departments">
+              <UIChip tone="indigo" compact>{{ deptShort(item.departments) }}</UIChip>
             </div>
           </div>
           <UIMenuButton

@@ -12,6 +12,9 @@ export const SCOPE_TYPES = {
 
 export const defaultScopeType = (level) => SCOPE_TYPES[level]?.[0] ?? null
 
+// Forma doira turi → roles.scope_type (bo'linma turlarida yo'q).
+export const DB_SCOPE = { single: 'local', subtree: 'tree', all: 'global' }
+
 // Faqat Admin beradigan doiralar.
 export const isAdminOnlyScope = (level, type) =>
   level === 'organization' && (type === 'all' || type === 'subtree')
@@ -115,8 +118,8 @@ export function fromApiRole(row) {
   let type = row.scope_kind ?? null
   if (!type) {
     if (level === 'department') type = deptType ?? 'selected'
-    else if (row.scope_type === 'all') type = 'all'
-    else type = row.scope_type === 'global' ? 'subtree' : 'single'
+    else if (row.scope_type === 'global') type = 'all'
+    else type = row.scope_type === 'tree' ? 'subtree' : 'single'
   }
   return {
     key,
@@ -126,15 +129,15 @@ export function fromApiRole(row) {
   }
 }
 
-// Forma → API. Hozirgi backend `name`ni kalit sifatida va `scope_type`ni local/global sifatida tushunadi.
+// Forma → API. Hozirgi backend `name`ni kalit sifatida va `scope_type`ni local/tree/global sifatida tushunadi.
 export function toApiPayload(p) {
   const integration = p.guard_name === 'integration'
-  // Backend scope_type: local — o'z korxonasi, global — quyi korxonalar bilan, all — barcha korxonalar.
+  // Backend scope_type: local — o'z korxonasi, tree — quyi korxonalar bilan, global — barcha korxonalar.
   const legacyScope = integration
     ? null
     : p.scope_level !== 'organization'
       ? 'local'
-      : ({ single: 'local', subtree: 'global', all: 'all' }[p.scope_type] ?? 'local')
+      : (DB_SCOPE[p.scope_type] ?? 'local')
   return {
     name: p.key,
     guard_name: p.guard_name,

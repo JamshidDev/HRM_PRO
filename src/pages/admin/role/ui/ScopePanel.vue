@@ -5,12 +5,14 @@
   import { Info16Regular, Warning16Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
   import {
+    DB_SCOPE,
     SCOPE_LEVELS,
     SCOPE_TYPES,
     isDeptScopedPermission,
     permissionGroupPrefix
   } from '../roleScope.js'
   import { PERMISSION_GROUPS } from '@/utils/permissionGroups.js'
+  import { renderScopeLabel } from '@pages/hrm/worker/ui/roleDepartments.js'
 
   // Doira: kesim + doira turi select'lari; kesim almashganda ruxsat tozalash tasdig'i (alohida oynada).
   const { t } = i18n.global
@@ -41,6 +43,7 @@
       label: t(`userRole.form.scope_${value}`)
     }))
   )
+  const renderTypeLabel = (o) => renderScopeLabel(o.label, DB_SCOPE[o.value])
 
   // Tasdiqda olib tashlanadigan guruh nomlari.
   const pendingGroups = computed(() => {
@@ -70,7 +73,12 @@
       <n-select v-model:value="level" :options="levelOptions" />
     </n-form-item>
     <n-form-item :label="$t('userRole.form.scopeKind')">
-      <n-select v-model:value="store.payload.scope_type" :options="typeOptions" />
+      <n-select
+        v-model:value="store.payload.scope_type"
+        :options="typeOptions"
+        :render-label="renderTypeLabel"
+        :menu-props="{ class: 'role-select-menu' }"
+      />
     </n-form-item>
   </div>
 

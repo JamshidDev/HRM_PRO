@@ -26,7 +26,7 @@
     (v) => {
       if (!v) return
       model.value = {
-        whole: !!props.value?.whole,
+        whole: false,
         departments: (props.value?.departments ?? []).map((d) => d.id)
       }
     }

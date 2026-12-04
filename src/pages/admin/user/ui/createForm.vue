@@ -7,6 +7,7 @@
   import { Globe16Regular, Building16Regular, ShieldKeyhole16Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
   import Utils from '@/utils/Utils.js'
+  import { renderRoleLabel, sortRolesByScope } from '@pages/hrm/worker/ui/roleDepartments.js'
 
   const componentStore = useComponentStore()
   const store = useUserStore()
@@ -16,7 +17,7 @@
   const selectedRole = computed(() => store.roleList.find((r) => r.id === store.payload.role_id))
   const canGlobal = computed(
     () =>
-      selectedRole.value?.scope_type === 'global' &&
+      selectedRole.value?.scope_type === 'tree' &&
       accStore.checkPermission(accStore.pn.organizationAdmin)
   )
   watch(canGlobal, (v) => {
@@ -96,13 +97,15 @@
         v-if="store.elementId"
         class="mb-4 rounded-xl border border-surface-line bg-surface-ground px-3 py-2.5"
       >
-        <UIUser :data="person" :short="true" />
+        <UIUser :data="person" :short="false" />
       </div>
       <n-form-item :label="$t(`userRole.form.name`)" path="role_id">
         <n-select
           v-model:value="store.payload.role_id"
           filterable
-          :options="store.roleList"
+          :options="sortRolesByScope(store.roleList)"
+          :render-label="renderRoleLabel"
+          :menu-props="{ class: 'role-select-menu' }"
           label-field="name"
           value-field="id"
           :loading="store.roleLoading"
