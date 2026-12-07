@@ -98,6 +98,20 @@ watch(step, (value) => {
   if (value !== steps.login) qrStore.close()
 })
 
+// Rol uchun parol yopilgan — E-IMZO tabi ochiladi va sabab ko'rsatiladi.
+const hasEri = computed(() => tabList.value.some((t) => t.key === tabs.eri))
+const eimzoNotice = computed(
+  () =>
+    !!loginStore.eimzoRequiredMessage &&
+    (tab.value === tabs.eri || (tab.value === tabs.password && !hasEri.value))
+)
+watch(
+  () => loginStore.eimzoRequiredMessage,
+  (msg) => {
+    if (msg && hasEri.value) tab.value = tabs.eri
+  }
+)
+
 // --- Karta balandligini qotirish (barcha ekran o'lchamlarida) ---
 // O'lchov ASOSIY (Login) tabdan olinadi va `viewport`ga `min-height` bo'lib
 // qo'llanadi — shunda ERI/QR/2FA/parol tiklash ekranlarida karta sakramaydi.
@@ -342,6 +356,9 @@ const onDone = () => {
                        `position: absolute` bilan ustma-ust so'nadi — sakrash yo'q. -->
                   <Transition name="tab-fade">
                     <div :key="tab">
+                      <n-alert v-if="eimzoNotice" type="warning" class="mb-4 text-left">
+                        {{ loginStore.eimzoRequiredMessage }}
+                      </n-alert>
                       <EriForm v-if="tab === tabs.eri" />
                       <QrForm v-else-if="tab === tabs.qr" />
                       <LoginForm v-else @forgot="onForgot" />
