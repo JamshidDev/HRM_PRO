@@ -1174,6 +1174,13 @@
   },
   "workerPage": {
     "apps": {
+      "recheck": "Qayta tekshirish",
+      "checkActive": "Bot faol — xodim bloklamagan",
+      "checkBlocked": "Xodim botni bloklagan — ulanish o'chirildi",
+      "checkReconnected": "Bot ochiq — ulanish qayta tiklandi",
+      "checkUnblocked": "Bot ochiq, lekin bu chat boshqa hisobga ulangan",
+      "checkNotConnected": "Botga hech qachon ulanmagan",
+      "checkError": "Tekshirib bo'lmadi, keyinroq urinib ko'ring",
       "telegram": "Telegram bot",
       "mobile": "Mobil ilova",
       "connected": "Ulangan",
@@ -1421,7 +1428,17 @@
       "level": "Bo'linma turi",
       "region": "Viloyat",
       "city": "Tuman",
-      "attachmentParent": "Ichki bo'linma sifatida yaratish"
+      "attachmentParent": "Ichki bo'linma sifatida yaratish",
+      "centerLevelInfo": "Bu turdagi bo'linma nomi xodimning to'liq lavozimida ko'rinmaydi.",
+      "nameHelpTitle": "Nomni qanday yozish kerak?",
+      "nameHelpIntro": "Xodimning to'liq lavozimi bo'linma nomlaridan yig'iladi. Shuning uchun nom aniq va qisqa bo'lsin.",
+      "nameHelpRule1": "Rasmiy nomni yozing: «… bo'limi», «… sexi», «… boshqarmasi».",
+      "nameHelpRule2": "Yuqori bo'linma va korxona nomini qo'shmang — ular o'zi qo'shiladi.",
+      "nameHelpRule3": "Rahbariyat, ITR, ishchilar kabi guruhlarga «Boshqaruv xodimlari» turini tanlang.",
+      "nameHelpRule4": "Izoh, sana va shtat sonini yozmang.",
+      "nameHelpGood": "To'g'ri",
+      "nameHelpBad": "Noto'g'ri",
+      "nameHelpResult": "To'liq lavozim"
     },
     "selectedOrg": "Tanlangan tashkilot",
     "deleteContent": "Haqiqatan ham bu tashkilotni o'chirmoqchimisiz?"

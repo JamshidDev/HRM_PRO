@@ -1158,6 +1158,13 @@
   },
   "workerPage": {
     "apps": {
+      "recheck": "Qayta tekseriw",
+      "checkActive": "Bot aktiv — xızmetker bloklamaǵan",
+      "checkBlocked": "Xızmetker bottı bloklaǵan — baylanıs óshirildi",
+      "checkReconnected": "Bot ashıq — baylanıs qayta tiklendi",
+      "checkUnblocked": "Bot ashıq, biraq bul chat basqa esapqa baylanısqan",
+      "checkNotConnected": "Botqa hesh qashan baylanıspaǵan",
+      "checkError": "Tekseriw múmkin bolmadı, keyinirek urınıp kóriń",
       "telegram": "Telegram bot",
       "mobile": "Mobil qosımsha",
       "connected": "Jalǵanǵan",
@@ -1392,7 +1399,17 @@
       "level": "Bólim túri",
       "region": "Wálayat",
       "city": "Rayon",
-      "attachmentParent": "Ishki bólim retinde jaratıw"
+      "attachmentParent": "Ishki bólim retinde jaratıw",
+      "centerLevelInfo": "Bul túrdegi bólim atı xızmetkerdiń tolıq lawazımında kórinbeydi.",
+      "nameHelpTitle": "Attı qalay jazıw kerek?",
+      "nameHelpIntro": "Xızmetkerdiń tolıq lawazımı bólim atlarınan jıynaladı. Sonıń ushın at anıq hám qısqa bolsın.",
+      "nameHelpRule1": "Rásmiy attı jazıń: «… bólimi», «… cexi», «… basqarması».",
+      "nameHelpRule2": "Joqarı bólim hám kárxana atın qospań — olar ózi qosıladı.",
+      "nameHelpRule3": "Basshılıq, ITR, jumısshılar sıyaqlı toparlarǵa «Basqarıw xızmetkerleri» túrin saylań.",
+      "nameHelpRule4": "Túsindirme, sáne hám shtat sanın jazbań.",
+      "nameHelpGood": "Durıs",
+      "nameHelpBad": "Nadurıs",
+      "nameHelpResult": "Tolıq lawazım"
     },
     "selectedOrg": "Tańlanǵan shólkem",
     "deleteContent": "Haqıyqatında da bul shólkemdi óshirmekshisiz be?"

@@ -5,6 +5,21 @@
 // 00.00.0000 / 00:00 — yuborishdan oldin qo'lda haqiqiy sana va soatga almashtiriladi.
 
 export const notificationTemplates = [
+  // Tayyor hisobot — matn yozilmaydi, har qabul qiluvchi o'z korxonasi bo'yicha bugungi hisobotni oladi.
+  {
+    key: 'attendance_report',
+    report: 'attendance_daily',
+    label: {
+      uz: 'Kunlik davomat hisoboti',
+      ru: 'Ежедневный отчёт о посещаемости',
+      en: 'Daily attendance report'
+    },
+    hint: {
+      uz: "Matn yozilmaydi: har bir qabul qiluvchi o'z korxonasi bo'yicha bugungi davomat hisobotini (bo'limlar, sabablar, e'tibor talab qiladigan holatlar) oladi. Faqat kimlarga yuborishni tanlang.",
+      ru: 'Текст не нужен: каждый получатель получит сегодняшний отчёт о посещаемости по своей организации (подразделения, причины, случаи, требующие внимания). Выберите только получателей.',
+      en: 'No text needed: each recipient gets today’s attendance report for their own organization (departments, reasons, cases needing attention). Just choose the recipients.'
+    }
+  },
   {
     key: 'works_in_progress',
     title: {

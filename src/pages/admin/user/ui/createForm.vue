@@ -103,7 +103,7 @@
         <n-select
           v-model:value="store.payload.role_id"
           filterable
-          :options="sortRolesByScope(store.roleList)"
+          :options="sortRolesByScope(store.roleList.filter((r) => !r.is_default))"
           :render-label="renderRoleLabel"
           :menu-props="{ class: 'role-select-menu' }"
           label-field="name"
@@ -197,7 +197,7 @@
                 <n-ellipsis>{{ item.organization.name }}</n-ellipsis>
               </span>
             </div>
-            <UIMenuButton :data="item" @selectEv="onSelect" />
+            <UIMenuButton v-if="!item.locked" :data="item" @selectEv="onSelect" />
           </div>
         </div>
         <div

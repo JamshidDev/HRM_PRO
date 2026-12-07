@@ -1159,6 +1159,13 @@
   },
   "workerPage": {
     "apps": {
+      "recheck": "Check again",
+      "checkActive": "Bot is active — not blocked",
+      "checkBlocked": "Employee blocked the bot — link disabled",
+      "checkReconnected": "Bot is reachable — link restored",
+      "checkUnblocked": "Bot is reachable, but this chat is linked to another account",
+      "checkNotConnected": "Never connected to the bot",
+      "checkError": "Couldn't check, try again later",
       "telegram": "Telegram bot",
       "mobile": "Mobile app",
       "connected": "Connected",
@@ -1405,7 +1412,17 @@
       "level": "Department type",
       "region": "Region",
       "city": "District",
-      "attachmentParent": "Create as sub-department"
+      "attachmentParent": "Create as sub-department",
+      "centerLevelInfo": "A department of this type is not shown in the employee's full position.",
+      "nameHelpTitle": "How to name a department?",
+      "nameHelpIntro": "An employee's full position is built from department names, so keep the name exact and short.",
+      "nameHelpRule1": "Use the official name: «… bo'limi», «… sexi», «… boshqarmasi».",
+      "nameHelpRule2": "Don't add the parent department or organization name — they are added automatically.",
+      "nameHelpRule3": "For groups like management, engineers or workers choose the «Management staff» type.",
+      "nameHelpRule4": "Don't add notes, dates or staff counts.",
+      "nameHelpGood": "Correct",
+      "nameHelpBad": "Wrong",
+      "nameHelpResult": "Full position"
     },
     "selectedOrg": "Selected organization",
     "deleteContent": "Are you sure you want to delete this organization?"
