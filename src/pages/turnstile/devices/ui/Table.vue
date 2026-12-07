@@ -34,7 +34,9 @@
     store.payload.contract_number = row.contract_number
     store.payload.contract_date = row.contract_date ? new Date(row.contract_date).getTime() : null
 
-    store.isAdmin = accStore.checkPermission(accStore.pn.admin) || false
+    store.isAdmin =
+      accStore.checkPermission(accStore.pn.admin) ||
+      (accStore.scopeGlobal && accStore.checkPermission(accStore.pn.turnstileDevicesWrite))
 
     store.visible = true
     store.visibleType = false

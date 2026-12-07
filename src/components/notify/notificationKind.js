@@ -3,6 +3,7 @@
 import { markRaw } from 'vue'
 import {
   CheckmarkCircle24Regular,
+  DataBarVertical24Regular,
   DocumentText24Regular,
   ErrorCircle24Regular,
   Info24Regular,
@@ -34,7 +35,8 @@ const SYSTEM_BY_ALERT = {
 const KINDS = {
   document: { icon: markRaw(DocumentText24Regular), color: 'var(--primary-color)', tone: 'brand' },
   security: { icon: markRaw(ShieldKeyhole24Regular), color: 'var(--warning-color)', tone: 'amber' },
-  news: { icon: markRaw(Megaphone24Regular), color: 'var(--success-color)', tone: 'green' }
+  news: { icon: markRaw(Megaphone24Regular), color: 'var(--success-color)', tone: 'green' },
+  report: { icon: markRaw(DataBarVertical24Regular), color: '#7a5af8', tone: 'indigo' }
 }
 
 /**
@@ -54,6 +56,7 @@ export const notificationKind = (data = {}) => {
   else if (category === 'security' || kind.startsWith('security') || kind.startsWith('session'))
     key = 'security'
   else if (category === 'news' || kind.startsWith('news')) key = 'news'
+  else if (category === 'report' || kind.startsWith('report')) key = 'report'
 
   const base = KINDS[key] || SYSTEM_BY_ALERT[alert] || SYSTEM_BY_ALERT.info
   const look =
@@ -66,7 +69,30 @@ export const notificationKind = (data = {}) => {
  * Xabardan ilova ichidagi sahifa: `action.page` (+ `action.params`) yoki `tap.route` / `tap.page`.
  * Faqat ichki yo'l («/…») qabul qilinadi; yo'q bo'lsa — null (tugma chiqmaydi).
  */
+// v3 `target` → veb sahifasi: hujjat modeli bo'yicha docflow sahifasi, `screen`/`route` — ichki yo'l.
+const DOC_PAGES = {
+  commands: '/docflow/conf-command',
+  contracts: '/docflow/conf-contract',
+  'contract-additional': '/docflow/conf-ad-contract',
+  'worker-application': '/docflow/conf-application',
+  documents: '/docflow/conf-employee-documents',
+  'material-liability': '/docflow/conf-employee-documents'
+}
+const isInternal = (p) => typeof p === 'string' && p.startsWith('/') && !p.startsWith('//')
+export const resolveTarget = (target) => {
+  if (!target || typeof target !== 'object') return null
+  if (target.type === 'document' && DOC_PAGES[target.model]) {
+    const id = target.id
+    return { path: DOC_PAGES[target.model], query: { id, model: target.model, document_id: id } }
+  }
+  const path = target.route || target.page || target.path
+  if (!isInternal(path)) return null
+  return { path, query: target.params && typeof target.params === 'object' ? target.params : undefined }
+}
+
 export const notificationTarget = (data = {}) => {
+  const v3 = resolveTarget(data.target)
+  if (v3) return v3
   const src = data.action?.page ? data.action : data.tap || {}
   const path = src.page || src.route || src.path
   if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) return null
