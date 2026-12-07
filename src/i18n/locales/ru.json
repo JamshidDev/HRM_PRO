@@ -1160,6 +1160,18 @@
     "work_place": "Организация/Отдел"
   },
   "workerPage": {
+    "apps": {
+      "telegram": "Telegram-бот",
+      "mobile": "Мобильное приложение",
+      "connected": "Подключён",
+      "notConnected": "Не подключён",
+      "installed": "Установлено",
+      "notInstalled": "Не установлено",
+      "connectedAt": "Дата подключения",
+      "lastUsed": "Последний",
+      "version": "Версия",
+      "chatId": "Chat ID"
+    },
     "candidates": {
       "name": "Кандидаты",
       "hint": "Сотрудники, внесённые вашей организацией и ещё не принятые на должность",
