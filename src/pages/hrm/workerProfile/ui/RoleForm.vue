@@ -93,6 +93,8 @@
         roleScope: r.department_scope,
         org: { id: o.id, name: o.name },
         active: !!o.active,
+        // Bazaviy rol — ishga qabul/bo'shatish bilan boshqariladi, qo'lda olinmaydi.
+        locked: !!r.locked,
         departments: o.departments
       }))
     )
@@ -197,7 +199,7 @@
         <n-select
           v-model:value="store.rolePayload.role"
           filterable
-          :options="sortRolesByScope(componentStore.roles)"
+          :options="sortRolesByScope(componentStore.roles.filter((r) => !r.locked))"
           :render-label="renderRoleLabel"
           :menu-props="{ class: 'role-select-menu' }"
           :loading="componentStore.enumLoading"
@@ -271,7 +273,7 @@
           </div>
           <UIMenuButton
             :data="item"
-            :show-delete="canDetach"
+            :show-delete="canDetach && !item.locked"
             :delete-warning="item.departments ? t('workerRole.dept.detachWarn') : null"
             :extra-options="menuOptions(item)"
             @selectEv="onMenu"

@@ -17,6 +17,7 @@
   import { UICropper } from '@/components/index.js'
   import UserRoleInfiniteSelect from '@pages/chat/notification/ui/UserRoleInfiniteSelect.vue'
   import { notificationTemplates } from './notificationTemplates.js'
+  import { pickI18nText } from '@/utils/i18nText.js'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
@@ -39,13 +40,29 @@
   const selectedTemplate = ref(null)
   const templateOptions = computed(() =>
     notificationTemplates.map((tpl) => ({
-      label: t(`notificationPage.templates.${tpl.key}`),
+      label: tpl.label ? pickI18nText(tpl.label) : t(`notificationPage.templates.${tpl.key}`),
       value: tpl.key
     }))
+  )
+  // Tayyor hisobot tanlangan — matn/rasm/vaqt yo'q, faqat qabul qiluvchilar (qo'lda rejim).
+  const reportTpl = computed(
+    () => notificationTemplates.find((i) => i.key === selectedTemplate.value && i.report) || null
+  )
+  watch(
+    () => store.mode,
+    (mode) => {
+      if (mode !== 'manual' && reportTpl.value) selectedTemplate.value = null
+    }
   )
   const applyTemplate = (key) => {
     const tpl = notificationTemplates.find((i) => i.key === key)
     if (!tpl) return
+    if (tpl.report) {
+      store.mode = 'manual'
+      store.payload.scheduled_at = null
+      formRef.value?.restoreValidation()
+      return
+    }
     store.payload.title = { ...tpl.title }
     store.payload.message = { ...tpl.message }
     // Avvalgi «majburiy» xatosi qolib ketmasin — matn endi to'la.
@@ -56,7 +73,7 @@
     () => store.payload.title?.uz,
     (uz) => {
       const tpl = notificationTemplates.find((i) => i.key === selectedTemplate.value)
-      if (tpl && tpl.title.uz !== uz) selectedTemplate.value = null
+      if (tpl && !tpl.report && tpl.title.uz !== uz) selectedTemplate.value = null
     }
   )
 
@@ -76,6 +93,10 @@
       activeLang.value = 'uz'
     }
     formRef.value?.validate((error) => {
+      if (!error && reportTpl.value) {
+        store._send_report(reportTpl.value.report)
+        return
+      }
       if (!error) {
         // Topic rejimi (FCM: all/hr/economist) yoki qo'lda userlarga.
         if (store.mode === 'topic') {
@@ -261,19 +282,24 @@
       <div class="grid grid-cols-2 gap-x-3">
         <!-- Row 1: Yuborish rejimi | Xabar turi -->
         <n-form-item :label="$t('notificationPage.mode')">
-          <n-select v-model:value="store.mode" :options="modeOptions" />
+          <n-select v-model:value="store.mode" :options="modeOptions" :disabled="!!reportTpl" />
         </n-form-item>
         <n-form-item :label="$t('content.type')">
           <n-select
             v-model:value="store.payload.action.type"
             :options="typeOptions"
             :placeholder="$t('content.type')"
+            :disabled="!!reportTpl"
           />
         </n-form-item>
 
         <!-- Rasm: standart (turga qarab) | o'z rasmini yuklash -->
-        <n-form-item class="col-span-2" :label="$t('notificationPage.image.title')" :show-feedback="false">
-          <div class="mb-4 grid w-full grid-cols-2 gap-3">
+        <n-form-item
+          class="col-span-2"
+          :label="$t('notificationPage.image.title')"
+          :show-feedback="false"
+        >
+          <div class="mb-4 grid w-full grid-cols-2 gap-3" :class="{ 'nf-disabled': reportTpl }">
             <div class="nf-img" :class="{ 'is-used': !store.payload.image }">
               <template v-if="defaultBanner">
                 <img :src="defaultBanner.light" alt="" class="nf-img__pic nk-theme-light" />
@@ -326,11 +352,12 @@
         <!-- Row 2: bitta qatorda — o'ngда platforma tanlovi va til tab -->
         <div class="col-span-2 mb-1 flex flex-wrap items-center justify-between gap-2">
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <div class="tg-lang shrink-0">
+            <div class="tg-lang shrink-0" :class="{ 'nf-disabled': reportTpl }">
               <button
                 v-for="l in langs"
                 :key="l.key"
                 type="button"
+                :disabled="!!reportTpl"
                 class="tg-lang__btn"
                 :class="{ 'tg-lang__btn--active': activeLang === l.key }"
                 @click="activeLang = l.key"
@@ -377,6 +404,10 @@
         </div>
 
         <!-- Row 3: Sarlavha (full) -->
+        <!-- Tayyor hisobot: matn avtomatik — izoh kartasi -->
+        <div v-if="reportTpl" class="nf-report col-span-2">
+          {{ pickI18nText(reportTpl.hint) }}
+        </div>
         <n-form-item
           class="col-span-2 nf-title-item"
           path="title"
@@ -384,7 +415,7 @@
             {
               trigger: ['input', 'blur'],
               validator() {
-                return store.payload.title?.uz?.trim() ? true : new Error(t('rules.requiredField'))
+                return reportTpl || store.payload.title?.uz?.trim() ? true : new Error(t('rules.requiredField'))
               }
             }
           ]"
@@ -395,7 +426,7 @@
               <button
                 type="button"
                 class="nf-clear"
-                :disabled="!hasTexts || store.saveLoading"
+                :disabled="!hasTexts || store.saveLoading || !!reportTpl"
                 @click="clearTexts"
               >
                 <n-icon :size="15"><Eraser20Regular /></n-icon>
@@ -407,6 +438,7 @@
           <n-input
             v-model:value="store.payload.title[activeLang]"
             :class="{ 'skip-format': activeLang === 'ru' }"
+            :disabled="!!reportTpl"
             clearable
             :placeholder="titleExamples[activeLang]"
           />
@@ -421,7 +453,7 @@
             {
               trigger: ['input', 'blur'],
               validator() {
-                return store.payload.message?.uz?.trim() ? true : new Error(t('rules.requiredField'))
+                return reportTpl || store.payload.message?.uz?.trim() ? true : new Error(t('rules.requiredField'))
               }
             }
           ]"
@@ -429,6 +461,7 @@
           <n-input
             v-model:value="store.payload.message[activeLang]"
             :class="{ 'skip-format': activeLang === 'ru' }"
+            :disabled="!!reportTpl"
             type="textarea"
             clearable
             :rows="4"
@@ -482,6 +515,7 @@
           <n-form-item class="col-span-2" :label="$t('notificationPage.sendTime')">
             <n-date-picker
               class="w-full disable-mask"
+              :disabled="!!reportTpl"
               type="datetime"
               clearable
               :actions="['clear', 'confirm']"
@@ -522,6 +556,21 @@
     flex: 1;
   }
 
+  /* Tayyor hisobotda o'zgartirilmaydigan bloklar. */
+  .nf-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .nf-report {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, #7a5af8 30%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, #7a5af8 8%, transparent);
+    color: var(--textColor2);
+    font-size: 13px;
+    line-height: 20px;
+  }
   .nf-clear {
     display: inline-flex;
     align-items: center;

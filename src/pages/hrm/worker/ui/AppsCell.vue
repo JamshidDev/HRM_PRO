@@ -8,6 +8,7 @@
    *   mobile:   { installed, devices: [{ platform, device_model, app_version, last_used_at }] }
    * BACKEND: `telegram.chat_id` task tavsifida yo'q — Jamshid Raximov'dan so'raldi (DM, 2026-12-07).
    */
+  import { ArrowClockwise16Regular } from '@vicons/fluent'
   import icons from '@/assets/icons'
   import i18n from '@/i18n/index.js'
   import Utils from '@/utils/Utils.js'
@@ -18,8 +19,44 @@
     // Qaysi ilova ko'rsatiladi: 'telegram' | 'mobile' (har biri o'z ustunida)
     type: { type: String, default: 'telegram' },
     telegram: { type: Object, default: null },
-    mobile: { type: Object, default: null }
+    mobile: { type: Object, default: null },
+    // worker_position uuid — Telegram qayta tekshiruvi uchun
+    uuid: { type: String, default: null }
   })
+
+  const emit = defineEmits(['telegram-checked'])
+
+  // Qayta tekshirish: bot bloklanganmi (bloklangan bo'lsa backend ulanishni o'chiradi).
+  const checking = ref(false)
+  const checkStatus = ref(null)
+  const checkText = computed(
+    () =>
+      ({
+        active: t('workerPage.apps.checkActive'),
+        blocked: t('workerPage.apps.checkBlocked'),
+        reconnected: t('workerPage.apps.checkReconnected'),
+        unblocked: t('workerPage.apps.checkUnblocked'),
+        not_connected: t('workerPage.apps.checkNotConnected'),
+        error: t('workerPage.apps.checkError')
+      })[checkStatus.value] ?? ''
+  )
+  const recheck = () => {
+    if (!props.uuid || checking.value) return
+    checking.value = true
+    $ApiService.workerService
+      ._telegramCheck({ uuid: props.uuid })
+      .then((res) => {
+        const d = res.data?.data
+        checkStatus.value = d?.status ?? 'error'
+        if (d?.telegram) emit('telegram-checked', d.telegram)
+      })
+      .catch(() => {
+        checkStatus.value = 'error'
+      })
+      .finally(() => {
+        checking.value = false
+      })
+  }
 
   const tgOn = computed(() => !!props.telegram?.connected)
   const devices = computed(() => props.mobile?.devices ?? [])
@@ -102,6 +139,32 @@
             <div class="apps-pop__title">{{ app.title }}</div>
             <div class="apps-pop__status">{{ app.status }}</div>
           </div>
+          <n-tooltip v-if="app.key === 'telegram' && uuid" placement="top">
+            <template #trigger>
+              <n-button
+                class="ml-auto"
+                size="small"
+                circle
+                quaternary
+                :loading="checking"
+                :aria-label="t('workerPage.apps.recheck')"
+                @click="recheck"
+              >
+                <template #icon>
+                  <n-icon><ArrowClockwise16Regular /></n-icon>
+                </template>
+              </n-button>
+            </template>
+            {{ t('workerPage.apps.recheck') }}
+          </n-tooltip>
+        </div>
+
+        <div
+          v-if="app.key === 'telegram' && checkStatus"
+          class="apps-pop__check"
+          :class="`is-${checkStatus}`"
+        >
+          {{ checkText }}
         </div>
 
         <div v-if="app.rows.length || app.devices.length" class="apps-pop__body">
@@ -237,6 +300,31 @@
     margin-top: 1px;
     flex-shrink: 0;
     color: var(--textColor3);
+  }
+  .apps-pop__check {
+    margin: 8px 12px 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .apps-pop__check.is-active,
+  .apps-pop__check.is-reconnected {
+    color: #16a34a;
+    background: rgba(22, 163, 74, 0.1);
+  }
+  .apps-pop__check.is-blocked,
+  .apps-pop__check.is-error {
+    color: #d92d20;
+    background: rgba(217, 45, 32, 0.1);
+  }
+  .apps-pop__check.is-unblocked {
+    color: #b54708;
+    background: rgba(247, 144, 9, 0.12);
+  }
+  .apps-pop__check.is-not_connected {
+    color: var(--textColor3);
+    background: color-mix(in srgb, var(--fig-text-tertiary) 10%, transparent);
   }
   .apps-pop__cols {
     display: grid;
