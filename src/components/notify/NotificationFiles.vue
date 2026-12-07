@@ -1,10 +1,11 @@
 <script setup>
   // Bildirishnomaga biriktirilgan fayllar (v3 `data.attachments`): ko'rish (PDF/rasm) va yuklab olish.
   import dayjs from 'dayjs'
-  import { ArrowDownload16Regular, Attach16Regular, Eye16Regular } from '@vicons/fluent'
+  import { ArrowDownload16Regular, Eye16Regular } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import { useNotify } from '@/composables/useNotify'
+  import icons from '@/assets/icons'
 
   const props = defineProps({
     notificationId: { type: [String, Number], default: null },
@@ -20,6 +21,19 @@
     docx: 'nf-badge--blue',
     doc: 'nf-badge--blue'
   }
+  // Fayl turining o'z ikonkasi (loyihadagi PDF / Word / Excel ikonkalari); yo'q bo'lsa — matnli belgi.
+  const FILE_ICONS = {
+    pdf: icons.pdfFileIcon,
+    doc: icons.wordFileIcon,
+    docx: icons.wordFileIcon,
+    xls: icons.excelFileIcon,
+    xlsx: icons.excelFileIcon,
+    csv: icons.excelFileIcon,
+    png: icons.figImageSquare,
+    jpg: icons.figImageSquare,
+    jpeg: icons.figImageSquare,
+    webp: icons.figImageSquare
+  }
   const size = (b) => {
     const n = Number(b) || 0
     if (n < 1024) return `${n} B`
@@ -34,6 +48,7 @@
       return {
         ...f,
         ext,
+        icon: FILE_ICONS[ext] || null,
         badge: BADGE[ext] || (PREVIEW.includes(ext) ? 'nf-badge--purple' : 'nf-badge--gray'),
         info: expired ? null : size(f.size),
         expired,
@@ -81,20 +96,23 @@
 
 <template>
   <section v-if="list.length" class="flex flex-col gap-2">
-    <div class="flex items-baseline justify-between gap-2">
-      <h4 class="flex items-center gap-1.5 text-[13px] font-semibold text-textColor0">
-        <n-icon size="16"><Attach16Regular /></n-icon>
+    <div class="-mb-1 flex items-center justify-between gap-2">
+      <h4 class="flex items-center gap-2 text-[13px] leading-5 font-semibold text-textColor0">
+        <component :is="icons.figFolderRound" class="size-[22px] shrink-0 text-textColor3" />
         {{ $t('notification.files') }} · {{ list.length }}
       </h4>
-      <span v-if="keepUntil" class="text-xs text-textColor3">
+      <span v-if="keepUntil" class="text-[13px] leading-5 text-textColor3">
         {{ $t('notification.keepUntil', { date: keepUntil }) }}
       </span>
     </div>
     <div v-for="f in list" :key="f.id" class="nf-row" :class="f.expired && 'nf-row--expired'">
-      <span class="nf-badge" :class="f.badge">{{ f.ext.toUpperCase().slice(0, 4) }}</span>
+      <span v-if="f.icon" class="nf-icon" :class="f.icon === icons.figImageSquare && 'nf-icon--image'">
+        <component :is="f.icon" class="size-8" />
+      </span>
+      <span v-else class="nf-badge" :class="f.badge">{{ f.ext.toUpperCase().slice(0, 4) }}</span>
       <div class="min-w-0 flex-1">
         <div class="truncate text-[13px] font-semibold text-textColor0" :title="f.name">{{ f.name }}</div>
-        <div class="text-xs text-textColor3">
+        <div class="text-[13px] leading-5 text-textColor3">
           {{ f.expired ? $t('notification.fileExpired') : f.info }}
         </div>
       </div>
@@ -158,6 +176,18 @@
     border-radius: 10px;
     font-size: 10px;
     font-weight: 700;
+  }
+  /* O'z ikonkasi bor fayl — fonsiz, rangli ikonka (rasm ikonkasi binafsha). */
+  .nf-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+  }
+  .nf-icon--image {
+    color: #7a5af8;
   }
   .nf-badge--green {
     background: color-mix(in srgb, var(--success-color) 14%, transparent);

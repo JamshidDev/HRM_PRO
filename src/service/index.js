@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { AppPaths, useAppSetting, backendLanguage, isPasswordExpiredError } from '@/utils/index.js'
+import { AppPaths, useAppSetting, backendLanguage, isPasswordExpiredError, isEimzoRequiredError } from '@/utils/index.js'
 import router from '../router/index'
 import Utils from '@/utils/Utils.js'
 import i18n from '@/i18n/index.js'
@@ -150,6 +150,8 @@ instance.interceptors.response.use(
       reportApiError(error)
       return Promise.reject(error)
     }
+    // Parol bilan kirish rol uchun yopilgan — login sahifasi E-IMZO tabida o'zi ko'rsatadi.
+    if (isEimzoRequiredError(error)) return Promise.reject(error)
 
     // eimzoGate: iqtisod API'si E-IMZO tasdig'ini talab qildi — sahifa o'rniga tasdiqlash kartasi chiqadi.
     if (

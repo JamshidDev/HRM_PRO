@@ -333,7 +333,7 @@
                 <n-icon :size="24" class="text-primary"><ImageAdd24Regular /></n-icon>
                 <span class="nf-img__empty-title">{{ $t('notificationPage.image.upload') }}</span>
                 <span class="nf-img__empty-hint">
-                  {{ $t('notificationPage.image.hint') }}
+                  {{ $t('notificationPage.image.hint', { n: IMAGE_MAX_MB }) }}
                 </span>
               </div>
             </div>

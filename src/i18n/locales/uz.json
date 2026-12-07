@@ -6108,6 +6108,11 @@
       "warning": "Ogohlantirish",
       "error": "Xatolik",
       "critical": "Jiddiy xatolik"
+    },
+    "stats": {
+      "label": "Holat",
+      "value": "Soni",
+      "delta": "O'zgarish"
     }
   },
   "teacherLesson": {
@@ -6760,7 +6765,7 @@
       "default": "Standart rasm",
       "custom": "Sizning rasmingiz",
       "upload": "Standart rasm o'rniga o'zingiznikini yuklang",
-      "hint": "PNG, JPG yoki WEBP · 1200 × 509 ga qirqiladi",
+      "hint": "PNG, JPG yoki WEBP · {n} MB gacha · 1200 × 509 ga qirqiladi",
       "remove": "Rasmni olib tashlash",
       "tooBig": "Rasm {n} MB dan katta bo'lmasin",
       "wrongType": "Faqat rasm yuklash mumkin (PNG, JPG, WEBP)"
@@ -6777,6 +6782,9 @@
     "sender": "Yuboruvchi",
     "channel": "Kanal",
     "recipients": "Qabul qiluvchilar",
+    "viewed": "Ko'rildi",
+    "viewsWeb": "Veb",
+    "viewsMobile": "Mobil",
     "push": "Push (yub/xato)",
     "sentAt": "Yuborilgan vaqt",
     "status": {

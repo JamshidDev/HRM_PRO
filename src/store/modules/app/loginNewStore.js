@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import router from '@/router/index.js'
-import { AppPaths, useAppSetting, isPasswordExpiredError } from '@/utils/index.js'
+import { AppPaths, useAppSetting, isPasswordExpiredError, isEimzoRequiredError } from '@/utils/index.js'
 import { useAccountStore, useSocketStore } from '@/store/modules/index.js'
 import { getActivePinia } from 'pinia'
 import { getLoginDeviceData } from '@/utils/webPush.js'
@@ -47,7 +47,9 @@ export const useLoginNewStore = defineStore('loginNewStore', {
     // login xatosi emas: foydalanuvchi parolni Telegram bot orqali tiklashi
     // kerak, shuning uchun login sahifasi alohida ekranga o'tadi.
     passwordExpired: false,
-    passwordExpiredMessage: null
+    passwordExpiredMessage: null,
+    // Rol uchun parol yopilgan — E-IMZO tabida ko'rsatiladigan xabar.
+    eimzoRequiredMessage: null
   }),
   getters: {
     // +998(90)1234567 -> 901234567
@@ -85,6 +87,10 @@ export const useLoginNewStore = defineStore('loginNewStore', {
         .catch((error) => {
           // xato bo'lsa captcha javobini tozalab, rasmni yangilaymiz
           this.captchaAnswer = null
+          if (isEimzoRequiredError(error)) {
+            this.eimzoRequiredMessage = error.response?.data?.message ?? null
+            this.password = null
+          }
           if (isPasswordExpiredError(error)) {
             // Backend bergan matn bo'lsa o'shani ko'rsatamiz (u aniqroq:
             // masalan necha kun o'tganini aytishi mumkin), aks holda o'zimiznikini.

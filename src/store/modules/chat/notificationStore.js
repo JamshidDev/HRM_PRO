@@ -1,7 +1,10 @@
 import { defineStore } from 'pinia'
 import dayjs from 'dayjs'
 import i18n from '@/i18n/index.js'
+import { notificationBanner } from '@/components/notify/notificationKind.js'
 const { t } = i18n.global
+// Standart rasmning yuklangan URL'i (tur bo'yicha) — sahifa yangilanguncha saqlanadi.
+const defaultImageUrls = {}
 // Ko'p tilli matn: bo'sh qolgan tillar yuborilmaydi (ixtiyoriy ru / en). `uz` = yangi alifbodagi o'zbekcha.
 const langText = (value = {}) =>
   Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'string' && v.trim()))
@@ -158,6 +161,10 @@ export const useNotificationStore = defineStore('notificationStore', {
           if (reqId === this._historyReqId) this.userNotificationsLoading = false
         })
     },
+    // Ko'rish hisobi — xato foydalanuvchiga ko'rsatilmaydi.
+    _view_notification(id) {
+      $ApiService.notificationService._user_view({ id }).catch(() => {})
+    },
     _mark_read(payload = { ids: [], all: false }, callback) {
       if (!payload?.all && !payload?.ids.length) return
       $ApiService.notificationService
@@ -188,13 +195,26 @@ export const useNotificationStore = defineStore('notificationStore', {
           this.loading = false
         })
     },
-    // O'z rasmi tanlangan bo'lsa — avval yuklab, URL ni oladi. Yuklanmasa xabar ham yuborilmaydi.
+    // Rasm avval yuklanadi, qaytgan URL `image_url` bo'lib ketadi. Yuklanmasa xabar ham yuborilmaydi.
+    // O'z rasmi bo'lmasa — tur bo'yicha standart (ko'k / yashil …) rasm yuklanadi: aks holda telefon
+    // (FCM) rasmsiz qolardi, chunki standart rasm faqat veb ichida chizilardi.
     async _uploadImage() {
-      if (!this.payload.image) return undefined
+      let file = this.payload.image
+      if (!file) {
+        const alert = this.payload.action?.type || 'info'
+        if (defaultImageUrls[alert]) return defaultImageUrls[alert]
+        const banner = notificationBanner({ alert })
+        if (!banner) return undefined
+        const blob = await fetch(banner.light).then((r) => r.blob())
+        file = new File([blob], `notification-${alert}.webp`, { type: 'image/webp' })
+      }
       const data = new FormData()
-      data.append('image', this.payload.image)
+      data.append('image', file)
       const res = await $ApiService.notificationService._upload_image({ data })
-      return res.data?.data?.url
+      const url = res.data?.data?.url
+      // Standart rasm bir marta yuklanadi — keyingi yuborishlarda shu URL qayta ishlatiladi.
+      if (!this.payload.image && url) defaultImageUrls[this.payload.action?.type || 'info'] = url
+      return url
     },
     async _send() {
       this.saveLoading = true

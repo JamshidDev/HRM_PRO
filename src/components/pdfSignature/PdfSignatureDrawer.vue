@@ -179,6 +179,8 @@
   )
   const signState = computed(() => {
     if (isLegacyDoc.value) return 'registered'
+    // Qoralamada HR kelishuvchi bo'lsa ham avval yuboradi, imzolash keyin.
+    if (isDraftDoc.value && isDocManager.value) return 'manage'
     // Xodim (`w`) bildirgi/moddiy javobgarlikni rahbar tasdiqlagach imzolaydi — backend flagi hal qiladi.
     if (store.permissions?.canSignature && (!isSigned.value || mineType.value === 'w')) return 'sign'
     if (selfConfirmation.value?.status?.id === 3) return 'signed'
@@ -841,7 +843,15 @@
   )
   // Faqat HR kartasida: hujjatni boshqaruvchi imzolovchi bo'lmaydi (backend) — «Qarorni bekor qilish» bilan birga chiqmaydi
   const cardReturnDraft = computed(
-    () => signState.value === 'manage' && canReturnDraft.value && canRoute.value
+    () =>
+      (signState.value === 'manage' ||
+        (['signed', 'waiting'].includes(signState.value) && isDocManager.value)) &&
+      canReturnDraft.value &&
+      canRoute.value
+  )
+  // HR o'zi kelishuvchi bo'lsa — imzolash panelida ham qoralamaga qaytaradi.
+  const signReturnDraft = computed(
+    () => signState.value === 'sign' && isDocManager.value && canReturnDraft.value && canRoute.value
   )
   // Hujjat matnini (OnlyOffice) tahrirlash ham — buyruq/shartnomada faqat HR yozish ruxsati bilan.
   const canEditDoc = computed(
@@ -1383,6 +1393,19 @@
                           </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
+                          <n-button
+                            v-if="signReturnDraft"
+                            secondary
+                            round
+                            class="px-3!"
+                            :loading="draft.loading.value"
+                            @click="draft.toDraft(store.document_id)"
+                          >
+                            <template #icon>
+                              <n-icon><ArrowUndo20Regular /></n-icon>
+                            </template>
+                            {{ $t('documentPage.draft.toDraft') }}
+                          </n-button>
                           <!-- Ariza egasi rad etmaydi — faqat tasdiqlaydi. -->
                           <n-button
                             v-if="!isOwnDraftApplication && !signAfterApproved"

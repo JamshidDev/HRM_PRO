@@ -52,7 +52,10 @@ export const notificationKind = (data = {}) => {
   const alert = data.alert || data.type || 'info'
 
   let key = 'system'
-  if (category === 'document' || kind.startsWith('document')) key = 'document'
+  // Admin «Bildirishnomalar» sahifasidan yuborilgan xabar (backend `news.message` deb belgilaydi) —
+  // tizim xabari: rang, ikonka va standart rasm admin tanlagan «Turi» (alert) bo'yicha.
+  if (kind === 'news.message') key = 'system'
+  else if (category === 'document' || kind.startsWith('document')) key = 'document'
   else if (category === 'security' || kind.startsWith('security') || kind.startsWith('session'))
     key = 'security'
   else if (category === 'news' || kind.startsWith('news')) key = 'news'
