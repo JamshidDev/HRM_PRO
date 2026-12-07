@@ -26,3 +26,9 @@ export const isPasswordExpiredError = (error) => {
   const code = String(data.code ?? data.error_code ?? data.error ?? '').toLowerCase()
   return code.includes('password_expired') || code.includes('password_change_required')
 }
+
+// Rol uchun parol bilan kirish yopilgan — login sahifasi E-IMZO tabini ochadi.
+export const isEimzoRequiredError = (error) => {
+  const d = error?.response?.data
+  return d?.code === 'eimzo_required' || d?.data?.code === 'eimzo_required'
+}

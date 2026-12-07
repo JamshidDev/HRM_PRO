@@ -161,6 +161,10 @@ export const useNotificationStore = defineStore('notificationStore', {
           if (reqId === this._historyReqId) this.userNotificationsLoading = false
         })
     },
+    // Ko'rish hisobi — xato foydalanuvchiga ko'rsatilmaydi.
+    _view_notification(id) {
+      $ApiService.notificationService._user_view({ id }).catch(() => {})
+    },
     _mark_read(payload = { ids: [], all: false }, callback) {
       if (!payload?.all && !payload?.ids.length) return
       $ApiService.notificationService

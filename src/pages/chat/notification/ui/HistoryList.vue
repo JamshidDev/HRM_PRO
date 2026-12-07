@@ -137,6 +137,7 @@
     { key: 'status', title: t('content.status'), width: 135 },
     { key: 'channel', title: t('notificationPage.channel'), width: 110 },
     { key: 'recipients', title: t('notificationPage.recipients'), width: 140, align: 'right' },
+    { key: 'views', title: t('notificationPage.viewed'), width: 130, align: 'right' },
     { key: 'time', title: t('content.time'), width: 110 }
   ])
 </script>
@@ -222,6 +223,15 @@
           <span class="font-medium tabular-nums text-textColor0">{{ formatCount(row.recipients) }}</span>
         </template>
 
+        <template #cell-views="{ row }">
+          <span v-if="row.views" class="whitespace-nowrap tabular-nums text-textColor1">
+            <span :title="$t('notificationPage.viewsWeb')">{{ formatCount(row.views.web) }}</span>
+            <span class="text-textColor3"> / </span>
+            <span :title="$t('notificationPage.viewsMobile')">{{ formatCount(row.views.mobile) }}</span>
+          </span>
+          <span v-else class="text-textColor3">—</span>
+        </template>
+
         <template #cell-time="{ row }">
           <div v-if="rowTime(row)" class="whitespace-nowrap leading-5">
             <div class="text-textColor1">{{ Utils.timeOnlyDate(rowTime(row)) }}</div>
@@ -292,6 +302,16 @@
               <span v-if="viewRow.fcm_failed" class="text-error">
                 &nbsp;/ {{ viewRow.fcm_failed }}
               </span>
+            </span>
+          </div>
+          <div v-if="viewRow.views" class="kv-row">
+            <span class="kv-label">
+              <n-icon size="13"><Eye24Regular /></n-icon>
+              {{ $t('notificationPage.viewed') }}
+            </span>
+            <span class="kv-val tabular-nums">
+              {{ $t('notificationPage.viewsWeb') }}: <b>{{ formatCount(viewRow.views.web) }}</b>
+              · {{ $t('notificationPage.viewsMobile') }}: <b>{{ formatCount(viewRow.views.mobile) }}</b>
             </span>
           </div>
           <div v-if="viewRow.scheduled_at" class="kv-row">

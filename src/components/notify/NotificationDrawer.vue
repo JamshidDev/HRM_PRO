@@ -231,7 +231,9 @@
   // Faqat haqiqiy (UUID) xabar — sinov/soxta xabarlar serverga yuborilmaydi.
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   watch(detail, (v) => {
-    if (v?.id && !v.read_at && UUID_RE.test(String(v.id))) store._mark_read({ ids: [v.id] })
+    if (!v?.id || !UUID_RE.test(String(v.id))) return
+    store._view_notification(v.id)
+    if (!v.read_at) store._mark_read({ ids: [v.id] })
   })
 </script>
 

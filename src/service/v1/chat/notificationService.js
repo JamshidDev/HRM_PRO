@@ -45,6 +45,11 @@ const _user_read = async (payload) => {
   return await axios.post(`/v1/user/notifications/mark-read`, payload.data)
 }
 
+// Push detali ochilganda ko'rish hisobi (web/mobil alohida).
+const _user_view = async (payload) => {
+  return await axios.post(`/v1/user/notifications/${payload.id}/view`)
+}
+
 // Bildirishnomaga biriktirilgan fayl — faqat egasiga (blob).
 const _user_file = async (payload) => {
   return await axios.get(`/v1/user/notifications/${payload.id}/files/${payload.fileId}`, {
@@ -63,5 +68,6 @@ export default {
   _push_logs,
   _cancel_push,
   _user_index,
-  _user_read
+  _user_read,
+  _user_view
 }

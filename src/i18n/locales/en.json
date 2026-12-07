@@ -6774,6 +6774,9 @@
     "sender": "Sender",
     "channel": "Channel",
     "recipients": "Recipients",
+    "viewed": "Viewed",
+    "viewsWeb": "Web",
+    "viewsMobile": "Mobile",
     "push": "Push (sent/fail)",
     "sentAt": "Sent at",
     "status": {

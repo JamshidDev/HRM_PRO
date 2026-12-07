@@ -6640,6 +6640,9 @@
     "sender": "Jiberiwshi",
     "channel": "Kanal",
     "recipients": "Qabıllawshılar",
+    "viewed": "Kórildi",
+    "viewsWeb": "Veb",
+    "viewsMobile": "Mobil",
     "push": "Push (jib/qáte)",
     "sentAt": "Jiberilgen waqıt",
     "status": {
