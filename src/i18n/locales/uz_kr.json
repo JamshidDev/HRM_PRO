@@ -1077,6 +1077,18 @@
     "department_count": "Бўлимлар сони"
   },
   "workerPage": {
+    "apps": {
+      "telegram": "Telegram бот",
+      "mobile": "Мобил илова",
+      "connected": "Уланган",
+      "notConnected": "Уланмаган",
+      "installed": "Ўрнатилган",
+      "notInstalled": "Ўрнатилмаган",
+      "connectedAt": "Уланган сана",
+      "lastUsed": "Охирги",
+      "version": "Версия",
+      "chatId": "Chat ID"
+    },
     "candidates": {
       "name": "Номзодлар",
       "hint": "Лавозимга ҳали қабул қилинмаган, корхонангиздан киритилган ходимлар",

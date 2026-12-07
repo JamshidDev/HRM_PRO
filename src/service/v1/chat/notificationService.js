@@ -17,7 +17,7 @@ const _send_topic = async (payload) => {
 }
 
 // Admin o'z rasmini qo'shsa — avval shu yerga yuklanadi, qaytgan URL `image_url` bo'lib yuboriladi.
-// BACKEND: endpoint hali yo'q (docs/api/notification-image.md) — multipart `image` → { data: { url } }.
+// multipart `image` (png / jpeg / webp, ≤ 2 MB) → 201 { data: { url } }; dev'da ishlaydi (2026-12-04 tekshirildi).
 const _upload_image = async (payload) => {
   return await axios.post(`/v1/notifications/image`, payload.data, { silentSuccess: true })
 }

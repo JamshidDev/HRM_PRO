@@ -1173,6 +1173,18 @@
     "work_place": "Tashkilot/Bo'lim"
   },
   "workerPage": {
+    "apps": {
+      "telegram": "Telegram bot",
+      "mobile": "Mobil ilova",
+      "connected": "Ulangan",
+      "notConnected": "Ulanmagan",
+      "installed": "O'rnatilgan",
+      "notInstalled": "O'rnatilmagan",
+      "connectedAt": "Ulangan sana",
+      "lastUsed": "Oxirgi",
+      "version": "Versiya",
+      "chatId": "Chat ID"
+    },
     "candidates": {
       "name": "Nomzodlar",
       "hint": "Lavozimga hali qabul qilinmagan, korxonangizdan kiritilgan xodimlar",

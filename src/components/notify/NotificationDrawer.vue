@@ -443,6 +443,15 @@
 </template>
 
 <style scoped>
+  .nd-section {
+    padding: 10px 12px 4px;
+    color: var(--textColor3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
   /* Sarlavha vaqti — o'ngda, soat ikonkasi bilan. */
   .nd-date {
     display: inline-flex;
