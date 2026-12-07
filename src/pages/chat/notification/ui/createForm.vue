@@ -17,6 +17,7 @@
   import { UICropper } from '@/components/index.js'
   import UserRoleInfiniteSelect from '@pages/chat/notification/ui/UserRoleInfiniteSelect.vue'
   import { notificationTemplates } from './notificationTemplates.js'
+  import { pickI18nText } from '@/utils/i18nText.js'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
@@ -39,13 +40,29 @@
   const selectedTemplate = ref(null)
   const templateOptions = computed(() =>
     notificationTemplates.map((tpl) => ({
-      label: t(`notificationPage.templates.${tpl.key}`),
+      label: tpl.label ? pickI18nText(tpl.label) : t(`notificationPage.templates.${tpl.key}`),
       value: tpl.key
     }))
+  )
+  // Tayyor hisobot tanlangan — matn/rasm/vaqt yo'q, faqat qabul qiluvchilar (qo'lda rejim).
+  const reportTpl = computed(
+    () => notificationTemplates.find((i) => i.key === selectedTemplate.value && i.report) || null
+  )
+  watch(
+    () => store.mode,
+    (mode) => {
+      if (mode !== 'manual' && reportTpl.value) selectedTemplate.value = null
+    }
   )
   const applyTemplate = (key) => {
     const tpl = notificationTemplates.find((i) => i.key === key)
     if (!tpl) return
+    if (tpl.report) {
+      store.mode = 'manual'
+      store.payload.scheduled_at = null
+      formRef.value?.restoreValidation()
+      return
+    }
     store.payload.title = { ...tpl.title }
     store.payload.message = { ...tpl.message }
     // Avvalgi «majburiy» xatosi qolib ketmasin — matn endi to'la.
@@ -56,7 +73,7 @@
     () => store.payload.title?.uz,
     (uz) => {
       const tpl = notificationTemplates.find((i) => i.key === selectedTemplate.value)
-      if (tpl && tpl.title.uz !== uz) selectedTemplate.value = null
+      if (tpl && !tpl.report && tpl.title.uz !== uz) selectedTemplate.value = null
     }
   )
 
@@ -76,6 +93,10 @@
       activeLang.value = 'uz'
     }
     formRef.value?.validate((error) => {
+      if (!error && reportTpl.value) {
+        store._send_report(reportTpl.value.report)
+        return
+      }
       if (!error) {
         // Topic rejimi (FCM: all/hr/economist) yoki qo'lda userlarga.
         if (store.mode === 'topic') {
@@ -261,9 +282,9 @@
       <div class="grid grid-cols-2 gap-x-3">
         <!-- Row 1: Yuborish rejimi | Xabar turi -->
         <n-form-item :label="$t('notificationPage.mode')">
-          <n-select v-model:value="store.mode" :options="modeOptions" />
+          <n-select v-model:value="store.mode" :options="modeOptions" :disabled="!!reportTpl" />
         </n-form-item>
-        <n-form-item :label="$t('content.type')">
+        <n-form-item v-if="!reportTpl" :label="$t('content.type')">
           <n-select
             v-model:value="store.payload.action.type"
             :options="typeOptions"
@@ -272,7 +293,12 @@
         </n-form-item>
 
         <!-- Rasm: standart (turga qarab) | o'z rasmini yuklash -->
-        <n-form-item class="col-span-2" :label="$t('notificationPage.image.title')" :show-feedback="false">
+        <n-form-item
+          v-if="!reportTpl"
+          class="col-span-2"
+          :label="$t('notificationPage.image.title')"
+          :show-feedback="false"
+        >
           <div class="mb-4 grid w-full grid-cols-2 gap-3">
             <div class="nf-img" :class="{ 'is-used': !store.payload.image }">
               <template v-if="defaultBanner">
@@ -326,7 +352,7 @@
         <!-- Row 2: bitta qatorda — o'ngда platforma tanlovi va til tab -->
         <div class="col-span-2 mb-1 flex flex-wrap items-center justify-between gap-2">
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <div class="tg-lang shrink-0">
+            <div v-if="!reportTpl" class="tg-lang shrink-0">
               <button
                 v-for="l in langs"
                 :key="l.key"
@@ -377,14 +403,19 @@
         </div>
 
         <!-- Row 3: Sarlavha (full) -->
+        <!-- Tayyor hisobot: matn avtomatik — izoh kartasi -->
+        <div v-if="reportTpl" class="nf-report col-span-2">
+          {{ pickI18nText(reportTpl.hint) }}
+        </div>
         <n-form-item
+          v-if="!reportTpl"
           class="col-span-2 nf-title-item"
           path="title"
           :rule="[
             {
               trigger: ['input', 'blur'],
               validator() {
-                return store.payload.title?.uz?.trim() ? true : new Error(t('rules.requiredField'))
+                return reportTpl || store.payload.title?.uz?.trim() ? true : new Error(t('rules.requiredField'))
               }
             }
           ]"
@@ -414,6 +445,7 @@
 
         <!-- Row 4: Matn — oddiy textarea (full) -->
         <n-form-item
+          v-if="!reportTpl"
           class="col-span-2"
           :label="$t('content.description')"
           path="message"
@@ -421,7 +453,7 @@
             {
               trigger: ['input', 'blur'],
               validator() {
-                return store.payload.message?.uz?.trim() ? true : new Error(t('rules.requiredField'))
+                return reportTpl || store.payload.message?.uz?.trim() ? true : new Error(t('rules.requiredField'))
               }
             }
           ]"
@@ -479,7 +511,7 @@
           >
             <UserRoleInfiniteSelect />
           </n-form-item>
-          <n-form-item class="col-span-2" :label="$t('notificationPage.sendTime')">
+          <n-form-item v-if="!reportTpl" class="col-span-2" :label="$t('notificationPage.sendTime')">
             <n-date-picker
               class="w-full disable-mask"
               type="datetime"
@@ -522,6 +554,16 @@
     flex: 1;
   }
 
+  .nf-report {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, #7a5af8 30%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, #7a5af8 8%, transparent);
+    color: var(--textColor2);
+    font-size: 13px;
+    line-height: 20px;
+  }
   .nf-clear {
     display: inline-flex;
     align-items: center;
