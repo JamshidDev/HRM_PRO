@@ -1158,6 +1158,13 @@
   },
   "workerPage": {
     "apps": {
+      "recheck": "Qayta tekseriw",
+      "checkActive": "Bot aktiv — xızmetker bloklamaǵan",
+      "checkBlocked": "Xızmetker bottı bloklaǵan — baylanıs óshirildi",
+      "checkReconnected": "Bot ashıq — baylanıs qayta tiklendi",
+      "checkUnblocked": "Bot ashıq, biraq bul chat basqa esapqa baylanısqan",
+      "checkNotConnected": "Botqa hesh qashan baylanıspaǵan",
+      "checkError": "Tekseriw múmkin bolmadı, keyinirek urınıp kóriń",
       "telegram": "Telegram bot",
       "mobile": "Mobil qosımsha",
       "connected": "Jalǵanǵan",

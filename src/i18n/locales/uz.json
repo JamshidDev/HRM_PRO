@@ -1174,6 +1174,13 @@
   },
   "workerPage": {
     "apps": {
+      "recheck": "Qayta tekshirish",
+      "checkActive": "Bot faol — xodim bloklamagan",
+      "checkBlocked": "Xodim botni bloklagan — ulanish o'chirildi",
+      "checkReconnected": "Bot ochiq — ulanish qayta tiklandi",
+      "checkUnblocked": "Bot ochiq, lekin bu chat boshqa hisobga ulangan",
+      "checkNotConnected": "Botga hech qachon ulanmagan",
+      "checkError": "Tekshirib bo'lmadi, keyinroq urinib ko'ring",
       "telegram": "Telegram bot",
       "mobile": "Mobil ilova",
       "connected": "Ulangan",

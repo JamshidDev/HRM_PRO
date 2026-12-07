@@ -1159,6 +1159,13 @@
   },
   "workerPage": {
     "apps": {
+      "recheck": "Check again",
+      "checkActive": "Bot is active — not blocked",
+      "checkBlocked": "Employee blocked the bot — link disabled",
+      "checkReconnected": "Bot is reachable — link restored",
+      "checkUnblocked": "Bot is reachable, but this chat is linked to another account",
+      "checkNotConnected": "Never connected to the bot",
+      "checkError": "Couldn't check, try again later",
       "telegram": "Telegram bot",
       "mobile": "Mobile app",
       "connected": "Connected",
