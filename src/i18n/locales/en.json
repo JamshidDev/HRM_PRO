@@ -6046,6 +6046,11 @@
       "warning": "Warning",
       "error": "Error",
       "critical": "Critical error"
+    },
+    "stats": {
+      "label": "Status",
+      "value": "Count",
+      "delta": "Change"
     }
   },
   "teacherLesson": {

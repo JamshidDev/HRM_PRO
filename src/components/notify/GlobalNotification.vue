@@ -10,6 +10,7 @@
   import { useRouter } from 'vue-router'
   import { notificationBanner, notificationKind, notificationTarget } from './notificationKind.js'
   import UIChip from '@/components/ui/UIChip.vue'
+  import NotificationText from './NotificationText.vue'
 
   const { notifications, remove, pause, resume } = useNotify()
 
@@ -172,7 +173,8 @@
               class="toast__text"
               :class="expanded.has(item.id) && 'toast__text--open'"
             >
-              {{ item.meta?.message ? plainText(item.meta.message) : item.description }}
+              <NotificationText v-if="item.meta?.message" :text="plainText(item.meta.message)" />
+              <template v-else>{{ item.description }}</template>
             </p>
             <button
               v-if="clipped.has(item.id) && !expanded.has(item.id)"

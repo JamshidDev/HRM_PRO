@@ -6166,6 +6166,11 @@
       "warning": "Ogohlantiriş",
       "error": "Xatolik",
       "critical": "Jiddiy xatolik"
+    },
+    "stats": {
+      "label": "Holat",
+      "value": "Soni",
+      "delta": "Özgariş"
     }
   },
   "teacherLesson": {
