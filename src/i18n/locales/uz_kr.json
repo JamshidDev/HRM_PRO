@@ -1155,6 +1155,8 @@
     }
   },
   "exportPage": {
+    "requestedAt": "Сўралган",
+    "readyAt": "Тайёрланган",
     "name": "Топшириқлар",
     "exportAction": "Экспорт қилиш",
     "checkAll": "Барчасини танлаш",

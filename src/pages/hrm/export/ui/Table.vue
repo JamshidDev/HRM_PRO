@@ -28,18 +28,18 @@
     },
     {
       key: 'created_at',
-      title: t('content.created'),
-      minWidth: 160
+      title: t('exportPage.requestedAt'),
+      width: 130
     },
     {
       key: 'updated_at',
-      title: t('content.ended'),
-      minWidth: 160
+      title: t('exportPage.readyAt'),
+      width: 130
     },
     {
       key: 'action',
-      title: t('content.action'),
-      width: 50,
+      title: t('content.file'),
+      width: 130,
       align: 'center'
     }
   ])
@@ -66,10 +66,10 @@
         :hide-tooltip="true"
         :short="false"
         :data="{
-          photo: row?.worker.photo,
-          firstName: row?.worker.first_name,
-          middleName: row?.worker.middle_name,
-          lastName: row?.worker.last_name,
+          photo: row.worker?.photo,
+          firstName: row.worker?.first_name,
+          middleName: row.worker?.middle_name,
+          lastName: row.worker?.last_name,
           position: row?.id
         }"
       >
@@ -77,7 +77,7 @@
     </template>
 
     <template #cell-type="{ row }">
-      <n-badge v-if="!row.read_at" class="mb-[2px]" type="info" dot />
+      <n-badge v-if="!row.read_at && row.is_own" class="mb-[2px]" type="info" dot />
       {{ row.type }}
     </template>
 
@@ -86,26 +86,25 @@
     </template>
 
     <template #cell-created_at="{ row }">
-      {{ Utils.dateTimeLabel(row.created_at) }}
+      <div class="leading-tight">
+        <div>{{ Utils.timeOnlyDate(row.created_at) }}</div>
+        <div class="text-xs text-textColor3">{{ Utils.timeOnlyHour(row.created_at) }}</div>
+      </div>
     </template>
 
     <template #cell-updated_at="{ row }">
-      {{ Utils.dateTimeLabel(row.updated_at) }}
+      <div v-if="row.status.id !== 1" class="leading-tight">
+        <div>{{ Utils.timeOnlyDate(row.updated_at) }}</div>
+        <div class="text-xs text-textColor3">{{ Utils.timeOnlyHour(row.updated_at) }}</div>
+      </div>
     </template>
 
     <template #cell-action="{ row }">
-      <n-button
-        v-if="row.file"
-        type="primary"
-        ghost
-        size="small"
-        tag="a"
-        :href="row.file"
-        target="_blank"
-      >
+      <n-button v-if="row.file" size="small" tag="a" :href="row.file" target="_blank">
         <template #icon>
           <n-icon :component="ArrowDownload24Regular" />
         </template>
+        {{ $t('content.download') }}
       </n-button>
     </template>
   </UITable>

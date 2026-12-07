@@ -1,24 +1,23 @@
 <script setup>
   import { UIDayPicker, UIPageFilter, UISelect } from '@/components/index.js'
-  import { useAccountStore, useComponentStore, useExportStore } from '@/store/modules/index.js'
+  import { useComponentStore, useExportStore } from '@/store/modules/index.js'
   import { ArrowSync16Regular } from '@vicons/fluent'
 
   const store = useExportStore()
-  const accStore = useAccountStore()
   const componentStore = useComponentStore()
 
   const onSearch = () => {
-    if (!accStore.checkAction(accStore.pn.hrLeadersRead)) return
     store.params.page = 1
     store._tasks()
   }
 
   const filterEvent = () => {
+    store.params.page = 1
     store._tasks()
   }
 
   const filterCount = computed(() =>
-    Number(Boolean(store.params.organizations.length) + Number(Boolean(store.params.status)))
+    Number(Boolean(store.params.organizations.length)) + Number(Boolean(store.params.created))
   )
 
   const beforeShow = () => {
@@ -38,7 +37,7 @@
 
   const resetFilter = () => {
     store.params.organizations = []
-    store.params.status = null
+    store.params.created = null
     filterEvent()
   }
 </script>
