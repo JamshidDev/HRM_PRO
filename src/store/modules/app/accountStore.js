@@ -242,11 +242,16 @@ export const useAccountStore = defineStore('accountStore', {
       this.unReadNotificationCount++
     },
     _markRead(data, callback = null) {
+      if (!data?.all && !data?.ids?.length) return
       this.notifyLoading = true
-      $ApiService.exportService._markRead({ data }).finally(() => {
-        this.notifyLoading = false
-        callback?.()
-      })
+      $ApiService.exportService
+        ._markRead({ data })
+        // Belgilangach badge soni serverdan qayta olinadi.
+        .then(() => this._fetchUnReadNotificationCount())
+        .finally(() => {
+          this.notifyLoading = false
+          callback?.()
+        })
     },
     _fetchTask() {
       this.notifyLoading = true

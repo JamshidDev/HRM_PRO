@@ -1227,6 +1227,8 @@
     }
   },
   "exportPage": {
+    "requestedAt": "Requested",
+    "readyAt": "Ready",
     "name": "Assignments",
     "exportAction": "Export",
     "checkAll": "Select all",

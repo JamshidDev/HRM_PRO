@@ -1214,6 +1214,8 @@
     }
   },
   "exportPage": {
+    "requestedAt": "Soralǵan",
+    "readyAt": "Tayarlanǵan",
     "name": "Tapsırmalar",
     "exportAction": "Eksport etiw",
     "checkAll": "Barlıǵın tańlaw",

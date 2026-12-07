@@ -74,10 +74,7 @@
     const data = {
       all: true
     }
-    store._markRead(data, () => {
-      store._fetchUnReadNotificationCount()
-      store._fetchTask()
-    })
+    store._markRead(data, () => store._fetchTask())
   }
   const updateNotification = (v) => {
     const index = store.notificationList.findIndex((x) => x.id === Number(v.taskId))
@@ -152,15 +149,15 @@
             <div
               :ref="(el) => setNotificationRef(el, index)"
               :data-notification-id="item.id"
-              :data-is-read="item.read_at ? 1 : 0"
+              :data-is-read="item.read_at || !item.is_own ? 1 : 0"
               class="notif-item flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-all duration-300"
               :class="{
-                'notif-item-viewed': viewedNotifications.has(item.id.toString())
+                'notif-item-viewed': viewedNotifications.has(item.id)
               }"
             >
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1.5 text-xs font-medium text-textColor0 leading-tight">
-                  <n-badge v-if="!item.read_at" type="info" dot />
+                  <n-badge v-if="!item.read_at && item.is_own" type="info" dot />
                   <span>{{ item.type }}</span>
                 </div>
                 <div class="text-[10px] text-textColor3 mt-1.5">

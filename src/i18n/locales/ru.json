@@ -1229,6 +1229,8 @@
     }
   },
   "exportPage": {
+    "requestedAt": "Запрошен",
+    "readyAt": "Готов",
     "name": "Задания",
     "exportAction": "Экспорт",
     "checkAll": "Выбрать все",
