@@ -6777,6 +6777,9 @@
     "sender": "Yuboruvchi",
     "channel": "Kanal",
     "recipients": "Qabul qiluvchilar",
+    "viewed": "Ko'rildi",
+    "viewsWeb": "Veb",
+    "viewsMobile": "Mobil",
     "push": "Push (yub/xato)",
     "sentAt": "Yuborilgan vaqt",
     "status": {

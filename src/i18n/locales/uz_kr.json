@@ -6454,6 +6454,9 @@
     "sender": "Юборувчи",
     "channel": "Канал",
     "recipients": "Қабул қилувчилар",
+    "viewed": "Кўрилди",
+    "viewsWeb": "Веб",
+    "viewsMobile": "Мобил",
     "push": "Push (юб/хато)",
     "sentAt": "Юборилган вақт",
     "status": {
