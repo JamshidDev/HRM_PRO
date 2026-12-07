@@ -333,7 +333,12 @@
     </template>
 
     <template #cell-telegram="{ row }">
-      <AppsCell type="telegram" :telegram="row?.telegram" />
+      <AppsCell
+        type="telegram"
+        :telegram="row?.telegram"
+        :uuid="row?.uuid"
+        @telegram-checked="(tg) => (row.telegram = tg)"
+      />
     </template>
 
     <template #cell-mobile="{ row }">

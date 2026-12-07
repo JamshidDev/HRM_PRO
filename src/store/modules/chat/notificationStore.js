@@ -264,6 +264,30 @@ export const useNotificationStore = defineStore('notificationStore', {
           })
       }
     },
+    // Tayyor hisobot — matnsiz, faqat qabul qiluvchilar (har biri o'z korxonasi hisobotini oladi).
+    _send_report(report) {
+      this.saveLoading = true
+      const data = {
+        report,
+        platforms: this.payload.platforms,
+        filter: {
+          userIds: this.payload.userIds,
+          all: this.payload.all,
+          unCheck: this.payload.unCheck,
+          organizations: this.payload.filter.organizations.map((i) => i.id).toString() || undefined,
+          roles: this.payload.filter.roles.join(',') || undefined
+        }
+      }
+      $ApiService.notificationService
+        ._send_report({ data })
+        .then(() => {
+          this.resetForm()
+          this._push_logs()
+        })
+        .finally(() => {
+          this.saveLoading = false
+        })
+    },
     async _send_topic() {
       this.saveLoading = true
       let image_url

@@ -16,6 +16,11 @@ const _send_topic = async (payload) => {
   return await axios.post(`/v1/notifications/send-topic`, payload.data)
 }
 
+// Tayyor hisobot (matnsiz) — har qabul qiluvchi o'z korxonasi hisobotini oladi.
+const _send_report = async (payload) => {
+  return await axios.post(`/v1/notifications/send-report`, payload.data)
+}
+
 // Admin o'z rasmini qo'shsa — avval shu yerga yuklanadi, qaytgan URL `image_url` bo'lib yuboriladi.
 // multipart `image` (png / jpeg / webp, ≤ 2 MB) → 201 { data: { url } }; dev'da ishlaydi (2026-12-04 tekshirildi).
 const _upload_image = async (payload) => {
@@ -53,6 +58,7 @@ export default {
   _send,
   _send_batch,
   _send_topic,
+  _send_report,
   _upload_image,
   _push_logs,
   _cancel_push,

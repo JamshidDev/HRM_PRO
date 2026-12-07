@@ -6,6 +6,12 @@ const _checkWorker = async (payload) => {
     silentError: payload.silentError
   })
 }
+// Xodim HRM PRO botini bloklamaganini qayta tekshirish (DAS-19545).
+const _telegramCheck = async (payload) => {
+  return await axios.post(`/v1/hr/worker-positions/${payload.uuid}/telegram-check`, null, {
+    silentSuccess: true
+  })
+}
 const _index = async (payload) => {
   return await axios.get(`/v1/hr/worker-positions`, { params: payload.params })
 }
@@ -127,6 +133,7 @@ export default {
   _piiRevealLock,
   _checkWorker,
   _index,
+  _telegramCheck,
   _candidates,
   _updateCandidate,
   _show,

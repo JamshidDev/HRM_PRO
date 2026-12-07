@@ -106,7 +106,7 @@
               </n-button>
             </td>
             <td class="w-[40px] min-w-[40px]">
-              <UIMenuButton :data="item" @selectEv="onSelectEv" />
+              <UIMenuButton v-if="!item?.locked" :data="item" @selectEv="onSelectEv" />
             </td>
           </tr>
         </tbody>
