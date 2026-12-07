@@ -6757,7 +6757,7 @@
       "default": "Default image",
       "custom": "Your image",
       "upload": "Upload your own instead of the default",
-      "hint": "PNG, JPG or WEBP · cropped to 1200 × 509",
+      "hint": "PNG, JPG or WEBP · up to {n} MB · cropped to 1200 × 509",
       "remove": "Remove image",
       "tooBig": "The image must not be larger than {n} MB",
       "wrongType": "Only images can be uploaded (PNG, JPG, WEBP)"

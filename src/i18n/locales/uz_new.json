@@ -6840,7 +6840,7 @@
       "default": "Standart rasm",
       "custom": "Sizning rasmingiz",
       "upload": "Standart rasm örniga özingiznikini yuklang",
-      "hint": "PNG, JPG yoki WEBP · 1200 × 509 ga qirqiladi",
+      "hint": "PNG, JPG yoki WEBP · {n} MB gaça · 1200 × 509 ga qirqiladi",
       "remove": "Rasmni olib taşlaş",
       "tooBig": "Rasm {n} MB dan katta bölmasin",
       "wrongType": "Faqat rasm yuklaş mumkin (PNG, JPG, WEBP)"
