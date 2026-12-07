@@ -343,10 +343,9 @@ import FolderOpenIcon from '@/assets/icons/figFolderOpenFilled.svg'
     display: block;
   }
 
-  /* Ranglar «Hisobot yuklash» sahifasidagi daraxt bilan bir xil:
-     papka — binafsha, fayl (ichki bo'limi yo'q) — asosiy ko'k. */
+  /* Papka (ichki bo'limi bor) ham, fayl (ichki bo'limi yo'q) ham — asosiy ko'k. */
   .department-tree__folder--dir {
-    color: var(--fig-icon-purple);
+    color: var(--primary-color);
     cursor: pointer;
   }
 

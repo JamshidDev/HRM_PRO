@@ -139,7 +139,10 @@
     raf = null
   }
 
-  const currentReady = computed(() => Boolean(currentSlide.value && loaded[currentSlide.value.url]))
+  // Manzilsiz slayd (zaxira rasm chiqadi) ham tayyor hisoblanadi — aks holda vaqt boshlanmay story to'xtab qoladi.
+  const currentReady = computed(() =>
+    Boolean(currentSlide.value && (!currentSlide.value.url || loaded[currentSlide.value.url]))
+  )
 
   /* Vaqt — har kadrda (requestAnimationFrame): progress chizig'i 50ms qadamlar bilan emas, silliq to'ladi.
      Bir kadrdagi siljish 100ms bilan cheklangan — fon tabdan qaytganda chiziq birdan sakramaydi. */
@@ -338,13 +341,16 @@
                   muted
                   playsinline
                   @loadeddata="markLoaded(currentSlide.url)"
+                  @error="markLoaded(currentSlide.url)"
                 />
                 <Transition v-else name="story-shot">
                   <div
                     :key="shotSrc(item)"
                     class="story-viewer__shot"
-                    :class="{ 'is-loading': !loaded[shotSrc(item)], 'is-cover': shotFit[shotSrc(item)] === 'cover',
-                              'is-wide': shotFit[shotSrc(item)] === 'wide'
+                    :class="{
+                      'is-loading': !loaded[shotSrc(item)],
+                      'is-cover': shotFit[shotSrc(item)] === 'cover',
+                      'is-wide': shotFit[shotSrc(item)] === 'wide'
                     }"
                   >
                     <img

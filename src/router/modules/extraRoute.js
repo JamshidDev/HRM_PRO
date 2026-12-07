@@ -22,5 +22,15 @@ export const extraRoutes = [
         meta: {
             layout: AppLayouts.main
         }
-    }
+    },
+    // Faqat dev: push ko'rinishlarini soxta xabarlar bilan sinash.
+    ...(import.meta.env.DEV
+        ? [
+              {
+                  path: Utils.routeExtraPathMaker('/push-preview'),
+                  component: () => import('@pages/extra/pushPreview/PushPreviewPage.vue'),
+                  meta: { layout: AppLayouts.main }
+              }
+          ]
+        : [])
 ]

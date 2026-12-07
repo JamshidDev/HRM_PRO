@@ -20,6 +20,7 @@
   import { useRouter } from 'vue-router'
   import EyeIcon from '@/assets/icons/eyeAlt.svg'
   import PenSquareIcon from '@/assets/icons/penSquareAlt.svg'
+  import AppsCell from './AppsCell.vue'
 
   const { t } = i18n.global
 
@@ -120,6 +121,21 @@
       title: t('workerPage.table.rateFull'),
       minWidth: 88,
       align: 'center'
+    },
+    // Telegram bot / mobil ilova holati — alohida ustunlar, sukut bo'yicha yashirin (+ orqali qo'shiladi) (DAS-19545)
+    {
+      key: 'telegram',
+      title: t('workerPage.apps.telegram'),
+      minWidth: 110,
+      align: 'center',
+      visible: false
+    },
+    {
+      key: 'mobile',
+      title: t('workerPage.apps.mobile'),
+      minWidth: 110,
+      align: 'center',
+      visible: false
     },
     {
       key: 'type.name',
@@ -272,7 +288,7 @@
     :selectable="exportStore.isExportingResume"
     :selected-keys="exportStore.resumePayload.worker_ids"
     :all-selected="exportStore.resumePayload.all"
-    storage-key="hrm-worker"
+    storage-key="hrm-worker-v4"
     @change-page="changePage"
     @toggle-row="exportStore.toggleResumeWorker"
     @toggle-all="exportStore.toggleAll"
@@ -314,6 +330,14 @@
 
     <template #cell-rate="{ row }">
       <n-button secondary size="small" circle>{{ row?.rate }}</n-button>
+    </template>
+
+    <template #cell-telegram="{ row }">
+      <AppsCell type="telegram" :telegram="row?.telegram" />
+    </template>
+
+    <template #cell-mobile="{ row }">
+      <AppsCell type="mobile" :mobile="row?.mobile" />
     </template>
 
     <template #[`cell-position_date`]="{ row }">

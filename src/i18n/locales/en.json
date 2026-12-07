@@ -1158,6 +1158,18 @@
     "work_place": "Organization/Department"
   },
   "workerPage": {
+    "apps": {
+      "telegram": "Telegram bot",
+      "mobile": "Mobile app",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "installed": "Installed",
+      "notInstalled": "Not installed",
+      "connectedAt": "Connected on",
+      "lastUsed": "Last seen",
+      "version": "Version",
+      "chatId": "Chat ID"
+    },
     "candidates": {
       "name": "Candidates",
       "hint": "People added by your organization who have not been hired yet",
@@ -1227,6 +1239,8 @@
     }
   },
   "exportPage": {
+    "requestedAt": "Requested",
+    "readyAt": "Ready",
     "name": "Assignments",
     "exportAction": "Export",
     "checkAll": "Select all",
@@ -6016,9 +6030,16 @@
       "document": "Document",
       "security": "Security",
       "news": "News",
-      "system": "System"
+      "system": "System",
+      "report": "Report"
     },
     "drawerTitle": "Notification",
+    "files": "Attachments",
+    "keepUntil": "Kept until {date}",
+    "fileExpired": "File storage period has expired",
+    "preview": "Preview",
+    "download": "Download",
+    "fileError": "Could not open the file",
     "status": {
       "info": "Info",
       "success": "Success",
@@ -6129,7 +6150,7 @@
       "device_status_online": "Online devices",
       "device_status_offline": "Offline devices",
       "lesson_worked": "Work hour metrics",
-      "not_passed_turnstile_workers": "Not passed turnstile",
+      "not_passed_turnstile_workers": "Turnstile exempt",
       "privilege_turnstile_workers": "Privileged employees",
       "privilegeSubtitle": "By privileged and absent types",
       "privilege": "Privileged",
@@ -6198,7 +6219,7 @@
       "waiting": "Expected",
       "waitingInfo": "Shift (with grace) hasn't started yet, no other reason — moves to absent once it passes",
       "reasoned": "Excused",
-      "reasonedInfo": "On vacation, day off and excused (sick leave, business trip, no turnstile, exempt)",
+      "reasonedInfo": "On vacation, day off and excused (sick leave, business trip, turnstile exempt, etc.)",
       "firstEvent": "First event",
       "lastEvent": "Last event",
       "direction": "Direction",
@@ -6287,8 +6308,8 @@
       "sick_leave": "Sick leave",
       "business_trip": "Business trip",
       "military_training": "Military training",
-      "no_turnstile": "No turnstile",
-      "exempt": "Exempt from tracking",
+      "no_turnstile": "Turnstile exempt",
+      "exempt": "System exempt",
       "vacation": "Vacation",
       "day_off": "Day off",
       "no_schedule": "No work schedule",
@@ -6407,7 +6428,7 @@
       "turnstileActive": "Active in turnstile",
       "turnstileUnActive": "Not connected to turnstile",
       "addGrand": "Grant privilege",
-      "gradToReport": "Exclude from turnstile reports",
+      "gradToReport": "Exempt from turnstile",
       "grandLabel": "Grant grace minutes for arrival/departure",
       "reportLabel": "Employee data excluded from reports",
       "showGroup": "Show groups",

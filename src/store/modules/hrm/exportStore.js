@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import router from '@/router/index.js'
 import Utils from '@/utils/Utils.js'
 import { AppPaths } from '@/utils/index.js'
+import { useAccountStore } from '@/store/modules/app/accountStore.js'
 
 export const useExportStore = defineStore('exportStore', {
   state: () => ({
@@ -91,6 +92,9 @@ export const useExportStore = defineStore('exportStore', {
             }
           })
           this.totalItems = res.data.data.total
+          // Sahifada ko'rilgan o'z topshiriqlari o'qilgan bo'ladi; nuqta shu ko'rinishda qoladi.
+          const unread = this.tasks.filter((i) => i.is_own && !i.read_at).map((i) => i.id)
+          if (unread.length) useAccountStore()._markRead({ ids: unread })
         })
         .finally(() => {
           this.loading = false

@@ -100,6 +100,8 @@ export const useAccountStore = defineStore('accountStore', {
     notificationList: [],
     notifyLoading: false,
     unReadNotificationCount: 0,
+    // Faol rol barcha korxonalarni qamraydi (global rol yoki «Global» biriktiruv).
+    scopeGlobal: false,
     mustChangePassword: localStorage.getItem(useAppSetting.mustChangeKey) === '1',
     changePasswordLoading: false
   }),
@@ -242,11 +244,16 @@ export const useAccountStore = defineStore('accountStore', {
       this.unReadNotificationCount++
     },
     _markRead(data, callback = null) {
+      if (!data?.all && !data?.ids?.length) return
       this.notifyLoading = true
-      $ApiService.exportService._markRead({ data }).finally(() => {
-        this.notifyLoading = false
-        callback?.()
-      })
+      $ApiService.exportService
+        ._markRead({ data })
+        // Belgilangach badge soni serverdan qayta olinadi.
+        .then(() => this._fetchUnReadNotificationCount())
+        .finally(() => {
+          this.notifyLoading = false
+          callback?.()
+        })
     },
     _fetchTask() {
       this.notifyLoading = true
@@ -326,6 +333,7 @@ export const useAccountStore = defineStore('accountStore', {
           localStorage.setItem(useAppSetting.accountRoleScopeKey, roleScopeOf(res.data.data))
           // `?? []` MAJBURIY: rol biriktirilmagan foydalanuvchida `role` null bo'lib,
           // ilgari storage'ga `"undefined"` satri yozilar va keyingi parse yiqilardi.
+          this.scopeGlobal = Boolean(res.data.data.role?.scope_global)
           const rolePermissions = res.data.data.role?.permissions
           this.permissions = Array.isArray(rolePermissions)
             ? rolePermissions.map((v) => v.name)

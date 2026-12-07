@@ -1157,6 +1157,18 @@
     "work_place": "Shólkem/Bólim"
   },
   "workerPage": {
+    "apps": {
+      "telegram": "Telegram bot",
+      "mobile": "Mobil qosımsha",
+      "connected": "Jalǵanǵan",
+      "notConnected": "Jalǵanbaǵan",
+      "installed": "Ornatılǵan",
+      "notInstalled": "Ornatılmaǵan",
+      "connectedAt": "Jalǵanǵan sáne",
+      "lastUsed": "Sońǵı",
+      "version": "Versiya",
+      "chatId": "Chat ID"
+    },
     "name": "Xızmetkerler",
     "filter": {
       "contract": "Shártnama dúziw",
@@ -1214,6 +1226,8 @@
     }
   },
   "exportPage": {
+    "requestedAt": "Soralǵan",
+    "readyAt": "Tayarlanǵan",
     "name": "Tapsırmalar",
     "exportAction": "Eksport etiw",
     "checkAll": "Barlıǵın tańlaw",

@@ -182,9 +182,9 @@
                       <template v-if="item.isHasChildren">
                         <FolderOpen24Filled
                           v-if="store.expandSet.has(item.id)"
-                          class="text-[#a312df]"
+                          class="text-primary"
                         />
-                        <Folder20Filled v-else class="text-[#a312df]" />
+                        <Folder20Filled v-else class="text-primary" />
                       </template>
                       <DocumentBulletList24Filled v-else class="text-primary" />
                     </n-icon>
