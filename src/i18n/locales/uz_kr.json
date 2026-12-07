@@ -5792,6 +5792,11 @@
       "warning": "Огоҳлантириш",
       "error": "Хатолик",
       "critical": "Жиддий хатолик"
+    },
+    "stats": {
+      "label": "Ҳолат",
+      "value": "Сони",
+      "delta": "Ўзгариш"
     }
   },
   "teacherLesson": {

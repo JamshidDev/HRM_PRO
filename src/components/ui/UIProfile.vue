@@ -43,6 +43,13 @@ const options = computed(() => {
   return opts
 })
 
+// Halqa rangi rol doirasiga qarab: local — odatiy ko'k, tree (quyi korxonalar bilan) — yashil,
+// global (barcha korxonalar) — qizil. Manba: `role.scope_type` (roles jadvali, roleScope.js DB_SCOPE).
+const ringScope = computed(() => {
+  const v = accountStore.account?.role?.scope_type
+  return v === 'global' || v === 'tree' ? v : 'local'
+})
+
 const changeOption = (v) => {
   if (v === 'profile') {
     router.push(AppPaths.Profile)
@@ -69,7 +76,7 @@ const onLogOutEv = () => {
   <n-dropdown :options="options" trigger="click" @select="changeOption">
     <div class="flex items-center gap-2">
       <!-- Aylanuvchi gradient halqa + yumshoq nur -->
-      <div class="profile-ring cursor-pointer shrink-0">
+      <div class="profile-ring cursor-pointer shrink-0" :class="`profile-ring--${ringScope}`">
         <div class="profile-ring__gap">
           <n-avatar
             round
@@ -128,6 +135,18 @@ const onLogOutEv = () => {
   opacity: 0.35;
   transition: opacity 0.3s ease;
   z-index: -2;
+}
+
+/* Rol doirasi ranglari */
+.profile-ring.profile-ring--tree {
+  --ring-c1: #15803d;
+  --ring-c2: #22c55e;
+  --ring-c3: #86efac;
+}
+.profile-ring.profile-ring--global {
+  --ring-c1: #b91c1c;
+  --ring-c2: #ef4444;
+  --ring-c3: #fca5a5;
 }
 
 .profile-ring__gap {

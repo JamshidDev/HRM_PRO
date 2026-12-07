@@ -6108,6 +6108,11 @@
       "warning": "Ogohlantirish",
       "error": "Xatolik",
       "critical": "Jiddiy xatolik"
+    },
+    "stats": {
+      "label": "Holat",
+      "value": "Soni",
+      "delta": "O'zgarish"
     }
   },
   "teacherLesson": {

@@ -23,6 +23,7 @@
   import NotificationFiles from './NotificationFiles.vue'
   import KindTile from './KindTile.vue'
   import NotificationListState from './NotificationListState.vue'
+  import NotificationText from './NotificationText.vue'
   import {
     notificationBanner,
     notificationKind,
@@ -83,13 +84,14 @@
   const title = computed(() => pickI18nText(data.value.title))
   const message = computed(() => pickI18nText(data.value.message))
   const isHtml = computed(() => /<[a-z][\s\S]*>/i.test(message.value))
-  // «Bugun, 09:05» / «Kecha, 09:05» / «05.12.2026, 09:05».
+  // Kun (tepada: «Bugun» / «Kecha» / «05.12.2026») va vaqt (ostida, soat ikonkasi bilan: «09:05»).
   const date = computed(() => {
     const d = dayjs(detail.value?.created_at)
-    if (!detail.value?.created_at || !d.isValid()) return ''
-    if (d.isSame(dayjs(), 'day')) return `${t('content.today')}, ${d.format('HH:mm')}`
-    if (d.isSame(dayjs().subtract(1, 'day'), 'day')) return `${t('content.yesterday')}, ${d.format('HH:mm')}`
-    return d.format('DD.MM.YYYY, HH:mm')
+    if (!detail.value?.created_at || !d.isValid()) return null
+    let day = d.format('DD.MM.YYYY')
+    if (d.isSame(dayjs(), 'day')) day = t('content.today')
+    else if (d.isSame(dayjs().subtract(1, 'day'), 'day')) day = t('content.yesterday')
+    return { day, time: d.format('HH:mm') }
   })
 
   // Xabar bog'langan sahifa (hujjat va h.k.) — bo'lsa pastda tugma chiqadi.
@@ -134,7 +136,6 @@
       }
     ]
   })
-  const openBlockTarget = (tg) => goTo(resolveTarget(tg))
 
   // ---- Oldingi / keyingi xabar (ro'yxatdan chiqmasdan ketma-ket o'qish) ----
   // Xabar qaysi ro'yxatdan ochilgan bo'lsa (drawer tarixi yoki panel) — o'shandagi tartib.
@@ -365,13 +366,17 @@
                       <h3 class="text-[16px] font-bold leading-[20px] text-textColor0 break-words">
                         {{ title }}
                       </h3>
-                      <div class="mt-1 flex items-center justify-between gap-2">
+                      <div class="mt-1 flex items-center gap-2">
                         <UIChip compact :tone="kindInfo.tone" :label="kindInfo.label" />
-                        <span class="nd-date">
-                          <n-icon size="14"><Clock16Regular /></n-icon>
-                          {{ date }}
-                        </span>
                       </div>
+                    </div>
+                    <!-- O'ngda: kun tepada, vaqt ostida (soat ikonkasi vaqt bilan) -->
+                    <div v-if="date" class="nd-date">
+                      <span>{{ date.day }}</span>
+                      <span class="nd-date__time">
+                        <n-icon size="14"><Clock16Regular /></n-icon>
+                        {{ date.time }}
+                      </span>
                     </div>
                   </header>
 
@@ -399,18 +404,17 @@
                     </button>
 
                     <UIEditorViewer v-if="isHtml" class="nd-text" :html="message" />
-                    <p v-else class="nd-text whitespace-pre-line break-words">{{ message }}</p>
+                    <p v-else class="nd-text whitespace-pre-line break-words"><NotificationText :text="message" /></p>
 
                     <NotificationBlocks
                       v-if="blocks.length"
                       class="mt-4"
                       :blocks="blocks"
-                      @open-target="openBlockTarget"
                     />
                     <NotificationFiles
                       v-if="files.length"
                       ref="filesRef"
-                      class="mt-4"
+                      class="mt-6"
                       :notification-id="detail.id"
                       :files="files"
                     />
@@ -452,21 +456,28 @@
     text-transform: uppercase;
   }
 
-  /* Sarlavha vaqti — o'ngda, soat ikonkasi bilan. */
+  /* Sarlavha sanasi — o'ngda: kun tepada, vaqt ostida (soat ikonkasi bilan). */
   .nd-date {
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     flex-shrink: 0;
-    align-items: center;
+    align-items: flex-end;
     gap: 4px;
     color: var(--textColor3);
     font-size: 12px;
+    line-height: 16px;
     font-variant-numeric: tabular-nums;
+  }
+  .nd-date__time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   /* Matn — o'qish uchun qulay: 14px, keng qator oralig'i. */
   .nd-text {
     color: var(--textColor1);
-    font-size: 14px;
-    line-height: 22px;
+    font-size: 13px;
+    line-height: 20px;
   }
 
   /* Standart yuqori rasm: o'z nisbatida (keng), yumaloq; tungi rejimda — alohida tungi rasm. */

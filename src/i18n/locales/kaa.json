@@ -5966,6 +5966,11 @@
       "warning": "Eskertiw",
       "error": "Qátelik",
       "critical": "Awır qátelik"
+    },
+    "stats": {
+      "label": "Jaǵday",
+      "value": "Sanı",
+      "delta": "Ózgeris"
     }
   },
   "teacherLesson": {
