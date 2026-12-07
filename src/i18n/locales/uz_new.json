@@ -855,7 +855,7 @@
       "isDefault": "Bazaviy rol",
       "isDefaultHint": "Yangi xodim hisobiga avtomatik beriladi. Faqat bitta rol bazaviy böladi.",
       "grantableRoles": "Bera oladigan rollar",
-      "grantableRolesHint": "Bu rol egasi xodimlarga faqat shu rollarni bera oladi. Global rollarni faqat Admin beradi.",
+      "grantableRolesHint": "Bu rol egasi xodimlarga faqat şu rollarni bera oladi. Global rollarni faqat Admin beradi.",
       "grantableRolesPlaceholder": "Rollarni tanlang",
       "grantAdminOnly": "Faqat Admin beradi.",
       "grantDelegated": "Admin va rol beriş huquqi borlar beradi.",
@@ -1173,6 +1173,18 @@
     "work_place": "Taşkilot/Bölim"
   },
   "workerPage": {
+    "apps": {
+      "telegram": "Telegram bot",
+      "mobile": "Mobil ilova",
+      "connected": "Ulangan",
+      "notConnected": "Ulanmagan",
+      "installed": "Örnatilgan",
+      "notInstalled": "Örnatilmagan",
+      "connectedAt": "Ulangan sana",
+      "lastUsed": "Oxirgi",
+      "version": "Versiya",
+      "chatId": "Chat ID"
+    },
     "candidates": {
       "name": "Nomzodlar",
       "hint": "Lavozimga hali qabul qilinmagan, korxonangizdan kiritilgan xodimlar",
@@ -6407,7 +6419,7 @@
     "attendanceReason": {
       "sick_leave": "Kasallik varaqasi",
       "business_trip": "Xizmat safari",
-      "military_training": "Harbiy yig'in",
+      "military_training": "Harbiy yiğin",
       "no_turnstile": "Turniketdan ötmaydi",
       "exempt": "Hisobdan ozod",
       "vacation": "Ta'til",
@@ -8794,5 +8806,9 @@
     "confirm": "Tekşiriş",
     "audit": "{n} daqiqa oçiq turadi · körişlar qayd etiladi"
   },
-  "impersonation": {"login": "Kirish", "banner": "{name} nomidan kirilgan", "exit": "Chiqish"}
+  "impersonation": {
+    "login": "Kiriş",
+    "banner": "{name} nomidan kirilgan",
+    "exit": "Çiqiş"
+  }
 }
