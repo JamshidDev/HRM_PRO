@@ -33,7 +33,12 @@
 
   // `computed` bo'lishi SHART: ilgari bu setup paytida bir marta hisoblanardi va
   // ruxsatlar keyinroq kelsa (yoki rol almashtirilsa) eskirib qolardi.
-  const isAdmin = computed(() => accStore.checkPermission(accStore.pn.admin))
+  // To'liq boshqaruv: Admin yoki global doirali rol (qurilma yozish ruxsati bilan).
+  const isAdmin = computed(
+    () =>
+      accStore.checkPermission(accStore.pn.admin) ||
+      (accStore.scopeGlobal && accStore.checkPermission(accStore.pn.turnstileDevicesWrite))
+  )
 
   const filterEvent = () => {
     store.params.page = 1
