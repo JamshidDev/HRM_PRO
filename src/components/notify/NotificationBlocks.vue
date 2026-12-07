@@ -22,7 +22,7 @@
     danger: 'text-fig-text-red',
     info: 'text-fig-chip-brand-text'
   }
-  const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('ru-RU') : (v ?? '—'))
+  const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('ru-RU') : v && typeof v === 'object' ? pickI18nText(v) : (v ?? '—'))
 
   // Delta: +/− ishora va rangi — `good` qaysi yo'nalish yaxshi ekanini bildiradi (up | down).
   const delta = (d, good) => {
