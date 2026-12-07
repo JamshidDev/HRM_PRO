@@ -5966,6 +5966,11 @@
       "warning": "Eskertiw",
       "error": "Qátelik",
       "critical": "Awır qátelik"
+    },
+    "stats": {
+      "label": "Jaǵday",
+      "value": "Sanı",
+      "delta": "Ózgeris"
     }
   },
   "teacherLesson": {
@@ -6618,7 +6623,7 @@
       "default": "Standart súwret",
       "custom": "Sizdiń súwretińiz",
       "upload": "Standart súwrettiń ornına óz súwretińizdi júkleń",
-      "hint": "PNG, JPG yamasa WEBP · 1200 × 509 ǵa qırqıladı",
+      "hint": "PNG, JPG yamasa WEBP · {n} MB ǵa shekem · 1200 × 509 ǵa qırqıladı",
       "remove": "Súwretti alıp taslaw",
       "tooBig": "Súwret {n} MB dan úlken bolmawı kerek",
       "wrongType": "Tek súwret júklew múmkin (PNG, JPG, WEBP)"

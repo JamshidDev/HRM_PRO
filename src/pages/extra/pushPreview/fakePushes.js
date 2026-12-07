@@ -30,33 +30,33 @@ export const FAKE_PUSHES = [
         kind: 'report.attendance_daily',
         category: 'report',
         alert: 'info',
-        title: 'Kunlik davomat: 07.12.2026',
-        message:
-          '«Toshkent mintaqaviy temir yo\'l uzeli» AJ bo\'yicha bugungi davomat: kimlar ishga keldi, kimlar kelmadi va qanday sabab bilan, bo\'limlar kesimida. Hisobot ichida bugun e\'tibor berish kerak bo\'lgan holatlar ham ko\'rsatilgan.',
+        title: 'Davomat: 07.12.2026',
+        message: 'Bugun 963 kishi keldi, 105 kishi kelmadi. 5 ta holatni tekshiring.',
         blocks: [
-          { type: 'section', n: 1, title: 'Korxona bo\'yicha davomat' },
+          { type: 'meta', text: '**09:05 holati** · «Toshkent temir yo\'l uzeli» AJ' },
+          { type: 'section', title: 'Umumiy' },
           {
             type: 'table',
             columns: [
-              { key: 'k', label: 'Ko\'rsatkich' },
+              { key: 'k', label: 'Holat' },
               { key: 'v', label: 'Soni', align: 'right' }
             ],
             rows: [
+              { k: 'Davomat', v: '90,2%' },
               { k: 'Jami xodim', v: 1240 },
-              { k: 'Kelganlar', v: 963 },
-              { k: '↳ turniket orqali', v: 911 },
-              { k: '↳ mobil ilova orqali', v: 52 },
-              { k: '↳ shundan kech kelgan', v: 41, _severity: 'warning' },
-              { k: 'Kelmaganlar', v: 105, _severity: 'danger' },
-              { k: '↳ kelishi kerak edi', v: 87 },
+              { k: 'Keldi', v: 963 },
+              { k: '↳ turniket', v: 911 },
+              { k: '↳ mobil ilova', v: 52 },
+              { k: 'Kech keldi (kelganlar ichida)', v: 41, _severity: 'warning' },
+              { k: 'Kelmadi', v: 105, _severity: 'danger' },
+              { k: '↳ grafik bo\'yicha', v: 87 },
               { k: '↳ grafigi yo\'q', v: 18 },
-              { k: 'Sababli (ta\'til, dam olish, kasallik va b.)', v: 136 },
-              { k: 'Smenasi hali boshlanmagan', v: 36 },
-              { k: 'Bugungi davomat darajasi', v: '91,6%' }
+              { k: 'Sababli', v: 136 },
+              { k: 'Smena boshlanmagan', v: 36 }
             ],
             note: 'Kelganlar + kelmaganlar + sababli + smenasi boshlanmagan = jami xodim. Davomat darajasi — dashboard\'dagidek: kelishi kerak bo\'lganlardan (sababli va smenasi boshlanmaganlarsiz) qanchasi keldi.'
           },
-          { type: 'section', n: 2, title: 'Bo\'limlar kesimi', text: 'Eng ko\'p kelmagan 10 ta bo\'lim (jami 48), eng ko\'pi pastda. To\'liq ro\'yxat dashboardda.' },
+          { type: 'section', title: 'Bo\'limlar', text: 'Eng ko\'p kelmagan 10 tasi (48 dan).' },
           {
             type: 'table',
             columns: [
@@ -75,42 +75,43 @@ export const FAKE_PUSHES = [
               ['Ta\'mirlash sexi', 44, 5],
               ['Moliya bo\'limi', 29, 2],
               ['Kadrlar bo\'limi', 24, 1]
-            ].sort((x, y) => x[2] - y[2]).map(([d, c, a]) => ({ d, c, a })),
+            ].sort((x, y) => y[2] - x[2]).map(([d, c, a]) => ({ d, c, a })),
             total_rows: 48
           },
-          { type: 'section', n: 3, title: 'Sabab turlari', text: 'Bugun ishda bo\'lmasa ham sababi bor xodimlar — ular «kelmaganlar» qatoriga qo\'shilmaydi. Jami 1-jadvaldagi «Sababli» qatoriga teng.' },
+          { type: 'section', title: 'Sabablar', text: '«Kelmadi»ga qo\'shilmaydi.' },
           {
             type: 'table',
             columns: [
-              { key: 'k', label: 'Turi' },
+              { key: 'k', label: 'Sabab' },
               { key: 'v', label: 'Soni', align: 'right' }
             ],
             rows: [
-              { k: 'Ta\'tilda', v: 64 },
-              { k: 'Dam olish kunida', v: 31 },
-              { k: 'Kasallik varaqasi', v: 17 },
+              { k: 'Ta\'til', v: 64 },
+              { k: 'Dam olish kuni', v: 31 },
+              { k: 'Kasallik', v: 17 },
               { k: 'Xizmat safari', v: 12 },
-              { k: 'Harbiy yig\'in', v: 4 },
               { k: 'Turniketdan ozod', v: 5 },
-              { k: 'Tizim bo\'yicha ozod', v: 3 }
+              { k: 'Harbiy yig\'in', v: 4 },
+              { k: 'Tizimdan ozod', v: 3 }
             ],
             note: 'Xodim bir vaqtda bir nechta sababga ega bo\'lishi mumkin — turlar yig\'indisi jamidan katta bo\'lishi mumkin.'
           },
-          { type: 'section', n: 4, title: 'E\'tibor talab qiladi' },
+          { type: 'section', title: 'Tekshiring' },
           {
             type: 'callout',
             severity: 'warning',
-            title: 'Bugun tekshirish kerak — 5 ta holat',
+            title: '5 ta holat',
             items: [
-              '6 xodim 3 kundan beri sababsiz kelmayapti — ta\'til, kasallik yoki safar rasmiylashtirilmagan bo\'lishi mumkin.',
-              '2 ta turniket qurilmasi oflayn (oxirgi aloqa 06.12.2026, 22:14) — undagi o\'tishlar hisobga tushmayapti.',
-              '18 xodimga ish grafigi biriktirilmagan — shu sabab ular «kelmagan» bo\'lib ko\'rinyapti.',
-              '4 xodimning ta\'tili kecha tugagan, lekin bugun ishga kelmadi — ta\'til uzaytirilganini tekshiring.',
-              '9 xodimning yuz rasmi turniketga yuklanmagan — ular turniketdan o\'ta olmaydi.'
+              '6 xodim 3 kundan beri sababsiz kelmayapti.',
+              '4 xodimning ta\'tili kecha tugadi, bugun kelmadi.',
+              '2 turniket oflayn (06.12, 22:14 dan) — o\'tishlar yozilmayapti.',
+              '18 xodimda ish grafigi yo\'q — «kelmadi» bo\'lib chiqyapti.',
+              '9 xodimning yuz rasmi turniketda yo\'q — o\'ta olmaydi.'
             ]
           },
           { type: 'meta', text: 'Hisobot 07.12.2026 kuni soat 09:05 holatiga ko\'ra tayyorlangan — undan keyin kelganlar hisobga olinmagan. Har bir holat bo\'yicha xodimlarning to\'liq ro\'yxatini (kim keldi, kim kelmadi va sababi) Turniket dashboard\'ida ko\'rish mumkin.' }
-        ]
+        ],
+        actions: [{ key: 'open', label: 'Dashboardni ochish', style: 'primary', target: { type: 'screen', route: '/turnstile/dashboard' } }]
       }
     }
   },
@@ -127,28 +128,27 @@ export const FAKE_PUSHES = [
         category: 'report',
         severity: 'info',
         alert: 'info',
-        title: 'Kunlik davomat hisoboti: 07.12.2026',
-        message:
-          'Asosiy masala: 100 nafar xodim kelmadi, ularning 49 tasi 3 ta bo\'limda. Avval Toshkent uzeli, Lokomotiv deposi №2 va Vagon xo\'jaligi bilan ishlash kerak.',
+        title: 'Davomat hisoboti: 07.12.2026',
+        message: '100 kishi kelmadi, yarmi 3 bo\'limda: Toshkent uzeli, Lokomotiv deposi №2, Vagon xo\'jaligi.',
         blocks: [
-          { type: 'meta', text: '07.12.2026, 09:30 holati · Kadrlar boshqarmasi · 312 bo\'lim' },
+          { type: 'meta', text: '**09:30 holati** · Kadrlar boshqarmasi · 48 bo\'lim' },
           {
             type: 'stats',
             items: [
-              { label: 'Jami xodim', value: 1240 },
-              { label: 'Keldi', value: 1102, delta: 12, good: 'up', severity: 'success' },
+              { label: 'Jami xodim', value: 1240, delta: 2 },
+              { label: 'Vaqtida keldi', value: 1102, delta: -10, good: 'up', severity: 'success' },
               { label: 'Kechikdi', value: 38, delta: -5, good: 'down', severity: 'warning' },
               { label: 'Kelmadi', value: 100, delta: 17, good: 'down', severity: 'danger' }
             ],
             note: 'Kechagi kun (06.12.2026) bilan bir xil mezonda solishtirildi.'
           },
-          { type: 'section', n: 1, title: 'Bo\'limlar kesimi', text: 'Eng ko\'p kelmaganlar. Qatorni bossangiz bo\'lim davomati ochiladi.' },
+          { type: 'section', title: 'Bo\'limlar', text: 'Eng ko\'p kelmagan 8 tasi (48 dan).' },
           {
             type: 'table',
             columns: [
               { key: 'd', label: 'Bo\'lim' },
               { key: 't', label: 'Xodim', align: 'right' },
-              { key: 'c', label: 'Keldi', align: 'right' },
+              { key: 'c', label: 'Vaqtida', align: 'right' },
               { key: 'l', label: 'Kechikdi', align: 'right', severity: 'warning' },
               { key: 'a', label: 'Kelmadi', align: 'right', severity: 'danger' }
             ],
@@ -157,21 +157,20 @@ export const FAKE_PUSHES = [
               t,
               c,
               l,
-              a: { value: a, delta, good: 'down' },
-              _target: { type: 'screen', route: '/turnstile/dashboard' }
+              a: { value: a, delta, good: 'down' }
             })),
-            total_rows: 312,
-            note: 'To\'liq jadval (312 bo\'lim, 1 240 xodim) biriktirilgan Excel faylda.'
+            total_rows: 48,
+            note: 'To\'liq jadval (48 bo\'lim, 1 240 xodim) biriktirilgan Excel faylda.'
           },
-          { type: 'section', n: 2, title: 'E\'tibor talab qiladi' },
+          { type: 'section', title: 'Tekshiring' },
           {
             type: 'callout',
             severity: 'warning',
-            title: '3 ta masala',
+            title: '3 ta holat',
             items: [
-              '12 nafar xodim 3 kundan beri kelmayapti — sababi kiritilmagan.',
-              { text: '4 ta bo\'limda turniket ma\'lumoti 2 kundan beri kelmayapti.', target: { type: 'screen', route: '/turnstile/devices' } },
-              '7 nafar xodimning ish grafigi biriktirilmagan.'
+              '12 xodim 3 kundan beri sababsiz kelmayapti.',
+              '4 bo\'limda turniket 2 kundan beri ma\'lumot bermayapti.',
+              '7 xodimda ish grafigi yo\'q.'
             ]
           }
         ],
@@ -182,13 +181,13 @@ export const FAKE_PUSHES = [
             mime: 'text/csv',
             size: 49211,
             expires_at: in90,
-            url: csv([['Bo\'lim', 'Xodim', 'Keldi', 'Kechikdi', 'Kelmadi'], ...attendanceRows.map((r) => r.slice(0, 5))])
+            url: csv([['Bo\'lim', 'Xodim', 'Vaqtida keldi', 'Kechikdi', 'Kelmadi'], ...attendanceRows.map((r) => r.slice(0, 5))])
           },
           { id: 'f2', name: 'kelmaganlar_royxati_07-12-2026.pdf', mime: 'application/pdf', size: 114688, expires_at: in90, url: SAMPLE_PDF }
         ],
         actions: [
-          { key: 'open', label: 'Davomat sahifasini ochish', style: 'primary', target: { type: 'screen', route: '/turnstile/dashboard' } },
-          { key: 'excel', label: 'Excel\'ni yuklab olish', type: 'download', file_id: 'f1' }
+          { key: 'open', label: 'Davomatni ochish', style: 'primary', target: { type: 'screen', route: '/turnstile/dashboard' } },
+          { key: 'excel', label: 'Excel yuklab olish', type: 'download', file_id: 'f1' }
         ]
       }
     }
@@ -205,16 +204,16 @@ export const FAKE_PUSHES = [
         kind: 'report.daily_documents',
         category: 'report',
         alert: 'info',
-        title: 'Hujjatlar bo\'yicha kunlik holat',
-        message: 'Kecha 24 ta hujjat tasdiqlandi. 6 ta hujjatning imzolash muddati bugun tugaydi.',
+        title: 'Hujjatlar: 07.12.2026',
+        message: '6 ta hujjatni bugun imzolash kerak.',
         blocks: [
-          { type: 'meta', text: '07.12.2026, 08:00 holati' },
+          { type: 'meta', text: '**08:00 holati**' },
           {
             type: 'stats',
             items: [
-              { label: 'Tasdiqlandi', value: 24, delta: 9, good: 'up' },
+              { label: 'Bugun tugaydi', value: 6, delta: 2, good: 'down', severity: 'warning' },
               { label: 'Jarayonda', value: 57, delta: 3, good: 'down' },
-              { label: 'Bugun muddati', value: 6, severity: 'warning' }
+              { label: 'Kecha tasdiqlandi', value: 24, delta: 9, good: 'up', severity: 'success' }
             ]
           }
         ],
@@ -234,16 +233,16 @@ export const FAKE_PUSHES = [
         kind: 'document.sign_request',
         category: 'document',
         alert: 'info',
-        title: 'Hujjat imzolash uchun yuborildi',
-        message: '№45 buyruq sizga imzolash uchun yuborildi.',
+        title: 'Imzolash kerak: Buyruq №45',
+        message: '10.12.2026, 18:00 gacha imzolang.',
         blocks: [
           {
             type: 'fields',
             items: [
-              { label: 'Hujjat', value: 'Buyruq №45' },
-              { label: 'Turi', value: 'Ishga qabul qilish' },
+              { label: 'Muddat', value: '10.12.2026, 18:00', severity: 'warning' },
+              { label: 'Turi', value: 'Ishga qabul' },
               { label: 'Xodim', value: 'Aliyev Sardor' },
-              { label: 'Imzolash muddati', value: '10.12.2026, 18:00', severity: 'warning' }
+              { label: 'Hujjat', value: 'Buyruq №45' }
             ]
           }
         ],
@@ -266,9 +265,9 @@ export const FAKE_PUSHES = [
         alert: 'error',
         severity: 'danger',
         title: 'Arizangiz rad etildi',
-        message: '№118 ta\'til arizangiz rad etildi. Rad etgan: Karimova D.',
+        message: '№118 ta\'til arizasi. Rad etdi: Karimova D.',
         blocks: [
-          { type: 'callout', severity: 'danger', title: 'Rad etish sababi', items: ['Ta\'til grafigida bu sana boshqa xodimga berilgan. Boshqa sanani tanlang.'] }
+          { type: 'callout', severity: 'danger', title: 'Sabab', items: ['Bu sana boshqa xodimga berilgan. Boshqa sana tanlang.'] }
         ],
         actions: [{ key: 'open', label: 'Arizani ochish', style: 'primary', target: { type: 'document', model: 'worker-application', id: 118 } }]
       }
@@ -287,7 +286,7 @@ export const FAKE_PUSHES = [
         category: 'news',
         alert: 'success',
         title: 'Ichki mehnat tartibi qoidalari yangilandi',
-        message: '2027-yil 1-yanvardan ichki mehnat tartibi qoidalarining yangi tahriri kuchga kiradi. Hujjat bilan tanishib chiqing.',
+        message: '1-yanvar 2027 dan kuchga kiradi. Tanishib chiqing.',
         attachments: [{ id: 'n1', name: 'ichki_tartib_qoidalari_2027.pdf', mime: 'application/pdf', size: 1468006, expires_at: in90, url: SAMPLE_PDF }],
         actions: [{ key: 'read', label: 'Hujjatni ko\'rish', style: 'primary', type: 'download', file_id: 'n1' }]
       }
@@ -306,7 +305,7 @@ export const FAKE_PUSHES = [
         category: 'news',
         alert: 'info',
         title: 'Yillik ta\'til grafigini tasdiqlash',
-        message: 'Bo\'limlar 2027-yil ta\'til grafigini 20-dekabrgacha tizimga kiritishi kerak. Namuna va yo\'riqnoma ilova qilingan.',
+        message: '2027-yil grafigini 20-dekabrgacha kiriting. Namuna va yo\'riqnoma ilovada.',
         attachments: [
           { id: 'a1', name: 'tatil_grafigi_namuna.xlsx', mime: 'text/csv', size: 22528, expires_at: in90, url: csv([['F.I.Sh.', 'Boshlanish', 'Tugash']]) },
           { id: 'a2', name: 'yoriqnoma.pdf', mime: 'application/pdf', size: 356352, expires_at: in90, url: SAMPLE_PDF },
@@ -327,20 +326,20 @@ export const FAKE_PUSHES = [
         kind: 'security.login',
         category: 'security',
         alert: 'warning',
-        title: 'Hisobingizga veb orqali kirildi',
-        message: 'Agar bu siz bo\'lmasangiz, seansni darhol tugating va parolni almashtiring.',
+        title: 'Hisobingizga vebdan kirildi',
+        message: 'Bu siz bo\'lmasangiz — seansni tugating va parolni almashtiring.',
         blocks: [
           {
             type: 'fields',
             items: [
+              { label: 'Vaqt', value: '06.12.2026, 11:04' },
               { label: 'Brauzer', value: 'Chrome 131' },
               { label: 'Qurilma', value: 'Windows 11' },
-              { label: 'IP manzil', value: '192.168.82.14' },
-              { label: 'Vaqt', value: '06.12.2026, 11:04' }
+              { label: 'IP', value: '192.168.82.14' }
             ]
           }
         ],
-        actions: [{ key: 'sessions', label: 'Seanslarni ko\'rish', style: 'primary', target: { type: 'screen', route: '/profile' } }]
+        actions: [{ key: 'sessions', label: 'Seanslar', style: 'primary', target: { type: 'screen', route: '/profile' } }]
       }
     }
   },
