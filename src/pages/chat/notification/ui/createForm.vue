@@ -159,7 +159,9 @@
     (file) => {
       if (imagePreview.value) URL.revokeObjectURL(imagePreview.value)
       imagePreview.value = file ? URL.createObjectURL(file) : null
-    }
+    },
+    // Rasm store'da qoladi (tab almashsa forma qayta yaratiladi) — ochilganda ham ko'rinsin, aks holda yashirin rasm yuborilardi.
+    { immediate: true }
   )
   onBeforeUnmount(() => {
     if (imagePreview.value) URL.revokeObjectURL(imagePreview.value)
