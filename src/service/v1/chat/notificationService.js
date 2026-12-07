@@ -40,7 +40,15 @@ const _user_read = async (payload) => {
   return await axios.post(`/v1/user/notifications/mark-read`, payload.data)
 }
 
+// Bildirishnomaga biriktirilgan fayl — faqat egasiga (blob).
+const _user_file = async (payload) => {
+  return await axios.get(`/v1/user/notifications/${payload.id}/files/${payload.fileId}`, {
+    responseType: 'blob'
+  })
+}
+
 export default {
+  _user_file,
   _index,
   _send,
   _send_batch,

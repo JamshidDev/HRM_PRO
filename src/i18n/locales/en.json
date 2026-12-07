@@ -6018,9 +6018,16 @@
       "document": "Document",
       "security": "Security",
       "news": "News",
-      "system": "System"
+      "system": "System",
+      "report": "Report"
     },
     "drawerTitle": "Notification",
+    "files": "Attachments",
+    "keepUntil": "Kept until {date}",
+    "fileExpired": "File storage period has expired",
+    "preview": "Preview",
+    "download": "Download",
+    "fileError": "Could not open the file",
     "status": {
       "info": "Info",
       "success": "Success",

@@ -2,6 +2,7 @@
   // Bildirishnomalar drawer'i: tarix ro'yxati (API, sahifalab) va bitta xabar ko'rinishi.
   import dayjs from 'dayjs'
   import { useRouter } from 'vue-router'
+  import i18n from '@/i18n/index.js'
   import {
     ArrowLeft20Regular,
     ChevronDown20Regular,
@@ -18,15 +19,19 @@
   import { pickI18nText } from '@/utils/i18nText.js'
   import { usePushDetail } from '@/composables/usePushDetail.js'
   import NotificationItem from './NotificationItem.vue'
+  import NotificationBlocks from './NotificationBlocks.vue'
+  import NotificationFiles from './NotificationFiles.vue'
   import KindTile from './KindTile.vue'
   import NotificationListState from './NotificationListState.vue'
   import {
     notificationBanner,
     notificationKind,
-    notificationTarget
+    notificationTarget,
+    resolveTarget
   } from './notificationKind.js'
   const store = useNotificationStore()
   const router = useRouter()
+  const { t } = i18n.global
   const { visible, view, detail, open, back, close } = usePushDetail()
 
   // ---- Ro'yxat (o'qilmaganlar birinchi) ----
@@ -86,11 +91,47 @@
 
   // Xabar bog'langan sahifa (hujjat va h.k.) — bo'lsa pastda tugma chiqadi.
   const target = computed(() => notificationTarget(data.value))
-  const openTarget = () => {
-    if (!target.value) return
+  const goTo = (route) => {
+    if (!route) return
     close()
-    router.push(target.value)
+    router.push(route)
   }
+  const openTarget = () => goTo(target.value)
+
+  // v3: bloklar (jadval, kartalar), fayllar va tugmalar.
+  const blocks = computed(() => (Array.isArray(data.value.blocks) ? data.value.blocks : []))
+  const files = computed(() => (Array.isArray(data.value.attachments) ? data.value.attachments : []))
+  // Jadval yoki fayl bo'lsa drawer kengroq ochiladi.
+  const wide = computed(() => view.value === 'detail' && (blocks.value.length > 0 || files.value.length > 0))
+  const filesRef = ref(null)
+  const actions = computed(() => {
+    const list = (Array.isArray(data.value.actions) ? data.value.actions : [])
+      .map((a) => ({
+        key: a.key,
+        label: pickI18nText(a.label),
+        primary: a.style === 'primary',
+        run:
+          a.type === 'download'
+            ? () => filesRef.value?.download(a.file_id)
+            : resolveTarget(a.target)
+              ? () => goTo(resolveTarget(a.target))
+              : null
+      }))
+      .filter((a) => a.label && a.run)
+      .slice(0, 3)
+    if (list.length) return list
+    // Eski xabarlar: faqat bog'langan sahifa.
+    if (!target.value) return []
+    return [
+      {
+        key: 'open',
+        primary: true,
+        label: kindInfo.value.key === 'document' ? t('notification.openDocument') : t('content.open'),
+        run: openTarget
+      }
+    ]
+  })
+  const openBlockTarget = (tg) => goTo(resolveTarget(tg))
 
   // ---- Oldingi / keyingi xabar (ro'yxatdan chiqmasdan ketma-ket o'qish) ----
   // Xabar qaysi ro'yxatdan ochilgan bo'lsa (drawer tarixi yoki panel) — o'shandagi tartib.
@@ -183,14 +224,16 @@
   )
 
   // Ochilgan o'qilmagan xabar o'qilgan deb belgilanadi.
+  // Faqat haqiqiy (UUID) xabar — sinov/soxta xabarlar serverga yuborilmaydi.
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   watch(detail, (v) => {
-    if (v?.id && !v.read_at) store._mark_read({ ids: [v.id] })
+    if (v?.id && !v.read_at && UUID_RE.test(String(v.id))) store._mark_read({ ids: [v.id] })
   })
 </script>
 
 <template>
   <!-- Telefonda ekrandan keng bo'lmasin (480px > 390px ekran — chap qismi kesilardi). -->
-  <n-drawer v-model:show="visible" width="min(480px, 100%)" placement="right" :auto-focus="false">
+  <n-drawer v-model:show="visible" :width="wide ? 'min(640px, 100%)' : 'min(480px, 100%)'" placement="right" :auto-focus="false">
     <n-drawer-content closable body-content-style="padding:0;height:100%" :native-scrollbar="true">
       <template #header>
         <div v-if="view === 'detail'" class="flex items-center gap-2">
@@ -354,18 +397,39 @@
 
                     <UIEditorViewer v-if="isHtml" class="nd-text" :html="message" />
                     <p v-else class="nd-text whitespace-pre-line break-words">{{ message }}</p>
+
+                    <NotificationBlocks
+                      v-if="blocks.length"
+                      class="mt-4"
+                      :blocks="blocks"
+                      @open-target="openBlockTarget"
+                    />
+                    <NotificationFiles
+                      v-if="files.length"
+                      ref="filesRef"
+                      class="mt-4"
+                      :notification-id="detail.id"
+                      :files="files"
+                    />
                   </div>
                 </article>
               </Transition>
             </div>
 
             <!-- Bog'langan sahifa — doim pastda, matn uzun bo'lsa ham ko'rinib turadi. -->
-            <div v-if="target" class="shrink-0 px-5 py-3 border-t border-surface-line">
-              <n-button type="primary" block @click="openTarget">
-                <template #icon>
+            <div v-if="actions.length" class="shrink-0 flex gap-2 px-5 py-3 border-t border-surface-line">
+              <n-button
+                v-for="a in actions"
+                :key="a.key"
+                :type="a.primary ? 'primary' : 'default'"
+                :secondary="!a.primary"
+                class="flex-1"
+                @click="a.run"
+              >
+                <template v-if="a.primary" #icon>
                   <n-icon><Open16Regular /></n-icon>
                 </template>
-                {{ kindInfo.key === 'document' ? $t('notification.openDocument') : $t('content.open') }}
+                {{ a.label }}
               </n-button>
             </div>
           </div>

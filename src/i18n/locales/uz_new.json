@@ -855,7 +855,7 @@
       "isDefault": "Bazaviy rol",
       "isDefaultHint": "Yangi xodim hisobiga avtomatik beriladi. Faqat bitta rol bazaviy böladi.",
       "grantableRoles": "Bera oladigan rollar",
-      "grantableRolesHint": "Bu rol egasi xodimlarga faqat shu rollarni bera oladi. Global rollarni faqat Admin beradi.",
+      "grantableRolesHint": "Bu rol egasi xodimlarga faqat şu rollarni bera oladi. Global rollarni faqat Admin beradi.",
       "grantableRolesPlaceholder": "Rollarni tanlang",
       "grantAdminOnly": "Faqat Admin beradi.",
       "grantDelegated": "Admin va rol beriş huquqi borlar beradi.",
@@ -6138,9 +6138,16 @@
       "document": "Hujjat",
       "security": "Xavfsizlik",
       "news": "Yangilik",
-      "system": "Tizim"
+      "system": "Tizim",
+      "report": "Hisobot"
     },
     "drawerTitle": "Bildirişnoma",
+    "files": "Biriktirilgan fayllar",
+    "keepUntil": "{date} gaça saqlanadi",
+    "fileExpired": "Fayl saqlaş muddati tugagan",
+    "preview": "Köriş",
+    "download": "Yuklab oliş",
+    "fileError": "Faylni oçib bölmadi",
     "status": {
       "info": "Ma'lumot",
       "success": "Muvaffaqiyat",
@@ -6409,7 +6416,7 @@
     "attendanceReason": {
       "sick_leave": "Kasallik varaqasi",
       "business_trip": "Xizmat safari",
-      "military_training": "Harbiy yig'in",
+      "military_training": "Harbiy yiğin",
       "no_turnstile": "Turniketdan ötmaydi",
       "exempt": "Hisobdan ozod",
       "vacation": "Ta'til",
@@ -8796,5 +8803,9 @@
     "confirm": "Tekşiriş",
     "audit": "{n} daqiqa oçiq turadi · körişlar qayd etiladi"
   },
-  "impersonation": {"login": "Kirish", "banner": "{name} nomidan kirilgan", "exit": "Chiqish"}
+  "impersonation": {
+    "login": "Kiriş",
+    "banner": "{name} nomidan kirilgan",
+    "exit": "Çiqiş"
+  }
 }
