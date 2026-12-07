@@ -284,22 +284,22 @@
         <n-form-item :label="$t('notificationPage.mode')">
           <n-select v-model:value="store.mode" :options="modeOptions" :disabled="!!reportTpl" />
         </n-form-item>
-        <n-form-item v-if="!reportTpl" :label="$t('content.type')">
+        <n-form-item :label="$t('content.type')">
           <n-select
             v-model:value="store.payload.action.type"
             :options="typeOptions"
             :placeholder="$t('content.type')"
+            :disabled="!!reportTpl"
           />
         </n-form-item>
 
         <!-- Rasm: standart (turga qarab) | o'z rasmini yuklash -->
         <n-form-item
-          v-if="!reportTpl"
           class="col-span-2"
           :label="$t('notificationPage.image.title')"
           :show-feedback="false"
         >
-          <div class="mb-4 grid w-full grid-cols-2 gap-3">
+          <div class="mb-4 grid w-full grid-cols-2 gap-3" :class="{ 'nf-disabled': reportTpl }">
             <div class="nf-img" :class="{ 'is-used': !store.payload.image }">
               <template v-if="defaultBanner">
                 <img :src="defaultBanner.light" alt="" class="nf-img__pic nk-theme-light" />
@@ -352,11 +352,12 @@
         <!-- Row 2: bitta qatorda — o'ngда platforma tanlovi va til tab -->
         <div class="col-span-2 mb-1 flex flex-wrap items-center justify-between gap-2">
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <div v-if="!reportTpl" class="tg-lang shrink-0">
+            <div class="tg-lang shrink-0" :class="{ 'nf-disabled': reportTpl }">
               <button
                 v-for="l in langs"
                 :key="l.key"
                 type="button"
+                :disabled="!!reportTpl"
                 class="tg-lang__btn"
                 :class="{ 'tg-lang__btn--active': activeLang === l.key }"
                 @click="activeLang = l.key"
@@ -408,7 +409,6 @@
           {{ pickI18nText(reportTpl.hint) }}
         </div>
         <n-form-item
-          v-if="!reportTpl"
           class="col-span-2 nf-title-item"
           path="title"
           :rule="[
@@ -426,7 +426,7 @@
               <button
                 type="button"
                 class="nf-clear"
-                :disabled="!hasTexts || store.saveLoading"
+                :disabled="!hasTexts || store.saveLoading || !!reportTpl"
                 @click="clearTexts"
               >
                 <n-icon :size="15"><Eraser20Regular /></n-icon>
@@ -438,6 +438,7 @@
           <n-input
             v-model:value="store.payload.title[activeLang]"
             :class="{ 'skip-format': activeLang === 'ru' }"
+            :disabled="!!reportTpl"
             clearable
             :placeholder="titleExamples[activeLang]"
           />
@@ -445,7 +446,6 @@
 
         <!-- Row 4: Matn — oddiy textarea (full) -->
         <n-form-item
-          v-if="!reportTpl"
           class="col-span-2"
           :label="$t('content.description')"
           path="message"
@@ -461,6 +461,7 @@
           <n-input
             v-model:value="store.payload.message[activeLang]"
             :class="{ 'skip-format': activeLang === 'ru' }"
+            :disabled="!!reportTpl"
             type="textarea"
             clearable
             :rows="4"
@@ -511,9 +512,10 @@
           >
             <UserRoleInfiniteSelect />
           </n-form-item>
-          <n-form-item v-if="!reportTpl" class="col-span-2" :label="$t('notificationPage.sendTime')">
+          <n-form-item class="col-span-2" :label="$t('notificationPage.sendTime')">
             <n-date-picker
               class="w-full disable-mask"
+              :disabled="!!reportTpl"
               type="datetime"
               clearable
               :actions="['clear', 'confirm']"
@@ -554,6 +556,11 @@
     flex: 1;
   }
 
+  /* Tayyor hisobotda o'zgartirilmaydigan bloklar. */
+  .nf-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
   .nf-report {
     margin-bottom: 16px;
     padding: 12px 14px;
