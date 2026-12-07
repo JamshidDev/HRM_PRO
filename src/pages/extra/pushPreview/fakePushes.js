@@ -34,7 +34,7 @@ export const FAKE_PUSHES = [
         message:
           '«Toshkent mintaqaviy temir yo\'l uzeli» AJ bo\'yicha bugungi davomat: kimlar ishga keldi, kimlar kelmadi va qanday sabab bilan, bo\'limlar kesimida. Hisobot ichida bugun e\'tibor berish kerak bo\'lgan holatlar ham ko\'rsatilgan.',
         blocks: [
-          { type: 'section', n: 1, title: 'Umumiy holat' },
+          { type: 'section', n: 1, title: 'Korxona bo\'yicha davomat' },
           {
             type: 'table',
             columns: [
@@ -43,11 +43,11 @@ export const FAKE_PUSHES = [
             ],
             rows: [
               { k: 'Jami xodim', v: 1240 },
-              { k: 'Kelganlar', v: 963, _target: { type: 'screen', route: '/turnstile/dashboard' } },
+              { k: 'Kelganlar', v: 963 },
               { k: '↳ turniket orqali', v: 911 },
               { k: '↳ mobil ilova orqali', v: 52 },
-              { k: '↳ shundan kech kelgan', v: 41 },
-              { k: 'Kelmaganlar', v: 105, _severity: 'danger', _target: { type: 'screen', route: '/turnstile/dashboard' } },
+              { k: '↳ shundan kech kelgan', v: 41, _severity: 'warning' },
+              { k: 'Kelmaganlar', v: 105, _severity: 'danger' },
               { k: '↳ kelishi kerak edi', v: 87 },
               { k: '↳ grafigi yo\'q', v: 18 },
               { k: 'Sababli (ta\'til, dam olish, kasallik va b.)', v: 136 },
@@ -75,10 +75,10 @@ export const FAKE_PUSHES = [
               ['Ta\'mirlash sexi', 44, 5],
               ['Moliya bo\'limi', 29, 2],
               ['Kadrlar bo\'limi', 24, 1]
-            ].sort((x, y) => x[2] - y[2]).map(([d, c, a]) => ({ d, c, a, _target: { type: 'screen', route: '/turnstile/dashboard' } })),
+            ].sort((x, y) => x[2] - y[2]).map(([d, c, a]) => ({ d, c, a })),
             total_rows: 48
           },
-          { type: 'section', n: 3, title: 'Sabab turlari', text: 'Bugun ishda bo\'lmasa ham sababi bor xodimlar — ular «kelmaganlar» qatoriga qo\'shilmaydi. Jami «Umumiy holat»dagi «Sababli» qatoriga teng.' },
+          { type: 'section', n: 3, title: 'Sabab turlari', text: 'Bugun ishda bo\'lmasa ham sababi bor xodimlar — ular «kelmaganlar» qatoriga qo\'shilmaydi. Jami 1-jadvaldagi «Sababli» qatoriga teng.' },
           {
             type: 'table',
             columns: [
@@ -102,11 +102,11 @@ export const FAKE_PUSHES = [
             severity: 'warning',
             title: 'Bugun tekshirish kerak — 5 ta holat',
             items: [
-              { text: '6 xodim 3 kundan beri sababsiz kelmayapti — ta\'til, kasallik yoki safar rasmiylashtirilmagan bo\'lishi mumkin.', target: { type: 'screen', route: '/turnstile/dashboard' } },
-              { text: '2 ta turniket qurilmasi oflayn (oxirgi aloqa 06.12.2026, 22:14) — undagi o\'tishlar hisobga tushmayapti.', target: { type: 'screen', route: '/turnstile/devices' } },
-              { text: '18 xodimga ish grafigi biriktirilmagan — shu sabab ular «kelmagan» bo\'lib ko\'rinyapti.', target: { type: 'screen', route: '/turnstile/schedule' } },
-              { text: '4 xodimning ta\'tili kecha tugagan, lekin bugun ishga kelmadi — ta\'til uzaytirilganini tekshiring.', target: { type: 'screen', route: '/turnstile/dashboard' } },
-              { text: '9 xodimning yuz rasmi turniketga yuklanmagan — ular turniketdan o\'ta olmaydi.', target: { type: 'screen', route: '/turnstile/dashboard' } }
+              '6 xodim 3 kundan beri sababsiz kelmayapti — ta\'til, kasallik yoki safar rasmiylashtirilmagan bo\'lishi mumkin.',
+              '2 ta turniket qurilmasi oflayn (oxirgi aloqa 06.12.2026, 22:14) — undagi o\'tishlar hisobga tushmayapti.',
+              '18 xodimga ish grafigi biriktirilmagan — shu sabab ular «kelmagan» bo\'lib ko\'rinyapti.',
+              '4 xodimning ta\'tili kecha tugagan, lekin bugun ishga kelmadi — ta\'til uzaytirilganini tekshiring.',
+              '9 xodimning yuz rasmi turniketga yuklanmagan — ular turniketdan o\'ta olmaydi.'
             ]
           },
           { type: 'meta', text: 'Hisobot 07.12.2026 kuni soat 09:05 holatiga ko\'ra tayyorlangan — undan keyin kelganlar hisobga olinmagan. Har bir holat bo\'yicha xodimlarning to\'liq ro\'yxatini (kim keldi, kim kelmadi va sababi) Turniket dashboard\'ida ko\'rish mumkin.' }

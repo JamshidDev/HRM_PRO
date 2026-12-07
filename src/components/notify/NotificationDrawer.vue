@@ -83,10 +83,13 @@
   const title = computed(() => pickI18nText(data.value.title))
   const message = computed(() => pickI18nText(data.value.message))
   const isHtml = computed(() => /<[a-z][\s\S]*>/i.test(message.value))
-  // Doim to'liq sana va soat: «01.12.2026, 09:02» («Bugun» / «Kecha» so'zlarisiz).
+  // «Bugun, 09:05» / «Kecha, 09:05» / «05.12.2026, 09:05».
   const date = computed(() => {
     const d = dayjs(detail.value?.created_at)
-    return detail.value?.created_at && d.isValid() ? d.format('DD.MM.YYYY, HH:mm') : ''
+    if (!detail.value?.created_at || !d.isValid()) return ''
+    if (d.isSame(dayjs(), 'day')) return `${t('content.today')}, ${d.format('HH:mm')}`
+    if (d.isSame(dayjs().subtract(1, 'day'), 'day')) return `${t('content.yesterday')}, ${d.format('HH:mm')}`
+    return d.format('DD.MM.YYYY, HH:mm')
   })
 
   // Xabar bog'langan sahifa (hujjat va h.k.) — bo'lsa pastda tugma chiqadi.
@@ -356,13 +359,13 @@
                     <img :src="banner.dark" alt="" class="nd-banner nk-theme-dark" />
                   </div>
                   <!-- 1. Kim / nima / qachon: tur plitkasi, sarlavha; ostida chip (chapda) va vaqt (o'ngda). -->
-                  <header class="flex items-start gap-3.5 px-5 pt-5 pb-4">
-                    <KindTile :color="kindInfo.color" :icon="kindInfo.icon" :size="48" />
+                  <header class="flex items-center gap-3 px-5 pt-4 pb-3">
+                    <KindTile :color="kindInfo.color" :icon="kindInfo.icon" :size="40" />
                     <div class="min-w-0 flex-1">
-                      <h3 class="text-[18px] font-bold leading-[24px] text-textColor0 break-words">
+                      <h3 class="text-[16px] font-bold leading-[20px] text-textColor0 break-words">
                         {{ title }}
                       </h3>
-                      <div class="mt-2 flex items-center justify-between gap-2">
+                      <div class="mt-1 flex items-center justify-between gap-2">
                         <UIChip compact :tone="kindInfo.tone" :label="kindInfo.label" />
                         <span class="nd-date">
                           <n-icon size="14"><Clock16Regular /></n-icon>

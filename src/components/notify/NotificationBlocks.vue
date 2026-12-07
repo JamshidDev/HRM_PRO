@@ -82,7 +82,7 @@
               title,
               note,
               columns,
-              rows: rows.map((r, ri) => ({ target: r._target || null, danger: r._severity === 'danger', cells: cells[ri] })),
+              rows: rows.map((r, ri) => ({ target: r._target || null, tone: ['danger', 'warning'].includes(r._severity) ? r._severity : null, cells: cells[ri] })),
               shown: rows.length,
               total: Number(b.total_rows) || (b.rows || []).length
             }
@@ -169,7 +169,7 @@
               <tr
                 v-for="(r, ri) in b.rows"
                 :key="ri"
-                :class="[r.target && 'nb-row--link', r.danger && 'nb-row--danger']"
+                :class="[r.target && 'nb-row--link', r.tone && `nb-row--${r.tone}`]"
                 :tabindex="r.target ? 0 : undefined"
                 @click="r.target && emit('open-target', r.target)"
                 @keydown.enter="r.target && emit('open-target', r.target)"
@@ -245,8 +245,9 @@
     align-items: center;
     justify-content: center;
     border-radius: 6px;
-    background: var(--surface-ground);
-    color: var(--textColor2);
+    background: linear-gradient(135deg, #7a5af8, #2e90fa);
+    box-shadow: 0 1px 2px color-mix(in srgb, #7a5af8 35%, transparent);
+    color: #fff;
     font-size: 11px;
     font-weight: 700;
   }
@@ -343,10 +344,14 @@
     width: 40px;
     text-align: left;
   }
-  /* Qator rangi: _severity danger — qizil. */
+  /* Qator rangi: _severity danger — qizil, warning — sariq. */
   .nb-table .nb-row--danger td {
     background: color-mix(in srgb, var(--danger-color) 7%, transparent);
     color: #b42318;
+  }
+  .nb-table .nb-row--warning td {
+    background: color-mix(in srgb, var(--warning-color) 12%, transparent);
+    color: #93370d;
   }
   .nb-row--link {
     cursor: pointer;
