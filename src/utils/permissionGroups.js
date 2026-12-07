@@ -12,6 +12,8 @@ export const ACTION_ORDER = ['read', 'write', 'delete']
 // Backend @Permission bilan HAQIQATAN enforce qilinadigan sluglar. write/delete
 // switch faqat shu to'plamda bo'lsa ko'rsatiladi (mutatsiya real API talab qiladi).
 export const ENFORCED = new Set([
+  // HR kunlik davomat hisoboti push'ini olish (backend qabul qiluvchilarni shu ruxsat bilan tanlaydi).
+  'push-hr-attendance-report',
   // 2026-11-26 QA: backend enforce qiladi, lekin rol formasidan berib bo'lmasdi.
   'hr-report-export-read',
   'hr-report-export-write',
@@ -342,6 +344,7 @@ export const ENFORCED = new Set([
 // (haqiqatan ishlatilgan) sluglar birlashmasi. Forma faqat SHU sluglarga switch
 // ko'rsatadi — DB'da bor-u hech qayerda ishlatilmaydigan (spurious) sluglar yashiriladi.
 export const MEANINGFUL = new Set([
+  'push-hr-attendance-report',
   // 2026-11-26 QA: frontend/backend tekshiradi — rol formasida beriladigan bo'lsin.
   'exam-monitoring-read',
   'mbm-topics',
@@ -981,7 +984,8 @@ export const PERMISSION_GROUPS = [
         label: 'turnStileDashboard.name',
         actions: [
           { slug: 'turnstile-dashboard-read', label: "Ko'rish" },
-          { slug: 'turnstile-dashboard-export', label: 'Yuklash' }
+          { slug: 'turnstile-dashboard-export', label: 'Yuklash' },
+          { slug: 'push-hr-attendance-report', label: 'Kunlik davomat hisoboti (push, 09:05)' }
         ]
       },
       {
