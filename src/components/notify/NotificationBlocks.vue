@@ -91,6 +91,7 @@
             return {
               key,
               type: 'callout',
+              note,
               severity: b.severity === 'danger' ? 'danger' : b.severity === 'info' ? 'info' : 'warning',
               title,
               items: (b.items || []).map((it) =>

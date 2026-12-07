@@ -23,7 +23,7 @@ export const FAKE_PUSHES = [
     label: 'HR kunlik davomati (09:05, o\'z korxonasi) — dashboard bilan bir xil',
     item: {
       id: 'fake-hr-attendance',
-      created_at: now(1),
+      created_at: '2026-12-07 09:05:41',
       read_at: null,
       data: {
         v: 3,
@@ -34,28 +34,27 @@ export const FAKE_PUSHES = [
         message:
           '«Toshkent mintaqaviy temir yo\'l uzeli» AJ bo\'yicha bugungi davomat: kimlar ishga keldi, kimlar kelmadi va qanday sabab bilan, bo\'limlar kesimida. Hisobot ichida bugun e\'tibor berish kerak bo\'lgan holatlar ham ko\'rsatilgan.',
         blocks: [
-          { type: 'meta', text: 'Ma\'lumot holati: 07.12.2026, 09:05 · Tayyorlandi: 07.12.2026, 09:05:41' },
-          { type: 'section', n: 1, title: 'Umumiy holat', text: 'Korxonadagi barcha xodimlar — dashboard\'dagi «Bugungi davomat» bilan bir xil.' },
+          { type: 'section', n: 1, title: 'Umumiy holat' },
           {
             type: 'table',
             columns: [
               { key: 'k', label: 'Ko\'rsatkich' },
-              { key: 'v', label: 'Soni', align: 'right' },
-              { key: 'p', label: 'Ulushi', align: 'right' }
+              { key: 'v', label: 'Soni', align: 'right' }
             ],
             rows: [
-              { k: 'Jami xodim', v: 1240, p: '100%' },
-              { k: 'Kelganlar', v: 963, p: '77,7%', _target: { type: 'screen', route: '/turnstile/dashboard' } },
-              { k: '↳ turniket orqali', v: 911, p: '' },
-              { k: '↳ mobil ilova orqali', v: 52, p: '' },
-              { k: '↳ shundan kech kelgan', v: 41, p: '' },
-              { k: 'Kelmaganlar', v: 105, p: '8,5%', _severity: 'danger', _target: { type: 'screen', route: '/turnstile/dashboard' } },
-              { k: '↳ ish kuni, sababsiz', v: 87, p: '' },
-              { k: '↳ ish grafigi yo\'q', v: 18, p: '' },
-              { k: 'Sababli (ta\'til, dam olish, kasallik va b.)', v: 136, p: '11,0%' },
-              { k: 'Smenasi hali boshlanmagan', v: 36, p: '2,9%' }
+              { k: 'Jami xodim', v: 1240 },
+              { k: 'Kelganlar', v: 963, _target: { type: 'screen', route: '/turnstile/dashboard' } },
+              { k: '↳ turniket orqali', v: 911 },
+              { k: '↳ mobil ilova orqali', v: 52 },
+              { k: '↳ shundan kech kelgan', v: 41 },
+              { k: 'Kelmaganlar', v: 105, _severity: 'danger', _target: { type: 'screen', route: '/turnstile/dashboard' } },
+              { k: '↳ kelishi kerak edi', v: 87 },
+              { k: '↳ grafigi yo\'q', v: 18 },
+              { k: 'Sababli (ta\'til, dam olish, kasallik va b.)', v: 136 },
+              { k: 'Smenasi hali boshlanmagan', v: 36 },
+              { k: 'Bugungi davomat darajasi', v: '91,6%' }
             ],
-            note: 'Kelganlar + kelmaganlar + sababli + smenasi boshlanmagan = jami xodim (963 + 105 + 136 + 36 = 1 240).'
+            note: 'Kelganlar + kelmaganlar + sababli + smenasi boshlanmagan = jami xodim. Davomat darajasi — dashboard\'dagidek: kelishi kerak bo\'lganlardan (sababli va smenasi boshlanmaganlarsiz) qanchasi keldi.'
           },
           { type: 'section', n: 2, title: 'Bo\'limlar kesimi', text: 'Eng ko\'p kelmagan 10 ta bo\'lim (jami 48), eng ko\'pi pastda. To\'liq ro\'yxat dashboardda.' },
           {
@@ -88,7 +87,7 @@ export const FAKE_PUSHES = [
             ],
             rows: [
               { k: 'Ta\'tilda', v: 64 },
-              { k: 'Dam olish kuni', v: 31 },
+              { k: 'Dam olish kunida', v: 31 },
               { k: 'Kasallik varaqasi', v: 17 },
               { k: 'Xizmat safari', v: 12 },
               { k: 'Harbiy yig\'in', v: 4 },
@@ -109,10 +108,8 @@ export const FAKE_PUSHES = [
               { text: '4 xodimning ta\'tili kecha tugagan, lekin bugun ishga kelmadi — ta\'til uzaytirilganini tekshiring.', target: { type: 'screen', route: '/turnstile/dashboard' } },
               { text: '9 xodimning yuz rasmi turniketga yuklanmagan — ular turniketdan o\'ta olmaydi.', target: { type: 'screen', route: '/turnstile/dashboard' } }
             ]
-          }
-        ],
-        actions: [
-          { key: 'open', label: 'Dashboardni ochish', style: 'primary', target: { type: 'screen', route: '/turnstile/dashboard' } }
+          },
+          { type: 'meta', text: 'Hisobot 07.12.2026 kuni soat 09:05 holatiga ko\'ra tayyorlangan — undan keyin kelganlar hisobga olinmagan. Har bir holat bo\'yicha xodimlarning to\'liq ro\'yxatini (kim keldi, kim kelmadi va sababi) Turniket dashboard\'ida ko\'rish mumkin.' }
         ]
       }
     }
