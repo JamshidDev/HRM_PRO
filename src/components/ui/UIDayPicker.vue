@@ -508,11 +508,25 @@
       if (calRef.value) ro.observe(calRef.value)
     })
   })
-  onBeforeUnmount(() => ro?.disconnect())
+  // Balandlik o'zgarsa (tez tanlash → kalendar) oyna joyini qayta hisoblaydi: pastda joy
+  // qolmasa yuqoriga ochiladi (Naive flip faqat ochilganda o'lchardi → kalendar pastda kesilardi).
+  const popoverRef = ref(null)
+  let syncTimer = null
+  watch(pagesH, () => {
+    nextTick(() => popoverRef.value?.syncPosition?.())
+    clearTimeout(syncTimer)
+    // Balandlik animatsiyasi (0.24s) tugagach — yakuniy o'lcham bilan
+    syncTimer = setTimeout(() => popoverRef.value?.syncPosition?.(), 260)
+  })
+  onBeforeUnmount(() => {
+    ro?.disconnect()
+    clearTimeout(syncTimer)
+  })
 </script>
 
 <template>
   <n-popover
+    ref="popoverRef"
     :show="show"
     :disabled="mergedDisabled || loading"
     trigger="click"
