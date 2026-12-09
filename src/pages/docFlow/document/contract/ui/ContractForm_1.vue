@@ -10,7 +10,7 @@
   import { AppPaths } from '@/utils/index.js'
 
   // Hujjat sanasi: yaratishda sozlamadagi oyna, tahrirda o'zgarmaydi.
-  const { isDateDisabled } = useDocumentDateLimit()
+  const { isDateDisabled } = useDocumentDateLimit('contracts')
   const store = useContractFormStore()
   const componentStore = useComponentStore()
   const contractStore = useContractStore()
