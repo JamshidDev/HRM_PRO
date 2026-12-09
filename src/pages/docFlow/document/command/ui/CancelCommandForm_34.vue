@@ -570,6 +570,7 @@
           :autosize="true"
           :rows="1"
           v-model:value="store.form_34.base"
+          :placeholder="$t('documentPage.command.form.base_placeholder_39')"
           clearable
         />
       </n-form-item>
