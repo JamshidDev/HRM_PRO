@@ -967,8 +967,10 @@ export const PERMISSION_GROUPS = [
           { slug: 'exam-topics-read', label: "Ko'rish" },
           { slug: 'exam-topics-write', label: 'Yaratish / Tahrirlash' },
           { slug: 'exam-topics-delete', label: "O'chirish" },
-          // 2-3 tur (lavozimga loyiqlik, malaka sinovi) mavzularga imtihon yaratish.
-          { slug: 'mbm-topics', label: 'Lavozimga loyiqlik va malaka sinovi imtihonlari' }
+          // 2-3 tur (lavozimga loyiqlik, malaka imtihoni) mavzularga imtihon yaratish.
+          { slug: 'mbm-topics', label: 'Lavozimga loyiqlik va malaka imtihonlari' },
+          // 5-tur «Kasbiy imtihon» mavzusini yaratish/tahrirlash.
+          { slug: 'professional-topics', label: 'Kasbiy imtihonlar' }
         ]
       },
       { prefix: 'exam-categories', label: 'categoryPage.name' },
