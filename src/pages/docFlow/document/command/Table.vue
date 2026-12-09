@@ -23,6 +23,7 @@
   import Utils from '@/utils/Utils.js'
   import UIHelper from '@/utils/UIHelper.js'
   import i18n from '@/i18n/index.js'
+  import { OWNER_USER_ID } from '@/utils/privileged.js'
 
   const { t } = i18n.global
 
@@ -39,6 +40,7 @@
   // tahrirlanmaydi; backend ham imzo qo'yilgan bo'lsa rad etadi.
   // Bekor qilingan buyruq DB'da hamon SUCCESS — `is_cancelled` ham tahrirni yopadi.
   const isApproved = (row) => row?.confirmation?.id === 3 || row?.is_cancelled
+  const isOwner = computed(() => accStore.account?.id === OWNER_USER_ID)
 
   const onEditV2 = (row) => {
     if (!accStore.checkAction(accStore.pn.hrCommandsWrite)) return
@@ -163,9 +165,10 @@
       label: t('content.delete'),
       key: Utils.ActionTypes.delete,
       icon: UIHelper.renderIcon(Delete20Regular),
-      // Rahbar imzolagunicha (jarayonda) o'chiriladi; tasdiqlangan buyruq — yo'q.
+      // Tasdiqlangan buyruqni faqat tizim egasi o'chiradi (backend bilan bir xil).
       disabled: (row) =>
-        isApproved(row) || !accStore.checkPermission(accStore.pn.hrCommandsDelete),
+        (isApproved(row) && !isOwner.value) ||
+        !accStore.checkPermission(accStore.pn.hrCommandsDelete),
       action: onDelete
     }
   ])

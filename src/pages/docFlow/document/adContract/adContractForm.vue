@@ -4,7 +4,7 @@
   import UIHelper from '@/utils/UIHelper.js'
   import validationRules from '@/utils/validationRules.js'
   // Hujjat sanasi: yaratishda sozlamadagi oyna, tahrirda o'zgarmaydi.
-  const { isDateDisabled } = useDocumentDateLimit()
+  const { isDateDisabled, isCommandDateDisabled } = useDocumentDateLimit('contract_additional')
   const formRef = ref(null)
   import { useComponentStore } from '@/store/modules/index.js'
   import { useAdContractFormStore } from './adContractFormStore.js'
@@ -834,7 +834,7 @@
                   class="w-full"
                   v-model:value="store.payload.command_date"
                   mode="day"
-                  :is-date-disabled="isDateDisabled"
+                  :is-date-disabled="isCommandDateDisabled"
                   :disabled="Boolean(store.editId)"
                 />
               </n-form-item>

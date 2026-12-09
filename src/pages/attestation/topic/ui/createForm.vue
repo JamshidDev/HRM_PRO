@@ -2,12 +2,23 @@
   import { SuperSelect, UIDepartmentSelect, UINSelect, UISelect } from '@/components/index.js'
   import validationRules from '@/utils/validationRules.js'
   import i18n from '@/i18n/index.js'
-  import { useTopicStore, useComponentStore } from '@/store/modules/index.js'
+  import { useTopicStore, useComponentStore, useAccountStore } from '@/store/modules/index.js'
 
   const { t } = i18n.global
   const formRef = ref(null)
   const store = useTopicStore()
   const componentStore = useComponentStore()
+  const accStore = useAccountStore()
+
+  // «Kasbiy imtihon» (5-tur) faqat ruxsatli rolga ko'rinadi; tahrirda joriy tur saqlanadi.
+  const typeOptions = computed(() =>
+    componentStore.topicTypes.filter(
+      (t) =>
+        t.id !== 5 ||
+        accStore.checkPermission(accStore.pn.professionalTopics) ||
+        store.payload.type === 5
+    )
+  )
 
   // Korxonalar rol doirasidan (structure); bo'linmalar faqat bitta korxona tanlanganda.
   const orgIds = computed(() => store.payload.organizations.map((v) => v.id))
@@ -124,7 +135,7 @@
         <n-select
           v-model:value="store.payload.type"
           filterable
-          :options="componentStore.topicTypes"
+          :options="typeOptions"
           label-field="name"
           value-field="id"
           :placeholder="$t('content.choose')"

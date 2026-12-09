@@ -55,6 +55,8 @@ export const appPermissions = {
   documentExamples: 'document-examples',
   documentExamplesRead: 'document-examples-read',
   documentExamplesWrite: 'document-examples-write',
+  documentLimitsRead: 'document-limits-read',
+  documentLimitsWrite: 'document-limits-write',
 
   organizationServices: 'organization-services',
   organizationServicesRead: 'organization-services-read',
@@ -523,6 +525,7 @@ export const appPermissions = {
   examCategoriesDelete: 'exam-categories-delete',
   examExamsDelete: 'exam-exams-delete',
   examTopicsDelete: 'exam-topics-delete',
+  professionalTopics: 'professional-topics',
   holidayGreetingsDelete: 'holiday-greetings-delete',
   holidaysDelete: 'holidays-delete',
   hrCommandsDelete: 'hr-commands-delete',
