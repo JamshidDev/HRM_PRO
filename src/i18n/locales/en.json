@@ -7517,6 +7517,7 @@
     "workerMeds": "Worker medical checks",
     "workerSalary": "Worker salary",
     "workerSalaryMonths": "Worker salary months",
+    "workerReveal": "Unmasked worker phone, PINFL and passport",
     "mobileFaceSendEvent": "Mobile face: send event",
     "mobileFaceCheckWorker": "Mobile face: check worker",
     "mobileFaceSchedules": "Mobile face: schedules",

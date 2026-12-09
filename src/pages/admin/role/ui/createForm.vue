@@ -278,7 +278,7 @@
         !renderedNames.value.has(p.name) &&
         // TANLANGAN grant hech qachon yashirilmaydi, hatto MEANINGFUL bo'lmasa ham —
         // aks holda uni o'chirishning iloji qolmaydi.
-        (MEANINGFUL.has(p.name) || selectedSet.value.has(p.id)) &&
+        (grantable(p.name) || selectedSet.value.has(p.id)) &&
         (!q || p.name.toLowerCase().includes(q))
     )
   })

@@ -1362,6 +1362,7 @@ export const PERMISSION_GROUPS = [
       { prefix: 'integration-worker-meds', label: 'integrationPerm.workerMeds' },
       { prefix: 'integration-worker-salary', label: 'integrationPerm.workerSalary' },
       { prefix: 'integration-worker-salary-months', label: 'integrationPerm.workerSalaryMonths' },
+      { prefix: 'integration-worker-reveal', label: 'integrationPerm.workerReveal' },
       {
         prefix: 'integration-mobile-face-send-event',
         label: 'integrationPerm.mobileFaceSendEvent'
