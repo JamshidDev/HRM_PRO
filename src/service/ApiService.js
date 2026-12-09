@@ -28,6 +28,7 @@ import workdayService from '@/service/v1/admin/workdayService.js'
 import commandTempService from '@/service/v1/admin/commandTempService.js'
 import documentTemplateService from '@/service/v1/admin/documentTemplateService.js'
 import documentSettingsService from '@/service/v1/admin/documentSettingsService.js'
+import documentPeriodUnlockService from '@/service/v1/admin/documentPeriodUnlockService.js'
 import specialityService from '@/service/v1/admin/specialityService.js'
 import uploadService from '@/service/v1/admin/uploadService.js'
 import holidayService from '@/service/v1/admin/holidayService.js'
@@ -227,6 +228,7 @@ export default {
   commandTempService,
   documentTemplateService,
   documentSettingsService,
+  documentPeriodUnlockService,
   specialityService,
   commandService,
   documentChatService,

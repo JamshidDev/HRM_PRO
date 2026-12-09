@@ -310,6 +310,8 @@ export const ENFORCED = new Set([
   'document-examples-write',
   'document-templates-read',
   'document-templates-write',
+  'document-limits-read',
+  'document-limits-write',
   'hr-report-staffing-export',
   // Audit 2026-08-12 — granular sahifa amallari (alohida toggle):
   'turnstile-access-levels-sync',
@@ -408,6 +410,8 @@ export const MEANINGFUL = new Set([
   'document-examples-read',
   'document-templates-read',
   'document-templates-write',
+  'document-limits-read',
+  'document-limits-write',
   'document-examples-write',
   'document-view-exam-results',
   'economist',
@@ -963,8 +967,10 @@ export const PERMISSION_GROUPS = [
           { slug: 'exam-topics-read', label: "Ko'rish" },
           { slug: 'exam-topics-write', label: 'Yaratish / Tahrirlash' },
           { slug: 'exam-topics-delete', label: "O'chirish" },
-          // 2-3 tur (lavozimga loyiqlik, malaka sinovi) mavzularga imtihon yaratish.
-          { slug: 'mbm-topics', label: 'Lavozimga loyiqlik va malaka sinovi imtihonlari' }
+          // 2-3 tur (lavozimga loyiqlik, malaka imtihoni) mavzularga imtihon yaratish.
+          { slug: 'mbm-topics', label: 'Lavozimga loyiqlik va malaka imtihonlari' },
+          // 5-tur «Kasbiy imtihon» mavzusini yaratish/tahrirlash.
+          { slug: 'professional-topics', label: 'Kasbiy imtihonlar' }
         ]
       },
       { prefix: 'exam-categories', label: 'categoryPage.name' },
@@ -1285,6 +1291,7 @@ export const PERMISSION_GROUPS = [
       },
       { prefix: 'document-examples', label: 'documentSetting.name' },
       { prefix: 'document-templates', label: 'documentTemplate.name' },
+      { prefix: 'document-limits', label: 'documentsMenu.tabs.periods' },
       { prefix: 'holidays', label: 'holidayPage.name' },
       // "Boshqalar" sahifasi uch tabdan iborat va har biri o'z slug oilasiga ega —
       // ilgari faqat `universities` guruhi bor edi, qolgan ikkitasi "Boshqa"da qolardi.

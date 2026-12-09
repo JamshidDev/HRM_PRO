@@ -93,10 +93,8 @@ export const adminRoutes = [
   {
     path: Utils.routePathMaker(AppPaths.DocumentSetting),
     name: AppPaths.DocumentSetting.substring(1),
-    component: () => import('@/pages/admin/document/DocumentTemplate.vue'),
-    meta: {
-      layout: AppLayouts.main
-    }
+    // Eski «Hujjat sozlamalari» endi «Hujjatlar» sahifasining tabi.
+    redirect: { path: Utils.routePathMaker(AppPaths.DocumentTemplate), query: { tab: 'services' } }
   },
   {
     path: Utils.routePathMaker(AppPaths.AdminOther),
