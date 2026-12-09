@@ -14,6 +14,8 @@ export const ACTION_ORDER = ['read', 'write', 'delete']
 export const ENFORCED = new Set([
   // HR kunlik davomat hisoboti push'ini olish (backend qabul qiluvchilarni shu ruxsat bilan tanlaydi).
   'push-hr-attendance-report',
+  // Web'ga E-IMZOsiz, login va parol bilan kirish (backend login tekshiruvi).
+  'login-password',
   // 2026-11-26 QA: backend enforce qiladi, lekin rol formasidan berib bo'lmasdi.
   'hr-report-export-read',
   'hr-report-export-write',
@@ -1253,6 +1255,11 @@ export const PERMISSION_GROUPS = [
       { prefix: 'admin', label: 'userRole.form.moduleAccess' },
       { prefix: 'users', label: 'userPage.name' },
       { prefix: 'roles', label: 'userRole.name' },
+      {
+        prefix: 'login-password',
+        label: 'userRole.form.loginPassword',
+        actions: [{ slug: 'login-password', label: 'Ruxsat berish' }]
+      },
       { prefix: 'permissions', label: 'userPermission.name' },
       { prefix: 'countries', label: 'countryPage.name' },
       { prefix: 'regions', label: 'regionPage.name' },
@@ -1362,6 +1369,7 @@ export const PERMISSION_GROUPS = [
       { prefix: 'integration-worker-meds', label: 'integrationPerm.workerMeds' },
       { prefix: 'integration-worker-salary', label: 'integrationPerm.workerSalary' },
       { prefix: 'integration-worker-salary-months', label: 'integrationPerm.workerSalaryMonths' },
+      { prefix: 'integration-worker-reveal', label: 'integrationPerm.workerReveal' },
       {
         prefix: 'integration-mobile-face-send-event',
         label: 'integrationPerm.mobileFaceSendEvent'
