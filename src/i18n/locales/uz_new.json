@@ -2046,7 +2046,7 @@
         "sectionSigners": "Kelişuvçilar",
         "sectionWorkers": "Xodimlar",
         "card": {
-          "draftSub": "Kelişuvçilar hali körmaydi — tahrirlang va kelişuvga yuboring",
+          "draftSub": "Hali heç kimga yuborilmagan — yuborgaç kelişuvçilar imzolaşni boşlaydi",
           "approvedSub": "Hujjat kuçga kirdi — endi özgartirib bölmaydi",
           "rejectedSub": "Qoralamaga olib tuzating va qayta yuboring",
           "problemSub": "Kim imzolamaganini «Imzolovçilar» tabida köring",
