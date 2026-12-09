@@ -18,5 +18,15 @@ export function useDocumentDateLimit() {
     return day < min
   }
 
-  return { isDateDisabled }
+  // Buyruq sanasi: bugundan keyin emas va joriy oyning 1-kunidan eski emas.
+  const isCommandDateDisabled = (ts) => {
+    const day = new Date(ts)
+    day.setHours(0, 0, 0, 0)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    if (day > today) return true
+    return day < new Date(today.getFullYear(), today.getMonth(), 1)
+  }
+
+  return { isDateDisabled, isCommandDateDisabled }
 }

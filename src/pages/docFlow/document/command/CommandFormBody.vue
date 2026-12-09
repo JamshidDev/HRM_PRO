@@ -47,7 +47,7 @@
 
   // create — yaratish modali; edit — hujjat drawer'idagi «Ma'lumotlar» tabi.
   // Hujjat sanasi: yaratishda sozlamadagi oyna, tahrirda o'zgarmaydi.
-  const { isDateDisabled } = useDocumentDateLimit()
+  const { isCommandDateDisabled } = useDocumentDateLimit()
   const props = defineProps({
     mode: { type: String, default: 'create' },
     readonly: { type: Boolean, default: false },
@@ -872,7 +872,7 @@
                   class="w-full"
                   v-model:value="store.payload.command_date"
                   mode="day"
-                  :is-date-disabled="isDateDisabled"
+                  :is-date-disabled="isCommandDateDisabled"
                   :disabled="isEdit"
                 />
               </n-form-item>

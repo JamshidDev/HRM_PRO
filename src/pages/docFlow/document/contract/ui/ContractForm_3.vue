@@ -11,7 +11,7 @@
   const { t } = i18n.global
 
   // Hujjat sanasi: yaratishda sozlamadagi oyna, tahrirda o'zgarmaydi.
-  const { isDateDisabled } = useDocumentDateLimit()
+  const { isCommandDateDisabled } = useDocumentDateLimit()
   const store = useContractFormStore()
   const componentStore = useComponentStore()
   const confirmationList = ref([])
@@ -184,7 +184,7 @@
             class="w-full"
             v-model:value="store.payload.command_date"
             mode="day"
-            :is-date-disabled="isDateDisabled"
+            :is-date-disabled="isCommandDateDisabled"
             :disabled="Boolean(store.editId)"
           />
         </UIFigField>
