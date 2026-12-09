@@ -1,10 +1,16 @@
 <script setup>
   import { useNotificationStore } from '@stores'
-  import { NAvatar, NIcon } from 'naive-ui'
-  import Utils from '@utils/Utils.js'
+  import { NIcon } from 'naive-ui'
   import { Checkmark16Filled, DismissCircle20Filled } from '@vicons/fluent'
-  import { UIChip } from '@/components/index.js'
+  import { UIChip, UIUser } from '@/components/index.js'
   const store = useNotificationStore()
+
+  // Qator balandligi (px) — virtual ro'yxat shu balandlikni kutadi. Qator boshqa balandlikda
+  // bo'lsa, scroll paytida ro'yxat sakraydi. renderAvatarOption dagi `h-[52px]` bilan bir xil bo'lsin.
+  const OPTION_HEIGHT = 52
+  const selectThemeOverrides = {
+    peers: { InternalSelectMenu: { optionHeightMedium: `${OPTION_HEIGHT}px` } }
+  }
 
   const userRoleParams = reactive({
     page: 1,
@@ -34,6 +40,9 @@
               fullName: [i.worker.last_name, i.worker.first_name, i.worker.middle_name]
                 .filter(Boolean)
                 .join(' '),
+              lastName: i.worker.last_name,
+              firstName: i.worker.first_name,
+              middleName: i.worker.middle_name,
               photo: i.worker.photo,
               position: i?.current_organization?.name,
               id: i.id
@@ -90,7 +99,6 @@
   let userMap = {}
 
   const onUpdateCheckAll = () => {
-    console.log('what')
     store.payload.userIds = []
     store.payload.unCheck = []
     userMap = {}
@@ -104,8 +112,11 @@
     return h(
       'div',
       {
-        class:
-          'flex items-center justify-between cursor-pointer transition-all hover:bg-info/20 rounded-lg',
+        class: [
+          'h-[52px] flex items-center justify-between gap-2 px-2 cursor-pointer rounded-lg',
+          'transition-colors duration-150 hover:bg-surface-ground',
+          isItemSelected && 'bg-primary/10 hover:bg-primary/15'
+        ],
         onClick: () => {
           if (store.payload.all) {
             if (store.payload.unCheck.includes(option.id)) {
@@ -125,29 +136,23 @@
         }
       },
       [
-        h(
-          'div',
-          {
-            class: 'flex gap-2 my-1 items-center px-2'
+        // Xodim ko'rinishi boshqa joylardagidek — UIUser (dumaloq rasm, ism, tashkilot)
+        h(UIUser, {
+          class: 'flex-1 min-w-0',
+          data: {
+            photo: option.photo,
+            lastName: option.lastName,
+            firstName: option.firstName,
+            middleName: option.middleName,
+            position: option.position
           },
-          [
-            h(NAvatar, {
-              class: 'flex-shrink-0',
-              src: option.photo || Utils.noAvailableImage,
-              'fallback-src': Utils.noAvailableImage,
-              objectFit: 'cover'
-            }),
-            h('div', { class: 'flex flex-col' }, [
-              h(
-                'div',
-                { class: 'text-xs font-medium text-gray-500 leading-[1.2]' },
-                option?.fullName
-              ),
-              h('div', { class: 'text-xs text-primary leading-[1.2]' }, option.position)
-            ])
-          ]
-        ),
-        ...(isItemSelected ? [h(Checkmark16Filled, { class: 'size-4 text-info' })] : [])
+          short: false,
+          hideTooltip: true,
+          avatarClickable: false
+        }),
+        ...(isItemSelected
+          ? [h(NIcon, { size: 16, color: 'var(--primary-color)', class: 'shrink-0' }, { default: () => h(Checkmark16Filled) })]
+          : [])
       ]
     )
   }
@@ -209,6 +214,7 @@
       :max-tag-count="1"
       :reset-menu-on-options-change="false"
       :virtual-scroll="true"
+      :theme-overrides="selectThemeOverrides"
       :menu-props="{
         class: 'p-2'
       }"
