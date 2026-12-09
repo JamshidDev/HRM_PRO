@@ -1756,6 +1756,7 @@
         "certificate_serial": "Certificate series/number",
         "certificate_date": "Certificate issue date",
         "base": "Basis",
+        "base_placeholder_39": "Labor Code, Article 168, part __, clause 1 (enter manually)",
         "warning_one": "Due to organization liquidation",
         "warning_two": "Due to changes in technology, production organization, or volume reduction",
         "warning_three": "Due to insufficient qualification",

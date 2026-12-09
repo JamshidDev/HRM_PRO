@@ -208,7 +208,6 @@
     { id: 9, name: t('documentPage.command.form.warning_eighteen') },
     { id: 10, name: t('documentPage.command.form.warning_nineteen') },
     { id: 11, name: t('documentPage.command.form.warning_twenty') },
-    { id: 12, name: t('documentPage.command.form.warning_twenty_one') },
     {
       id: 100,
       name: t('documentPage.command.form.warning_six')
@@ -571,6 +570,7 @@
           :autosize="true"
           :rows="1"
           v-model:value="store.form_34.base"
+          :placeholder="$t('documentPage.command.form.base_placeholder_39')"
           clearable
         />
       </n-form-item>
