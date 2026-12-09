@@ -55,6 +55,8 @@ export const appPermissions = {
   documentExamples: 'document-examples',
   documentExamplesRead: 'document-examples-read',
   documentExamplesWrite: 'document-examples-write',
+  documentLimitsRead: 'document-limits-read',
+  documentLimitsWrite: 'document-limits-write',
 
   organizationServices: 'organization-services',
   organizationServicesRead: 'organization-services-read',

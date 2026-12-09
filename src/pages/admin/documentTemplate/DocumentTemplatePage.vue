@@ -22,6 +22,8 @@
   } from '@vicons/fluent'
   import VariablePanel from './ui/VariablePanel.vue'
   import DocumentSettingsCard from './ui/DocumentSettingsCard.vue'
+  import PeriodUnlocks from './ui/PeriodUnlocks.vue'
+  import OrgServicePage from '@/pages/admin/document/service/OrgServicePage.vue'
 
   const { t } = i18n.global
   const store = useDocumentTemplateStore()
@@ -29,14 +31,33 @@
   const route = useRoute()
   const router = useRouter()
 
-  // Sahifa tablari: shablonlar (OnlyOffice) | muddatlar va elektron raqam; URL'da saqlanadi.
-  const pageTabs = computed(() => [
-    { id: 'templates', name: t('documentTemplate.tabTemplates') },
-    { id: 'settings', name: t('documentSettings.title') }
-  ])
-  const activeTab = computed(() => (route.query.tab === 'settings' ? 'settings' : 'templates'))
+  // «Hujjatlar» tablari — har biri o'z ruxsati bilan; tanlangan tab URL'da saqlanadi.
+  const canTemplates = computed(() => accStore.checkPermission(accStore.pn.documentTemplatesRead))
+  const pageTabs = computed(() =>
+    [
+      {
+        id: 'services',
+        name: t('documentsMenu.tabs.services'),
+        pn: accStore.pn.documentExamplesRead
+      },
+      {
+        id: 'templates',
+        name: t('documentTemplate.tabTemplates'),
+        pn: accStore.pn.documentTemplatesRead
+      },
+      {
+        id: 'settings',
+        name: t('documentsMenu.tabs.settings'),
+        pn: accStore.pn.documentLimitsRead
+      },
+      { id: 'periods', name: t('documentsMenu.tabs.periods'), pn: accStore.pn.documentLimitsRead }
+    ].filter((x) => accStore.checkPermission(x.pn))
+  )
+  const activeTab = computed(() =>
+    pageTabs.value.some((x) => x.id === route.query.tab) ? route.query.tab : pageTabs.value[0]?.id
+  )
   const onTabChange = (tab) => {
-    router.replace({ query: { ...route.query, tab: tab === 'settings' ? 'settings' : undefined } })
+    router.replace({ query: { ...route.query, tab } })
   }
 
   const officeServerUrl = import.meta.env.VITE_OFFICE_SERVER
@@ -191,7 +212,11 @@
   }
 
   onMounted(async () => {
-    if (!accStore.checkAction(accStore.pn.documentTemplatesRead)) return
+    if (!pageTabs.value.length) {
+      accStore.checkAction(accStore.pn.documentTemplatesRead)
+      return
+    }
+    if (!canTemplates.value) return
     await store._index()
     const key = route.query.template
     if (key && store.options.some((o) => o.key === key)) await store._select(key)
@@ -214,10 +239,14 @@
       @update:model-value="onTabChange"
     />
 
+    <div v-if="activeTab === 'services'" class="flex flex-1 flex-col overflow-auto pt-2">
+      <OrgServicePage />
+    </div>
     <DocumentSettingsCard v-if="activeTab === 'settings'" class="dt-card" />
+    <PeriodUnlocks v-if="activeTab === 'periods'" />
 
     <!-- Chapda OnlyOffice + pastda suzuvchi boshqaruv paneli, o'ngda o'zgaruvchilar; tab almashganda sessiya uzilmasin — v-show. -->
-    <div v-show="activeTab === 'templates'" class="dt-workspace">
+    <div v-if="canTemplates" v-show="activeTab === 'templates'" class="dt-workspace">
       <div class="dt-main">
         <div class="dt-editor">
           <n-spin v-if="store.configLoading" class="dt-editor__center" />

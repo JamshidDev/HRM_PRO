@@ -3,7 +3,17 @@ import i18n from '@/i18n/index.js'
 
 const { t } = i18n.global
 
-// Hujjat sozlamalari (barcha korxonalar uchun bitta): orqa sana chegarasi, imzolash muddati, elektron raqam prefiksi.
+const FIELDS = [
+  'backdate_days',
+  'sign_deadline_days',
+  'electronic_prefix',
+  'effective_grace_days',
+  'effective_future_months',
+  'org_transfer_max_workers',
+  'aid_agreement_max_workers'
+]
+
+// Hujjat sozlamalari (barcha korxonalar uchun bitta): sana/imzo muddatlari, elektron raqam prefiksi, xodimlar soni chegaralari.
 export const useDocumentSettingsStore = defineStore('documentSettingsStore', {
   state: () => ({
     loading: false,
@@ -12,26 +22,22 @@ export const useDocumentSettingsStore = defineStore('documentSettingsStore', {
     form: {
       backdate_days: 7,
       sign_deadline_days: 3,
-      electronic_prefix: 'UTY'
+      electronic_prefix: 'UTY',
+      effective_grace_days: 5,
+      effective_future_months: 1,
+      org_transfer_max_workers: 50,
+      aid_agreement_max_workers: 30
     }
   }),
 
   getters: {
-    dirty: (state) =>
-      !!state.loaded &&
-      (state.form.backdate_days !== state.loaded.backdate_days ||
-        state.form.sign_deadline_days !== state.loaded.sign_deadline_days ||
-        state.form.electronic_prefix !== state.loaded.electronic_prefix)
+    dirty: (state) => !!state.loaded && FIELDS.some((k) => state.form[k] !== state.loaded[k])
   },
 
   actions: {
     _apply(data) {
       this.loaded = data
-      this.form = {
-        backdate_days: data.backdate_days,
-        sign_deadline_days: data.sign_deadline_days,
-        electronic_prefix: data.electronic_prefix
-      }
+      this.form = Object.fromEntries(FIELDS.map((k) => [k, data[k]]))
     },
 
     async _show() {

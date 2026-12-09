@@ -11,7 +11,7 @@
   const { t } = i18n.global
 
   // Hujjat sanasi: yaratishda sozlamadagi oyna, tahrirda o'zgarmaydi.
-  const { isCommandDateDisabled } = useDocumentDateLimit()
+  const { isCommandDateDisabled } = useDocumentDateLimit('contracts')
   const store = useContractFormStore()
   const componentStore = useComponentStore()
   const confirmationList = ref([])

@@ -4,7 +4,7 @@
   import UIHelper from '@/utils/UIHelper.js'
   import validationRules from '@/utils/validationRules.js'
   // Hujjat sanasi: yaratishda sozlamadagi oyna, tahrirda o'zgarmaydi.
-  const { isDateDisabled, isCommandDateDisabled } = useDocumentDateLimit()
+  const { isDateDisabled, isCommandDateDisabled } = useDocumentDateLimit('contract_additional')
   const formRef = ref(null)
   import { useComponentStore } from '@/store/modules/index.js'
   import { useAdContractFormStore } from './adContractFormStore.js'

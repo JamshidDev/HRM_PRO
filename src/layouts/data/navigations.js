@@ -1202,13 +1202,6 @@ export const navigations = withRawIcons([
         permission: appPermissions.signatureHistoryRead
       },
       {
-        label: 'documentSetting.name', // Hujjat sozlamalari
-        path: Utils.routePathMaker(AppPaths.DocumentSetting),
-        icon: AdminFolderIcon,
-        color: 'bg-dark',
-        permission: appPermissions.documentExamplesRead
-      },
-      {
         label: 'holidayPage.name', // Bayram kunlari
         path: Utils.routePathMaker(AppPaths.Holiday),
         icon: AdminFolderIcon,
@@ -1299,11 +1292,15 @@ export const navigations = withRawIcons([
         permission: [appPermissions.seasonalThemesRead, appPermissions.permissionsRead]
       },
       {
-        label: 'documentTemplate.name', // Shablon
+        label: 'documentsMenu.name', // Hujjatlar: xizmatlar, shablon, sozlamalar, ochiq davrlar
         path: Utils.routePathMaker(AppPaths.DocumentTemplate),
         icon: AdminFolderIcon,
         color: 'bg-dark',
-        permission: appPermissions.documentTemplatesRead
+        permission: [
+          appPermissions.documentExamplesRead,
+          appPermissions.documentTemplatesRead,
+          appPermissions.documentLimitsRead
+        ]
       }
     ]
   }

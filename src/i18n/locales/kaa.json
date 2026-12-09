@@ -8293,6 +8293,49 @@
       "default": "Qáwipsizlik maqsetinde seansıńız jabıldı. Qaytadan kiriń."
     }
   },
+  "documentsMenu": {
+    "name": "Hújjetlar",
+    "tabs": {
+      "services": "Hújjet sozlamalari",
+      "settings": "Umumiy sozlamalar",
+      "periods": "Oshiq davrlar"
+    },
+    "models": {
+      "commands": "Buyruq",
+      "contracts": "Mehnat shartnomasi",
+      "contract_additional": "Qoshimsha kelishuv"
+    },
+    "periods": {
+      "hint": "Yopiq oyni kárxana(lar) yoki barsha kárxanalar ushun vaqtinsha oshadi. Xato tuzatib bolingash, switsh bilan yoping — oshiq paytda yaratilgan hújjetlar oz muddatigasha imzolanaveradi.",
+      "create": "Davrni oshish",
+      "editTitle": "Oshiq davrni tahrirlash",
+      "active": "Holat",
+      "fromMonth": "Qaysi oydan",
+      "fromHint": "shu oydan boshlab",
+      "organizations": "Kárxanalar",
+      "models": "Hújjet turlari",
+      "reason": "Sabab",
+      "documents": "Hújjetlar",
+      "author": "Kim ozgartirgan",
+      "allOrgs": "Barsha kárxanalar",
+      "selectedOrgs": "Tanlangan kárxanalar",
+      "scope": "Qamrov",
+      "openedAt": "Oshilgan",
+      "closedAt": "Yopilgan",
+      "date": "Sana",
+      "createdAt": "Yaratilgan",
+      "openTitle": "Davrni oshish",
+      "openText": "Tanlangan kárxanalar shu oydan boshlab sana bilan hújjet yarata oladi. Oshasizmi?",
+      "closeTitle": "Davrni yopish",
+      "closeText": "Yangi hújjetlar endi bu oyga yaratilmaydi; yaratilganlari oz muddatigasha imzolanadi. Yopasizmi?",
+      "needMonth": "Oyni tanlang",
+      "needModels": "Kamida bitta hújjet turini tanlang",
+      "needOrgs": "Kamida bitta kárxanani tanlang",
+      "needReason": "Sababni kamida 5 belgida yozing",
+      "reasonPlaceholder": "Masalan: DAS-12345 — oktabr boshatish buyruǵini tuzatish",
+      "saved": "Saqlandi"
+    }
+  },
   "documentSettings": {
     "title": "Múddetler hám elektron nomer",
     "backdate": "Artqı sáne shegarası",
@@ -8305,6 +8348,18 @@
     "days": "kún",
     "daysValue": "{n} kún",
     "noLimit": "Sheklew joq",
+    "months": "oy",
+    "persons": "xodim",
+    "graceHint": "Otgan oy hújjetlari har oyning {n}-kunigasha qabul qilinadi (0 — faqat joriy oy)",
+    "futureHint": "Kushga kirish sanasi nesha oy oldinga bola oladi (0 — joriy oy oxirigasha)",
+    "orgTransferHint": "«Kárxanaga otkazish» buyruǵidagi eng kop xodim",
+    "aidAgreementHint": "Tarmoq kelishuvi moddiy yordami buyruǵidagi eng kop xodim",
+    "fields": {
+      "effective_grace_days": "Otgan oy ushun imtiyozli kunlar",
+      "effective_future_months": "Oldinga ruxsat (oy)",
+      "org_transfer_max_workers": "Kárxanaga otkazish: xodimlar soni",
+      "aid_agreement_max_workers": "Moddiy yordam: xodimlar soni"
+    },
     "confirmTitle": "Sazlawlardı saqlaw",
     "confirmText": "Ózgeris barlıq kárxanalardıń jańa hújjetlerine qollanıladı. Saqlaysız ba?",
     "saved": "Múddet hám nomer sazlawları saqlandı",

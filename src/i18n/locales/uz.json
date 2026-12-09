@@ -8435,6 +8435,49 @@
       "default": "Xavfsizlik maqsadida seansingiz yopildi. Qayta kiring."
     }
   },
+  "documentsMenu": {
+    "name": "Hujjatlar",
+    "tabs": {
+      "services": "Hujjat sozlamalari",
+      "settings": "Umumiy sozlamalar",
+      "periods": "Ochiq davrlar"
+    },
+    "models": {
+      "commands": "Buyruq",
+      "contracts": "Mehnat shartnomasi",
+      "contract_additional": "Qo'shimcha kelishuv"
+    },
+    "periods": {
+      "hint": "Yopiq oyni korxona(lar) yoki barcha korxonalar uchun vaqtincha ochadi. Xato tuzatib bo'lingach, switch bilan yoping — ochiq paytda yaratilgan hujjatlar o'z muddatigacha imzolanaveradi.",
+      "create": "Davrni ochish",
+      "editTitle": "Ochiq davrni tahrirlash",
+      "active": "Holat",
+      "fromMonth": "Qaysi oydan",
+      "fromHint": "shu oydan boshlab",
+      "organizations": "Korxonalar",
+      "models": "Hujjat turlari",
+      "reason": "Sabab",
+      "documents": "Hujjatlar",
+      "author": "Kim o'zgartirgan",
+      "allOrgs": "Barcha korxonalar",
+      "selectedOrgs": "Tanlangan korxonalar",
+      "scope": "Qamrov",
+      "openedAt": "Ochilgan",
+      "closedAt": "Yopilgan",
+      "date": "Sana",
+      "createdAt": "Yaratilgan",
+      "openTitle": "Davrni ochish",
+      "openText": "Tanlangan korxonalar shu oydan boshlab sana bilan hujjat yarata oladi. Ochasizmi?",
+      "closeTitle": "Davrni yopish",
+      "closeText": "Yangi hujjatlar endi bu oyga yaratilmaydi; yaratilganlari o'z muddatigacha imzolanadi. Yopasizmi?",
+      "needMonth": "Oyni tanlang",
+      "needModels": "Kamida bitta hujjat turini tanlang",
+      "needOrgs": "Kamida bitta korxonani tanlang",
+      "needReason": "Sababni kamida 5 belgida yozing",
+      "reasonPlaceholder": "Masalan: DAS-12345 — oktabr bo'shatish buyrug'ini tuzatish",
+      "saved": "Saqlandi"
+    }
+  },
   "documentSettings": {
     "title": "Muddatlar va elektron raqam",
     "backdate": "Orqa sana chegarasi",
@@ -8447,6 +8490,18 @@
     "days": "kun",
     "daysValue": "{n} kun",
     "noLimit": "Cheklov yo'q",
+    "months": "oy",
+    "persons": "xodim",
+    "graceHint": "O'tgan oy hujjatlari har oyning {n}-kunigacha qabul qilinadi (0 — faqat joriy oy)",
+    "futureHint": "Kuchga kirish sanasi necha oy oldinga bo'la oladi (0 — joriy oy oxirigacha)",
+    "orgTransferHint": "«Korxonaga o'tkazish» buyrug'idagi eng ko'p xodim",
+    "aidAgreementHint": "Tarmoq kelishuvi moddiy yordami buyrug'idagi eng ko'p xodim",
+    "fields": {
+      "effective_grace_days": "O'tgan oy uchun imtiyozli kunlar",
+      "effective_future_months": "Oldinga ruxsat (oy)",
+      "org_transfer_max_workers": "Korxonaga o'tkazish: xodimlar soni",
+      "aid_agreement_max_workers": "Moddiy yordam: xodimlar soni"
+    },
     "confirmTitle": "Sozlamalarni saqlash",
     "confirmText": "O'zgarish barcha korxonalarning yangi hujjatlariga qo'llanadi. Saqlaysizmi?",
     "saved": "Muddat va raqam sozlamalari saqlandi",

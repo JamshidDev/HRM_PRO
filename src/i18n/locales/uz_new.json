@@ -8507,6 +8507,49 @@
       "default": "Xavfsizlik maqsadida seansingiz yopildi. Qayta kiring."
     }
   },
+  "documentsMenu": {
+    "name": "Hujjatlar",
+    "tabs": {
+      "services": "Hujjat sozlamalari",
+      "settings": "Umumiy sozlamalar",
+      "periods": "Oçiq davrlar"
+    },
+    "models": {
+      "commands": "Buyruq",
+      "contracts": "Mehnat şartnomasi",
+      "contract_additional": "Qöşimça kelişuv"
+    },
+    "periods": {
+      "hint": "Yopiq oyni korxona(lar) yoki barça korxonalar uçun vaqtinça oçadi. Xato tuzatib bölingaç, switç bilan yoping — oçiq paytda yaratilgan hujjatlar öz muddatigaça imzolanaveradi.",
+      "create": "Davrni oçiş",
+      "editTitle": "Oçiq davrni tahrirlaş",
+      "active": "Holat",
+      "fromMonth": "Qaysi oydan",
+      "fromHint": "şu oydan boşlab",
+      "organizations": "Korxonalar",
+      "models": "Hujjat turlari",
+      "reason": "Sabab",
+      "documents": "Hujjatlar",
+      "author": "Kim özgartirgan",
+      "allOrgs": "Barça korxonalar",
+      "selectedOrgs": "Tanlangan korxonalar",
+      "scope": "Qamrov",
+      "openedAt": "Oçilgan",
+      "closedAt": "Yopilgan",
+      "date": "Sana",
+      "createdAt": "Yaratilgan",
+      "openTitle": "Davrni oçiş",
+      "openText": "Tanlangan korxonalar şu oydan boşlab sana bilan hujjat yarata oladi. Oçasizmi?",
+      "closeTitle": "Davrni yopiş",
+      "closeText": "Yangi hujjatlar endi bu oyga yaratilmaydi; yaratilganlari öz muddatigaça imzolanadi. Yopasizmi?",
+      "needMonth": "Oyni tanlang",
+      "needModels": "Kamida bitta hujjat turini tanlang",
+      "needOrgs": "Kamida bitta korxonani tanlang",
+      "needReason": "Sababni kamida 5 belgida yozing",
+      "reasonPlaceholder": "Masalan: DAS-12345 — oktabr böşatiş buyruğini tuzatiş",
+      "saved": "Saqlandi"
+    }
+  },
   "documentSettings": {
     "title": "Muddatlar va elektron raqam",
     "backdate": "Orqa sana çegarasi",
@@ -8519,6 +8562,18 @@
     "days": "kun",
     "daysValue": "{n} kun",
     "noLimit": "Çeklov yöq",
+    "months": "oy",
+    "persons": "xodim",
+    "graceHint": "Ötgan oy hujjatlari har oyning {n}-kunigaça qabul qilinadi (0 — faqat joriy oy)",
+    "futureHint": "Kuçga kiriş sanasi neça oy oldinga böla oladi (0 — joriy oy oxirigaça)",
+    "orgTransferHint": "«Korxonaga ötkaziş» buyruğidagi eng köp xodim",
+    "aidAgreementHint": "Tarmoq kelişuvi moddiy yordami buyruğidagi eng köp xodim",
+    "fields": {
+      "effective_grace_days": "Ötgan oy uçun imtiyozli kunlar",
+      "effective_future_months": "Oldinga ruxsat (oy)",
+      "org_transfer_max_workers": "Korxonaga ötkaziş: xodimlar soni",
+      "aid_agreement_max_workers": "Moddiy yordam: xodimlar soni"
+    },
     "confirmTitle": "Sozlamalarni saqlaş",
     "confirmText": "Özgariş barça korxonalarning yangi hujjatlariga qöllanadi. Saqlaysizmi?",
     "saved": "Muddat va raqam sozlamalari saqlandi",

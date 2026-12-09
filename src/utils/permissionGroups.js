@@ -310,6 +310,8 @@ export const ENFORCED = new Set([
   'document-examples-write',
   'document-templates-read',
   'document-templates-write',
+  'document-limits-read',
+  'document-limits-write',
   'hr-report-staffing-export',
   // Audit 2026-08-12 — granular sahifa amallari (alohida toggle):
   'turnstile-access-levels-sync',
@@ -408,6 +410,8 @@ export const MEANINGFUL = new Set([
   'document-examples-read',
   'document-templates-read',
   'document-templates-write',
+  'document-limits-read',
+  'document-limits-write',
   'document-examples-write',
   'document-view-exam-results',
   'economist',
@@ -1285,6 +1289,7 @@ export const PERMISSION_GROUPS = [
       },
       { prefix: 'document-examples', label: 'documentSetting.name' },
       { prefix: 'document-templates', label: 'documentTemplate.name' },
+      { prefix: 'document-limits', label: 'documentsMenu.tabs.periods' },
       { prefix: 'holidays', label: 'holidayPage.name' },
       // "Boshqalar" sahifasi uch tabdan iborat va har biri o'z slug oilasiga ega —
       // ilgari faqat `universities` guruhi bor edi, qolgan ikkitasi "Boshqa"da qolardi.

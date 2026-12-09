@@ -8239,6 +8239,49 @@
       "default": "Your session was closed for security reasons. Please sign in again."
     }
   },
+  "documentsMenu": {
+    "name": "Documents",
+    "tabs": {
+      "services": "Document settings",
+      "settings": "General settings",
+      "periods": "Open periods"
+    },
+    "models": {
+      "commands": "Command",
+      "contracts": "Employment contract",
+      "contract_additional": "Additional agreement"
+    },
+    "periods": {
+      "hint": "Temporarily opens a closed month for selected organizations or all of them. Close it with the switch when the fix is done — documents created meanwhile can still be signed until their deadline.",
+      "create": "Open period",
+      "editTitle": "Edit open period",
+      "active": "Status",
+      "fromMonth": "From month",
+      "fromHint": "starting from this month",
+      "organizations": "Organizations",
+      "models": "Document types",
+      "reason": "Reason",
+      "documents": "Documents",
+      "author": "Changed by",
+      "allOrgs": "All organizations",
+      "selectedOrgs": "Selected organizations",
+      "scope": "Scope",
+      "openedAt": "Opened",
+      "closedAt": "Closed",
+      "date": "Date",
+      "createdAt": "Created",
+      "openTitle": "Open period",
+      "openText": "Selected organizations will be able to create documents dated from this month. Open it?",
+      "closeTitle": "Close period",
+      "closeText": "New documents can no longer be created for this month; existing ones can be signed until their deadline. Close it?",
+      "needMonth": "Select a month",
+      "needModels": "Select at least one document type",
+      "needOrgs": "Select at least one organization",
+      "needReason": "Write a reason of at least 5 characters",
+      "reasonPlaceholder": "E.g. DAS-12345 — fix October dismissal command",
+      "saved": "Saved"
+    }
+  },
   "documentSettings": {
     "title": "Deadlines and electronic number",
     "backdate": "Backdate limit",
@@ -8251,6 +8294,18 @@
     "days": "days",
     "daysValue": "{n} days",
     "noLimit": "No limit",
+    "months": "mo.",
+    "persons": "staff",
+    "graceHint": "Last month's documents are accepted until day {n} (0 — current month only)",
+    "futureHint": "How many months ahead the effective date may be (0 — end of current month)",
+    "orgTransferHint": "Maximum employees in an «Organization transfer» command",
+    "aidAgreementHint": "Maximum employees in a sector-agreement material aid command",
+    "fields": {
+      "effective_grace_days": "Grace days for last month",
+      "effective_future_months": "Allowed ahead (months)",
+      "org_transfer_max_workers": "Organization transfer: employees",
+      "aid_agreement_max_workers": "Material aid: employees"
+    },
     "confirmTitle": "Save settings",
     "confirmText": "The change applies to new documents of all organizations. Save?",
     "saved": "Deadline and number settings saved",

@@ -5,12 +5,12 @@
   import i18n from '@/i18n/index.js'
   import { confirmDialog } from '@/components/notify/alertDialog.js'
 
-  // «Hujjat sozlamalari»: orqa sana chegarasi, imzolash muddati va elektron raqam prefiksi (0 — cheklov yo'q).
+  // «Umumiy sozlamalar»: sana/imzo muddatlari, elektron raqam prefiksi va xodimlar soni chegaralari (0 — cheklov yo'q).
   const { t } = i18n.global
   const store = useDocumentSettingsStore()
   const accStore = useAccountStore()
 
-  const canWrite = computed(() => accStore.checkPermission(accStore.pn.documentTemplatesWrite))
+  const canWrite = computed(() => accStore.checkPermission(accStore.pn.documentLimitsWrite))
   const prefixValid = computed(() => /^[A-Z]{2,5}$/.test(store.form.electronic_prefix ?? ''))
   const canSave = computed(
     () => canWrite.value && store.dirty && prefixValid.value && !store.saving && !store.loading
@@ -19,6 +19,38 @@
 
   const dayHint = (v) =>
     v ? t('documentSettings.daysValue', { n: v }) : t('documentSettings.noLimit')
+
+  // Raqamli maydonlar: kalit, min/max, birlik va izoh.
+  const numberFields = computed(() => [
+    {
+      key: 'effective_grace_days',
+      min: 0,
+      max: 28,
+      unit: t('documentSettings.days'),
+      hint: t('documentSettings.graceHint', { n: store.form.effective_grace_days ?? 0 })
+    },
+    {
+      key: 'effective_future_months',
+      min: 0,
+      max: 12,
+      unit: t('documentSettings.months'),
+      hint: t('documentSettings.futureHint')
+    },
+    {
+      key: 'org_transfer_max_workers',
+      min: 1,
+      max: 500,
+      unit: t('documentSettings.persons'),
+      hint: t('documentSettings.orgTransferHint')
+    },
+    {
+      key: 'aid_agreement_max_workers',
+      min: 1,
+      max: 200,
+      unit: t('documentSettings.persons'),
+      hint: t('documentSettings.aidAgreementHint')
+    }
+  ])
 
   const onPrefix = (v) => {
     store.form.electronic_prefix = (v ?? '')
@@ -99,6 +131,21 @@
           </span>
         </div>
 
+        <div v-for="f in numberFields" :key="f.key" class="ds-field">
+          <label class="ds-label">{{ $t(`documentSettings.fields.${f.key}`) }}</label>
+          <n-input-number
+            v-model:value="store.form[f.key]"
+            class="w-full"
+            :min="f.min"
+            :max="f.max"
+            :precision="0"
+            :disabled="!canWrite"
+          >
+            <template #suffix>{{ f.unit }}</template>
+          </n-input-number>
+          <span class="ds-hint">{{ f.hint }}</span>
+        </div>
+
         <div v-if="canWrite" class="ds-actions">
           <UIProfileButton
             variant="brand"
@@ -122,7 +169,7 @@
 
   .ds-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     align-items: start;
   }
@@ -151,19 +198,14 @@
   }
 
   .ds-actions {
+    grid-column: 1 / -1;
     display: flex;
-    align-items: flex-end;
-    height: 100%;
-    padding-bottom: 20px;
+    justify-content: flex-end;
   }
 
   @media (max-width: 900px) {
     .ds-grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .ds-actions {
-      padding-bottom: 0;
     }
   }
 </style>
