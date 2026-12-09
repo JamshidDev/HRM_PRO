@@ -10,7 +10,8 @@ const FIELDS = [
   'effective_grace_days',
   'effective_future_months',
   'org_transfer_max_workers',
-  'aid_agreement_max_workers'
+  'aid_agreement_max_workers',
+  'period_lock_enabled'
 ]
 
 // Hujjat sozlamalari (barcha korxonalar uchun bitta): sana/imzo muddatlari, elektron raqam prefiksi, xodimlar soni chegaralari.
@@ -26,7 +27,8 @@ export const useDocumentSettingsStore = defineStore('documentSettingsStore', {
       effective_grace_days: 5,
       effective_future_months: 1,
       org_transfer_max_workers: 50,
-      aid_agreement_max_workers: 30
+      aid_agreement_max_workers: 30,
+      period_lock_enabled: false
     }
   }),
 

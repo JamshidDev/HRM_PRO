@@ -49,8 +49,8 @@ export function useDocumentDateLimit(model = 'commands') {
     const today = startOf(Date.now())
     if (day > today) return true
     const backendMin = limits.value?.[model]?.command_date_min
-    const min = backendMin ? fromIso(backendMin) : new Date(today.getFullYear(), today.getMonth(), 1)
-    return day < min
+    if (limits.value) return backendMin ? day < fromIso(backendMin) : false
+    return day < new Date(today.getFullYear(), today.getMonth(), 1)
   }
 
   return { isDateDisabled, isCommandDateDisabled }

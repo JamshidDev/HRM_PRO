@@ -76,6 +76,19 @@
 <template>
   <UIFigBlock class="ds-card" :watermark="false" :title="$t('documentSettings.title')" :icon="Settings20Regular">
     <n-spin :show="store.loading">
+      <div class="ds-lock">
+        <n-switch v-model:value="store.form.period_lock_enabled" :disabled="!canWrite" />
+        <div class="min-w-0">
+          <div class="ds-label">{{ $t('documentSettings.periodLock') }}</div>
+          <span class="ds-hint">
+            {{
+              store.form.period_lock_enabled
+                ? $t('documentSettings.periodLockOn')
+                : $t('documentSettings.periodLockOff')
+            }}
+          </span>
+        </div>
+      </div>
       <div class="ds-grid">
         <div class="ds-field">
           <label class="ds-label">{{ $t('documentSettings.backdate') }}</label>
@@ -172,6 +185,15 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     align-items: start;
+  }
+
+  .ds-lock {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--fig-border, rgba(0, 0, 0, 0.06));
   }
 
   .ds-field {
