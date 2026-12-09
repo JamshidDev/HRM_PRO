@@ -807,6 +807,7 @@
       "mobileTab": "Мобильное",
       "mobileServices": "Сервисы мобильного приложения (Турникеты)",
       "hrResponsible": "Ответственный HR организации",
+      "loginPassword": "Вход по логину и паролю (без E-IMZO)",
       "name": "Название роли",
       "permissions": "Права",
       "moduleAccess": "Доступ к модулю",
