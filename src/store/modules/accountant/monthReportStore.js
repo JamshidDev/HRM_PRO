@@ -26,6 +26,7 @@ export const useMonthReportStore = defineStore('monthReportStore', {
       organizations: [],
       code: null,
       ones_code: null, // ko'p 1C kod: aynan kod bo'yicha filter (bitta kodli org — null)
+      departments: [], // bo'lim id'lari (ichki bo'limlari bilan)
       year: null,
       month: null,
       sort_by: null,
@@ -289,6 +290,7 @@ export const useMonthReportStore = defineStore('monthReportStore', {
         // Ko'p 1C kod: tanlangan kod bo'yicha Excel ham ro'yxat (_index) bilan bir xil
         // filtrlansin — 2 kodli korxonada har 1C ID ni ALOHIDA yuklab, 1C bilan solishtirish uchun.
         ones_code: this.params.ones_code || undefined,
+        departments: this.params.departments.join(',') || undefined,
         sex: this.params.sex ?? undefined,
         start_hours: this.params.start_hours ?? undefined,
         end_hours: this.params.end_hours ?? undefined,
@@ -330,6 +332,7 @@ export const useMonthReportStore = defineStore('monthReportStore', {
       const params = {
         ...this.params,
         organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
+        departments: this.params.departments.join(',') || undefined,
         sort_order:
           this.params.sort_by === 'status' || this.params.sort_by === null
             ? undefined
