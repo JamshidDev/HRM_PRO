@@ -5025,6 +5025,7 @@
     "createTitle": "Полная информация",
     "exportTitle": "Панель экспорта",
     "refreshDescription": "Перепроверить ПИНы",
+    "repull": "Обновить из 1C",
     "exportFiltered": "Выгрузить в Excel (по фильтру)",
     "tab": {
       "multipleSalary": "Загрузить сотрудников с несколькими зарплатами",

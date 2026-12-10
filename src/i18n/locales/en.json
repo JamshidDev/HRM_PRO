@@ -5014,6 +5014,7 @@
     "createTitle": "Full details",
     "exportTitle": "Export panel",
     "refreshDescription": "Re-check PINs",
+    "repull": "Refresh from 1C",
     "exportFiltered": "Export to Excel (filtered)",
     "tab": {
       "multipleSalary": "Upload employees with multiple salaries",
