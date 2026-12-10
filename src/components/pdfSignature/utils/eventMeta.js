@@ -171,7 +171,7 @@ export const signerTone = (statusId) => {
         icon: Checkmark16Filled,
         node: TIMELINE_NODE,
         line: TIMELINE_LINE,
-        card: 'border-surface-line/70'
+        card: 'border-fig-br-secondary'
       }
     case STATUS.rejected:
       return {
@@ -185,14 +185,14 @@ export const signerTone = (statusId) => {
         icon: Eye16Regular,
         node: TIMELINE_NODE,
         line: TIMELINE_LINE,
-        card: 'border-surface-line/70'
+        card: 'border-fig-br-secondary'
       }
     default:
       return {
         icon: Clock16Regular,
         node: TIMELINE_NODE,
         line: TIMELINE_LINE,
-        card: 'border-surface-line/70'
+        card: 'border-fig-br-secondary'
       }
   }
 }
