@@ -13,6 +13,8 @@ export const useMonthReportStore = defineStore('monthReportStore', {
     visible: false,
     visibleType: true,
     elementId: null,
+    // 1C'dan bitta xodimni qayta tortish — ishlab turgan statement id (tugma loading).
+    repullId: null,
     // Bosilgan qatorning korxonasi (organization_id) — karusel shu org kareshogidan
     // ochilsin (bir xil PINFL bir nechta korxonada bo'lsa).
     showOrgId: null,
@@ -380,6 +382,23 @@ export const useMonthReportStore = defineStore('monthReportStore', {
         })
         .finally(() => {
           this.showLoading = false
+        })
+    },
+    // Bitta xodimni 1C'dan qayta tortib o'sha oy ma'lumotini yangilash. Faqat statement
+    // `id` yuboriladi — backend xom pinfl/korxona/1C kodini bazadan topadi (pinfl maskali).
+    _refreshOne(row) {
+      const id = row?.id ?? this.elementId
+      if (!id || this.repullId) return
+      this.repullId = id
+      $ApiService.monthReportService
+        ._refreshOne({ data: { id } })
+        .then(() => {
+          // Ro'yxat va (ochiq bo'lsa) batafsil modal yangilanadi.
+          this._index()
+          if (this.visible && this.elementId === id) this._show()
+        })
+        .finally(() => {
+          this.repullId = null
         })
     },
     // Taqqoslashning bitta tomoni — `_show` bilan bir xil endpoint, faqat oy

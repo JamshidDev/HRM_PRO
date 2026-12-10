@@ -5,7 +5,8 @@
   import {
     ArrowCircleRight16Filled,
     ArrowCircleLeft20Filled,
-    ArrowFit16Filled
+    ArrowFit16Filled,
+    ArrowSync16Filled
   } from '@vicons/fluent'
 
   const store = useMonthReportStore()
@@ -66,7 +67,18 @@
                 />
               </div>
             </div>
-            <div class="col-span-4 flex justify-end gap-4">
+            <div class="col-span-4 flex justify-end gap-4 items-center">
+              <n-button
+                size="small"
+                type="info"
+                :loading="store.repullId === store.elementId"
+                @click="store._refreshOne()"
+              >
+                {{ $t('monthReport.repull') }}
+                <template #icon>
+                  <ArrowSync16Filled />
+                </template>
+              </n-button>
               <template v-if="store.showList.length > 1">
                 <n-button :disabled="totalItem === 1" @click="prev" type="error" size="small">
                   {{ $t('content.preview') }}

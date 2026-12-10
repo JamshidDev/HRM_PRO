@@ -67,9 +67,15 @@ const _vedThresholdExport = async (payload) => {
   })
 }
 
+// Bitta xodimni 1C'dan qayta tortib o'sha oy ma'lumotini yangilash.
+const _refreshOne = async (payload) => {
+  return await axios.post(`/v1/economist/upload/from-1c-one`, payload?.data)
+}
+
 export default {
   _index,
   _show,
+  _refreshOne,
   _systemHours,
   _systemHoursDay,
   _template,

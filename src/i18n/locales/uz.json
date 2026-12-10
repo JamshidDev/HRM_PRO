@@ -5056,6 +5056,7 @@
     "createTitle": "To'liq ma'lumot",
     "exportTitle": "Eksport paneli",
     "refreshDescription": "JSHSHIRlarni qayta tekshirish",
+    "repull": "1C'dan yangilash",
     "exportFiltered": "Excelga yuklash (filtr bo'yicha)",
     "tab": {
       "multipleSalary": "Birdan ortiq joydan oylik olayotgan xodimlarni ro'yxatini yuklash",
