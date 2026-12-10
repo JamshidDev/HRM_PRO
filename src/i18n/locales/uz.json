@@ -1628,6 +1628,8 @@
     "linkExpired": "Link muddati tugadi. Yangi link oling.",
     "newLink": "Yangi link",
     "linkWaitTurn": "Navbati kelganda link olinadi",
+    "linkRejected": "Link berilmaydi: hujjatni rad etgan — HR qayta yuborishi kerak",
+    "linkDocRejected": "Link berilmaydi: hujjat rad etilgan — HR qayta yuborishi kerak",
     "linkTimeLeft": "Imzolash uchun qolgan vaqt:",
     "linkExpiredPublic": "Sizga berilgan link bilan imzolash vaqti tugadi. Linkni sizga yuborgan xodimdan yoki HR bo'limidan yangi link so'rang.",
     "linkExpiredShort": "Muddati tugadi",
@@ -1772,6 +1774,7 @@
         "certificate_serial": "Guvohnoma seriya-raqami",
         "certificate_date": "Guvohnoma berilgan sana",
         "base": "Asos",
+        "base_placeholder_39": "Mehnat kodeksining 168-moddasi __-qismi 1-bandi (qo'lda kiriting)",
         "warning_one": "Tashkilot tugatilganligi sababli",
         "warning_two": "Texnologiyaning, ishlab chiqarish va mehnatni tashkil etishning o'zgarishi, ishlar (mahsulot, xizmatlar) hajmining qisqarishi bilan bog'liq bo'lgan shtatining o'zgarganligi sababli",
         "warning_three": "Malakasi yetarli bo'lmaganligi sababli",
@@ -1789,7 +1792,7 @@
         "warning_fifteen": "Qonunchilikka muvofiq mehnatga oid munosabatlarni davom ettirishga monelik qiladigan holatlar yuzaga kelganligi sababli",
         "warning_sixteen": "Tashkilot faoliyatini tugatish to'g'risidagi sud qarorining qonuniy kuchga kirganligi sababli",
         "warning_seventeen": "Xodimni ishga tiklash haqidagi sud qarori bekor qilinganligi sababli",
-        "warning_eighteen": "O'zbekiston Respublikasi Bandlik va mehnat munosabatlari vazirligi Davlat mehnat inspeksiyasining qarori bekor qilinganligi sababli",
+        "warning_eighteen": "O'zbekiston Respublikasi Kambag'allikni qisqartirish va bandlik vazirligi Davlat mehnat inspeksiyasining qarori bekor qilinganligi sababli",
         "warning_nineteen": "Xodim vafot etganligi sababli",
         "warning_twenty": "Sud tomonidan xodimning bedarak yo'qolgan deb e'tirof etilganligi sababli",
         "warning_twenty_one": "Qonunda nazarda tutilgan boshqa holatlar (qo'lda yoziladi)",
@@ -2014,10 +2017,9 @@
         },
         "title": "Imzolash jarayoni",
         "signers": "Kelishuvchilar",
-        "directorAfter": "Kelishuvchilardan keyin imzolaydi",
         "sectionSigners": "Kelishuvchilar",
         "sectionWorkers": "Xodimlar",
-        "card": {"draftSub":"Kelishuvchilar hali ko'rmaydi — tahrirlang va kelishuvga yuboring","approvedSub":"Hujjat kuchga kirdi — endi o'zgartirib bo'lmaydi","rejectedSub":"Qoralamaga olib tuzating va qayta yuboring","problemSub":"Kim imzolamaganini «Imzolovchilar» tabida ko'ring","signedSub":"Rahbar imzolaguncha qaroringizni bekor qila olasiz","lockedSub":"Hujjat tasdiqlangan — qarorni o'zgartirib bo'lmaydi","rejectedSelfSub":"Sababingiz kadrlar bo'limiga ko'rinadi — ular tuzatib qayta yuboradi","waitTitle":"Navbatingiz hali kelmagan","waitSigner":"Avval oldingi kelishuvchilar imzolaydi","waitDirector":"Kelishuvchilar imzolagach siz imzolaysiz","viewerTitle":"Tanishish uchun yuborilgan","viewerSub":"Siz hujjatni faqat ko'rib chiqasiz — imzo talab qilinmaydi","draftOtherSub":"Hujjat hali kelishuvga yuborilmagan","approvedOtherSub":"Hujjat kuchga kirgan","rejectedOther":"Hujjat rad etildi","rejectedOtherSub":"Kadrlar bo'limi tuzatib qayta yuborgach imzolash qayta boshlanadi","problemOtherSub":"Hujjat kelishuv muddatida tasdiqlanmadi","cancelDecision":"Qarorni bekor qilish","signDirector":"Barcha kelishuvchilar imzoladi — E-IMZO bilan tasdiqlang","signWorker":"Hujjat bilan tanishib, E-IMZO bilan imzolang","signProblem":"Muddat o'tgan — tezroq imzolang yoki rad eting","signApproved":"Hujjat tasdiqlandi — endi siz imzolang","titleDraft":"Hujjat qoralamada","titleInProgress":"Kelishuvda — {n}/{t} imzolandi","titleApproved":"Hujjat tasdiqlangan","titleProblem":"Kelishuv muddati o'tgan","registeredTitle":"Qog'ozda ro'yxatga olingan","registeredSub":"Imzolar qog'ozda qo'yilgan — tizimda imzolash talab qilinmaydi","titleClosed":"Hujjat yopildi","closedSub":"Rahbar rad etib yopdi — qayta yuborilmaydi, kerak bo'lsa yangisini yarating","rejectedSubNoDraft":"Tuzatib, kelishuvga qayta yuboring","titleInProgressPlain":"Hujjat kelishuvda","closedOtherSub":"Hujjat yopilgan — boshqa amal talab qilinmaydi"},
+        "card": {"draftSub":"Hali hech kimga yuborilmagan — yuborgach kelishuvchilar imzolashni boshlaydi","approvedSub":"Hujjat kuchga kirdi — endi o'zgartirib bo'lmaydi","rejectedSub":"Qoralamaga olib tuzating va qayta yuboring","problemSub":"Kim imzolamaganini «Imzolovchilar» tabida ko'ring","signedSub":"Rahbar imzolaguncha qaroringizni bekor qila olasiz","lockedSub":"Hujjat tasdiqlangan — qarorni o'zgartirib bo'lmaydi","rejectedSelfSub":"Sababingiz kadrlar bo'limiga ko'rinadi — ular tuzatib qayta yuboradi","waitTitle":"Navbatingiz hali kelmagan","waitSigner":"Avval oldingi kelishuvchilar imzolaydi","waitDirector":"Kelishuvchilar imzolagach siz imzolaysiz","viewerTitle":"Tanishish uchun yuborilgan","viewerSub":"Siz hujjatni faqat ko'rib chiqasiz — imzo talab qilinmaydi","draftOtherSub":"Hujjat hali kelishuvga yuborilmagan","approvedOtherSub":"Hujjat kuchga kirgan","rejectedOther":"Hujjat rad etildi","rejectedOtherSub":"Kadrlar bo'limi tuzatib qayta yuborgach imzolash qayta boshlanadi","problemOtherSub":"Hujjat kelishuv muddatida tasdiqlanmadi","cancelDecision":"Qarorni bekor qilish","signDirector":"Barcha kelishuvchilar imzoladi — E-IMZO bilan tasdiqlang","signWorker":"Hujjat bilan tanishib, E-IMZO bilan imzolang","signProblem":"Muddat o'tgan — tezroq imzolang yoki rad eting","signApproved":"Hujjat tasdiqlandi — endi siz imzolang","titleDraft":"Hujjat qoralamada","titleInProgress":"Kelishuvda — {n}/{t} imzolandi","titleApproved":"Hujjat tasdiqlangan","titleProblem":"Kelishuv muddati o'tgan","registeredTitle":"Qog'ozda ro'yxatga olingan","registeredSub":"Imzolar qog'ozda qo'yilgan — tizimda imzolash talab qilinmaydi","titleClosed":"Hujjat yopildi","closedSub":"Rahbar rad etib yopdi — qayta yuborilmaydi, kerak bo'lsa yangisini yarating","rejectedSubNoDraft":"Tuzatib, kelishuvga qayta yuboring","titleInProgressPlain":"Hujjat kelishuvda","closedOtherSub":"Hujjat yopilgan — boshqa amal talab qilinmaydi"},
         "history": "Harakatlar tarixi",
         "progress": "{done} / {total} tasdiqlandi",
         "you": "Siz",
@@ -2105,8 +2107,6 @@
           "route_closed": "Yopildi"
         },
         "showAll": "Barchasi",
-        "modeParallelHint": "Hujjat hammaga tasdiqlash uchun bir vaqtda yuborilgan",
-        "modeSequentialHint": "Hujjat navbat bilan imzolanadi",
         "nowTurn": "Navbatda",
         "waitingTurn": "Navbat kutmoqda",
         "viewers": "Tanishuvchilar"
@@ -5078,7 +5078,9 @@
       "workers": "Xodimlar kesimida",
       "totalFour": "Ish haqidan ushlamalar",
       "byPaymentCode": "To'lov kodi bo'yicha",
-      "byTotalPayment": "Umumiy hisoblangan to'lov miqdori bo'yicha"
+      "byTotalPayment": "Umumiy hisoblangan to'lov miqdori bo'yicha",
+      "workerOrganization": "Korxonasi",
+      "reportOrganization": "Hisobot yuklagan"
     },
     "view": {
       "main_salary": "Oklad",
@@ -6783,6 +6785,7 @@
     "sender": "Yuboruvchi",
     "channel": "Kanal",
     "recipients": "Qabul qiluvchilar",
+    "seenUsers": "Ko'rgan foydalanuvchilar",
     "viewed": "Ko'rildi",
     "viewsWeb": "Veb",
     "viewsMobile": "Mobil",
@@ -7586,6 +7589,7 @@
     "workerScheduleSwap": "Grafik almashtirish",
     "dailyAttendance": "Kunlik davomat",
     "oneCAttendance": "1C: kunlik davomat",
+    "orders": "Buyruqlar",
     "businessTripsIncoming": "Safar bilan kelgan xodimlar"
   },
   "kpiPage": {

@@ -45,9 +45,13 @@ const options = computed(() => {
 
 // Halqa rangi rol doirasiga qarab: local — odatiy ko'k, tree (quyi korxonalar bilan) — yashil,
 // global (barcha korxonalar) — qizil. Manba: `role.scope_type` (roles jadvali, roleScope.js DB_SCOPE).
+// Akkaunt API'si hozircha faqat `role.scope_global` (bool) beradi — global shu bilan aniqlanadi.
+// BACKEND: akkaunt javobidagi `role` ga `scope_type` qo'shilmaguncha «tree» (yashil) chiqmaydi.
 const ringScope = computed(() => {
-  const v = accountStore.account?.role?.scope_type
-  return v === 'global' || v === 'tree' ? v : 'local'
+  const role = accountStore.account?.role
+  const v = role?.scope_type
+  if (v === 'global' || v === 'tree') return v
+  return role?.scope_global ? 'global' : 'local'
 })
 
 const changeOption = (v) => {

@@ -1599,6 +1599,8 @@
     "linkExpired": "Silteme múddeti tamamlandı. Jańa silteme alıń.",
     "newLink": "Jańa silteme",
     "linkWaitTurn": "Gezegi kelgende silteme alınadı",
+    "linkRejected": "Silteme berilmeydi: hújjetti biykar etken — HR qayta jiberiwi kerek",
+    "linkDocRejected": "Silteme berilmeydi: hújjet biykar etilgen — HR qayta jiberiwi kerek",
     "linkTimeLeft": "Qol qoyıw ushın qalǵan waqıt:",
     "linkExpiredPublic": "Sizge berilgen silteme menen qol qoyıw waqtı tamamlandı. Siltemeni sizge jibergen xızmetkerden yamasa HR bóliminen jańa silteme sorań.",
     "linkExpiredShort": "Múddeti tamamlandı",
@@ -1743,6 +1745,7 @@
         "certificate_serial": "Gúwalıq seriya-nomeri",
         "certificate_date": "Gúwalıq berilgen sáne",
         "base": "Tiykar",
+        "base_placeholder_39": "Miynet kodeksiniń 168-statyası __-bólimi 1-bandi (qolda kiritiń)",
         "warning_one": "Shólkem juwmaqlanǵanlıǵı sebepli",
         "warning_two": "Texnologiyanıń, óndiristi hám miynetti shólkemlestiriwdiń ózgeriwi, jumıslar (ónim, xızmetler) kóleminiń qısqarıwı menen baylanıslı bolǵan shtatınıń ózgergenligi sebepli",
         "warning_three": "Kvalifikaciyası jeterli bolmaǵanlıǵı sebepli",
@@ -1760,7 +1763,7 @@
         "warning_fifteen": "Nızamshılıqqa muwapıq miynet qatnasıqların dawam ettiriwge kesent beretuǵın jaǵdaylar payda bolǵanlıǵı sebepli",
         "warning_sixteen": "Shólkem iskerligin toqtatıw haqqındaǵı sud qararınıń nızamlı kúshke kirgenligi sebepli",
         "warning_seventeen": "Xızmetkerdi jumısqa tiklew haqqındaǵı sud qararı biykar etilgenligi sebepli",
-        "warning_eighteen": "Ózbekstan Respublikası Bánt bolıw hám miynet qatnasıqları ministrligi Mámleketlik miynet inspekciyasınıń qararı biykar etilgenligi sebepli",
+        "warning_eighteen": "Ózbekstan Respublikası Kambag'allıqtı qısqartıw hám bánt bolıw ministrligi Mámleketlik miynet inspekciyasınıń qararı biykar etilgenligi sebepli",
         "warning_nineteen": "Xızmetker qaytıs bolǵanlıǵı sebepli",
         "warning_twenty": "Sud tárepinen xızmetkerdiń dereksiz joǵalǵan dep tanılǵanlıǵı sebepli",
         "warning_twenty_one": "Nızamda názerde tutılǵan basqa jaǵdaylar (qolda jazıladı)",
@@ -1985,10 +1988,9 @@
         },
         "title": "Qol qoyıw procesi",
         "signers": "Kelisiwshiler",
-        "directorAfter": "Kelisiwshilerden keyin qol qoyadı",
         "sectionSigners": "Kelisiwshiler",
         "sectionWorkers": "Xızmetkerler",
-        "card": {"draftSub":"Kelisiwshiler ele kórmeydi — redaktorlań hám kelisiwge jiberiń","approvedSub":"Hújjet kúshine kirdi — endi ózgertip bolmaydı","rejectedSub":"Qaralamaǵa alıp dúzetiń hám qayta jiberiń","problemSub":"Kim qol qoymaǵanın «Qol qoyıwshılar» tabında kóriń","signedSub":"Basshı qol qoyǵanǵa shekem sheshimińizdi biykarlay alasız","lockedSub":"Hújjet tastıyıqlanǵan — sheshimdi ózgertip bolmaydı","rejectedSelfSub":"Sebebińiz kadrlar bólimine kórinedi — olar dúzetip qayta jiberedi","waitTitle":"Gezegińiz ele kelmegen","waitSigner":"Aldın aldınǵı kelisiwshiler qol qoyadı","waitDirector":"Kelisiwshiler qol qoyǵannan keyin siz qol qoyasız","viewerTitle":"Tanısıw ushın jiberilgen","viewerSub":"Siz hújjetti tek kórip shıǵasız — qol talap etilmeydi","draftOtherSub":"Hújjet ele kelisiwge jiberilmegen","approvedOtherSub":"Hújjet kúshine kirgen","rejectedOther":"Hújjet biykarlandı","rejectedOtherSub":"Kadrlar bólimi dúzetip qayta jibergennen keyin qol qoyıw qayta baslanadı","problemOtherSub":"Hújjet kelisiw múddetinde tastıyıqlanbadı","cancelDecision":"Sheshimdi biykarlaw","signDirector":"Barlıq kelisiwshiler qol qoydı — E-IMZO menen tastıyıqlań","signWorker":"Hújjet penen tanısıp, E-IMZO menen qol qoyıń","signProblem":"Múddet ótken — tezirek qol qoyıń yamasa biykarlań","signApproved":"Hújjet tastıyıqlandı — endi siz qol qoyıń","titleDraft":"Hújjet qaralamada","titleInProgress":"Kelisiwde — {n}/{t} qol qoyıldı","titleApproved":"Hújjet tastıyıqlanǵan","titleProblem":"Kelisiw múddeti ótken","registeredTitle":"Qaǵazda dizimge alınǵan","registeredSub":"Qollar qaǵazda qoyılǵan — sistemada qol qoyıw talap etilmeydi","titleClosed":"Hújjet jabıldı","closedSub":"Basshı biykarlap japtı — qayta jiberilmeydi, kerek bolsa jańasın jaratıń","rejectedSubNoDraft":"Dúzetip, kelisiwge qayta jiberiń","titleInProgressPlain":"Hújjet kelisiwde","closedOtherSub":"Hújjet jabılǵan — basqa háreket talap etilmeydi"},
+        "card": {"draftSub":"Ele hesh kimge jiberilmegen — jibergennen keyin kelisiwshiler qol qoyıwdı baslaydı","approvedSub":"Hújjet kúshine kirdi — endi ózgertip bolmaydı","rejectedSub":"Qaralamaǵa alıp dúzetiń hám qayta jiberiń","problemSub":"Kim qol qoymaǵanın «Qol qoyıwshılar» tabında kóriń","signedSub":"Basshı qol qoyǵanǵa shekem sheshimińizdi biykarlay alasız","lockedSub":"Hújjet tastıyıqlanǵan — sheshimdi ózgertip bolmaydı","rejectedSelfSub":"Sebebińiz kadrlar bólimine kórinedi — olar dúzetip qayta jiberedi","waitTitle":"Gezegińiz ele kelmegen","waitSigner":"Aldın aldınǵı kelisiwshiler qol qoyadı","waitDirector":"Kelisiwshiler qol qoyǵannan keyin siz qol qoyasız","viewerTitle":"Tanısıw ushın jiberilgen","viewerSub":"Siz hújjetti tek kórip shıǵasız — qol talap etilmeydi","draftOtherSub":"Hújjet ele kelisiwge jiberilmegen","approvedOtherSub":"Hújjet kúshine kirgen","rejectedOther":"Hújjet biykarlandı","rejectedOtherSub":"Kadrlar bólimi dúzetip qayta jibergennen keyin qol qoyıw qayta baslanadı","problemOtherSub":"Hújjet kelisiw múddetinde tastıyıqlanbadı","cancelDecision":"Sheshimdi biykarlaw","signDirector":"Barlıq kelisiwshiler qol qoydı — E-IMZO menen tastıyıqlań","signWorker":"Hújjet penen tanısıp, E-IMZO menen qol qoyıń","signProblem":"Múddet ótken — tezirek qol qoyıń yamasa biykarlań","signApproved":"Hújjet tastıyıqlandı — endi siz qol qoyıń","titleDraft":"Hújjet qaralamada","titleInProgress":"Kelisiwde — {n}/{t} qol qoyıldı","titleApproved":"Hújjet tastıyıqlanǵan","titleProblem":"Kelisiw múddeti ótken","registeredTitle":"Qaǵazda dizimge alınǵan","registeredSub":"Qollar qaǵazda qoyılǵan — sistemada qol qoyıw talap etilmeydi","titleClosed":"Hújjet jabıldı","closedSub":"Basshı biykarlap japtı — qayta jiberilmeydi, kerek bolsa jańasın jaratıń","rejectedSubNoDraft":"Dúzetip, kelisiwge qayta jiberiń","titleInProgressPlain":"Hújjet kelisiwde","closedOtherSub":"Hújjet jabılǵan — basqa háreket talap etilmeydi"},
         "history": "Háreketler tariyxı",
         "progress": "{done} / {total} tastıyıqlandı",
         "you": "Siz",
@@ -2076,8 +2078,6 @@
           "route_closed": "Jabıldı"
         },
         "showAll": "Barlıǵı",
-        "modeParallelHint": "Hújjet hámmege tastıyıqlaw ushın bir waqıtta jiberilgen",
-        "modeSequentialHint": "Hújjetke gezek penen qol qoyıladı",
         "nowTurn": "Gezekte",
         "waitingTurn": "Gezek kútpekte",
         "viewers": "Tanısıwshılar"
@@ -4946,7 +4946,9 @@
       "workers": "Xızmetkerler kesiminde",
       "totalFour": "Miynet haqınan ustap qalıwlar",
       "byPaymentCode": "Tólem kodı boyınsha",
-      "byTotalPayment": "Ulıwma esaplanǵan tólem muǵdarı boyınsha"
+      "byTotalPayment": "Ulıwma esaplanǵan tólem muǵdarı boyınsha",
+      "workerOrganization": "Kárxanası",
+      "reportOrganization": "Esabat júklegen"
     },
     "view": {
       "main_salary": "Oklad",
@@ -6641,6 +6643,7 @@
     "sender": "Jiberiwshi",
     "channel": "Kanal",
     "recipients": "Qabıllawshılar",
+    "seenUsers": "Kórgen paydalanıwshılar",
     "viewed": "Kórildi",
     "viewsWeb": "Veb",
     "viewsMobile": "Mobil",
@@ -7444,6 +7447,7 @@
     "workerScheduleSwap": "Grafikti almastırıw",
     "dailyAttendance": "Kúnlik qatnasıq",
     "oneCAttendance": "1C: kúnlik qatnasıq",
+    "orders": "Buyrıqlar",
     "businessTripsIncoming": "Sapar menen kelgen xızmetkerler"
   },
   "kpiPage": {

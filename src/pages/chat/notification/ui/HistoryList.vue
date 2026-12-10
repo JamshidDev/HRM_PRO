@@ -1,5 +1,5 @@
 <script setup>
-  import { UIUser, UIModal, UITable, UIChip } from '@components'
+  import { UIModal, UITable, UIChip } from '@components'
   import { useNotificationStore } from '@stores'
   import { Utils } from '@utils'
   import UIHelper from '@/utils/UIHelper.js'
@@ -74,6 +74,21 @@
   )
 
   const formatCount = (n) => (n || n === 0 ? Number(n).toLocaleString('ru-RU') : '')
+
+  // Ko'rganlar: veb + mobil ko'rishlar yig'indisi va qabul qiluvchilarga nisbatan ulushi.
+  // BACKEND: `views` da noyob foydalanuvchilar soni yo'q — bir kishi vebda ham, mobilda ham
+  // ko'rsa ikki marta sanaladi (Jamshid akadan `views.users` so'raldi).
+  const seenCount = (row) => Number(row?.views?.users ?? Number(row?.views?.web || 0) + Number(row?.views?.mobile || 0))
+  const seenPercent = (row) => {
+    const total = Number(row?.recipients || 0)
+    if (!total) return ''
+    const pct = (seenCount(row) / total) * 100
+    return `${pct > 0 && pct < 0.1 ? '<0,1' : pct.toFixed(1).replace('.', ',').replace(',0', '')}%`
+  }
+
+  // Yuboruvchining to'liq F.I.O. si (UIUser qisqartirib, kesib ko'rsatardi).
+  const senderName = (sender) =>
+    [sender?.last_name, sender?.first_name, sender?.middle_name].filter(Boolean).join(' ')
 
   const channelLabel = (row) => {
     if (row.channel === 'topic') return t(`notificationPage.topics.${row.topic}`)
@@ -306,6 +321,19 @@
           </div>
           <div v-if="viewRow.views" class="kv-row">
             <span class="kv-label">
+              <n-icon size="13"><Person20Regular /></n-icon>
+              {{ $t('notificationPage.seenUsers') }}
+            </span>
+            <span class="kv-val tabular-nums">
+              <b>{{ formatCount(seenCount(viewRow)) }}</b>
+              <template v-if="viewRow.recipients">
+                <span class="text-textColor3">/ {{ formatCount(viewRow.recipients) }}</span>
+                <span class="text-textColor3">({{ seenPercent(viewRow) }})</span>
+              </template>
+            </span>
+          </div>
+          <div v-if="viewRow.views" class="kv-row">
+            <span class="kv-label">
               <n-icon size="13"><Eye24Regular /></n-icon>
               {{ $t('notificationPage.viewed') }}
             </span>
@@ -333,15 +361,7 @@
               <n-icon size="13"><Person20Regular /></n-icon>
               {{ $t('notificationPage.sender') }}
             </span>
-            <span class="kv-val">
-              <UIUser
-                :data="{
-                  lastName: viewRow.sender.last_name,
-                  firstName: viewRow.sender.first_name,
-                  middleName: viewRow.sender.middle_name
-                }"
-              />
-            </span>
+            <span class="kv-val kv-val--wrap">{{ senderName(viewRow.sender) }}</span>
           </div>
         </div>
       </div>
@@ -403,6 +423,13 @@
     flex-shrink: 0;
     font-size: 12px;
     color: var(--textColor2);
+  }
+
+  /* uzun matn (F.I.O.) kesilmaydi — kerak bo'lsa keyingi qatorga o'tadi */
+  .kv-val.kv-val--wrap {
+    flex: 1;
+    flex-wrap: wrap;
+    word-break: break-word;
   }
 
   .kv-val {
