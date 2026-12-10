@@ -4947,7 +4947,9 @@
       "workers": "Xızmetkerler kesiminde",
       "totalFour": "Miynet haqınan ustap qalıwlar",
       "byPaymentCode": "Tólem kodı boyınsha",
-      "byTotalPayment": "Ulıwma esaplanǵan tólem muǵdarı boyınsha"
+      "byTotalPayment": "Ulıwma esaplanǵan tólem muǵdarı boyınsha",
+      "workerOrganization": "Kárxanası",
+      "reportOrganization": "Esabat júklegen"
     },
     "view": {
       "main_salary": "Oklad",

@@ -5034,7 +5034,9 @@
       "workers": "By employee",
       "totalFour": "Deductions from salary",
       "byPaymentCode": "By payment code",
-      "byTotalPayment": "By total calculated payment amount"
+      "byTotalPayment": "By total calculated payment amount",
+      "workerOrganization": "Organization",
+      "reportOrganization": "Report uploaded by"
     },
     "view": {
       "main_salary": "Base salary",

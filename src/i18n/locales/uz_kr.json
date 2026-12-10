@@ -4770,7 +4770,9 @@
       "workers": "Ходимлар кесимида",
       "totalFour": "Иш ҳақидан ушламалар",
       "byPaymentCode": "Тўлов коди бўйича",
-      "byTotalPayment": "Умумий ҳисобланган тўлов миқдори бўйича"
+      "byTotalPayment": "Умумий ҳисобланган тўлов миқдори бўйича",
+      "workerOrganization": "Корхонаси",
+      "reportOrganization": "Ҳисобот юклаган"
     },
     "view": {
       "main_salary": "Оклад",

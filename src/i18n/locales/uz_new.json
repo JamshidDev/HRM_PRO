@@ -5154,7 +5154,9 @@
       "workers": "Xodimlar kesimida",
       "totalFour": "Iş haqidan uşlamalar",
       "byPaymentCode": "Tölov kodi böyiça",
-      "byTotalPayment": "Umumiy hisoblangan tölov miqdori böyiça"
+      "byTotalPayment": "Umumiy hisoblangan tölov miqdori böyiça",
+      "workerOrganization": "Korxonasi",
+      "reportOrganization": "Hisobot yuklagan"
     },
     "view": {
       "main_salary": "Oklad",

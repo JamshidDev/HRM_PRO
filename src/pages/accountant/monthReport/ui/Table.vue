@@ -70,9 +70,16 @@
       sortable: true
     },
     {
+      key: 'worker_organization.name',
+      title: t('monthReport.form.workerOrganization'),
+      minWidth: 230,
+      render: (row) => row.worker_organization?.name ?? '—'
+    },
+    {
       key: 'organization.name',
-      title: t('content.organization'),
-      minWidth: 260
+      title: t('monthReport.form.reportOrganization'),
+      minWidth: 230,
+      render: (row) => row.organization?.name ?? '—'
     },
     {
       key: 'main_salary',

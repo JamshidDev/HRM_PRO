@@ -5045,7 +5045,9 @@
       "workers": "По сотрудникам",
       "totalFour": "Удержания из зарплаты",
       "byPaymentCode": "По коду платежа",
-      "byTotalPayment": "По общей сумме платежей"
+      "byTotalPayment": "По общей сумме платежей",
+      "workerOrganization": "Организация",
+      "reportOrganization": "Загрузил отчёт"
     },
     "view": {
       "main_salary": "Оклад",
