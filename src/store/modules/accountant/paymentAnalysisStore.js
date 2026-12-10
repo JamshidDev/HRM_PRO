@@ -25,6 +25,7 @@ export const usePaymentAnalysisStore = defineStore('paymentAnalysis', {
       organization_id: null,
       // organizations — ko'p org (o'zi + bolalari subtree) ID massivi; list/export filtri.
       organizations: [],
+      departments: [], // bo'lim id'lari (ichki bo'limlari bilan)
       year: null,
       month: null,
       paying_code: null
@@ -75,6 +76,9 @@ export const usePaymentAnalysisStore = defineStore('paymentAnalysis', {
         organization_id: this.params.organizations?.length
           ? undefined
           : this.params.organization_id || undefined,
+        departments: this.params.departments?.length
+          ? this.params.departments.join(',')
+          : undefined,
         paying_code: this.params.paying_code || undefined,
         only_flagged: this.onlyFlagged || undefined
       }
@@ -247,6 +251,10 @@ export const usePaymentAnalysisStore = defineStore('paymentAnalysis', {
         organization_id: this.params.organizations?.length
           ? undefined
           : this.params.organization_id || undefined,
+        departments: this.params.departments?.length
+          ? this.params.departments.join(',')
+          : undefined,
+        paying_code: this.params.paying_code || undefined,
         year: y || undefined,
         month: m || undefined,
         only_flagged: this.onlyFlagged || undefined
