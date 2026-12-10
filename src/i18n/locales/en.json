@@ -7531,6 +7531,7 @@
     "workerScheduleSwap": "Schedule swap",
     "dailyAttendance": "Daily attendance",
     "oneCAttendance": "1C: daily attendance",
+    "orders": "Orders",
     "businessTripsIncoming": "Incoming business-trip workers"
   },
   "kpiPage": {
