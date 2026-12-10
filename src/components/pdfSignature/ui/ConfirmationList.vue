@@ -84,13 +84,9 @@
       .map((c) => c.order)
     return list.length ? Math.min(...list) : null
   })
+  // Rad etilgan hujjatda chip umuman yo'q: navbat HR qayta yubormaguncha kelmaydi (holatni banner aytadi).
   const showWaitChip = (c) =>
-    !(
-      !docRejected.value &&
-      isSequential.value &&
-      c.type === 's' &&
-      c.order !== nextOrder.value
-    )
+    !docRejected.value && !(isSequential.value && c.type === 's' && c.order !== nextOrder.value)
   // Asl indeks saqlanadi — tarix (`history.bySigner`) shu indeks bo'yicha.
   // Ro'yxat bo'limlarga bo'linadi; har bo'lim o'z timeline'i (oxirgi kartada ulovchi chiziq yo'q).
   const sections = computed(() => {
@@ -103,14 +99,11 @@
         {
           key: 'signers',
           title: t('documentPage.signature.approval.sectionSigners'),
-          // Marshrut turi (ketma-ket / parallel) — sarlavha ostida gorizontal izoh
-          hint: `${t(isSequential.value ? 'documentPage.command.form.route.sequential' : 'documentPage.command.form.route.parallel')} · ${t(isSequential.value ? 'documentPage.signature.approval.modeSequentialHint' : 'documentPage.signature.approval.modeParallelHint')}`,
           rows: list.filter(is('s')).sort(byOrder)
         },
         {
           key: 'director',
           title: t('documentPage.signature.approval.roles.d'),
-          hint: directorLast.value ? t('documentPage.signature.approval.directorAfter') : null,
           rows: list.filter(is('d'))
         },
         {
@@ -151,6 +144,15 @@
       (c) => c.type === 'd' && c.status?.id === STATUS.rejected
     )
     if (docStatus === 4 && directorRejected) return t('signature.linkDocClosed')
+    return null
+  }
+
+  // Link tugmasi nofaol bo'lsa — sababi (tooltip). Null — faol.
+  // Rad etgan kishi va rad etilgan hujjatdagi har kim: HR hujjatni qayta yubormaguncha link berilmaydi.
+  const linkOffReason = (item) => {
+    if (item.status?.id === STATUS.rejected) return t('signature.linkRejected')
+    if (docRejected.value) return t('signature.linkDocRejected')
+    if (isWaiting(item)) return t('signature.linkWaitTurn')
     return null
   }
 
@@ -282,13 +284,11 @@
           </UITabs>
 
           <div v-if="activeTab === 'signers'">
-            <section v-for="(sec, si) in sections" :key="sec.key" :class="si > 0 && 'mt-3'">
-              <!-- Blok sarlavhasi — chapda, chiziqlarsiz; izoh sarlavha OSTIDA (bir qatorga siqilmaydi) -->
-              <div v-if="sec.title" class="mb-1.5 pl-2">
-                <div class="text-[11px] font-semibold uppercase tracking-wide text-textColor2">
-                  {{ sec.title }}
-                </div>
-                <div v-if="sec.hint" class="mt-0.5 text-[11px] leading-snug text-textColor3">{{ sec.hint }}</div>
+            <!-- Bloklar (kelishuvchilar, rahbar, tanishuvchilar) sarlavhasiz — orasidagi bo'sh joy bilan ajraladi
+                 (rol har kartada yozilgan). Faqat «Xodimlar» sarlavhasi qoladi. -->
+            <section v-for="(sec, si) in sections" :key="sec.key" :class="si > 0 && 'mt-4'">
+              <div v-if="sec.key === 'workers'" class="mb-1.5 pl-1 text-[11px] font-semibold uppercase tracking-wide text-textColor2">
+                {{ sec.title }}
               </div>
               <div class="flex">
                 <div class="flex-1 min-w-0">
@@ -298,13 +298,13 @@
                     :item="row.item"
                     :is-last="i === sec.rows.length - 1"
                     :is-self="isSelf(row.item)"
-                    :events="history.bySigner[row.idx] || []"
                     :step="stepOf.get(row.item) ?? null"
                     :current="isCurrent(row.item)"
                     :waiting="isWaiting(row.item)"
                     :wait-chip="showWaitChip(row.item)"
                     :can-link="canLink(row.item)"
-                    :link-disabled="isWaiting(row.item)"
+                    :link-disabled="!!linkOffReason(row.item)"
+                    :link-reason="linkOffReason(row.item)"
                     :link-loading="store.linkLoading"
                     :can-manage="canManage(row.item)"
                     @link="generateLink"

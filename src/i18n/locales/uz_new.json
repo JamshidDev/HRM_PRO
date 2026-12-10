@@ -1628,6 +1628,8 @@
     "linkExpired": "Link muddati tugadi. Yangi link oling.",
     "newLink": "Yangi link",
     "linkWaitTurn": "Navbati kelganda link olinadi",
+    "linkRejected": "Link berilmaydi: hujjatni rad etgan — HR qayta yuborişi kerak",
+    "linkDocRejected": "Link berilmaydi: hujjat rad etilgan — HR qayta yuborişi kerak",
     "linkTimeLeft": "Imzolaş uçun qolgan vaqt:",
     "linkExpiredPublic": "Sizga berilgan link bilan imzolaş vaqti tugadi. Linkni sizga yuborgan xodimdan yoki HR bölimidan yangi link sörang.",
     "linkExpiredShort": "Muddati tugadi",
@@ -2042,7 +2044,6 @@
         },
         "title": "Imzolaş jarayoni",
         "signers": "Kelişuvçilar",
-        "directorAfter": "Kelişuvçilardan keyin imzolaydi",
         "sectionSigners": "Kelişuvçilar",
         "sectionWorkers": "Xodimlar",
         "card": {
@@ -2180,8 +2181,6 @@
           "route_closed": "Yopildi"
         },
         "showAll": "Barçasi",
-        "modeParallelHint": "Hujjat hammaga tasdiqlaş uçun bir vaqtda yuborilgan",
-        "modeSequentialHint": "Hujjat navbat bilan imzolanadi",
         "nowTurn": "Navbatda",
         "waitingTurn": "Navbat kutmoqda",
         "viewers": "Tanişuvçilar"

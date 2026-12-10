@@ -7,15 +7,15 @@
     MoreVertical20Filled,
     ArrowRepeatAll20Regular,
     Delete20Regular,
-    Checkmark16Filled,
     Dismiss16Filled,
     Eye16Filled,
     Person16Filled,
     Edit16Filled
   } from '@vicons/fluent'
-  import { STATUS, lastActionDate } from '../utils/approvalHistory.js'
+  import { STATUS } from '../utils/approvalHistory.js'
   import { signerTone } from '../utils/eventMeta.js'
   import i18n from '@/i18n/index.js'
+  import icons from '@/assets/icons'
 
   const { t } = i18n.global
 
@@ -23,11 +23,12 @@
     item: { type: Object, required: true },
     isLast: { type: Boolean, default: false },
     isSelf: { type: Boolean, default: false },
-    events: { type: Array, default: () => [] },
     canLink: { type: Boolean, default: false },
     linkLoading: { type: Boolean, default: false },
-    // Ketma-ket marshrutda navbati kelmagan — link tugmasi nofaol.
+    // Link tugmasi nofaol: navbati kelmagan, rad etgan yoki hujjat rad etilgan (sababi — `linkReason`).
     linkDisabled: { type: Boolean, default: false },
+    // Nofaol link sababi (tooltip): navbat kelmagan / rad etgan / hujjat rad etilgan.
+    linkReason: { type: String, default: null },
     // Tartibli marshrut: kelishuvchining navbat raqami (parallelda null).
     step: { type: Number, default: null },
     // Hozir shu kelishuvchining navbati / u hali navbatini kutyapti.
@@ -58,26 +59,31 @@
   ])
 
   const tone = computed(() => signerTone(props.item.status?.id))
-  // Kartadagi ism: familiya + ism (bitta qator). Otasining ismi — faqat tooltip'dagi to'liq F.I.O. da.
+  // Kartadagi ism: to'liq F.I.O. bitta qatorda; sig'masa «…» bilan kesiladi — to'liq F.I.O. sichqoncha ustida.
   const cardName = computed(() =>
-    [props.item.worker?.last_name, props.item.worker?.first_name].filter(Boolean).join(' ')
+    [props.item.worker?.last_name, props.item.worker?.first_name, props.item.worker?.middle_name]
+      .filter(Boolean)
+      .join(' ')
   )
-  // Timeline tuguni: holatga qarab rang va belgi (soat o'rniga) — imzoladi ✓ yashil, rad etdi ✕ qizil,
-  // tanishuvchi ko'z, xodim odam, imzo kutilayotganda qalam (to'ldirilgan, qalinroq); navbat kutayotgan — kulrang.
+  // Timeline tuguni — yonidagi kartaga mos: chegarasi kartaning chegarasi bilan bir xil (rad etilgan — qizil),
+  // rangi kartadagi holat chipi bilan bir xil (✓ badge-check yashil, rad etilgan — ✕ qizil, tanishdi — ko'z indigo).
+  // Tanishuvchi — ko'z, xodim — odam, imzo kutilayotganda — qalam; navbat kutayotgan — kulrang.
   const node = computed(() => {
     const id = props.item.status?.id
     if (id === STATUS.success)
-      return { icon: Checkmark16Filled, cls: 'bg-fig-chip-green text-fig-chip-green-text border-transparent' }
+      return { icon: icons.figBadgeCheck, cls: 'bg-fig-chip-green text-fig-chip-green-text' }
     if (id === STATUS.rejected)
-      return { icon: Dismiss16Filled, cls: 'bg-fig-red-100 text-fig-text-red border-transparent' }
+      return { icon: Dismiss16Filled, cls: 'bg-fig-red-50 text-fig-text-red', bold: true }
     if (props.item.type === 'r')
-      return { icon: Eye16Filled, cls: 'bg-fig-chip-indigo text-fig-chip-indigo-text border-transparent' }
+      return id >= STATUS.read
+        ? { icon: Eye16Filled, cls: 'bg-fig-chip-indigo text-fig-chip-indigo-text' }
+        : { icon: Eye16Filled, cls: 'bg-fig-bg-disable text-fig-text-tertiary' }
     const icon = props.item.type === 'w' ? Person16Filled : Edit16Filled
-    if (props.waiting) return { icon, cls: 'bg-surface-ground text-textColor3 border-surface-line' }
+    // Navbat kutayotgan yoki «Ko'rilgan» — chip kulrang, tugun ham kulrang
+    if (props.waiting || id === STATUS.read) return { icon, cls: 'bg-fig-bg-disable text-fig-text-tertiary' }
     // Kartadagi «Jarayonda» chipi bilan bir rang (amber)
-    return { icon, cls: 'bg-fig-chip-amber text-fig-chip-amber-text border-transparent' }
+    return { icon, cls: 'bg-fig-chip-amber text-fig-chip-amber-text' }
   })
-  const isRejected = computed(() => props.item.status?.id === STATUS.rejected)
   // Lavozim o'rniga ishtirokchi turi (Rahbar, Kelishuvchi, Yurist...); lavozim — sichqoncha ustida.
   const roleLabel = computed(() => {
     if (props.item.type === 'w') return t('content.worker')
@@ -87,23 +93,16 @@
   // Hali imzolamagan/rad etmagan kelishuvchi tugunida belgi o'rniga navbat raqami.
   const isDone = computed(() => [STATUS.success, STATUS.rejected].includes(props.item.status?.id))
   const showStep = computed(() => props.step != null && !isDone.value)
-  const actedAt = computed(() => lastActionDate(props.events))
-  const actedLabel = computed(() => {
-    if (props.item.status?.id === STATUS.success)
-      return t('documentPage.signature.approval.events.approved')
-    if (isRejected.value) return t('documentPage.signature.approval.events.rejected')
-    return null
-  })
 </script>
 
 <template>
-  <div class="flex gap-2">
-    <!-- Stepper tuguni va keyingi bosqichga ulovchi chiziq.
-         `pl-2`: navbatdagi tugun to'lqini ro'yxatning `overflow-x: clip` chetida kesilmasin -->
-    <div class="flex flex-col items-center shrink-0 pt-1.5 pl-2">
+  <div class="flex gap-1.5">
+    <!-- Stepper tuguni va keyingi bosqichga ulovchi chiziq. Tugun kartaning tepa qatoriga tekislangan;
+         chap tomonda ortiqcha bo'shliq yo'q (to'lqin kichik — chetda kesilmaydi) -->
+    <div class="flex flex-col items-center shrink-0 pt-3 pl-1">
       <div
         class="signer-node relative size-7 rounded-full border flex items-center justify-center"
-        :class="current ? 'border-primary bg-primary text-white' : node.cls"
+        :class="current ? 'border-primary bg-primary text-white' : [node.cls, tone.card]"
       >
         <!-- Navbati kelgan kelishuvchi tugunidan tarqaladigan to'lqin (ripple) -->
         <template v-if="current">
@@ -111,21 +110,21 @@
           <span class="signer-ripple signer-ripple--late" aria-hidden="true"></span>
         </template>
         <span v-if="showStep" class="relative text-xs font-bold tabular-nums">{{ step }}</span>
-        <n-icon v-else size="16" class="relative"><component :is="node.icon" /></n-icon>
+        <n-icon v-else size="16" class="relative" :class="!current && node.bold && 'signer-node__icon--bold'"><component :is="node.icon" /></n-icon>
       </div>
       <div v-if="!isLast && step != null" class="signer-line w-0.5 flex-1 mt-1 rounded-full" :class="tone.line"></div>
     </div>
 
     <div
-      class="signer-card flex-1 min-w-0 mb-1.5 rounded-xl border overflow-hidden shadow-[0_1px_2px_rgb(16_24_40/0.04)]"
+      class="signer-card flex-1 min-w-0 mb-1.5 rounded-xl border overflow-hidden shadow-[0_1px_3px_rgb(16_24_40/0.08)]"
       :class="[
         tone.card,
         'bg-surface-section',
-        isSelf && !current && 'ring-1 ring-fig-blue-300',
         current && 'signer-card--current'
       ]"
     >
-      <!-- Bitta blok: chapda ism (2 qatorgacha), lavozim va harakat vaqti | o'ngda holat va tugmalar -->
+      <!-- Chapda: F.I.O. (bitta qator, sig'masa «…»; to'liq F.I.O. sichqoncha ustida) va rol.
+           O'ngda: tepada holat chipi, ostida tugmalar (havola, chat, ⋮). Sana kartada yo'q — u «Tarix» da. -->
       <div class="flex items-center gap-2 px-2 py-1.5">
         <UIUser
           class="flex-1 min-w-0"
@@ -138,36 +137,26 @@
             position: ''
           }"
         >
-          <!-- Ism bitta qatorda: familiya + ism (otasining ismi ikkinchi qatorga tushib, qator «sinib» ko'rinardi).
-               To'liq F.I.O. sichqoncha ustida -->
-          <template #name="{ title }">
-            <div :title="title" class="w-full truncate text-xs font-medium text-textColor1 leading-[1.3]">
+          <template #name>
+            <div :title="cardName" class="w-full truncate text-xs font-medium text-textColor1 leading-[1.3]">
               {{ cardName }}
             </div>
           </template>
           <template #position>
-            <n-ellipsis
-              :tooltip="false"
-              :title="item.position || ''"
-              class="w-full leading-[1.3] text-textColor3 text-[11px]"
-            >
+            <span :title="item.position || ''" class="block w-full truncate leading-[1.3] text-textColor3 text-[11px]">
               {{ roleLabel }}
               <span v-if="isSelf" class="text-primary font-medium">
                 · {{ $t('documentPage.signature.approval.you') }}</span>
-            </n-ellipsis>
-            <div v-if="actedAt && actedLabel" class="mt-0.5 text-[11px] leading-[1.3] text-textColor3 tabular-nums truncate">
-              {{ actedLabel }} · {{ actedAt.format('DD.MM.YYYY HH:mm') }}
-            </div>
+            </span>
           </template>
         </UIUser>
 
-        <!-- O'ng ustun: tepada holat chipi, ostida tugmalar (havola, chat, ⋮) — alohida pastki qator yo'q -->
         <div class="shrink-0 flex flex-col items-end justify-between gap-1 self-stretch">
           <UIChip v-if="current" tone="brand" compact :label="$t('documentPage.signature.approval.nowTurn')" />
           <UIChip
             v-else-if="item.type === 'r'"
             compact
-            :tone="item.status?.id >= 2 ? 'green' : 'neutral'"
+            :tone="item.status?.id >= 2 ? 'indigo' : 'neutral'"
             :label="
               item.status?.id >= 2
                 ? $t('applicationPage.forward.viewerRead')
@@ -197,7 +186,7 @@
                   <template #icon><Link28Filled /></template>
                 </n-button>
               </template>
-              {{ linkDisabled ? $t('signature.linkWaitTurn') : $t('documentPage.signature.link') }}
+              {{ linkDisabled ? linkReason || $t('signature.linkWaitTurn') : $t('documentPage.signature.link') }}
             </n-tooltip>
             <n-tooltip v-if="!isSelf" trigger="hover">
               <template #trigger>
@@ -250,6 +239,14 @@
   }
 
 
+  /* Rad etilgan tugunidagi ✕ — ingichka chiqardi, chiziq qalinlashtirildi */
+  .signer-node__icon--bold :deep(path) {
+    stroke: currentColor;
+    stroke-width: 1.1px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
   /* Ixcham karta: avatar 40 → 32px */
   .signer-card :deep(.n-avatar) {
     --n-merged-size: 32px !important;
@@ -279,7 +276,7 @@
       opacity: 0.45;
     }
     100% {
-      transform: scale(1.6);
+      transform: scale(1.3);
       opacity: 0;
     }
   }
