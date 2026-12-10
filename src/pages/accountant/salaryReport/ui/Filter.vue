@@ -1,5 +1,5 @@
 <script setup>
-  import { OnesCodeFilter, UIPageFilter, UISelect, UIYearMonth } from '@/components/index.js'
+  import { OnesCodeFilter, UIDepartmentSelect, UIPageFilter, UISelect, UIYearMonth } from '@/components/index.js'
   import {
     useAccountStore,
     useComponentStore,
@@ -23,18 +23,23 @@
   const onChangeStructure = (v) => {
     store.params.organizations = v
     store.params.ones_code = null // korxona o'zgardi — kod filtrini bekor qilamiz
+    store.params.departments = [] // korxona o'zgardi — bo'lim filtrini ham bekor qilamiz
     filterEvent()
   }
 
   const selectedOrgIds = computed(() => (store.params.organizations || []).map((o) => o?.id ?? o))
 
   const filterCount = computed(() => {
-    return Number(Boolean(store.params.organizations.length))
+    return (
+      Number(Boolean(store.params.organizations.length)) +
+      Number(Boolean(store.params.departments.length))
+    )
   })
 
   const onClear = () => {
     store.params.organizations = []
     store.params.ones_code = null
+    store.params.departments = []
     filterEvent()
   }
 
@@ -100,6 +105,16 @@
         :org-ids="selectedOrgIds"
         v-model="store.params.ones_code"
         @change="filterEvent"
+      />
+      <label class="mt-3 text-xs text-textColor3 mb-1 font-medium">{{
+        $t('content.department')
+      }}</label>
+      <UIDepartmentSelect
+        v-model="store.params.departments"
+        :organization="selectedOrgIds"
+        source="all"
+        multiple
+        @update:model-value="filterEvent"
       />
     </template>
   </UIPageFilter>

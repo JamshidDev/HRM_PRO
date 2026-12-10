@@ -40,6 +40,7 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     params: {
       organizations: [],
       ones_code: null,
+      departments: [], // bo'lim id'lari (ichki bo'limlari bilan)
       year: null,
       month: null,
       // Yil boshidan joriy oygacha (kumulyativ): butun dashboard shu yil 1-oydan
@@ -91,13 +92,15 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         .map((v) => v.id)
         .sort()
         .join(',')
-      return `${this.params.year}|${this.params.month}|${orgs}|${this.params.ones_code || ''}|${this.params.cumulative ? 'cum' : ''}`
+      const deps = [...this.params.departments].sort().join(',')
+      return `${this.params.year}|${this.params.month}|${orgs}|${this.params.ones_code || ''}|${deps}|${this.params.cumulative ? 'cum' : ''}`
     },
     // API query paramlari (CSV id).
     _params() {
       return {
         organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
         ones_code: this.params.ones_code || undefined,
+        departments: this.params.departments.join(',') || undefined,
         year: this.params.year || undefined,
         month: this.params.month || undefined,
         cumulative: this.params.cumulative ? 1 : undefined

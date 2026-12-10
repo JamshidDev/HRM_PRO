@@ -1,6 +1,7 @@
 <script setup>
   import {
     OnesCodeFilter,
+    UIDepartmentSelect,
     UIPageFilter,
     UISelect,
     UIYearMonth
@@ -24,6 +25,7 @@
   const onChangeStructure = (v) => {
     store.params.organizations = v
     store.params.ones_code = null // korxona o'zgardi — 1C kod filtrini bekor qilamiz
+    store.params.departments = [] // korxona o'zgardi — bo'lim filtrini ham bekor qilamiz
     filterEvent()
   }
 
@@ -42,12 +44,14 @@
     () =>
       Number(Boolean(store.params.organizations.length)) +
       Number(Boolean(store.params.ones_code)) +
+      Number(Boolean(store.params.departments.length)) +
       Number(Boolean(store.params.cumulative))
   )
 
   const resetFilter = () => {
     store.params.organizations = []
     store.params.ones_code = null
+    store.params.departments = []
     store.params.cumulative = false
     store.structureCheck2 = []
     filterEvent()
@@ -108,6 +112,16 @@
         :org-ids="selectedOrgIds"
         v-model="store.params.ones_code"
         @change="filterEvent"
+      />
+      <label class="mt-3 text-xs text-textColor3 mb-1 font-medium">{{
+        $t('content.department')
+      }}</label>
+      <UIDepartmentSelect
+        v-model="store.params.departments"
+        :organization="selectedOrgIds"
+        source="all"
+        multiple
+        @update:model-value="filterEvent"
       />
       <div class="mt-4 flex items-center justify-between gap-3">
         <label class="text-xs text-textColor3 font-medium !mb-0">

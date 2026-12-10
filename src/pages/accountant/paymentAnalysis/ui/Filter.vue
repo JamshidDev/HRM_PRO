@@ -1,6 +1,6 @@
 <script setup>
   import { ArrowSync20Filled, ArrowCircleDown32Regular } from '@vicons/fluent'
-  import { UIPageFilter, UISelect, UIYearMonth } from '@/components/index.js'
+  import { UIDepartmentSelect, UIPageFilter, UISelect, UIYearMonth } from '@/components/index.js'
   import {
     useAccountStore,
     useComponentStore,
@@ -48,6 +48,7 @@
     orgModel.value = list
     store.params.organizations = list.map((o) => o.id)
     store.params.organization_id = list[0]?.id ?? null
+    store.params.departments = [] // korxona o'zgardi — bo'lim filtrini bekor qilamiz
     filterEvent()
   }
 
@@ -56,6 +57,7 @@
     orgCheck.value = []
     store.params.organizations = []
     store.params.organization_id = null
+    store.params.departments = []
     store.params.paying_code = null
     store.onlyFlagged = false
     filterEvent()
@@ -64,6 +66,7 @@
   const filterCount = computed(() => {
     return (
       Number(Boolean(store.params.organizations.length)) +
+      Number(Boolean(store.params.departments.length)) +
       Number(Boolean(store.params.paying_code))
     )
   })
@@ -140,6 +143,17 @@
         v-model:search="componentStore.structureParams.search"
         @onSearch="componentStore._structures"
         @onSubmit="filterEvent"
+      />
+
+      <label class="mt-3 text-xs text-textColor3 mb-1 font-medium block">{{
+        $t('content.department')
+      }}</label>
+      <UIDepartmentSelect
+        v-model="store.params.departments"
+        :organization="store.params.organizations"
+        source="all"
+        multiple
+        @update:model-value="filterEvent"
       />
 
       <label class="mt-3 text-xs text-textColor3 mb-1 font-medium block">{{
