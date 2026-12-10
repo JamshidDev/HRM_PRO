@@ -1,6 +1,6 @@
 <script setup>
 import {useAccountStore, useComponentStore, useMonthReportStore} from '@/store/modules/index.js'
-import {OnesCodeFilter, UIPageFilter, UISelect, UIYearMonth} from '@/components/index.js'
+import {OnesCodeFilter, UIDepartmentSelect, UIPageFilter, UISelect, UIYearMonth} from '@/components/index.js'
 import UIHelper from '@/utils/UIHelper.js'
 import {ArrowCircleDown32Regular, ArrowSync20Filled} from '@vicons/fluent'
 import { useDebounce } from "@utils"
@@ -32,6 +32,7 @@ const componentStore = useComponentStore()
 const onChangeStructure = (v) => {
   store.params.organizations = v
   store.params.ones_code = null // korxona o'zgardi — kod filtrini bekor qilamiz
+  store.params.departments = []
   filterEvent()
 }
 
@@ -52,6 +53,7 @@ const resetFilter = () => {
   store.params.organizations = []
   store.params.code = null
   store.params.ones_code = null
+  store.params.departments = []
   store.params.sex = null
   store.params.hours_cmp = null
   filterEvent()
@@ -60,6 +62,7 @@ const resetFilter = () => {
 const filterCount = computed(() => {
   return (
     Number(Boolean(store.params.organizations.length)) +
+    Number(Boolean(store.params.departments.length)) +
     Number(Boolean(store.params.code)) +
     Number(Boolean(store.params.hours_cmp))
   )
@@ -113,6 +116,16 @@ const onChangeInput = useDebounce(filterEvent, 600)
         v-model:search="componentStore.structureParams.search"
         @onSearch="componentStore._structures"
         @onSubmit="filterEvent"
+      />
+      <label class="mt-3 text-xs text-textColor3 mb-1 font-medium">{{
+        $t('content.department')
+      }}</label>
+      <UIDepartmentSelect
+        v-model="store.params.departments"
+        :organization="selectedOrgIds"
+        source="all"
+        multiple
+        @update:model-value="filterEvent"
       />
       <OnesCodeFilter
         :org-ids="selectedOrgIds"
