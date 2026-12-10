@@ -6775,6 +6775,7 @@
     "sender": "Sender",
     "channel": "Channel",
     "recipients": "Recipients",
+    "seenUsers": "Seen by",
     "viewed": "Viewed",
     "viewsWeb": "Web",
     "viewsMobile": "Mobile",
