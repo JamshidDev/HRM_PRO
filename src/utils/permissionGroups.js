@@ -1368,6 +1368,7 @@ export const PERMISSION_GROUPS = [
       { prefix: 'integration-turnstile-events', label: 'integrationPerm.turnstileEvents' },
       { prefix: 'integration-daily-attendance', label: 'integrationPerm.dailyAttendance' },
       { prefix: 'integration-1c-attendance', label: 'integrationPerm.oneCAttendance' },
+      { prefix: 'integration-orders', label: 'integrationPerm.orders' },
       { prefix: 'integration-station-workers', label: 'integrationPerm.stationWorkers' },
       { prefix: 'integration-station-worker', label: 'integrationPerm.stationWorker' },
       { prefix: 'integration-station-resume', label: 'integrationPerm.stationResume' },
