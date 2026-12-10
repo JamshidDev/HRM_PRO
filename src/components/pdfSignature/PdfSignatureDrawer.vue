@@ -211,8 +211,11 @@
         icon: Folder16Filled,
         label: 'documentPage.signature.approval.card.titleDraft',
         sub: 'documentPage.signature.approval.card.draftSub',
-        text: 'text-fig-text-secondary',
-        badge: 'bg-surface-ground text-fig-text-secondary',
+        // Jadvaldagi «Qoralama» chipi bilan bir rang (UIChip neutral) — ikonka ham, pastki chiziq ham
+        text: 'text-fig-text-tertiary',
+        // Pastki chiziq yengil kulrang — to'q kulrang chiziq karta ostidagi qora soya kabi ko'rinardi
+        strip: 'text-surface-line',
+        badge: 'bg-fig-bg-disable text-fig-text-tertiary',
         border: 'border-surface-line'
       }
     if (docStatus === 3)
@@ -318,7 +321,7 @@
     if (selfConfirmation.value?.type === 'r')
       return { ...neutral, icon: Eye16Filled, label: 'documentPage.signature.approval.card.viewerTitle', sub: 'documentPage.signature.approval.card.viewerSub' }
     if (docStatus === 6)
-      return { ...neutral, icon: Folder16Filled, label: 'documentPage.signature.approval.card.titleDraft', sub: 'documentPage.signature.approval.card.draftOtherSub' }
+      return { icon: Folder16Filled, label: 'documentPage.signature.approval.card.titleDraft', sub: 'documentPage.signature.approval.card.draftOtherSub', text: 'text-fig-text-tertiary', strip: 'text-surface-line', badge: 'bg-fig-bg-disable text-fig-text-tertiary', border: 'border-surface-line' }
     if (docStatus === 3)
       return {
         icon: icons.figBadgeCheck,
@@ -1276,13 +1279,13 @@
                             ? 'text-fig-chip-brand-text'
                             : docRejectedPanel
                               ? 'text-fig-text-red'
-                              : signStateMeta.text
+                              : signStateMeta.strip || signStateMeta.text
                         "
                       />
                       <!-- HR: arizani rad etish yoki imzolab kelishuvchilarga yo'naltirish (buyruqlardagi kabi) -->
                       <div v-if="showConfirmButtons" class="flex items-center gap-3 sm:pl-1">
                         <div
-                          class="w-8 h-8 flex items-center justify-center shrink-0 text-fig-chip-brand-text"
+                          class="panel-icon w-8 h-8 flex items-center justify-center shrink-0 text-fig-chip-brand-text"
                         >
                           <n-icon size="18"><Signature20Regular /></n-icon>
                         </div>
@@ -1300,7 +1303,6 @@
                             v-if="canReturn"
                             type="warning"
                             secondary
-                            round
                             class="px-3!"
                             :disabled="
                               applicationStore.modalLoading || applicationStore.signStartLoading
@@ -1316,7 +1318,6 @@
                             v-if="canClose"
                             type="error"
                             secondary
-                            round
                             class="px-3!"
                             :loading="applicationStore.modalLoading"
                             :disabled="
@@ -1336,7 +1337,6 @@
                           <n-button
                             v-if="hrStage !== 'legacy'"
                             type="primary"
-                            round
                             class="px-5! sm:px-9! font-semibold"
                             :loading="
                               applicationStore.signStartLoading ||
@@ -1362,7 +1362,7 @@
                       <!-- Imzolash navbati: chapda izoh, o'ngda amallar — holat kartochkasi bilan bir uslubda -->
                       <div v-else-if="signState === 'sign'" class="flex items-center gap-3 sm:pl-1">
                         <div
-                          class="w-8 h-8 flex items-center justify-center shrink-0 text-fig-chip-brand-text"
+                          class="panel-icon w-8 h-8 flex items-center justify-center shrink-0 text-fig-chip-brand-text"
                         >
                           <n-icon size="18"><Signature20Regular /></n-icon>
                         </div>
@@ -1396,7 +1396,6 @@
                           <n-button
                             v-if="signReturnDraft"
                             secondary
-                            round
                             class="px-3!"
                             :loading="draft.loading.value"
                             @click="draft.toDraft(store.document_id)"
@@ -1411,7 +1410,6 @@
                             v-if="!isOwnDraftApplication && !signAfterApproved"
                             type="error"
                             secondary
-                            round
                             class="px-3!"
                             :disabled="signatureStore.loading"
                             @click="openRejectModal"
@@ -1423,7 +1421,6 @@
                           </n-button>
                           <n-button
                             type="primary"
-                            round
                             class="px-5! sm:px-9! font-semibold"
                             :loading="signatureStore.loading"
                             @click="onSaveSignature()"
@@ -1441,7 +1438,7 @@
                         class="flex items-start gap-3 pl-1 pr-4 py-1"
                       >
                         <div
-                          class="w-8 h-8 flex items-center justify-center shrink-0 text-fig-text-red"
+                          class="panel-icon w-8 h-8 flex items-center justify-center shrink-0 text-fig-text-red"
                         >
                           <n-icon size="18"><DismissCircle20Filled /></n-icon>
                         </div>
@@ -1492,7 +1489,7 @@
                         :class="canCancelDecision || cardSendDraft || cardReturnDraft ? 'pr-1' : 'pr-4'"
                       >
                         <div
-                          class="w-8 h-8 flex items-center justify-center shrink-0"
+                          class="panel-icon w-9 h-9 flex items-center justify-center shrink-0"
                           :class="signStateMeta.text"
                           :title="decisionLocked ? $t('documentPage.signature.decision.locked') : undefined"
                         >
@@ -1520,8 +1517,7 @@
                         <n-button
                           v-if="canCancelDecision"
                           secondary
-                          round
-                          class="ml-2 px-4! shrink-0"
+                          class="ml-4 px-4! shrink-0"
                           :loading="cancelLoading"
                           @click="askCancelDecision"
                         >
@@ -1531,11 +1527,11 @@
                           {{ $t('documentPage.signature.approval.card.cancelDecision') }}
                         </n-button>
                         <!-- Qoralama kartasi: HR shu yerdan kelishuvga yuboradi -->
+                        <!-- Asosiy amal — panelning «Imzolash» tugmasi kabi brend ko'k -->
                         <n-button
                           v-if="cardSendDraft"
-                          type="success"
-                          round
-                          class="ml-2 px-4! shrink-0"
+                          type="primary"
+                          class="ml-4 px-4! shrink-0"
                           :loading="draft.loading.value"
                           @click="draft.sendDraft(store.document_id)"
                         >
@@ -1548,8 +1544,7 @@
                         <n-button
                           v-if="cardReturnDraft"
                           secondary
-                          round
-                          class="ml-2 px-4! shrink-0"
+                          class="ml-4 px-4! shrink-0"
                           :loading="draft.loading.value"
                           @click="draft.toDraft(store.document_id)"
                         >
@@ -1621,11 +1616,20 @@
   .floating-sign-panel {
     position: relative;
     overflow: hidden;
-    padding: 6px 6px 8px 8px;
-    border-radius: 14px;
+    padding: 8px 8px 10px 10px;
+    border-radius: 16px;
     border: 1px solid var(--surface-line);
     background-color: var(--surface-section);
     box-shadow: 0 8px 24px rgb(16 24 40 / 0.12);
+  }
+  /* Panel ichidagi tugmalar karta burchagiga mos (16 − 8 ichki joy ≈ 10px), pill emas */
+  .floating-sign-panel .n-button {
+    border-radius: 10px;
+  }
+  /* Holat ikonkasi — o'z rangidagi yumshoq kvadrat ichida (tugma bilan bir shaklda) */
+  .panel-icon {
+    border-radius: 10px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
   }
   .floating-sign-panel__strip {
     position: absolute;

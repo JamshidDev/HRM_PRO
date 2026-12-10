@@ -76,6 +76,17 @@
     (docRejected.value && ['s', 'd'].includes(c.type) && pending(c)) ||
     directorWaiting(c) ||
     (isSequential.value && c.type === 's' && pending(c) && c.order > currentOrder.value)
+  // «Navbat kutmoqda» chipi faqat keyingi navbatdagida — har kartada takrorlanmasin.
+  // Undan keyingilar faqat xira ko'rinadi (navbat raqami tugunda bor).
+  const nextOrder = computed(() => {
+    const list = signers.value
+      .filter((c) => pending(c) && c.order > currentOrder.value)
+      .map((c) => c.order)
+    return list.length ? Math.min(...list) : null
+  })
+  // Rad etilgan hujjatda chip umuman yo'q: navbat HR qayta yubormaguncha kelmaydi (holatni banner aytadi).
+  const showWaitChip = (c) =>
+    !docRejected.value && !(isSequential.value && c.type === 's' && c.order !== nextOrder.value)
   // Asl indeks saqlanadi — tarix (`history.bySigner`) shu indeks bo'yicha.
   // Ro'yxat bo'limlarga bo'linadi; har bo'lim o'z timeline'i (oxirgi kartada ulovchi chiziq yo'q).
   const sections = computed(() => {
@@ -88,14 +99,11 @@
         {
           key: 'signers',
           title: t('documentPage.signature.approval.sectionSigners'),
-          // Marshrut turi (ketma-ket / parallel) — timeline chizig'i yonida tik yoziladi
-          sideHint: `${t(isSequential.value ? 'documentPage.command.form.route.sequential' : 'documentPage.command.form.route.parallel')} · ${t(isSequential.value ? 'documentPage.signature.approval.modeSequentialHint' : 'documentPage.signature.approval.modeParallelHint')}`,
           rows: list.filter(is('s')).sort(byOrder)
         },
         {
           key: 'director',
           title: t('documentPage.signature.approval.roles.d'),
-          hint: directorLast.value ? t('documentPage.signature.approval.directorAfter') : null,
           rows: list.filter(is('d'))
         },
         {
@@ -136,6 +144,15 @@
       (c) => c.type === 'd' && c.status?.id === STATUS.rejected
     )
     if (docStatus === 4 && directorRejected) return t('signature.linkDocClosed')
+    return null
+  }
+
+  // Link tugmasi nofaol bo'lsa — sababi (tooltip). Null — faol.
+  // Rad etgan kishi va rad etilgan hujjatdagi har kim: HR hujjatni qayta yubormaguncha link berilmaydi.
+  const linkOffReason = (item) => {
+    if (item.status?.id === STATUS.rejected) return t('signature.linkRejected')
+    if (docRejected.value) return t('signature.linkDocRejected')
+    if (isWaiting(item)) return t('signature.linkWaitTurn')
     return null
   }
 
@@ -267,33 +284,13 @@
           </UITabs>
 
           <div v-if="activeTab === 'signers'">
-            <section v-for="(sec, si) in sections" :key="sec.key" :class="si > 0 && 'mt-2'">
-              <!-- Blok sarlavhasi — kartalar ustida, o'rtada -->
-              <div v-if="sec.title" class="mb-2 px-1 text-center text-textColor3">
-                <div class="flex items-center gap-2">
-                  <span class="flex-1 h-px bg-surface-line" />
-                  <span class="text-[11px] font-semibold uppercase tracking-wide">{{
-                    sec.title
-                  }}</span>
-                  <span class="flex-1 h-px bg-surface-line" />
-                </div>
-                <div v-if="sec.hint" class="mt-0.5 text-[11px] leading-snug">{{ sec.hint }}</div>
+            <!-- Bloklar (kelishuvchilar, rahbar, tanishuvchilar) sarlavhasiz — orasidagi bo'sh joy bilan ajraladi
+                 (rol har kartada yozilgan). Faqat «Xodimlar» sarlavhasi qoladi. -->
+            <section v-for="(sec, si) in sections" :key="sec.key" :class="si > 0 && 'mt-4'">
+              <div v-if="sec.key === 'workers'" class="mb-1.5 pl-1 text-[11px] font-semibold uppercase tracking-wide text-textColor2">
+                {{ sec.title }}
               </div>
-              <!-- Marshrut ko'rinishida hamma bloklar bir xil chap joy oladi — timeline doiralari bir ustunda -->
-              <div class="flex" :class="sec.key !== 'all' && 'relative pl-3'">
-                <!-- Marshrut turi — timeline yonida tik matn (pastdan yuqoriga), chap joyda -->
-                <div
-                  v-if="sec.sideHint"
-                  class="absolute left-0 inset-y-0 w-3 flex items-center justify-center overflow-hidden text-[10px] leading-3 text-textColor3"
-                >
-                  <!-- Qisqargan bo'lsa ham hover'da to'liq matn -->
-                  <n-tooltip placement="right" :style="{ maxWidth: '260px' }">
-                    <template #trigger>
-                      <span class="side-hint cursor-default">{{ sec.sideHint }}</span>
-                    </template>
-                    {{ sec.sideHint }}
-                  </n-tooltip>
-                </div>
+              <div class="flex">
                 <div class="flex-1 min-w-0">
                   <SignerCard
                     v-for="(row, i) in sec.rows"
@@ -301,12 +298,13 @@
                     :item="row.item"
                     :is-last="i === sec.rows.length - 1"
                     :is-self="isSelf(row.item)"
-                    :events="history.bySigner[row.idx] || []"
                     :step="stepOf.get(row.item) ?? null"
                     :current="isCurrent(row.item)"
                     :waiting="isWaiting(row.item)"
+                    :wait-chip="showWaitChip(row.item)"
                     :can-link="canLink(row.item)"
-                    :link-disabled="isWaiting(row.item)"
+                    :link-disabled="!!linkOffReason(row.item)"
+                    :link-reason="linkOffReason(row.item)"
                     :link-loading="store.linkLoading"
                     :can-manage="canManage(row.item)"
                     @link="generateLink"
@@ -415,15 +413,6 @@
 </template>
 
 <style scoped>
-  /* Timeline yonidagi tik izoh: pastdan yuqoriga o'qiladi, kartalar balandligida o'rtada */
-  .side-hint {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    max-height: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
   /* Havola oynasidagi tugmalar orasidagi tik chiziq */
   .link-divider {
     flex-shrink: 0;

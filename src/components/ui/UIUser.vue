@@ -49,6 +49,9 @@
 
   const emits = defineEmits(['onClickFullName'])
 
+  // Xodim rasmlari tik (3×4) — dumaloq avatarda cho'zilmasin (cover), yuz kesilmasin (yuqoriroq qismi).
+  const AVATAR_IMG_PROPS = { style: 'object-position: 50% 20%' }
+
   // Bo'sh qismlar tashlab yuboriladi — aks holda ism o'rnida «undefined» chiqardi
   // (masalan, otasining ismi yo'q xodim yoki backend tuzgan eski forma).
   const fullName = computed(() =>
@@ -75,6 +78,8 @@
       :round="roundAvatar"
       :src="data?.photo || useAppSetting.noAvailableImage"
       :fallback-src="Utils.noAvailableImage"
+      object-fit="cover"
+      :img-props="AVATAR_IMG_PROPS"
       @click.stop="onOpen"
     />
     <span v-if="showOnlineBadge" class="absolute bottom-[0px] left-[32px] flex size-2">
