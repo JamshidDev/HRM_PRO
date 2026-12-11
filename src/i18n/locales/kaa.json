@@ -5086,6 +5086,12 @@
       "reported_tax": "Esabat dáwirinde esaplanǵan salıq summası"
     },
     "chart": {
+      "average": "Ortasha",
+      "growth": "{n} ayda ózgeris",
+      "clickHint": "Aydı ashıw ushın baǵanaǵa basıń",
+      "notUploaded": "Esabat júklenbegen",
+      "noSeries": "Aylar boyınsha maǵlıwmat joq",
+      "missingMonths": "{n} ayǵa esabat júklenbegen, baǵanalar bos",
       "sum": "Jıyındı",
       "total_one": "Miynet haqı fondına kiretuǵın tólem túrleri",
       "total_two": "Dáramat quramına kiritilmeytuǵın tólemler",
@@ -5107,10 +5113,17 @@
       "reported_tax": "Esabat dáwirindegi salıq summası"
     },
     "card": {
+      "vsAverage": "{n} ay ortashasına",
+      "taxRate": "Salıq stavkası",
+      "taxRateHint": "Dáwir salıǵı ÷ dáwir dáramatı",
+      "pp": "p.p.",
+      "trendTitle": "{n} aylıq dinamika",
+      "maxMonth": "Eń joqarı",
+      "minMonth": "Eń tómen",
       "noData": "Maǵlıwmat kiritilmegen",
       "salary_fund": "Miynet haqı fondı",
-      "tax_four": "Salıq — 4-qosımsha",
-      "tax_five": "Salıq — 5-qosımsha",
+      "tax_four": "4-qosımsha salıǵı",
+      "tax_five": "5-qosımsha salıǵı",
       "pension": "INPS badalları",
       "prev_month": "Ótken ayǵa"
     },
@@ -5127,18 +5140,30 @@
       "taxes": "JSHDS salıqları",
       "inps": "INPS badalları"
     },
+    "metric": {
+      "fund": "Miynet haqı fondı",
+      "outside": "Fondqa kirmeytuǵın",
+      "deductions": "Ustap qalıwlar",
+      "tax4_income": "4-qosımsha: dáramat",
+      "tax4_tax": "4-qosımsha: salıq",
+      "tax5_income": "5-qosımsha: dáramat",
+      "tax5_tax": "5-qosımsha: salıq",
+      "rate": "Salıq stavkası"
+    },
     "panel": {
+      "heatmap": "Aylar kesiminde",
+      "heatmap_subtitle": "Reń ótken ayǵa salıstırǵanda ózgeristi kórsetedi",
       "dynamics": "Finanslıq dinamika",
       "attention": "Dıqqat orayı",
       "fund": "Fond quramı",
-      "fund_subtitle": "Tólem túrleri — donut",
+      "fund_subtitle": "Tańlanǵan ay, tólem túrleri boyınsha",
       "details": "Tolıǵıraq",
       "total_suffix": "jámi",
       "alert_count": "{count} eskertiw",
       "no_alerts": "Eskertiwler joq"
     },
     "alert": {
-      "noData": "Tańlanǵan ay ushın esabat ele júklenbegen — ótken ayǵa salıstırǵanda ózgeris esaplanbaydı",
+      "noData": "Tańlanǵan ay ushın esabat ele júklenbegen, sonıń ushın ótken ayǵa salıstırǵanda ózgeris esaplanbaydı",
       "sharpDrop": "{name} {percent}% keskin tómenledi",
       "decline": "{name} {percent}% kemeydi",
       "growth": "{name} {percent}% arttı",

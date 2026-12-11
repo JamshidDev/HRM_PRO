@@ -20,6 +20,12 @@ const fundValue = (rows) => {
     .reduce((acc, v) => acc + Number(v.value || 0), 0)
 }
 
+/**
+ * Soliq / INPS bloklari `[baza, asosiy]` tartibida keladi (4/5-ilova: daromad, soliq; INPS: soliqli
+ * daromad, jami badallar). Kartadagi raqam sarlavhaga mos bo'lishi uchun 2-qator olinadi.
+ */
+const mainRow = (rows) => rows?.[1] || rows?.[0]
+
 /** Oylik qatordagi (`{label, amount}`) bir yozuv uchun ish haqi fondi jami. */
 const fundAmount = (amount) => {
   const total = Number(amount?.total_four || 0)
@@ -35,10 +41,18 @@ const fundAmount = (amount) => {
 const seriesOf = (rows, key) =>
   (rows || []).map((row) => (row?.amount == null ? null : key ? Number(row.amount[key] || 0) : 0))
 
-/** Ikkita seriyani element-ma-element qo'shadi (uzunligi farq qilsa 0 bilan to'ldiradi). */
+/**
+ * Ikkita seriyani element-ma-element qo'shadi. Ikkalasi ham yuklanmagan oy — null
+ * (grafikda bo'sh joy), bittasi bo'lsa — o'sha qiymat.
+ */
 const sumSeries = (a, b) => {
   const length = Math.max(a.length, b.length)
-  return Array.from({ length }, (_, i) => Number(a[i] || 0) + Number(b[i] || 0))
+  return Array.from({ length }, (_, i) => {
+    const x = a[i] ?? null
+    const y = b[i] ?? null
+    if (x === null && y === null) return null
+    return Number(x || 0) + Number(y || 0)
+  })
 }
 
 /**
@@ -63,7 +77,7 @@ const deltaOf = (series, monthIndex) => {
   // Tanlangan oyga hisobot yuklanmagan — foiz o'rniga «Ma'lumot kiritilmagan».
   if (series[i] === null) return { noData: true, diff: null, percent: null, dir: 'flat' }
   if (i + 1 >= series.length) return null
-  // Oldingi oy bo'sh bo'lsa `compareDelta` null qaytaradi — «—».
+  // Oldingi oy bo'sh bo'lsa `compareDelta` null qaytaradi — katak bo'sh qoladi.
   return Utils.compareDelta(series[i], series[i + 1])
 }
 
@@ -71,6 +85,60 @@ const deltaOf = (series, monthIndex) => {
 const valueAt = (series, monthIndex) => {
   const i = rowIndex(series, monthIndex)
   return i < 0 ? 0 : Number(series[i] || 0)
+}
+
+/**
+ * Tanlangan oy qiymatini qolgan (yuklangan) oylar o'rtachasi bilan solishtiradi.
+ * `n` — o'rtachaga kirgan oylar soni; 2 tadan kam bo'lsa ma'noli emas → null.
+ */
+const averageDeltaOf = (series, monthIndex) => {
+  const i = rowIndex(series, monthIndex)
+  if (i < 0 || series[i] === null) return null
+  const others = series.filter((v, k) => k !== i && v !== null)
+  if (others.length < 2) return null
+  const avg = others.reduce((acc, v) => acc + Number(v || 0), 0) / others.length
+  return { n: others.length, avg, delta: Utils.compareDelta(series[i], avg) }
+}
+
+/**
+ * Kartadagi mini grafik: seriya ESKI→YANGI tartibda (chapdan o'ngga), yuklanmagan oy — null.
+ * Eng yuqori / eng past oy ham shu yerda (tooltip uchun).
+ */
+const sparkOf = (series, labels, monthIndex) => {
+  if (series.filter((v) => v !== null).length < 2) return null
+  const i = rowIndex(series, monthIndex)
+  const points = series
+    .map((value, k) => ({ value, label: labels[k], selected: k === i }))
+    .reverse()
+  const filled = points.filter((p) => p.value !== null)
+  const max = filled.reduce((a, b) => (b.value > a.value ? b : a))
+  const min = filled.reduce((a, b) => (b.value < a.value ? b : a))
+  return { points, max, min }
+}
+
+/**
+ * Samarali soliq stavkasi (soliq ÷ daromad, %) — oylar bo'yicha seriya.
+ * Daromad 0 yoki oy yuklanmagan bo'lsa — null.
+ */
+const rateSeriesOf = (rows, incomeKey, taxKey) =>
+  (rows || []).map((row) => {
+    const income = Number(row?.amount?.[incomeKey] || 0)
+    if (row?.amount == null || !income) return null
+    return (Number(row.amount[taxKey] || 0) / income) * 100
+  })
+
+/**
+ * 0,1 gacha yaxlitlaydi (-0 → 0). Foiz va stavka ekranda shu aniqlikda ko'rinadi — farq ham ko'rinib turgan
+ * sonlardan hisoblanadi, aks holda «11,5% → 11,5%» yonida «-0,1 f.p.» chiqardi.
+ */
+const round1 = (v) => Math.round(v * 10) / 10 || 0
+
+/** Tanlangan oy stavkasi + o'tgan oyga nisbatan farqi (foiz punktda). */
+const rateOf = (rates, monthIndex) => {
+  const i = rowIndex(rates, monthIndex)
+  if (i < 0 || rates[i] === null) return null
+  const prev = i + 1 < rates.length ? rates[i + 1] : null
+  return { value: rates[i], diff: prev === null ? null : round1(round1(rates[i]) - round1(prev)) }
 }
 
 /** Filtrdagi tashkilotlar → `1,2,3`. Element obyekt yoki xom id bo'lishi mumkin (null'lar tashlanadi). */
@@ -149,60 +217,127 @@ export const useAccDashboardStore = defineStore('accDashboardStore', {
 
       return {
         fund: (data.statements || []).map((row) => (row?.amount == null ? null : fundAmount(row.amount))),
-        tax_four: seriesOf(data.tax_four, data.last_month.tax_four?.[0]?.key),
-        tax_five: seriesOf(data.tax_five, data.last_month.tax_five?.[0]?.key),
-        pension: seriesOf(this.pensionRows, data.last_month.pension_payment?.[0]?.key)
+        // Kartadagi asosiy raqam bilan bir xil: soliq kartalarida SOLIQ, INPS da BADALLAR (2-qator).
+        tax_four: seriesOf(data.tax_four, mainRow(data.last_month.tax_four)?.key),
+        tax_five: seriesOf(data.tax_five, mainRow(data.last_month.tax_five)?.key),
+        pension: seriesOf(this.pensionRows, mainRow(data.last_month.pension_payment)?.key)
       }
     },
 
-    /** Maketdagi grafikning uchta chizig'i: fond, JSHDS soliqlari va INPS. */
+    /**
+     * «Moliyaviy dinamika» ko'rsatkichlari: fond, JSHDS soliqlari (4-ilova + 5-ilova
+     * SOLIQ summasi — avval daromad qo'shilardi) va INPS. Seriya YANGI→ESKI,
+     * yuklanmagan oy — null (grafikda bo'sh joy, 0 emas).
+     */
     trendSeries(state) {
-      if (!state.dashboardData?.last_month) return []
-      // Grafikda yuklanmagan oy 0 bo'lib chiziladi (avvalgidek).
-      const zero = (list) => list.map((v) => v ?? 0)
+      const data = state.dashboardData
+      if (!data?.last_month) return []
       const series = this.metricSeries
+      const taxKey = (rows) => rows?.[1]?.key || rows?.[0]?.key
 
       return [
-        { key: 'fund', color: '--fig-icon-green', data: zero(series.fund) },
+        { key: 'fund', color: '--fig-icon-brand', data: series.fund },
         {
           key: 'taxes',
           color: '--fig-icon-indigo',
-          data: sumSeries(series.tax_four, series.tax_five)
+          data: sumSeries(
+            seriesOf(data.tax_four, taxKey(data.last_month.tax_four)),
+            seriesOf(data.tax_five, taxKey(data.last_month.tax_five))
+          )
         },
-        { key: 'inps', color: '--fig-icon-amber', data: zero(series.pension) }
+        { key: 'inps', color: '--fig-icon-amber', data: series.pension }
       ]
     },
 
-    /** Grafik ustidagi legenda: har bir seriya uchun tanlangan oydagi qiymat. */
+    /**
+     * Oylar kesimidagi ko'rsatkichlar (heatmap, kichik grafiklar, o'zgarish ustunlari uchun).
+     * Har qator: `data` YANGI→ESKI, yuklanmagan oy — null; `unit` — `mln` yoki `%`.
+     */
+    monthlyMetrics(state) {
+      const data = state.dashboardData
+      if (!data?.last_month) return []
+      const last = data.last_month
+      const st = (key) => seriesOf(data.statements, key)
+      const key = (rows, i) => rows?.[i]?.key
+      const t4i = seriesOf(data.tax_four, key(last.tax_four, 0))
+      const t4t = seriesOf(data.tax_four, key(last.tax_four, 1))
+      const t5i = seriesOf(data.tax_five, key(last.tax_five, 0))
+      const t5t = seriesOf(data.tax_five, key(last.tax_five, 1))
+      const income = sumSeries(t4i, t5i)
+      const tax = sumSeries(t4t, t5t)
+      // Umumiy samarali stavka: (4-ilova + 5-ilova soliq) ÷ (daromadlar), %.
+      const rate = income.map((v, i) => (v ? (Number(tax[i] || 0) / v) * 100 : null))
+
+      return [
+        { key: 'fund', color: '--fig-icon-brand', unit: 'mln', data: this.metricSeries.fund },
+        { key: 'outside', color: '--fig-icon-pink', unit: 'mln', data: st('total_three') },
+        { key: 'deductions', color: '--fig-icon-red', unit: 'mln', data: st('total_five') },
+        { key: 'tax4_income', color: '--fig-icon-amber', unit: 'mln', data: t4i },
+        { key: 'tax4_tax', color: '--fig-icon-amber', unit: 'mln', data: t4t },
+        { key: 'tax5_income', color: '--fig-icon-indigo', unit: 'mln', data: t5i },
+        { key: 'tax5_tax', color: '--fig-icon-indigo', unit: 'mln', data: t5t },
+        { key: 'rate', color: '--fig-icon-brand', unit: '%', data: rate }
+      ].map((row) => ({
+        ...row,
+        // Har oy uchun o'tgan oyga nisbatan o'zgarish (%, 0,1 gacha yaxlit), eskisi yo'q bo'lsa null.
+        // Stavka (f.p.) — ko'rinib turgan yaxlit stavkalar farqi.
+        changes: row.data.map((v, i) => {
+          const prev = row.data[i + 1]
+          if (v === null || prev === null || prev === undefined || !prev) return null
+          return round1(row.unit === '%' ? round1(v) - round1(prev) : ((v - prev) / prev) * 100)
+        })
+      }))
+    },
+
+    /** Grafik ustidagi tablar: tanlangan oydagi qiymat + o'tgan oyga nisbatan farq. */
     trendTotals() {
       return this.trendSeries.map((item) => ({
         ...item,
-        value: valueAt(item.data, this.monthIndex)
+        value: valueAt(item.data, this.monthIndex),
+        delta: deltaOf(item.data, this.monthIndex),
+        // Oylik qator umuman kelmagan (masalan INPS) — tab grafiksiz.
+        hasSeries: item.data.some((v) => v !== null)
       }))
     },
 
     /**
-     * Maketdagi to'rtta KPI karta. Asosiy raqam — blokning birinchi ko'rsatkichi,
-     * pastdagi qator — ikkinchisi; ish haqi fondi uchun esa jami va "fondga
-     * kirmaydigan" qiymat.
+     * Maketdagi to'rtta KPI karta. Asosiy raqam — sarlavhaga mos ko'rsatkich (`mainRow`),
+     * pastdagi qator — baza; ish haqi fondi uchun esa jami va "fondga kirmaydigan" qiymat.
      */
     kpiCards(state) {
       const last = state.dashboardData?.last_month
       if (!last) return []
 
       const series = this.metricSeries
+      const labels = this.trendMonths
+      const data = state.dashboardData
+
+      // Ko'rsatkichning 8 oylik tahlili: mini grafik va o'rtachaga nisbatan farq.
+      const history = (list) => ({
+        spark: sparkOf(list || [], labels, this.monthIndex),
+        average: averageDeltaOf(list || [], this.monthIndex)
+      })
 
       const simple = (variant, rows) => {
-        const main = rows?.[0]
+        // Asosiy raqam — sarlavhaga mos qator: «Soliq» kartasida soliq, «INPS badallari» da badallar;
+        // pastdagi qator — baza (daromad / soliqli daromad).
+        const main = mainRow(rows)
         if (!main) return null
-        const extra = rows?.[1]
+        const extra = rows?.length > 1 ? rows[0] : null
+        // Soliq kartalari: 1-qator daromad, 2-qator soliq → samarali stavka.
+        const rate =
+          rows?.length > 1 && ['tax_four', 'tax_five'].includes(variant)
+            ? rateOf(rateSeriesOf(data[variant], rows[0].key, rows[1].key), this.monthIndex)
+            : null
         return {
           variant,
           titleKey: `accDashboard.card.${variant}`,
           value: Number(main.value || 0),
           extraKey: extra?.key || null,
           extraValue: extra ? Number(extra.value || 0) : null,
-          delta: deltaOf(series[variant], this.monthIndex)
+          delta: deltaOf(series[variant], this.monthIndex),
+          rate,
+          ...history(series[variant])
         }
       }
 
@@ -215,7 +350,9 @@ export const useAccDashboardStore = defineStore('accDashboardStore', {
           value: fundValue(last.statement),
           extraKey: fundExtra?.key || null,
           extraValue: fundExtra ? Number(fundExtra.value || 0) : null,
-          delta: deltaOf(series.fund, this.monthIndex)
+          delta: deltaOf(series.fund, this.monthIndex),
+          rate: null,
+          ...history(series.fund)
         },
         simple('tax_four', last.tax_four),
         simple('tax_five', last.tax_five),

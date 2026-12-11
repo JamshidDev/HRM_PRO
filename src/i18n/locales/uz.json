@@ -5218,6 +5218,12 @@
       "reported_tax": "Hisobot davrida hisoblangan soliq summasi"
     },
     "chart": {
+      "average": "O'rtacha",
+      "growth": "{n} oyda o'zgarish",
+      "clickHint": "Oyni ochish uchun ustunni bosing",
+      "notUploaded": "Hisobot yuklanmagan",
+      "noSeries": "Oylar bo'yicha ma'lumot yo'q",
+      "missingMonths": "{n} oyga hisobot yuklanmagan, ustunlar bo'sh",
       "sum": "Yig'indi",
       "total_one": "Ish haqi fondiga kiruvchi to'lov turlari",
       "total_two": "Daromad tarkibiga kiritilmaydigan to'lovlar",
@@ -5239,10 +5245,17 @@
       "reported_tax": "Hisobot davridagi soliq summasi"
     },
     "card": {
+      "vsAverage": "{n} oy o'rtachasiga",
+      "taxRate": "Soliq stavkasi",
+      "taxRateHint": "Davr solig'i ÷ davr daromadi",
+      "pp": "f.p.",
+      "trendTitle": "{n} oylik dinamika",
+      "maxMonth": "Eng yuqori",
+      "minMonth": "Eng past",
       "noData": "Ma'lumot kiritilmagan",
       "salary_fund": "Ish haqi fondi",
-      "tax_four": "Soliq — 4-ilova",
-      "tax_five": "Soliq — 5-ilova",
+      "tax_four": "4-ilova solig'i",
+      "tax_five": "5-ilova solig'i",
       "pension": "INPS badallari",
       "prev_month": "O'tgan oyga"
     },
@@ -5259,18 +5272,30 @@
       "taxes": "JSHDS soliqlar",
       "inps": "INPS badallari"
     },
+    "metric": {
+      "fund": "Ish haqi fondi",
+      "outside": "Fondga kirmaydigan",
+      "deductions": "Ushlanmalar",
+      "tax4_income": "4-ilova: daromad",
+      "tax4_tax": "4-ilova: soliq",
+      "tax5_income": "5-ilova: daromad",
+      "tax5_tax": "5-ilova: soliq",
+      "rate": "Soliq stavkasi"
+    },
     "panel": {
+      "heatmap": "Oylar kesimida",
+      "heatmap_subtitle": "Rang o'tgan oyga nisbatan o'zgarishni ko'rsatadi",
       "dynamics": "Moliyaviy dinamika",
       "attention": "E'tibor markazi",
       "fund": "Fond tarkibi",
-      "fund_subtitle": "To'lov turlari — donut",
+      "fund_subtitle": "Tanlangan oy, to'lov turlari bo'yicha",
       "details": "Batafsil",
       "total_suffix": "jami",
       "alert_count": "{count} ta ogohlantirish",
       "no_alerts": "Ogohlantirishlar yo'q"
     },
     "alert": {
-      "noData": "Tanlangan oy uchun hisobot hali yuklanmagan — o'tgan oyga nisbatan o'zgarish hisoblanmaydi",
+      "noData": "Tanlangan oy uchun hisobot hali yuklanmagan, shuning uchun o'tgan oyga nisbatan o'zgarish hisoblanmaydi",
       "sharpDrop": "{name} {percent}% keskin pasaydi",
       "decline": "{name} {percent}% kamaydi",
       "growth": "{name} {percent}% oshdi",

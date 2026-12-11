@@ -5173,6 +5173,12 @@
       "reported_tax": "Reported calculated tax"
     },
     "chart": {
+      "average": "Average",
+      "growth": "Change over {n} months",
+      "clickHint": "Click a bar to open that month",
+      "notUploaded": "Report not uploaded",
+      "noSeries": "No monthly data",
+      "missingMonths": "{n} month(s) without a report, so their bars are empty",
       "sum": "Total",
       "total_one": "Payments included in payroll fund",
       "total_two": "Payments not included in payroll fund",
@@ -5194,10 +5200,17 @@
       "reported_tax": "Reported tax"
     },
     "card": {
+      "vsAverage": "Vs {n}-month average",
+      "taxRate": "Tax rate",
+      "taxRateHint": "Period tax ÷ period income",
+      "pp": "pp",
+      "trendTitle": "{n}-month trend",
+      "maxMonth": "Highest",
+      "minMonth": "Lowest",
       "noData": "No data yet",
       "salary_fund": "Payroll fund",
-      "tax_four": "Tax — Appendix 4",
-      "tax_five": "Tax — Appendix 5",
+      "tax_four": "Appendix 4 tax",
+      "tax_five": "Appendix 5 tax",
       "pension": "INPS contributions",
       "prev_month": "vs previous month"
     },
@@ -5214,18 +5227,30 @@
       "taxes": "Income taxes",
       "inps": "INPS contributions"
     },
+    "metric": {
+      "fund": "Payroll fund",
+      "outside": "Outside the fund",
+      "deductions": "Deductions",
+      "tax4_income": "Appendix 4: income",
+      "tax4_tax": "Appendix 4: tax",
+      "tax5_income": "Appendix 5: income",
+      "tax5_tax": "Appendix 5: tax",
+      "rate": "Tax rate"
+    },
     "panel": {
+      "heatmap": "By month",
+      "heatmap_subtitle": "Colour shows the change vs previous month",
       "dynamics": "Financial dynamics",
       "attention": "Attention center",
       "fund": "Fund breakdown",
-      "fund_subtitle": "Payment types — donut",
+      "fund_subtitle": "Selected month, by payment type",
       "details": "Details",
       "total_suffix": "total",
-      "alert_count": "{count} alerts",
+      "alert_count": "Alerts: {count}",
       "no_alerts": "No alerts"
     },
     "alert": {
-      "noData": "The report for the selected month isn't uploaded yet — change vs last month isn't calculated",
+      "noData": "The report for the selected month isn't uploaded yet, so the change vs last month isn't calculated",
       "sharpDrop": "{name} dropped sharply by {percent}%",
       "decline": "{name} declined by {percent}%",
       "growth": "{name} grew by {percent}%",
