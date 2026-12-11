@@ -30,14 +30,21 @@ const kindOf = (r) => ROLE_KINDS[r?.scope_type] ?? ROLE_KINDS.local
 export const sortRolesByScope = (list) => [...(list ?? [])].sort((a, b) => kindOf(a).order - kindOf(b).order)
 
 // Select option: matn chapda, tur belgisi o'ngda (scope — roles.scope_type).
-export const renderScopeLabel = (text, scope) => {
+export const renderScopeLabel = (text, scope, sub = null) => {
   const kind = ROLE_KINDS[scope]
   return h('div', { class: 'flex w-full items-center justify-between gap-2' }, [
-    h('span', { class: 'truncate' }, text),
+    h('div', { class: 'flex min-w-0 flex-col leading-tight' }, [
+      h('span', { class: 'truncate' }, text),
+      sub && sub !== text ? h('span', { class: 'truncate font-mono text-[10px] text-textColor3' }, sub) : null
+    ]),
     kind ? h(UIChip, { tone: kind.tone, compact: true }, () => kind.label) : null
   ])
 }
-export const renderRoleLabel = (option) => renderScopeLabel(option.name, option.scope_type ?? 'local')
+// Nom ostida rol kaliti (roles.name) kichik qilib ko'rsatiladi.
+export const renderRoleLabel = (option) =>
+  renderScopeLabel(option.name, option.scope_type ?? 'local', option.key ?? (typeof option.id === 'string' ? option.id : null))
+// Tanlangan qiymatda faqat nom (kalitsiz).
+export const renderRoleTag = ({ option }) => renderScopeLabel(option.name, option.scope_type ?? 'local')
 
 const fullName = (w) => [w?.last_name, w?.first_name, w?.middle_name].filter(Boolean).join(' ')
 

@@ -21,6 +21,7 @@
     confirmTransfer,
     departmentsCount,
     renderRoleLabel,
+    renderRoleTag,
     sortRolesByScope,
     departmentsPayload,
     departmentsValid,
@@ -114,6 +115,9 @@
   const canDetach = computed(() =>
     can(userMode.value ? accStore.pn.hrUsersDetachRole : accStore.pn.hrWorkersWrite)
   )
+  // Faqat o'zi bera oladigan rolni oladi (backend ham tekshiradi).
+  const grantableIds = computed(() => new Set(componentStore.roles.map((r) => Number(r.role_id))))
+  const canDetachItem = (item) => canDetach.value && !item.locked && grantableIds.value.has(Number(item.roleId))
   const canActive = computed(() =>
     can(userMode.value ? accStore.pn.hrUsersActiveRole : accStore.pn.hrWorkersWrite)
   )
@@ -137,6 +141,11 @@
       disabled: !canDept.value
     }
   ]
+
+  // Bera olmaydigan rol (masalan, Worker) kartasida amal tugmasi chiqmaydi.
+  const hasActions = (item) =>
+    grantableIds.value.has(Number(item.roleId)) &&
+    (canDetachItem(item) || menuOptions(item).some((o) => o.visible && !o.disabled))
 
   const edit = ref({ visible: false, item: null })
   const reload = () => (userMode.value ? store._userRole() : store._index())
@@ -201,6 +210,7 @@
           filterable
           :options="sortRolesByScope(componentStore.roles.filter((r) => !r.locked))"
           :render-label="renderRoleLabel"
+          :render-tag="renderRoleTag"
           :menu-props="{ class: 'role-select-menu' }"
           :loading="componentStore.enumLoading"
           label-field="name"
@@ -272,8 +282,9 @@
             </div>
           </div>
           <UIMenuButton
+            v-if="hasActions(item)"
             :data="item"
-            :show-delete="canDetach && !item.locked"
+            :show-delete="canDetachItem(item)"
             :delete-warning="item.departments ? t('workerRole.dept.detachWarn') : null"
             :extra-options="menuOptions(item)"
             @selectEv="onMenu"
