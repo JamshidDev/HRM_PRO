@@ -4227,7 +4227,19 @@
     "invalidPhone": "Telefon nomeri qáte!",
     "addLeader": "Basshılıqtı qosıw",
     "editLeader": "Basshılıqtı ózgertiw",
-    "addPhone": "Nomer qosıw"
+    "addPhone": "Nomer qosıw",
+    "tabs": {
+      "leaders": "Rahbariyat",
+      "notifications": "Xabarnoma"
+    },
+    "notification": {
+      "add": "Xabarnoma oluvchilarini qo'shish",
+      "edit": "Xabarnoma turlarini tahrirlash",
+      "types": "Xabarnoma turlari",
+      "workers": "Xodimlar",
+      "noAccount": "Tizimda hisobi yo'q — xabar yetib bormaydi",
+      "inactive": "Korxonada faol lavozimi yo'q — xabar yetib bormaydi"
+    }
   },
   "reportPage": {
     "name": "Esabatlar",
@@ -7050,7 +7062,6 @@
       "accuracy": "GPS anıqlıǵı",
       "similarity": "Uqsaslıq",
       "detailTitle": "Mobil ótiw",
-      "info": "Maǵlıwmatlar",
       "placeTitle": "Ótiw ornı",
       "livePhoto": "Alınǵan súwret",
       "refPhoto": "Tastıyıqlanǵan súwret",

@@ -4434,7 +4434,19 @@
     "invalidPhone": "Telefon raqami notöğri!",
     "addLeader": "Rahbariyatni qöşiş",
     "editLeader": "Rahbariyatni tahrirlaş",
-    "addPhone": "Raqam qöşiş"
+    "addPhone": "Raqam qöşiş",
+    "tabs": {
+      "leaders": "Rahbariyat",
+      "notifications": "Xabarnoma"
+    },
+    "notification": {
+      "add": "Xabarnoma oluvchilarini qo'shish",
+      "edit": "Xabarnoma turlarini tahrirlash",
+      "types": "Xabarnoma turlari",
+      "workers": "Xodimlar",
+      "noAccount": "Tizimda hisobi yo'q — xabar yetib bormaydi",
+      "inactive": "Korxonada faol lavozimi yo'q — xabar yetib bormaydi"
+    }
   },
   "reportPage": {
     "name": "Hisobotlar",
@@ -7267,7 +7279,6 @@
       "accuracy": "GPS aniqligi",
       "similarity": "Öxşaşlik",
       "detailTitle": "Mobil ötiş",
-      "info": "Ma'lumotlar",
       "placeTitle": "Ötiş joyi",
       "livePhoto": "Olingan rasm",
       "refPhoto": "Tasdiqlangan rasm",

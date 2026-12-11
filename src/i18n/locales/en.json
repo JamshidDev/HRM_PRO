@@ -4339,7 +4339,19 @@
     "invalidPhone": "Invalid phone number!",
     "addLeader": "Add management",
     "editLeader": "Edit management",
-    "addPhone": "Add number"
+    "addPhone": "Add number",
+    "tabs": {
+      "leaders": "Management",
+      "notifications": "Notifications"
+    },
+    "notification": {
+      "add": "Add notification recipients",
+      "edit": "Edit notification types",
+      "types": "Notification types",
+      "workers": "Employees",
+      "noAccount": "No account — the notification will not be delivered",
+      "inactive": "No active position in the organization — the notification will not be delivered"
+    }
   },
   "reportPage": {
     "name": "Reports",
@@ -7134,7 +7146,6 @@
       "accuracy": "GPS accuracy",
       "similarity": "Similarity",
       "detailTitle": "Mobile pass",
-      "info": "Details",
       "placeTitle": "Pass location",
       "livePhoto": "Captured photo",
       "refPhoto": "Verified photo",

@@ -10,6 +10,11 @@
     tabs: {
       type: Array,
       required: true // [{ id, name, badge?, component }]
+    },
+    // URL parametri nomi — ichma-ich tablar bir-birining parametrini bosib ketmasin.
+    queryKey: {
+      type: String,
+      default: 'tab'
     }
   })
 
@@ -22,10 +27,10 @@
    */
   const active = computed({
     get: () => {
-      const fromUrl = route.query.tab
+      const fromUrl = route.query[props.queryKey]
       return props.tabs.some((tab) => tab.id === fromUrl) ? fromUrl : props.tabs[0]?.id || null
     },
-    set: (id) => router.push({ query: { ...route.query, tab: id } })
+    set: (id) => router.push({ query: { ...route.query, [props.queryKey]: id } })
   })
 
   const activeComponent = computed(
