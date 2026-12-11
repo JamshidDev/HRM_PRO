@@ -75,6 +75,10 @@
   // Fullscreen ham `height` kabi ichki skroll konteyner talab qiladi.
   const isFlexBody = computed(() => Boolean(props.height) || isFullscreen.value)
 
+  // ⚠️ Kartaning o'ziga `overflow: hidden` BERILMAYDI: Naive modal ichidagi har bir popup
+  // (sana tanlagich, select, dropdown…) aynan shu karta elementiga teleport qilinadi — karta
+  // kesib qo'ysa, kartadan pastga chiqqan oyna yarmidan kesilib qoladi. Kesish (skroll,
+  // yumaloq burchak) ichkaridagi `.n-card__content` da (`contentStyle`).
   const cardStyle = computed(() => {
     if (isFullscreen.value) {
       return {
@@ -84,8 +88,7 @@
         maxHeight: '100dvh',
         borderRadius: '0',
         display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden'
+        flexDirection: 'column'
       }
     }
 
@@ -96,8 +99,7 @@
         ? {
             height: isNaN(props.height) ? props.height : props.height + 'px',
             display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden'
+            flexDirection: 'column'
           }
         : {})
     }
@@ -174,7 +176,7 @@
       @keydown="onCardKeydown"
       :content-style="
         isFlexBody
-          ? 'flex:1;min-height:0;overflow:hidden;padding:0;display:flex;flex-direction:column;'
+          ? 'flex:1;min-height:0;overflow:hidden;padding:0;display:flex;flex-direction:column;border-radius:inherit;'
           : 'padding:0;'
       "
       closable

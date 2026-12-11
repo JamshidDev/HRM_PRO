@@ -5199,6 +5199,12 @@
       "reported_tax": "Reported calculated tax"
     },
     "chart": {
+      "average": "Average",
+      "growth": "Change over {n} months",
+      "clickHint": "Click a bar to open that month",
+      "notUploaded": "Report not uploaded",
+      "noSeries": "No monthly data",
+      "missingMonths": "{n} month(s) without a report, so their bars are empty",
       "sum": "Total",
       "total_one": "Payments included in payroll fund",
       "total_two": "Payments not included in payroll fund",
@@ -5220,10 +5226,17 @@
       "reported_tax": "Reported tax"
     },
     "card": {
+      "vsAverage": "Vs {n}-month average",
+      "taxRate": "Tax rate",
+      "taxRateHint": "Period tax ÷ period income",
+      "pp": "pp",
+      "trendTitle": "{n}-month trend",
+      "maxMonth": "Highest",
+      "minMonth": "Lowest",
       "noData": "No data yet",
       "salary_fund": "Payroll fund",
-      "tax_four": "Tax — Appendix 4",
-      "tax_five": "Tax — Appendix 5",
+      "tax_four": "Appendix 4 tax",
+      "tax_five": "Appendix 5 tax",
       "pension": "INPS contributions",
       "prev_month": "vs previous month"
     },
@@ -5240,18 +5253,30 @@
       "taxes": "Income taxes",
       "inps": "INPS contributions"
     },
+    "metric": {
+      "fund": "Payroll fund",
+      "outside": "Outside the fund",
+      "deductions": "Deductions",
+      "tax4_income": "Appendix 4: income",
+      "tax4_tax": "Appendix 4: tax",
+      "tax5_income": "Appendix 5: income",
+      "tax5_tax": "Appendix 5: tax",
+      "rate": "Tax rate"
+    },
     "panel": {
+      "heatmap": "By month",
+      "heatmap_subtitle": "Colour shows the change vs previous month",
       "dynamics": "Financial dynamics",
       "attention": "Attention center",
       "fund": "Fund breakdown",
-      "fund_subtitle": "Payment types — donut",
+      "fund_subtitle": "Selected month, by payment type",
       "details": "Details",
       "total_suffix": "total",
-      "alert_count": "{count} alerts",
+      "alert_count": "Alerts: {count}",
       "no_alerts": "No alerts"
     },
     "alert": {
-      "noData": "The report for the selected month isn't uploaded yet — change vs last month isn't calculated",
+      "noData": "The report for the selected month isn't uploaded yet, so the change vs last month isn't calculated",
       "sharpDrop": "{name} dropped sharply by {percent}%",
       "decline": "{name} declined by {percent}%",
       "growth": "{name} grew by {percent}%",
@@ -8271,7 +8296,77 @@
     "tabs": {
       "services": "Document settings",
       "settings": "General settings",
-      "periods": "Open periods"
+      "periods": "Open periods",
+      "blanks": "Letterheads"
+    },
+    "blanks": {
+      "table": {
+        "organization": "Organization",
+        "preview": "Letterhead",
+        "mode": "Type",
+        "status": "Status",
+        "updated": "Changed by"
+      },
+      "modes": {
+        "text": "Enter text",
+        "image": "Upload image"
+      },
+      "kinds": {
+        "text": "Template",
+        "image": "Image"
+      },
+      "status": {
+        "filled": "Filled",
+        "empty": "Not filled"
+      },
+      "editTitle": "Edit letterhead",
+      "previewLabel": "How it looks in documents",
+      "previewHint": "Click a part to edit it",
+      "previewSize": "Standard size · 654 × 87",
+      "imageEmpty": "No letterhead image uploaded yet",
+      "soonHint": "Uploading a ready letterhead image is in development",
+      "titleLabel": "Top line — parent company",
+      "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
+      "subtitleLabel": "Bottom line — organization name",
+      "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
+      "lines": {
+        "one": "One line",
+        "two": "Up to 2 lines"
+      },
+      "tooLong": "The text does not fit the letterhead — shorten it",
+      "req": {
+        "title": "Image requirements",
+        "bg": {
+          "title": "White background",
+          "text": "White or transparent"
+        },
+        "ratio": {
+          "title": "Proportions",
+          "text": "Width ≈ 7.5 × the height (like 654 × 87)"
+        },
+        "auto": "The system trims empty margins and fits the image to the standard size"
+      },
+      "upload": {
+        "drop": "Drop the image here or click to choose",
+        "processing": "Fitting the image…",
+        "replace": "Replace",
+        "remove": "Remove",
+        "saved": "Saved letterhead image",
+        "fitted": "{w} × {h} px → fitted to 654 × 87"
+      },
+      "warn": {
+        "bg": "Background isn't white — it will show as a coloured box in documents. Upload one on a white background",
+        "ratio": "Ratio differs from the standard — edges filled with white. Check the preview"
+      },
+      "error": {
+        "type": "Only PNG, JPG or WEBP images",
+        "size": "Image must be {n} MB or less",
+        "read": "Could not read the image — choose another file",
+        "empty": "The image is empty (all white) — choose the letterhead image"
+      },
+      "confirmTitle": "Save letterhead",
+      "confirmText": "The «{name}» letterhead will be used in all next documents of this organization. Save?",
+      "saved": "Letterhead saved"
     },
     "models": {
       "commands": "Command",
