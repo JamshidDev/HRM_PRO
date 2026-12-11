@@ -5314,6 +5314,12 @@
       "reported_tax": "Hisobot davrida hisoblangan soliq summasi"
     },
     "chart": {
+      "average": "Örtaça",
+      "growth": "{n} oyda özgariş",
+      "clickHint": "Oyni oçiş uçun ustunni bosing",
+      "notUploaded": "Hisobot yuklanmagan",
+      "noSeries": "Oylar böyiça ma'lumot yöq",
+      "missingMonths": "{n} oyga hisobot yuklanmagan, ustunlar böş",
       "sum": "Yiğindi",
       "total_one": "Iş haqi fondiga kiruvçi tölov turlari",
       "total_two": "Daromad tarkibiga kiritilmaydigan tölovlar",
@@ -5335,10 +5341,17 @@
       "reported_tax": "Hisobot davridagi soliq summasi"
     },
     "card": {
+      "vsAverage": "{n} oy örtaçasiga",
+      "taxRate": "Soliq stavkasi",
+      "taxRateHint": "Davr soliği ÷ davr daromadi",
+      "pp": "f.p.",
+      "trendTitle": "{n} oylik dinamika",
+      "maxMonth": "Eng yuqori",
+      "minMonth": "Eng past",
       "noData": "Ma'lumot kiritilmagan",
       "salary_fund": "Iş haqi fondi",
-      "tax_four": "Soliq — 4-ilova",
-      "tax_five": "Soliq — 5-ilova",
+      "tax_four": "4-ilova soliği",
+      "tax_five": "5-ilova soliği",
       "pension": "INPS badallari",
       "prev_month": "Ötgan oyga"
     },
@@ -5355,18 +5368,30 @@
       "taxes": "JŞDS soliqlar",
       "inps": "INPS badallari"
     },
+    "metric": {
+      "fund": "Iş haqi fondi",
+      "outside": "Fondga kirmaydigan",
+      "deductions": "Uşlanmalar",
+      "tax4_income": "4-ilova: daromad",
+      "tax4_tax": "4-ilova: soliq",
+      "tax5_income": "5-ilova: daromad",
+      "tax5_tax": "5-ilova: soliq",
+      "rate": "Soliq stavkasi"
+    },
     "panel": {
+      "heatmap": "Oylar kesimida",
+      "heatmap_subtitle": "Rang ötgan oyga nisbatan özgarişni körsatadi",
       "dynamics": "Moliyaviy dinamika",
       "attention": "E'tibor markazi",
       "fund": "Fond tarkibi",
-      "fund_subtitle": "Tölov turlari — donut",
+      "fund_subtitle": "Tanlangan oy, tölov turlari böyiça",
       "details": "Batafsil",
       "total_suffix": "jami",
       "alert_count": "{count} ta ogohlantiriş",
       "no_alerts": "Ogohlantirişlar yöq"
     },
     "alert": {
-      "noData": "Tanlangan oy uçun hisobot hali yuklanmagan — ötgan oyga nisbatan özgariş hisoblanmaydi",
+      "noData": "Tanlangan oy uçun hisobot hali yuklanmagan, şuning uçun ötgan oyga nisbatan özgariş hisoblanmaydi",
       "sharpDrop": "{name} {percent}% keskin pasaydi",
       "decline": "{name} {percent}% kamaydi",
       "growth": "{name} {percent}% oşdi",
@@ -8537,7 +8562,77 @@
     "tabs": {
       "services": "Hujjat sozlamalari",
       "settings": "Umumiy sozlamalar",
-      "periods": "Oçiq davrlar"
+      "periods": "Oçiq davrlar",
+      "blanks": "Blankalar"
+    },
+    "blanks": {
+      "table": {
+        "organization": "Korxona",
+        "preview": "Blanka",
+        "mode": "Turi",
+        "status": "Holati",
+        "updated": "Özgartirdi"
+      },
+      "modes": {
+        "text": "Matn yoziş",
+        "image": "Rasm yuklaş"
+      },
+      "kinds": {
+        "text": "Şablon",
+        "image": "Rasm"
+      },
+      "status": {
+        "filled": "Töldirilgan",
+        "empty": "Töldirilmagan"
+      },
+      "editTitle": "Blankani tahrirlaş",
+      "previewLabel": "Hujjatda şunday çiqadi",
+      "previewHint": "Qismini bosib tahrirlang",
+      "previewSize": "Standart ölçam · 654 × 87",
+      "imageEmpty": "Blanka rasmi hali yuklanmagan",
+      "soonHint": "Tayyor blanka rasmini yuklaş işlab çiqilmoqda",
+      "titleLabel": "Yuqori qator — boş taşkilot",
+      "titlePlaceholder": "“TemiryölInfratuzilma” AJ",
+      "subtitleLabel": "Pastki qator — korxona nomi",
+      "subtitlePlaceholder": "“Qarşi lokomotiv deposi” filiali",
+      "lines": {
+        "one": "Bitta qator",
+        "two": "Köpi bilan 2 qator"
+      },
+      "tooLong": "Matn blankaga siğmadi — qisqartiring",
+      "req": {
+        "title": "Rasmga talablar",
+        "bg": {
+          "title": "Oq fon",
+          "text": "Oq yoki şaffof"
+        },
+        "ratio": {
+          "title": "Ölçam nisbati",
+          "text": "Eni böyidan ≈ 7,5 barobar uzun (654 × 87 kabi)"
+        },
+        "auto": "Tizim özi atrofdagi böş joyni kesadi va rasmni standart ölçamga moslaydi"
+      },
+      "upload": {
+        "drop": "Rasmni şu yerga taşlang yoki bosib tanlang",
+        "processing": "Rasm moslanmoqda…",
+        "replace": "Almaştiriş",
+        "remove": "Olib taşlaş",
+        "saved": "Saqlangan blanka rasmi",
+        "fitted": "{w} × {h} px → 654 × 87 ga moslandi"
+      },
+      "warn": {
+        "bg": "Fon oq emas — hujjatda rangli törtburçak bölib çiqadi. Oq fondagi rasm yuklang",
+        "ratio": "Nisbati standartdan farq qiladi — çetlari oq bilan töldirildi. Körinişini tekşiring"
+      },
+      "error": {
+        "type": "Faqat PNG, JPG yoki WEBP rasm yuklanadi",
+        "size": "Rasm {n} MB dan katta bölmasin",
+        "read": "Rasmni öqib bölmadi — boşqa fayl tanlang",
+        "empty": "Rasm böş (butunlay oq) — blanka rasmini tanlang"
+      },
+      "confirmTitle": "Blankani saqlaş",
+      "confirmText": "«{name}» blankasi şu korxonaning keyingi barça hujjatlariga qöllanadi. Saqlaysizmi?",
+      "saved": "Blanka saqlandi"
     },
     "models": {
       "commands": "Buyruq",

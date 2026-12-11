@@ -5107,6 +5107,12 @@
       "reported_tax": "Esabat dáwirinde esaplanǵan salıq summası"
     },
     "chart": {
+      "average": "Ortasha",
+      "growth": "{n} ayda ózgeris",
+      "clickHint": "Aydı ashıw ushın baǵanaǵa basıń",
+      "notUploaded": "Esabat júklenbegen",
+      "noSeries": "Aylar boyınsha maǵlıwmat joq",
+      "missingMonths": "{n} ayǵa esabat júklenbegen, baǵanalar bos",
       "sum": "Jıyındı",
       "total_one": "Miynet haqı fondına kiretuǵın tólem túrleri",
       "total_two": "Dáramat quramına kiritilmeytuǵın tólemler",
@@ -5128,10 +5134,17 @@
       "reported_tax": "Esabat dáwirindegi salıq summası"
     },
     "card": {
+      "vsAverage": "{n} ay ortashasına",
+      "taxRate": "Salıq stavkası",
+      "taxRateHint": "Dáwir salıǵı ÷ dáwir dáramatı",
+      "pp": "p.p.",
+      "trendTitle": "{n} aylıq dinamika",
+      "maxMonth": "Eń joqarı",
+      "minMonth": "Eń tómen",
       "noData": "Maǵlıwmat kiritilmegen",
       "salary_fund": "Miynet haqı fondı",
-      "tax_four": "Salıq — 4-qosımsha",
-      "tax_five": "Salıq — 5-qosımsha",
+      "tax_four": "4-qosımsha salıǵı",
+      "tax_five": "5-qosımsha salıǵı",
       "pension": "INPS badalları",
       "prev_month": "Ótken ayǵa"
     },
@@ -5148,18 +5161,30 @@
       "taxes": "JSHDS salıqları",
       "inps": "INPS badalları"
     },
+    "metric": {
+      "fund": "Miynet haqı fondı",
+      "outside": "Fondqa kirmeytuǵın",
+      "deductions": "Ustap qalıwlar",
+      "tax4_income": "4-qosımsha: dáramat",
+      "tax4_tax": "4-qosımsha: salıq",
+      "tax5_income": "5-qosımsha: dáramat",
+      "tax5_tax": "5-qosımsha: salıq",
+      "rate": "Salıq stavkası"
+    },
     "panel": {
+      "heatmap": "Aylar kesiminde",
+      "heatmap_subtitle": "Reń ótken ayǵa salıstırǵanda ózgeristi kórsetedi",
       "dynamics": "Finanslıq dinamika",
       "attention": "Dıqqat orayı",
       "fund": "Fond quramı",
-      "fund_subtitle": "Tólem túrleri — donut",
+      "fund_subtitle": "Tańlanǵan ay, tólem túrleri boyınsha",
       "details": "Tolıǵıraq",
       "total_suffix": "jámi",
       "alert_count": "{count} eskertiw",
       "no_alerts": "Eskertiwler joq"
     },
     "alert": {
-      "noData": "Tańlanǵan ay ushın esabat ele júklenbegen — ótken ayǵa salıstırǵanda ózgeris esaplanbaydı",
+      "noData": "Tańlanǵan ay ushın esabat ele júklenbegen, sonıń ushın ótken ayǵa salıstırǵanda ózgeris esaplanbaydı",
       "sharpDrop": "{name} {percent}% keskin tómenledi",
       "decline": "{name} {percent}% kemeydi",
       "growth": "{name} {percent}% arttı",
@@ -8320,7 +8345,77 @@
     "tabs": {
       "services": "Hújjet sozlamalari",
       "settings": "Umumiy sozlamalar",
-      "periods": "Oshiq davrlar"
+      "periods": "Oshiq davrlar",
+      "blanks": "Blankalar"
+    },
+    "blanks": {
+      "table": {
+        "organization": "Shólkem",
+        "preview": "Blanka",
+        "mode": "Túri",
+        "status": "Jaǵdayı",
+        "updated": "Ózgertti"
+      },
+      "modes": {
+        "text": "Tekst jazıw",
+        "image": "Súwret júklew"
+      },
+      "kinds": {
+        "text": "Shablon",
+        "image": "Súwret"
+      },
+      "status": {
+        "filled": "Toltırılǵan",
+        "empty": "Toltırılmaǵan"
+      },
+      "editTitle": "Blankanı ózgertiw",
+      "previewLabel": "Hújjetlerde usılay shıǵadı",
+      "previewHint": "Bólimin basıp ózgertiń",
+      "previewSize": "Standart ólshem · 654 × 87",
+      "imageEmpty": "Blanka súwreti ele júklenbegen",
+      "soonHint": "Tayar blanka súwretin júklew islep shıǵılmaqta",
+      "titleLabel": "Joqarı qatar — bas shólkem",
+      "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
+      "subtitleLabel": "Tómengi qatar — shólkem atı",
+      "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
+      "lines": {
+        "one": "Bir qatar",
+        "two": "Kóbi menen 2 qatar"
+      },
+      "tooLong": "Tekst blankaǵa sıymadı — qısqartıń",
+      "req": {
+        "title": "Súwretke talaplar",
+        "bg": {
+          "title": "Aq fon",
+          "text": "Aq yamasa móldir"
+        },
+        "ratio": {
+          "title": "Ólshem qatnası",
+          "text": "Eni boyınan ≈ 7,5 ese uzın (654 × 87 sıyaqlı)"
+        },
+        "auto": "Sistema ózi átiraptaǵı bos orındı kesedi hám súwretti standart ólshemge sáykesleydi"
+      },
+      "upload": {
+        "drop": "Súwretti usı jerge taslań yamasa basıp tańlań",
+        "processing": "Súwret sáykeslenbekte…",
+        "replace": "Almastırıw",
+        "remove": "Alıp taslaw",
+        "saved": "Saqlanǵan blanka súwreti",
+        "fitted": "{w} × {h} px → 654 × 87 ge sáykeslendi"
+      },
+      "warn": {
+        "bg": "Fon aq emes — hújjette reńli tórtmúyeshlik bolıp shıǵadı. Aq fondaǵı súwret júkleń",
+        "ratio": "Qatnası standarttan parıq qıladı — shetleri aq penen toltırıldı. Kórinisin tekseriń"
+      },
+      "error": {
+        "type": "Tek PNG, JPG yamasa WEBP súwret júklenedi",
+        "size": "Súwret {n} MB dan úlken bolmasın",
+        "read": "Súwretti oqıp bolmadı — basqa fayl tańlań",
+        "empty": "Súwret bos (tolıq aq) — blanka súwretin tańlań"
+      },
+      "confirmTitle": "Blankanı saqlaw",
+      "confirmText": "«{name}» blankası usı shólkemniń keyingi barlıq hújjetlerine qollanıladı. Saqlaysız ba?",
+      "saved": "Blanka saqlandı"
     },
     "models": {
       "commands": "Buyruq",

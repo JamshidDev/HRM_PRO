@@ -23,6 +23,7 @@
   import VariablePanel from './ui/VariablePanel.vue'
   import DocumentSettingsCard from './ui/DocumentSettingsCard.vue'
   import PeriodUnlocks from './ui/PeriodUnlocks.vue'
+  import BlankList from './ui/BlankList.vue'
   import OrgServicePage from '@/pages/admin/document/service/OrgServicePage.vue'
 
   const { t } = i18n.global
@@ -43,6 +44,12 @@
       {
         id: 'templates',
         name: t('documentTemplate.tabTemplates'),
+        pn: accStore.pn.documentTemplatesRead
+      },
+      // BACKEND: alohida `document-blanks-read` ruxsati yo'q — hozircha shablon ruxsati bilan.
+      {
+        id: 'blanks',
+        name: t('documentsMenu.tabs.blanks'),
         pn: accStore.pn.documentTemplatesRead
       },
       {
@@ -244,6 +251,7 @@
     </div>
     <DocumentSettingsCard v-if="activeTab === 'settings'" class="dt-card" />
     <PeriodUnlocks v-if="activeTab === 'periods'" />
+    <BlankList v-if="activeTab === 'blanks'" />
 
     <!-- Chapda OnlyOffice + pastda suzuvchi boshqaruv paneli, o'ngda o'zgaruvchilar; tab almashganda sessiya uzilmasin — v-show. -->
     <div v-if="canTemplates" v-show="activeTab === 'templates'" class="dt-workspace">
