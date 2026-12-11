@@ -1155,6 +1155,8 @@
       "rankFull": "Разряд",
       "rateFull": "Ставка",
       "position_date": "Лавозим санаси",
+      "contract_number": "Ш/рақами",
+      "contract_date": "Ш/санаси",
       "birthday": "Туғилган санаси",
       "position": "Лавозим",
       "organization": "Корхона",

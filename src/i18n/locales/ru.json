@@ -1241,6 +1241,8 @@
       "rankFull": "Разряд",
       "rateFull": "Ставка",
       "position_date": "Дата должности",
+      "contract_number": "№ дог.",
+      "contract_date": "Дата дог.",
       "birthday": "Дата рождения",
       "position": "Должность",
       "organization": "Организация",

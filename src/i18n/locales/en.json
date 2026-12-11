@@ -1239,6 +1239,8 @@
       "rankFull": "Rank",
       "rateFull": "Rate",
       "position_date": "Position date",
+      "contract_number": "Contract No.",
+      "contract_date": "Contract date",
       "birthday": "Date of birth",
       "position": "Position",
       "organization": "Organization",
