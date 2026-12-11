@@ -80,6 +80,7 @@ import dashboardService from '@/service/v1/hrm/dashboardService.js'
 import medService from '@/service/v1/hrm/medService.js'
 import reportService from '@/service/v1/hrm/reportService.js'
 import organizationLeaderService from '@/service/v1/hrm/organizationLeaderService.js'
+import notificationRecipientService from '@/service/v1/hrm/notificationRecipientService.js'
 import exportService from '@/service/v1/hrm/exportService.js'
 import documentArchiveService from '@/service/v1/hrm/documentArchiveService.js'
 import businessTrip from '@/service/v1/hrm/businessTrip.js'
@@ -270,6 +271,7 @@ export default {
   reportService,
   aiConversationService,
   organizationLeaderService,
+  notificationRecipientService,
   exportService,
   documentArchiveService,
   vacationScheduleService,

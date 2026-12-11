@@ -99,7 +99,7 @@
     }
   })
 
-  // Tugmalar modal `#footer` da turadi (organizationLeaderPage.vue) — saqlashni
+  // Tugmalar modal `#footer` da turadi (LeaderListTab.vue) — saqlashni
   // tashqaridan chaqirish uchun yagona yo'l.
   defineExpose({ submit: onSubmit })
 </script>

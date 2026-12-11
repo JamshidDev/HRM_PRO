@@ -2,7 +2,8 @@
   import { UITabbedPage } from '@/components/index.js'
   import { useAccountStore } from '@/store/modules/index.js'
   import ConfirmationPage from '@/pages/hrm/confirmation/ConfirmationPage.vue'
-  import OrganizationLeaderPage from '@/pages/hrm/organizationLeader/organizationLeaderPage.vue'
+  import LeaderListTab from '@/pages/hrm/organizationLeader/LeaderListTab.vue'
+  import NotificationTab from '@/pages/hrm/organizationLeader/notification/NotificationTab.vue'
   import i18n from '@/i18n/index.js'
 
   const accStore = useAccountStore()
@@ -15,7 +16,14 @@
         ? { id: 'confirmation', name: t('confirmationPage.name'), component: ConfirmationPage }
         : null,
       accStore.canView(accStore.pn.hrLeadersRead)
-        ? { id: 'leader', name: t('organizationLeaderPage.name'), component: OrganizationLeaderPage }
+        ? { id: 'leader', name: t('organizationLeaderPage.name'), component: LeaderListTab }
+        : null,
+      accStore.canView(accStore.pn.hrLeadersRead)
+        ? {
+            id: 'notifications',
+            name: t('organizationLeaderPage.tabs.notifications'),
+            component: NotificationTab
+          }
         : null
     ].filter(Boolean)
   )
