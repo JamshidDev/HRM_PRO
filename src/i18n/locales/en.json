@@ -823,6 +823,9 @@
       "keyInvalid": "The key starts with a Latin letter; letters, digits, \"-\" and \"_\" only (2–64 characters)",
       "displayName": "Name",
       "displayNamePlaceholder": "For example: HR assistant",
+      "displayNameRu": "Name (Russian)",
+      "displayNameEn": "Name (English)",
+      "displayNameOptional": "Optional — Uzbek name if empty",
       "scopeLevel": "Level",
       "scopeKind": "Scope",
       "level_organization": "Organization",
@@ -3825,6 +3828,8 @@
       "childBirthday": "Date of birth",
       "days": "Days: {n}",
       "months": "Months: {n}",
+      "noticeHint": "It is recommended to apply at least {n} days before the leave starts.",
+      "noticeLate": "{n} days left before the leave starts (recommended — {rec}). The order and leave pay may not be processed in time. The application will still be submitted.",
       "weekdays": {
         "1": "Monday",
         "2": "Tuesday",

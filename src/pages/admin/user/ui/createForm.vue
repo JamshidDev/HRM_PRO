@@ -7,11 +7,26 @@
   import { Globe16Regular, Building16Regular, ShieldKeyhole16Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
   import Utils from '@/utils/Utils.js'
-  import { renderRoleLabel, sortRolesByScope } from '@pages/hrm/worker/ui/roleDepartments.js'
+  import {
+    renderRoleLabel,
+    sortRolesByScope,
+    emptyDepartments,
+    departmentsValid,
+    SCOPE_ASSISTANT,
+    SCOPE_TIMESHEET
+  } from '@pages/hrm/worker/ui/roleDepartments.js'
+  import RoleDepartmentsField from '@/pages/hrm/worker/ui/RoleDepartmentsField.vue'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
 
   const componentStore = useComponentStore()
   const store = useUserStore()
   const accStore = useAccountStore()
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
+
+  const roleOptions = computed(() =>
+    sortRolesByScope(store.roleList.filter((r) => !r.is_default)).map((r) => ({ ...r, name: roleTitles.label(r) }))
+  )
 
   // «Global qilish» — faqat tarkibi bilan ko'radigan (global) rol va faqat Admin uchun.
   const selectedRole = computed(() => store.roleList.find((r) => r.id === store.payload.role_id))
@@ -23,6 +38,26 @@
   watch(canGlobal, (v) => {
     if (!v) store.payload.is_global = false
   })
+
+  // Bo'lim doirali rol (ruxsatidan) — bo'limlar rol bilan birga tanlanadi.
+  const deptScope = computed(() => {
+    const names = (selectedRole.value?.permissions ?? []).map((p) => p.name)
+    if (names.includes('scope-departments')) return SCOPE_ASSISTANT
+    if (names.includes('scope-timesheet-departments')) return SCOPE_TIMESHEET
+    return null
+  })
+  const orgIdSelected = computed(() => Number(store.payload.organization_id?.[0]?.id) || null)
+  const dept = ref(emptyDepartments())
+  watch(
+    () => [store.payload.role_id, orgIdSelected.value],
+    () => (dept.value = emptyDepartments())
+  )
+  watch(
+    () => [deptScope.value, dept.value],
+    () => (store.payload.departments = deptScope.value && !store.payload.is_global ? dept.value.departments : null),
+    { deep: true }
+  )
+  const deptValid = computed(() => store.payload.is_global || departmentsValid(deptScope.value, dept.value))
 
   const { t } = i18n.global
 
@@ -56,7 +91,7 @@
 
   const onSubmit = () => {
     formRef.value?.validate((error) => {
-      if (!error) {
+      if (!error && deptValid.value) {
         store.saveLoading = true
         if (store.visibleType) {
           store._create()
@@ -103,7 +138,7 @@
         <n-select
           v-model:value="store.payload.role_id"
           filterable
-          :options="sortRolesByScope(store.roleList.filter((r) => !r.is_default))"
+          :options="roleOptions"
           :render-label="renderRoleLabel"
           :menu-props="{ class: 'role-select-menu' }"
           label-field="name"
@@ -136,15 +171,21 @@
           :multiple="false"
         />
       </n-form-item>
+      <RoleDepartmentsField
+        v-if="deptScope && !store.payload.is_global && orgIdSelected"
+        v-model="dept"
+        :scope="deptScope"
+        :organization-id="orgIdSelected"
+      />
       <div
-        v-else
+        v-if="store.payload.is_global"
         class="mb-6 flex items-center gap-2 rounded-xl bg-fig-chip-brand px-3 py-2.5 text-sm text-fig-chip-brand-text"
       >
         <n-icon size="16"><Globe16Regular /></n-icon>
         {{ $t('userPage.globalHint') }}
       </div>
 
-      <div class="mb-2 flex items-center gap-1.5">
+      <div class="mb-2 mt-4 flex items-center gap-1.5">
         <span class="text-[11px] font-medium uppercase text-textColor2">
           {{ $t('userPage.assignedRoles') }}
         </span>
@@ -184,7 +225,7 @@
             </span>
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <div class="flex min-w-0 items-center gap-2">
-                <span class="truncate text-sm font-semibold text-textColor0">{{ item.name }}</span>
+                <span class="truncate text-sm font-semibold text-textColor0">{{ roleTitles.label(item.name) }}</span>
                 <UIChip v-if="item.is_active" tone="success" :icon="icons.figBadgeCheck" compact>
                   {{ $t('content.active') }}
                 </UIChip>
@@ -215,7 +256,7 @@
       <n-button @click="store.openVisible(false)" type="error" ghost>
         {{ $t('content.cancel') }}
       </n-button>
-      <n-button @click="onSubmit" :loading="store.saveLoading" type="primary">
+      <n-button @click="onSubmit" :loading="store.saveLoading" :disabled="!deptValid" type="primary">
         {{ $t('content.save') }}
       </n-button>
     </div>

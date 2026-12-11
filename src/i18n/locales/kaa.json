@@ -834,6 +834,9 @@
       "keyInvalid": "Gilt latın háribi menen baslanadı; tek hárip, san, «-» hám «_» (2–64 belgi)",
       "displayName": "Atı",
       "displayNamePlaceholder": "Mısalı: HR járdemshisi",
+      "displayNameRu": "Atı (orıssha)",
+      "displayNameEn": "Atı (inglisshe)",
+      "displayNameOptional": "Májbúriy emes — bos bolsa ózbekshesi",
       "scopeLevel": "Kesim",
       "scopeKind": "Sheńber",
       "level_organization": "Kárxana",
@@ -3713,6 +3716,8 @@
       "childBirthday": "Tuwılǵan sánesi",
       "days": "Kúnler sanı: {n}",
       "months": "Aylar sanı: {n}",
+      "noticeHint": "Dem alıs baslanıwınan keminde {n} kún aldın arza beriw usınıs etiledi.",
+      "noticeLate": "Dem alıs baslanıwına {n} kún qaldı (usınıs — {rec} kún). Buyrıq hám dem alıs pulın óz waqtında rásmiylestiriw qıyınlasıwı múmkin. Arza bárqulla jiberiledi.",
       "weekdays": {
         "1": "Dúyshembi",
         "2": "Siyshembi",

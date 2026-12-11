@@ -22,6 +22,9 @@
     loadCanImpersonate,
     startImpersonation
   } from '@/features/impersonation/impersonation.js'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   const { t } = i18n.global
   const store = useUserStore()
@@ -231,7 +234,7 @@
     <template #cell-role="{ row }">
       <div class="flex flex-wrap gap-1">
         <template v-for="role in row?.roles" :key="role.id">
-          <UIBadge :label="role.name" :type="Utils.colorTypes.dark">
+          <UIBadge :label="roleTitles.label(role)" :type="Utils.colorTypes.dark">
             <template #icon>
               <n-icon size="20">
                 <RibbonStar24Filled />

@@ -63,6 +63,14 @@
             :placeholder="$t('userRole.form.displayNamePlaceholder')"
           />
         </n-form-item>
+        <div class="grid grid-cols-2 gap-x-3">
+          <n-form-item :label="$t('userRole.form.displayNameRu')">
+            <n-input v-model:value="store.payload.name_ru" :placeholder="$t('userRole.form.displayNameOptional')" />
+          </n-form-item>
+          <n-form-item :label="$t('userRole.form.displayNameEn')">
+            <n-input v-model:value="store.payload.name_en" :placeholder="$t('userRole.form.displayNameOptional')" />
+          </n-form-item>
+        </div>
         <n-form-item :label="$t('userRole.form.type')">
           <n-select v-model:value="guard" :options="guardOptions" :disabled="!store.visibleType" />
         </n-form-item>

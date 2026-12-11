@@ -839,6 +839,9 @@
       "keyInvalid": "Kalit lotin harfi bilan boshlanadi; faqat harf, raqam, «-» va «_» (2–64 belgi)",
       "displayName": "Nomi",
       "displayNamePlaceholder": "Masalan: HR yordamchisi",
+      "displayNameRu": "Nomi (ruscha)",
+      "displayNameEn": "Nomi (inglizcha)",
+      "displayNameOptional": "Ixtiyoriy — bo'sh bo'lsa o'zbekchasi",
       "scopeLevel": "Kesim",
       "scopeKind": "Doira",
       "level_organization": "Korxona",
@@ -3845,6 +3848,8 @@
       "childBirthday": "Tug'ilgan sanasi",
       "days": "Kunlar soni: {n}",
       "months": "Oylar soni: {n}",
+      "noticeHint": "Ta'til boshlanishidan kamida {n} kun oldin ariza berish tavsiya etiladi.",
+      "noticeLate": "Ta'til boshlanishiga {n} kun qoldi (tavsiya — {rec} kun). Buyruq va ta'til pulini o'z vaqtida rasmiylashtirish qiyinlashishi mumkin. Ariza baribir yuboriladi.",
       "weekdays": {
         "1": "Dushanba",
         "2": "Seshanba",

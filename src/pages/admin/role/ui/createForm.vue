@@ -11,6 +11,7 @@
   } from '@/utils/permissionGroups.js'
   import { OWNER_USER_ID } from '@/utils/privileged.js'
   import { isDeptScopedGroup } from '../roleScope.js'
+  import PermMethods from './PermMethods.vue'
   // Modul tab iconlari — sidebardagi (navigations.js) bilan bir xil SVG'lar.
   import { Apps24Filled } from '@vicons/fluent'
   import HrModIcon from '@assets/icons/HrManagement.svg'
@@ -45,6 +46,13 @@
 
   const formRef = ref(null)
   const store = useUserRoleStore()
+
+  // Ruxsat → API ro'yxati (backend @Permission'dan); label yonida method badge'lari.
+  const endpointMap = ref({})
+  $ApiService.userRoleService
+    ._permissionEndpoints()
+    .then((res) => (endpointMap.value = res.data?.data ?? res.data ?? {}))
+    .catch(() => {})
   const accStore = useAccountStore()
   const t = i18n.global.t
 
@@ -354,7 +362,10 @@
                     class="flex items-center justify-between mb-1.5 pb-1.5 border-b border-surface-line"
                   >
                     <div class="flex flex-col min-w-0">
-                      <span class="font-semibold text-sm">{{ $t(g.label) }}</span>
+                      <div class="flex flex-wrap items-center gap-1">
+                        <span class="font-semibold text-sm">{{ $t(g.label) }}</span>
+                        <PermMethods :names="groupSwitches(g).flatMap((x) => x.names)" :map="endpointMap" />
+                      </div>
                       <span class="perm-slug">{{ groupReadSlug(g) }}</span>
                       <span v-if="groupOff(g)" class="perm-off-note">{{
                         $t('userRole.form.deptOffNote')
@@ -374,7 +385,10 @@
                       class="flex items-center justify-between gap-2"
                     >
                       <div class="flex flex-col min-w-0">
-                        <span class="text-sm text-secondary">{{ sw.label }}</span>
+                        <div class="flex flex-wrap items-center gap-1">
+                          <span class="text-sm text-secondary">{{ sw.label }}</span>
+                          <PermMethods :names="sw.names" :map="endpointMap" />
+                        </div>
                         <span class="perm-slug">{{ sw.names.join(', ') }}</span>
                       </div>
                       <n-switch
@@ -406,7 +420,10 @@
                       :value="p.id"
                       :disabled="isDeptLevel && !selectedSet.has(p.id)"
                     >
-                      <span class="leading-[1.2] text-secondary text-sm">{{ p.name }}</span>
+                      <span class="inline-flex flex-wrap items-center gap-1">
+                        <span class="leading-[1.2] text-secondary text-sm">{{ p.name }}</span>
+                        <PermMethods :names="[p.name]" :map="endpointMap" />
+                      </span>
                     </n-checkbox>
                   </div>
                 </n-checkbox-group>

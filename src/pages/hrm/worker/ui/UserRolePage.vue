@@ -6,6 +6,9 @@
   import { UIBadge, UITable, UIUser } from '@/components/index.js'
   import { RibbonStar24Filled } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   const { t } = i18n.global
 
@@ -145,7 +148,7 @@
           <div class="flex flex-wrap gap-2">
             <template v-for="(role, idx) in row.roles" :key="idx">
               <div>
-                <UIBadge :label="role.name" :type="Utils.colorTypes.dark">
+                <UIBadge :label="roleTitles.label(role)" :type="Utils.colorTypes.dark">
                   <template #icon>
                     <n-icon size="20">
                       <RibbonStar24Filled />
