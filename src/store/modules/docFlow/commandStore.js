@@ -434,7 +434,10 @@ const commandStoreOptions = {
       type: null,
       created: null,
       // null — hammasi, 1 — eski (ro'yxatga olingan), 0 — tizimda yaratilgan.
-      legacy: null
+      legacy: null,
+      // Saralash: null — standart (yangilari tepada), created_at | command_date.
+      sort_by: null,
+      sort_dir: 'desc'
     },
     // Eski buyruqni kiritish oynasi.
     // «Qo'shish» oynasi rejimi: create — yaratish, legacy — eski buyruqni ro'yxatdan o'tkazish.
@@ -632,6 +635,17 @@ const commandStoreOptions = {
           // Eskirgan so'rov `loading`ni o'chirmasin.
           if (reqId === this.workerReqId) this.workerLoading = false
         })
+    },
+    // Bir ustun qayta bosilsa yo'nalish almashadi, yangi ustun — kamayish tartibidan.
+    _sort(key) {
+      if (this.params.sort_by === key) {
+        this.params.sort_dir = this.params.sort_dir === 'desc' ? 'asc' : 'desc'
+      } else {
+        this.params.sort_by = key
+        this.params.sort_dir = 'desc'
+      }
+      this.params.page = 1
+      this._index()
     },
     _index() {
       this.loading = true
