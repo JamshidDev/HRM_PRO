@@ -1,7 +1,7 @@
 <script setup>
   import { UITable, UIUser, UIChip } from '@/components/index.js'
   import { useMonthReportStore } from '@/store/modules/index.js'
-  import { CheckmarkCircle24Filled, ErrorCircle24Filled, Eye16Regular, Clock20Regular } from '@vicons/fluent'
+  import { CheckmarkCircle24Filled, ErrorCircle24Filled, Eye16Regular, Clock20Regular, ArrowSync16Regular } from '@vicons/fluent'
   import UIHelper from '@/utils/UIHelper.js'
   import i18n from '@/i18n/index.js'
   import SystemHoursModal from './SystemHoursModal.vue'
@@ -53,6 +53,14 @@
       icon: UIHelper.renderIcon(Clock20Regular),
       visible: (row) => Boolean(row.worker),
       action: onSystemHours
+    },
+    {
+      // Bitta xodimni 1C'dan qayta tortib o'sha oy ma'lumotini yangilash.
+      label: t('monthReport.repull'),
+      key: 'repull',
+      icon: UIHelper.renderIcon(ArrowSync16Regular),
+      disabled: (row) => store.repullId === row.id,
+      action: (row) => store._refreshOne(row)
     }
   ])
 
@@ -70,9 +78,16 @@
       sortable: true
     },
     {
+      key: 'worker_organization.name',
+      title: t('monthReport.form.workerOrganization'),
+      minWidth: 230,
+      render: (row) => row.worker_organization?.name ?? '—'
+    },
+    {
       key: 'organization.name',
-      title: t('content.organization'),
-      minWidth: 260
+      title: t('monthReport.form.reportOrganization'),
+      minWidth: 230,
+      render: (row) => row.organization?.name ?? '—'
     },
     {
       key: 'main_salary',

@@ -49,6 +49,7 @@ const storeOptions = {
       contract_to_date: null,
       // 1-tur: o'zgartirish bandlari (ixtiyoriy)
       changes: null,
+      base: null,
       // 14-tur: FXSH shartnoma rekvizitlari, sabab; buyruq 80 uchun shartnoma turi va kadrlar mas'uli.
       civil_contract_number: null,
       civil_contract_date: null,
@@ -143,6 +144,7 @@ const storeOptions = {
           contract_date: Utils.timeToZone(this.payload.contract_date) || undefined,
           contract_to_date: Utils.timeToZone(this.payload.contract_to_date) || undefined,
           changes: this.payload.type === 1 ? this.payload.changes?.trim() || undefined : undefined,
+          base: this.payload.command_status && [21, 25, 31].includes(this.payload.command_type) ? this.payload.base?.trim() || undefined : undefined,
           ...this.civilCancelData(),
           hr_option: undefined,
           organization_id:
@@ -381,6 +383,7 @@ const storeOptions = {
       this.payload.position_date = null
       this.payload.contract_to_date = new Date().getTime()
       this.payload.changes = null
+      this.payload.base = null
       this.payload.civil_contract_number = null
       this.payload.civil_contract_date = null
       this.payload.cancel_reason = null

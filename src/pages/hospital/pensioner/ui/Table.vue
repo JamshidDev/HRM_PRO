@@ -2,6 +2,7 @@
   import { UITable, UIUser } from '@/components/index.js'
   import { useMedPensionerStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
+  import Utils from '@/utils/Utils.js'
 
   const { t } = i18n.global
   const store = useMedPensionerStore()
@@ -35,6 +36,12 @@
       key: 'pin',
       title: t('pensioner.form.pin'),
       width: 140
+    },
+    {
+      key: 'birthday',
+      title: t('content.birthday'),
+      render: (row) => Utils.timeOnlyDate(row.birthday),
+      width: 130
     },
     {
       key: 'passport',

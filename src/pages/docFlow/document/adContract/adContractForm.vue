@@ -299,6 +299,56 @@
     return show
   })
 
+  // 21/25/31 «Asos»: asosiy shartnoma va kelishuvdan to'ldiriladi; qo'lda o'zgartirilsa ustidan yozilmaydi.
+  const AGREEMENT_BASE_TYPES = [21, 25, 31]
+  const hasAgreementBase = computed(
+    () => Boolean(store.payload.command_status) && AGREEMENT_BASE_TYPES.includes(store.payload.command_type)
+  )
+  const baseDirty = ref(false)
+  const baseLoading = ref(false)
+  const fillAgreementBase = () => {
+    const p = store.payload
+    if (!hasAgreementBase.value || !p.worker_position_id) return
+    const key = [p.worker_position_id, p.command_type, p.number, p.contract_date].join('|')
+    baseLoading.value = true
+    ApiService.commandService
+      ._agreementBase({
+        params: {
+          worker_position_id: p.worker_position_id,
+          command_type: p.command_type,
+          number: p.number || undefined,
+          additional_date: Utils.timeToZone(p.contract_date) || undefined
+        }
+      })
+      .then((res) => {
+        const now = [p.worker_position_id, p.command_type, p.number, p.contract_date].join('|')
+        if (now !== key || baseDirty.value) return
+        store.payload.base = res.data.data?.base ?? null
+      })
+      .finally(() => {
+        baseLoading.value = false
+      })
+  }
+  const onRefillBase = () => {
+    baseDirty.value = false
+    fillAgreementBase()
+  }
+  watch(
+    () => [
+      store.payload.command_status,
+      store.payload.command_type,
+      store.payload.worker_position_id,
+      store.payload.number,
+      store.payload.contract_date
+    ],
+    () => {
+      // Tahrirda saqlangan «Asos» ustidan yozilmaydi; kerak bo'lsa «Qayta to'ldirish».
+      if (store.editId && store.payload.base) baseDirty.value = true
+      if (!baseDirty.value) fillAgreementBase()
+    },
+    { immediate: true }
+  )
+
   const showForm = computed(() =>
     store.payload.type === null ? true : [1, 8].includes(store.payload.type)
   )
@@ -837,6 +887,28 @@
                   :is-date-disabled="isCommandDateDisabled"
                   :disabled="Boolean(store.editId)"
                 />
+              </n-form-item>
+            </div>
+            <div v-if="hasAgreementBase" class="col-span-12">
+              <n-form-item :label="$t(`documentPage.form.base`)" path="base">
+                <div class="w-full flex flex-col gap-1">
+                  <n-input
+                    v-model:value="store.payload.base"
+                    type="textarea"
+                    :autosize="{ minRows: 2, maxRows: 5 }"
+                    :maxlength="1000"
+                    show-count
+                    :loading="baseLoading"
+                    :placeholder="$t(`documentPage.form.basePlaceholder`)"
+                    @update:value="baseDirty = true"
+                  />
+                  <div class="flex items-center justify-between gap-2 text-xs text-textColor3">
+                    <span>{{ $t('documentPage.form.baseHint') }}</span>
+                    <n-button size="tiny" quaternary type="primary" :loading="baseLoading" @click="onRefillBase">
+                      {{ $t('documentPage.form.baseRefill') }}
+                    </n-button>
+                  </div>
+                </div>
               </n-form-item>
             </div>
             <template v-if="isCivilCancel">

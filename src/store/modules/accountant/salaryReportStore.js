@@ -20,6 +20,7 @@ export const useSalaryReportStore = defineStore('salaryReportStore', {
       search: null,
       organizations: [],
       ones_code: null, // ko'p 1C kod: aynan kod bo'yicha ved (bitta kodli org — null)
+      departments: [], // bo'lim id'lari (ichki bo'limlari bilan)
       year: null,
       month: null
     },
@@ -46,6 +47,7 @@ export const useSalaryReportStore = defineStore('salaryReportStore', {
       const params = {
         ...this.params,
         organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
+        departments: this.params.departments.join(',') || undefined,
         download: true
       }
       const service =
@@ -64,7 +66,8 @@ export const useSalaryReportStore = defineStore('salaryReportStore', {
       this.loading = true
       const params = {
         ...this.params,
-        organizations: this.params.organizations.map((v) => v.id).toString() || undefined
+        organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
+        departments: this.params.departments.join(',') || undefined
       }
       $ApiService.salaryReportService
         ._indexByMonth({ params })
@@ -79,7 +82,8 @@ export const useSalaryReportStore = defineStore('salaryReportStore', {
       this.loading = true
       const params = {
         ...this.params,
-        organizations: this.params.organizations.map((v) => v.id).toString() || undefined
+        organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
+        departments: this.params.departments.join(',') || undefined
       }
       $ApiService.salaryReportService
         ._indexByOrg({ params })

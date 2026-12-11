@@ -69,6 +69,12 @@
       width: 140
     },
     {
+      key: 'birthday',
+      title: t('content.birthday'),
+      render: (row) => Utils.timeOnlyDate(row.birthday),
+      width: 130
+    },
+    {
       key: 'passport',
       title: t('pensioner.form.passport'),
       render: (row) => Utils.maskPassport(row.passport),

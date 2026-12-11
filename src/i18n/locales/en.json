@@ -1239,6 +1239,8 @@
       "rankFull": "Rank",
       "rateFull": "Rate",
       "position_date": "Position date",
+      "contract_number": "Contract No.",
+      "contract_date": "Contract date",
       "birthday": "Date of birth",
       "position": "Position",
       "organization": "Organization",
@@ -1894,6 +1896,10 @@
     "form": {
       "changes": "Amended clauses",
       "changesPlaceholder": "E.g.: in clause 2 replace “full-time” with “part-time”. If left empty, the document keeps a blank line to fill in by hand.",
+      "base": "Basis",
+      "basePlaceholder": "E.g.: A. Valiyev's application, employment contract No. 123 of 11 March 2024 …",
+      "baseHint": "Filled automatically from the main contract and the agreement; fill in blanks by hand or edit the text.",
+      "baseRefill": "Refill",
       "candidate": "Employee",
       "contractDate": "Contract date",
       "contractNumber": "Contract number",
@@ -4339,7 +4345,19 @@
     "invalidPhone": "Invalid phone number!",
     "addLeader": "Add management",
     "editLeader": "Edit management",
-    "addPhone": "Add number"
+    "addPhone": "Add number",
+    "tabs": {
+      "leaders": "Management",
+      "notifications": "Notifications"
+    },
+    "notification": {
+      "add": "Add notification recipients",
+      "edit": "Edit notification types",
+      "types": "Notification types",
+      "workers": "Employees",
+      "noAccount": "No account — the notification will not be delivered",
+      "inactive": "No active position in the organization — the notification will not be delivered"
+    }
   },
   "reportPage": {
     "name": "Reports",
@@ -5014,6 +5032,7 @@
     "createTitle": "Full details",
     "exportTitle": "Export panel",
     "refreshDescription": "Re-check PINs",
+    "repull": "Refresh from 1C",
     "exportFiltered": "Export to Excel (filtered)",
     "tab": {
       "multipleSalary": "Upload employees with multiple salaries",
@@ -5033,7 +5052,9 @@
       "workers": "By employee",
       "totalFour": "Deductions from salary",
       "byPaymentCode": "By payment code",
-      "byTotalPayment": "By total calculated payment amount"
+      "byTotalPayment": "By total calculated payment amount",
+      "workerOrganization": "Organization",
+      "reportOrganization": "Report uploaded by"
     },
     "view": {
       "main_salary": "Base salary",
@@ -7156,7 +7177,6 @@
       "accuracy": "GPS accuracy",
       "similarity": "Similarity",
       "detailTitle": "Mobile pass",
-      "info": "Details",
       "placeTitle": "Pass location",
       "livePhoto": "Captured photo",
       "refPhoto": "Verified photo",
@@ -7554,6 +7574,7 @@
     "workerScheduleSwap": "Schedule swap",
     "dailyAttendance": "Daily attendance",
     "oneCAttendance": "1C: daily attendance",
+    "orders": "Orders",
     "businessTripsIncoming": "Incoming business-trip workers"
   },
   "kpiPage": {
