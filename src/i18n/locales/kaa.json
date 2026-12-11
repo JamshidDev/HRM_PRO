@@ -8324,7 +8324,77 @@
     "tabs": {
       "services": "Hújjet sozlamalari",
       "settings": "Umumiy sozlamalar",
-      "periods": "Oshiq davrlar"
+      "periods": "Oshiq davrlar",
+      "blanks": "Blankalar"
+    },
+    "blanks": {
+      "table": {
+        "organization": "Shólkem",
+        "preview": "Blanka",
+        "mode": "Túri",
+        "status": "Jaǵdayı",
+        "updated": "Ózgertti"
+      },
+      "modes": {
+        "text": "Tekst jazıw",
+        "image": "Súwret júklew"
+      },
+      "kinds": {
+        "text": "Shablon",
+        "image": "Súwret"
+      },
+      "status": {
+        "filled": "Toltırılǵan",
+        "empty": "Toltırılmaǵan"
+      },
+      "editTitle": "Blankanı ózgertiw",
+      "previewLabel": "Hújjetlerde usılay shıǵadı",
+      "previewHint": "Bólimin basıp ózgertiń",
+      "previewSize": "Standart ólshem · 654 × 87",
+      "imageEmpty": "Blanka súwreti ele júklenbegen",
+      "soonHint": "Tayar blanka súwretin júklew islep shıǵılmaqta",
+      "titleLabel": "Joqarı qatar — bas shólkem",
+      "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
+      "subtitleLabel": "Tómengi qatar — shólkem atı",
+      "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
+      "lines": {
+        "one": "Bir qatar",
+        "two": "Kóbi menen 2 qatar"
+      },
+      "tooLong": "Tekst blankaǵa sıymadı — qısqartıń",
+      "req": {
+        "title": "Súwretke talaplar",
+        "bg": {
+          "title": "Aq fon",
+          "text": "Aq yamasa móldir"
+        },
+        "ratio": {
+          "title": "Ólshem qatnası",
+          "text": "Eni boyınan ≈ 7,5 ese uzın (654 × 87 sıyaqlı)"
+        },
+        "auto": "Sistema ózi átiraptaǵı bos orındı kesedi hám súwretti standart ólshemge sáykesleydi"
+      },
+      "upload": {
+        "drop": "Súwretti usı jerge taslań yamasa basıp tańlań",
+        "processing": "Súwret sáykeslenbekte…",
+        "replace": "Almastırıw",
+        "remove": "Alıp taslaw",
+        "saved": "Saqlanǵan blanka súwreti",
+        "fitted": "{w} × {h} px → 654 × 87 ge sáykeslendi"
+      },
+      "warn": {
+        "bg": "Fon aq emes — hújjette reńli tórtmúyeshlik bolıp shıǵadı. Aq fondaǵı súwret júkleń",
+        "ratio": "Qatnası standarttan parıq qıladı — shetleri aq penen toltırıldı. Kórinisin tekseriń"
+      },
+      "error": {
+        "type": "Tek PNG, JPG yamasa WEBP súwret júklenedi",
+        "size": "Súwret {n} MB dan úlken bolmasın",
+        "read": "Súwretti oqıp bolmadı — basqa fayl tańlań",
+        "empty": "Súwret bos (tolıq aq) — blanka súwretin tańlań"
+      },
+      "confirmTitle": "Blankanı saqlaw",
+      "confirmText": "«{name}» blankası usı shólkemniń keyingi barlıq hújjetlerine qollanıladı. Saqlaysız ba?",
+      "saved": "Blanka saqlandı"
     },
     "models": {
       "commands": "Buyruq",

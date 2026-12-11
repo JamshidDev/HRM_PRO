@@ -8466,7 +8466,77 @@
     "tabs": {
       "services": "Hujjat sozlamalari",
       "settings": "Umumiy sozlamalar",
-      "periods": "Ochiq davrlar"
+      "periods": "Ochiq davrlar",
+      "blanks": "Blankalar"
+    },
+    "blanks": {
+      "table": {
+        "organization": "Korxona",
+        "preview": "Blanka",
+        "mode": "Turi",
+        "status": "Holati",
+        "updated": "O'zgartirdi"
+      },
+      "modes": {
+        "text": "Matn yozish",
+        "image": "Rasm yuklash"
+      },
+      "kinds": {
+        "text": "Shablon",
+        "image": "Rasm"
+      },
+      "status": {
+        "filled": "To'ldirilgan",
+        "empty": "To'ldirilmagan"
+      },
+      "editTitle": "Blankani tahrirlash",
+      "previewLabel": "Hujjatda shunday chiqadi",
+      "previewHint": "Qismini bosib tahrirlang",
+      "previewSize": "Standart o'lcham · 654 × 87",
+      "imageEmpty": "Blanka rasmi hali yuklanmagan",
+      "soonHint": "Tayyor blanka rasmini yuklash ishlab chiqilmoqda",
+      "titleLabel": "Yuqori qator — bosh tashkilot",
+      "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
+      "subtitleLabel": "Pastki qator — korxona nomi",
+      "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
+      "lines": {
+        "one": "Bitta qator",
+        "two": "Ko'pi bilan 2 qator"
+      },
+      "tooLong": "Matn blankaga sig'madi — qisqartiring",
+      "req": {
+        "title": "Rasmga talablar",
+        "bg": {
+          "title": "Oq fon",
+          "text": "Oq yoki shaffof"
+        },
+        "ratio": {
+          "title": "O'lcham nisbati",
+          "text": "Eni bo'yidan ≈ 7,5 barobar uzun (654 × 87 kabi)"
+        },
+        "auto": "Tizim o'zi atrofdagi bo'sh joyni kesadi va rasmni standart o'lchamga moslaydi"
+      },
+      "upload": {
+        "drop": "Rasmni shu yerga tashlang yoki bosib tanlang",
+        "processing": "Rasm moslanmoqda…",
+        "replace": "Almashtirish",
+        "remove": "Olib tashlash",
+        "saved": "Saqlangan blanka rasmi",
+        "fitted": "{w} × {h} px → 654 × 87 ga moslandi"
+      },
+      "warn": {
+        "bg": "Fon oq emas — hujjatda rangli to'rtburchak bo'lib chiqadi. Oq fondagi rasm yuklang",
+        "ratio": "Nisbati standartdan farq qiladi — chetlari oq bilan to'ldirildi. Ko'rinishini tekshiring"
+      },
+      "error": {
+        "type": "Faqat PNG, JPG yoki WEBP rasm yuklanadi",
+        "size": "Rasm {n} MB dan katta bo'lmasin",
+        "read": "Rasmni o'qib bo'lmadi — boshqa fayl tanlang",
+        "empty": "Rasm bo'sh (butunlay oq) — blanka rasmini tanlang"
+      },
+      "confirmTitle": "Blankani saqlash",
+      "confirmText": "«{name}» blankasi shu korxonaning keyingi barcha hujjatlariga qo'llanadi. Saqlaysizmi?",
+      "saved": "Blanka saqlandi"
     },
     "models": {
       "commands": "Buyruq",
