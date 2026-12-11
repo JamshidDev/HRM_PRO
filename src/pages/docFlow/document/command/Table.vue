@@ -82,6 +82,11 @@
     store._index()
   }
 
+  // Sana ustunlari bo'yicha saralash (sahifa 1 dan qayta yuklanadi).
+  const onSort = (key) => {
+    store._sort(key)
+  }
+
   /**
    * Ustunlar tartibi va kengliklari maketdan (node 2511:18100): № 40,
    * Turi / Xodim / Korxona / Holati / Hujjat — qolgan joyni teng bo'lishadi
@@ -127,7 +132,14 @@
     {
       key: 'command_date',
       title: t('content.date'),
-      width: 100
+      width: 100,
+      sortable: true
+    },
+    {
+      key: 'created_at',
+      title: t('content.createdDate'),
+      width: 120,
+      sortable: true
     }
   ])
 
@@ -185,7 +197,10 @@
     :per-page="store.params.per_page"
     :total="store.totalItems"
     storage-key="hrm-command-v2"
+    :sort-by="store.params.sort_by"
+    :sort-order="store.params.sort_dir === 'asc' ? 1 : -1"
     @change-page="changePage"
+    @sort="onSort"
   >
     <!-- Tur nomi ostida yaratilgan sana — shartnoma/qo'sh.kelishuv/ariza jadvallari bilan bir xil. -->
     <template #cell-type="{ row }">
@@ -264,6 +279,12 @@
     <template #cell-command_date="{ row }">
       <span class="text-sm leading-5 text-fig-text-secondary">
         {{ Utils.timeOnlyDate(row?.command_date) }}
+      </span>
+    </template>
+
+    <template #cell-created_at="{ row }">
+      <span class="text-sm leading-5 text-fig-text-secondary">
+        {{ Utils.timeOnlyDate(row?.created_at) }}
       </span>
     </template>
   </UITable>

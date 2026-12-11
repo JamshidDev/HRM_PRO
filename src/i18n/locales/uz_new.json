@@ -1255,6 +1255,8 @@
       "rankFull": "Razryad",
       "rateFull": "Stavka",
       "position_date": "Lavozim sanasi",
+      "contract_number": "Sh/raqami",
+      "contract_date": "Sh/sanasi",
       "birthday": "Tuğilgan sanasi",
       "position": "Lavozim",
       "organization": "Korxona",
@@ -1920,6 +1922,10 @@
     "form": {
       "changes": "Özgartiriş bandlari",
       "changesPlaceholder": "Masalan: 2-banddagi “töliq iş vaqti” sözlari “töliq bölmagan iş vaqti” sözlariga özgartirilsin. Böş qoldirilsa, hujjatda qölda yoziş uçun joy qoladi.",
+      "base": "Asos",
+      "basePlaceholder": "Masalan: A. Valiyevning arizasi, 2024-yil 11-mart kuni tuzilgan 123-sonli mehnat şartnomasiga …",
+      "baseHint": "Asosiy şartnoma va kelişuv ma’lumotlaridan avtomatik töldiriladi; böş joylarni qölda yozing yoki matnni özgartiring.",
+      "baseRefill": "Qayta töldiriş",
       "candidate": "Xodim",
       "contractDate": "Şartnoma sanasi",
       "contractNumber": "Şartnoma raqami",
@@ -4434,7 +4440,19 @@
     "invalidPhone": "Telefon raqami notöğri!",
     "addLeader": "Rahbariyatni qöşiş",
     "editLeader": "Rahbariyatni tahrirlaş",
-    "addPhone": "Raqam qöşiş"
+    "addPhone": "Raqam qöşiş",
+    "tabs": {
+      "leaders": "Rahbariyat",
+      "notifications": "Xabarnoma"
+    },
+    "notification": {
+      "add": "Xabarnoma oluvchilarini qo'shish",
+      "edit": "Xabarnoma turlarini tahrirlash",
+      "types": "Xabarnoma turlari",
+      "workers": "Xodimlar",
+      "noAccount": "Tizimda hisobi yo'q — xabar yetib bormaydi",
+      "inactive": "Korxonada faol lavozimi yo'q — xabar yetib bormaydi"
+    }
   },
   "reportPage": {
     "name": "Hisobotlar",
@@ -7267,7 +7285,6 @@
       "accuracy": "GPS aniqligi",
       "similarity": "Öxşaşlik",
       "detailTitle": "Mobil ötiş",
-      "info": "Ma'lumotlar",
       "placeTitle": "Ötiş joyi",
       "livePhoto": "Olingan rasm",
       "refPhoto": "Tasdiqlangan rasm",

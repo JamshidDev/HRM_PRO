@@ -53,6 +53,11 @@ const _reinstatementTarget = async (payload) => {
   })
 }
 
+// Kelishuv asosidagi 21/25/31 buyruq — «Asos» standart matni.
+const _agreementBase = async (payload) => {
+  return await axios.get(`/v1/hr/commands/agreement-base`, { params: payload.params, silentError: true })
+}
+
 // 80 formasi — xodimning FXSH shartnomasi raqami va sanasi (yo'q bo'lsa null).
 const _civilContract = async (payload) => {
   return await axios.get(`/v1/hr/commands/civil-contract`, { params: payload.params, silentError: true })
@@ -98,6 +103,7 @@ export default {
   _reinstatementTarget,
   _reinstatementCandidates,
   _civilContract,
+  _agreementBase,
   _form,
   _update,
   _signersPreview

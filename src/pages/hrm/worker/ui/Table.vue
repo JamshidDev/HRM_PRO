@@ -150,6 +150,18 @@
       visible: false
     },
     {
+      key: 'contract_number',
+      title: t('workerPage.table.contract_number'),
+      minWidth: 110,
+      visible: false
+    },
+    {
+      key: 'contract_date',
+      title: t('workerPage.table.contract_date'),
+      minWidth: 120,
+      visible: false
+    },
+    {
       key: 'salary',
       title: t('workerPage.table.salary'),
       minWidth: 140,
@@ -347,6 +359,14 @@
 
     <template #[`cell-position_date`]="{ row }">
       {{ Utils.timeOnlyDate(row?.position_date) }}
+    </template>
+
+    <template #[`cell-contract_number`]="{ row }">
+      {{ row?.contract_number || '' }}
+    </template>
+
+    <template #[`cell-contract_date`]="{ row }">
+      {{ row?.contract_date ? Utils.timeOnlyDate(row.contract_date) : '' }}
     </template>
 
     <template #[`cell-salary`]="{ row }">
