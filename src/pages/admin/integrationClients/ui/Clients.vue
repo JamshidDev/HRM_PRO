@@ -18,6 +18,9 @@
   import i18n from '@/i18n/index.js'
   import { confirmDialog } from '@/components/notify/alertDialog.js'
   import ApiTester from './ApiTester.vue'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   const store = useIntegrationClientsStore()
   const componentStore = useComponentStore()
@@ -393,7 +396,7 @@
 
     <template #cell-role="{ row }">
       <UIChip v-if="row.role" tone="info">
-        {{ row.role.name }}
+        {{ roleTitles.label(row.role) }}
       </UIChip>
     </template>
 

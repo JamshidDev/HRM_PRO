@@ -12,6 +12,9 @@
   import i18n from '@/i18n/index.js'
   import RoleDepartmentsModal from '@pages/hrm/worker/ui/RoleDepartmentsModal.vue'
   import { departmentsCount, departmentsLabel } from '@pages/hrm/worker/ui/roleDepartments.js'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   const { t } = i18n.global
   const store = useWorkerProfileStore()
@@ -177,7 +180,7 @@
           :type="Utils.colorTypes.error"
         />
         <template v-for="(role, rIdx) in row.roles" :key="rIdx">
-          <UIBadge v-if="role.name" :label="role.name" :type="Utils.colorTypes.dark">
+          <UIBadge v-if="role.name" :label="roleTitles.label(role)" :type="Utils.colorTypes.dark">
             <template #icon>
               <n-icon size="16">
                 <RibbonStar24Filled />
@@ -275,7 +278,7 @@
     :self-worker-uuid="edit.row?.worker?.uuid"
     :role="edit.role?.key"
     :scope="edit.role?.department_scope"
-    :role-label="edit.role?.name"
+    :role-label="roleTitles.label(edit.role)"
     :organization="edit.org"
     :value="edit.org?.departments"
     @saved="store._userRole()"

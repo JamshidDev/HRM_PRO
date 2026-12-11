@@ -4,6 +4,11 @@ const _index = async (payload) => {
   return await axios.get(`/v1/admin/roles`, { params: payload.params })
 }
 
+// Rollarning ko'rinadigan nomlari (har qanday kirgan foydalanuvchiga).
+const _titles = async () => {
+  return await axios.get(`/v1/roles/titles`)
+}
+
 const _create = async (payload) => {
   return await axios.post(`/v1/admin/roles`, payload.data)
 }
@@ -17,6 +22,7 @@ const _delete = async (payload) => {
 }
 
 export default {
+  _titles,
   _index,
   _create,
   _update,

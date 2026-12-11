@@ -4,6 +4,7 @@ import {
   syncDeptScopePermission,
   toApiPayload
 } from '@/pages/admin/role/roleScope.js'
+import { useRoleTitleStore } from '@/store/modules/admin/roleTitleStore.js'
 export const useUserRoleStore = defineStore('userRole', {
   state: () => ({
     list: [],
@@ -19,8 +20,10 @@ export const useUserRoleStore = defineStore('userRole', {
     payload: {
       // Kodda ishlatiladigan kalit (masalan HRAsistent) — yaratilgandan keyin o'zgarmaydi.
       key: null,
-      // Foydalanuvchiga ko'rinadigan nom (masalan "HR yordamchisi").
+      // Foydalanuvchiga ko'rinadigan nom (roles.title.uz/ru/en).
       name: null,
+      name_ru: null,
+      name_en: null,
       // Rol turi: 'sanctum' (foydalanuvchi roli) yoki 'integration' (client roli).
       // Guard rolning permission olamini belgilaydi (ikkovidan bittasi).
       guard_name: 'sanctum',
@@ -81,6 +84,7 @@ export const useUserRoleStore = defineStore('userRole', {
         .then(() => {
           this.visible = false
           this._index()
+          useRoleTitleStore().ensure(true)
           // Toast interceptor'da (backend'ning tarjimali message'i) — bu yerda takrorlanmaydi.
         })
         .finally(() => {
@@ -94,6 +98,7 @@ export const useUserRoleStore = defineStore('userRole', {
         .then(() => {
           this.visible = false
           this._index()
+          useRoleTitleStore().ensure(true)
           // Toast interceptor'da (backend'ning tarjimali message'i) — bu yerda takrorlanmaydi.
         })
         .finally(() => {
@@ -193,6 +198,8 @@ export const useUserRoleStore = defineStore('userRole', {
       this.elementId = null
       this.payload.key = null
       this.payload.name = null
+      this.payload.name_ru = null
+      this.payload.name_en = null
       this.payload.guard_name = 'sanctum'
       this.payload.scope_level = 'organization'
       this.payload.scope_type = defaultScopeType('organization')

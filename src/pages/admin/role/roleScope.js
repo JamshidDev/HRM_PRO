@@ -123,7 +123,9 @@ export function fromApiRole(row) {
   }
   return {
     key,
-    name: row.display_name ?? row.name,
+    name: row.title?.uz ?? row.name,
+    name_ru: row.title?.ru ?? null,
+    name_en: row.title?.en ?? null,
     scope_level: level,
     scope_type: type
   }
@@ -144,8 +146,7 @@ export function toApiPayload(p) {
     scope_type: legacyScope,
     permissions: p.permissions,
     ...(integration ? {} : { is_default: !!p.is_default, grantable_roles: p.grantable_roles ?? [] }),
-    // Yangi kontrakt maydonlari — backend tayyor bo'lganda o'qiladi.
-    display_name: p.name,
+    title: { uz: p.name?.trim() || null, ru: p.name_ru?.trim() || null, en: p.name_en?.trim() || null },
     scope_level: integration ? null : p.scope_level,
     scope_kind: integration ? null : p.scope_type
   }

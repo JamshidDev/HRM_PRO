@@ -9,6 +9,9 @@
   import Utils from '@/utils/Utils.js'
   import ChangeRow from './ChangeRow.vue'
   import { summaryOf } from './auditValues.js'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   const props = defineProps({
     event: {
@@ -77,7 +80,7 @@
       <div class="entry__head">
         <div class="entry__who">
           <span class="entry__name">{{ fullName }}</span>
-          <span v-if="event.role?.name" class="entry__muted">· {{ event.role.name }}</span>
+          <span v-if="event.role?.name" class="entry__muted">· {{ roleTitles.label(event.role) }}</span>
         </div>
         <!-- Soat — och ko'k chip, hodisa qachon bo'lgani bir qarashda ko'rinadi. -->
         <span v-if="time" class="entry__time">

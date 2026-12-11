@@ -15,6 +15,9 @@
   import i18n from '@/i18n/index.js'
   import { useEimzoGate } from './useEimzoGate.js'
   import { fromApiRole } from '../roleScope.js'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   const { t } = i18n.global
   const accStore = useAccountStore()
@@ -30,6 +33,8 @@
     const r = fromApiRole(row)
     store.payload.key = r.key
     store.payload.name = r.name
+    store.payload.name_ru = r.name_ru
+    store.payload.name_en = r.name_en
     const integration = store.payload.guard_name === 'integration'
     store.payload.scope_level = integration ? null : r.scope_level
     store.payload.scope_type = integration ? null : r.scope_type
@@ -129,13 +134,14 @@
   >
     <template #cell-name="{ row }">
       <div class="inline-block">
-        <UIBadge :label="row.name" :type="Utils.colorTypes.dark">
+        <UIBadge :label="roleTitles.label(row)" :type="Utils.colorTypes.dark">
           <template #icon>
             <n-icon size="20">
               <RibbonStar24Filled />
             </n-icon>
           </template>
         </UIBadge>
+        <div v-if="roleTitles.label(row) !== row.name" class="mt-0.5 text-xs text-textColor3">{{ row.name }}</div>
       </div>
     </template>
 
