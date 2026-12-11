@@ -393,9 +393,13 @@ export const useMonthReportStore = defineStore('monthReportStore', {
       $ApiService.monthReportService
         ._refreshOne({ data: { id } })
         .then(() => {
-          // Ro'yxat va (ochiq bo'lsa) batafsil modal yangilanadi.
+          // Ro'yxat va (ochiq bo'lsa) batafsil modal yangilanadi. Backend statement id'ni
+          // saqlaydi, shuning uchun `elementId` o'z kuchida qoladi va `_show` to'ldiradi.
           this._index()
           if (this.visible && this.elementId === id) this._show()
+        })
+        .catch((e) => {
+          $Alert.error(e, i18n.global.t('content.error'))
         })
         .finally(() => {
           this.repullId = null
