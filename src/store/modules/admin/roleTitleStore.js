@@ -34,7 +34,7 @@ export const useRoleTitleStore = defineStore('roleTitleStore', {
     label(role) {
       if (!role) return ''
       const name = typeof role === 'string' ? role : role.key ?? role.name
-      const title = (typeof role === 'object' && role.id != null ? this.byId[role.id] : null) ?? this.byName[name]
+      const title = this.byName[name] ?? (typeof role === 'object' && role.id != null && !name ? this.byId[role.id] : null)
       const loc = i18n.global.locale
       const lang = loc === 'ru' || loc === 'en' ? loc : 'uz'
       return title?.[lang] || title?.uz || (typeof role === 'object' ? role.name : name) || ''

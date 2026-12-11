@@ -217,7 +217,8 @@ export const useUserStore = defineStore('user', {
         uuid: this.elementId,
         role_id: this.payload.role_id,
         is_global: isGlobal,
-        organization_id: isGlobal ? undefined : this.payload.organization_id[0].id
+        organization_id: isGlobal ? undefined : this.payload.organization_id[0].id,
+        ...(this.payload.departments?.length ? { whole: false, departments: this.payload.departments } : {})
       }
       $ApiService.userService
         ._create({ data })
