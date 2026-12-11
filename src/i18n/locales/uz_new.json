@@ -3923,6 +3923,8 @@
       "childBirthday": "Tuğilgan sanasi",
       "days": "Kunlar soni: {n}",
       "months": "Oylar soni: {n}",
+      "noticeHint": "Ta'til boshlanishidan kamida {n} kun oldin ariza berish tavsiya etiladi.",
+      "noticeLate": "Ta'til boshlanishiga {n} kun qoldi (tavsiya — {rec} kun). Buyruq va ta'til pulini o'z vaqtida rasmiylashtirish qiyinlashishi mumkin. Ariza baribir yuboriladi.",
       "weekdays": {
         "1": "Duşanba",
         "2": "Seşanba",

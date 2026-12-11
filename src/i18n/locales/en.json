@@ -3828,6 +3828,8 @@
       "childBirthday": "Date of birth",
       "days": "Days: {n}",
       "months": "Months: {n}",
+      "noticeHint": "It is recommended to apply at least {n} days before the leave starts.",
+      "noticeLate": "{n} days left before the leave starts (recommended — {rec}). The order and leave pay may not be processed in time. The application will still be submitted.",
       "weekdays": {
         "1": "Monday",
         "2": "Tuesday",
