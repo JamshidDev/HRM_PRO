@@ -1894,6 +1894,10 @@
     "form": {
       "changes": "Amended clauses",
       "changesPlaceholder": "E.g.: in clause 2 replace “full-time” with “part-time”. If left empty, the document keeps a blank line to fill in by hand.",
+      "base": "Basis",
+      "basePlaceholder": "E.g.: A. Valiyev's application, employment contract No. 123 of 11 March 2024 …",
+      "baseHint": "Filled automatically from the main contract and the agreement; fill in blanks by hand or edit the text.",
+      "baseRefill": "Refill",
       "candidate": "Employee",
       "contractDate": "Contract date",
       "contractNumber": "Contract number",

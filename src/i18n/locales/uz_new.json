@@ -1920,6 +1920,10 @@
     "form": {
       "changes": "Özgartiriş bandlari",
       "changesPlaceholder": "Masalan: 2-banddagi “töliq iş vaqti” sözlari “töliq bölmagan iş vaqti” sözlariga özgartirilsin. Böş qoldirilsa, hujjatda qölda yoziş uçun joy qoladi.",
+      "base": "Asos",
+      "basePlaceholder": "Masalan: A. Valiyevning arizasi, 2024-yil 11-mart kuni tuzilgan 123-sonli mehnat şartnomasiga …",
+      "baseHint": "Asosiy şartnoma va kelişuv ma’lumotlaridan avtomatik töldiriladi; böş joylarni qölda yozing yoki matnni özgartiring.",
+      "baseRefill": "Qayta töldiriş",
       "candidate": "Xodim",
       "contractDate": "Şartnoma sanasi",
       "contractNumber": "Şartnoma raqami",

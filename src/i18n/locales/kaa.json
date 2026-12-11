@@ -1881,6 +1881,10 @@
     "form": {
       "changes": "Ózgertiw bántleri",
       "changesPlaceholder": "Mısalı: 2-bánttegi “tolıq jumıs waqtı” sózleri “tolıq bolmaǵan jumıs waqtı” sózlerine ózgertilsin. Bos qaldırılsa, hújjette qolda jazıw ushın orın qaladı.",
+      "base": "Tiykar",
+      "basePlaceholder": "Mısalı: A. Valievtiń arzası, 2024-jıl 11-mart kúni dúzilgen 123-sanlı miynet shártnamasına …",
+      "baseHint": "Tiykarǵı shártnama hám kelisim maǵlıwmatlarınan avtomat toltırıladı; bos orınlardı qolda jazıń yamasa tekstti ózgertiń.",
+      "baseRefill": "Qayta toltırıw",
       "candidate": "Xızmetker",
       "contractDate": "Shártnama sánesi",
       "contractNumber": "Shártnama nomeri",
