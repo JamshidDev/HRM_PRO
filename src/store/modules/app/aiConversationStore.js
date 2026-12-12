@@ -50,7 +50,11 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
     scrollHeight: 0,
     scrollContainer: null,
 
-    visible: false
+    visible: false,
+
+    voiceMode: false,
+    audio: null,
+    speakingKey: null
   }),
   actions: {
     openModal() {
@@ -58,74 +62,152 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
     },
     closeModal() {
       this.visible = false
+      this.voiceMode = false
+      this.stopSpeaking()
+    },
+
+    // Aida SSE: data: "<json matn>" | [HEARD=..] | [META=..] | [LOG_ID=..] | [DONE]
+    async readAidaStream(response, voice = false) {
+      if (!response.ok && response.status !== 200) throw new Error(`HTTP ${response.status}`)
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder('utf-8')
+      const time = Utils.timeOnlyHour(new Date())
+      let buffer = ''
+      let botIndex = voice ? null : this.messages.length
+      let msg = { id: null, bot: true, text: '', photo: ' ', time, key: uuidv4(), meta: null }
+      const render = () => {
+        if (botIndex === null) botIndex = this.messages.length
+        this.messages[botIndex] = { ...msg, key: msg.key }
+        this.scrollContainer?.scrollTo({
+          top: this.scrollContainer.scrollHeight,
+          behavior: 'smooth'
+        })
+      }
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop() ?? ''
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue
+          const data = line.slice(6)
+          if (data === '[DONE]') return msg
+          if (data.startsWith('[HEARD=')) {
+            const heard = JSON.parse(data.slice(7, -1))
+            if (heard)
+              this.messages.push({
+                bot: false,
+                voice: true,
+                text: heard,
+                photo: useAccountStore().userPhoto,
+                time
+              })
+          } else if (data.startsWith('[META=')) {
+            msg.meta = JSON.parse(data.slice(6, -1))
+            render()
+          } else if (data.startsWith('[LOG_ID=')) {
+            msg.id = Number(data.slice(8, -1))
+            render()
+          } else if (data.startsWith('"')) {
+            msg.text = DOMPurify.sanitize(marked.parse(JSON.parse(data)))
+            render()
+          }
+        }
+      }
+      return msg
+    },
+
+    async aidaFetch(path, body, contentType) {
+      const token = localStorage.getItem(useAppSetting.tokenKey) || null
+      const url = `${apiUrl}/api/v1/ai/${path}`
+      const proof = await dpopProof('POST', url, token).catch(() => null)
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': contentType,
+          'X-Auth-Type': 'sanctum',
+          Accept: 'text/event-stream',
+          Authorization: 'Bearer ' + token,
+          ...(proof ? { DPoP: proof } : {})
+        },
+        mode: 'cors',
+        body
+      })
     },
 
     async conversation(data) {
-      let token = localStorage.getItem(useAppSetting.tokenKey) || null
-      const index = this.messages.length
       this.loading = true
       try {
-        const url = `${apiUrl}/api/v1/ai/lawyer`
-        const proof = await dpopProof('POST', url, token).catch(() => null)
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Auth-Type': 'sanctum',
-            Accept: 'text/event-stream',
-            Authorization: 'Bearer ' + token,
-            ...(proof ? { DPoP: proof } : {})
-          },
-          mode: 'cors',
-          body: JSON.stringify(data) // payload ma'lumotlari
-        })
-        const reader = response.body.getReader()
-        const decoder = new TextDecoder('utf-8')
-        let fullText = ''
-        let logId = null
-        const time = Utils.timeOnlyHour(new Date())
-
-        function normalizeMarkdown(md) {
-          return md.replace(/([^\n])(-\s)/g, '$1\n$2')
-        }
-
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-
-          const chunk = decoder.decode(value, { stream: true })
-          const lines = chunk.split('\n')
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const data = line.replace('data: ', '')
-
-              if (data === '[DONE]') {
-                return
-              } else if (data.includes('[LOG_ID')) {
-                logId = data.match(/LOG_ID=(\d+)/g)?.map((id) => Number(id.split('=')[1]))?.[0]
-              } else {
-                fullText += data
-              }
-
-              this.messages[index] = {
-                id: logId,
-                bot: true,
-                text: DOMPurify.sanitize(marked.parse(normalizeMarkdown(fullText))),
-                photo: ' ',
-                time,
-                key: uuidv4()
-              }
-              this.scrollContainer.scrollTo({
-                top: this.scrollContainer.scrollHeight,
-                behavior: 'smooth'
-              })
-            }
-          }
-        }
+        const response = await this.aidaFetch('ask', JSON.stringify(data), 'application/json')
+        await this.readAidaStream(response)
       } catch (error) {
-        console.error('❌ Stream xatosi:', error)
+        console.error('AI stream error:', error)
       } finally {
         this.loading = false
+      }
+    },
+
+    // Variant chipi: shu amal bo'yicha qayta so'raladi.
+    async sendVariant(variant) {
+      if (this.loading) return
+      this.messages.push({
+        bot: false,
+        text: variant.nomi,
+        photo: useAccountStore().userPhoto,
+        time: Utils.timeOnlyHour(new Date())
+      })
+      await this.conversation({ question: variant.nomi, amal_id: variant.id })
+    },
+
+    // Ovozli savol: 16 kHz mono Int16 PCM → Aida; javob xabari qaytadi.
+    async sendVoice(pcm) {
+      this.loading = true
+      try {
+        const response = await this.aidaFetch('voice', pcm.buffer, 'application/octet-stream')
+        return await this.readAidaStream(response, true)
+      } catch (error) {
+        console.error('AI voice error:', error)
+        return null
+      } finally {
+        this.loading = false
+      }
+    },
+
+    // TTS audio blob URL (ovozli rejim analizator bilan o'zi ijro etadi).
+    async speechUrl(id) {
+      const res = await $ApiService.aiConversationService.speech({ id })
+      return URL.createObjectURL(res.data)
+    },
+
+    openVoiceMode() {
+      this.stopSpeaking()
+      this.voiceMode = true
+    },
+    closeVoiceMode() {
+      this.voiceMode = false
+    },
+
+    stopSpeaking() {
+      this.audio?.pause()
+      this.audio = null
+      this.speakingKey = null
+    },
+
+    // Chat rejimi: javobni ovozda o'qish; qayta bosilsa to'xtaydi.
+    async speak(message) {
+      const same = this.speakingKey === message?.key
+      this.stopSpeaking()
+      if (same || !message?.id) return
+      this.speakingKey = message.key
+      try {
+        const audio = new Audio(await this.speechUrl(message.id))
+        this.audio = audio
+        audio.onended = () => this.stopSpeaking()
+        await audio.play()
+      } catch (error) {
+        this.speakingKey = null
+        console.error('AI speech error:', error)
       }
     },
 
@@ -159,12 +241,14 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
         .questions({ params: this.questionParams })
         .then(async (res) => {
           let data = []
-          res.data.data.data.reverse().forEach((item) => {
+          // Backend sana bo'yicha massiv qaytaradi (paginatsiyasiz).
+          const list = Array.isArray(res.data.data) ? res.data.data : res.data.data?.data || []
+          ;[...list].reverse().forEach((item) => {
             data.push(this.generateMessage(item.question, false, item))
             data.push(this.generateMessage(item.answer, true, item))
           })
 
-          this.totalQuestion = res.data.data.total
+          this.totalQuestion = res.data.data?.total ?? list.length
 
           this.messages = infinity ? [...data, ...this.messages] : data
 
@@ -184,8 +268,10 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
       $ApiService.aiConversationService
         .list({ params: this.listParams })
         .then((res) => {
-          const data = res.data.data.data
-          this.totalList = res.data.data.pagination.total
+          // NestJS massiv qaytaradi, eski API — { data, pagination }.
+          const body = res.data.data
+          const data = Array.isArray(body) ? body : body?.data || []
+          this.totalList = body?.pagination?.total ?? data.length
           this.list = infinity ? [...this.list, ...data] : data
         })
         .finally(() => {
@@ -200,6 +286,8 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
         text: DOMPurify.sanitize(marked.parse(message)),
         photo: isBot ? ' ' : store.userPhoto,
         like: item.like,
+        meta: isBot ? (item.meta ?? null) : null,
+        voice: !isBot && item.kind === 'voice',
         time: Utils.timeOnlyHour(item.created_at || item.date),
         key: uuidv4()
       }

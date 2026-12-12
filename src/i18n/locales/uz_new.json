@@ -2941,7 +2941,21 @@
     "experienceMonth": "Staj (oy)",
     "continuousExperience": "Uzluksiz iş staji",
     "totalExperience": "Umumiy staj: {n} oy",
+    "experience": "Iş staji",
+    "years": "{n} yil",
+    "months": "{n} oy",
+    "days": "{n} kun",
     "continuousSince": "Uzluksiz iş staji: {date} dan",
+    "command": "Buyruq",
+    "commandIn": "Kirish",
+    "commandOut": "Chiqish",
+    "untilNow": "h.gacha",
+    "lockedHint": "Joriy ish joyi faqat buyruq orqali o'zgaradi",
+    "manualRow": "Qo'lda kiritilgan",
+    "notInStaj": "Stajga kirmaydi",
+    "totalStaj": "Umumiy ish staji: {v}",
+    "continuousStaj": "Uzluksiz ish staji: {v} ({date} dan)",
+    "afterCurrent": "Joriy ish joyi {date} dan boshlangan — faqat shu sanagacha bo'lgan davr kiritiladi",
     "period": "Qaçondan-qaçongaça"
   },
   "workerPositionCertificatePage": {
@@ -4594,12 +4608,49 @@
       "evening": "Xayrli keç, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Yillik ta'til neça kun?",
-      "lastSalary": "Ortiqça iş vaqti qanday tölanadi?",
-      "getReference": "Mehnat şartnomasi qanday tuziladi?",
-      "workedDays": "Haftalik iş vaqti normasi?",
-      "workedDaysShort": "Sinov muddati neça oy?",
-      "workSchedule": "Işdan böşatiş tartibi?"
+      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
+      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
+      "getReference": "Buyruqni qanday imzolayman?",
+      "workedDaysShort": "Men kimman?",
+      "workSchedule": "Ta'til grafigi qayerda?",
+      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+    },
+    "card": {
+      "steps": "{n} qadam",
+      "next": "Keyin: ",
+      "found": "«{q}» bo'yicha {n} ta xodim topildi",
+      "openProfile": "Profilni ochish",
+      "organization": "Korxona",
+      "department": "Bo'lim",
+      "type": "Turi",
+      "date": "Lavozimga tayinlangan",
+      "rate": "Stavka",
+      "contract": "Shartnoma №",
+      "birthday": "Tug'ilgan sana",
+      "mobile": "Mobil ilova"
+    },
+    "voice": {
+      "listening": "Tinglayapman... to'xtatish uchun bosing",
+      "tooShort": "Yozuv juda qisqa — qaytadan gapiring",
+      "micDenied": "Mikrofonga ruxsat berilmadi",
+      "play": "Ovozda tinglash",
+      "stop": "To'xtatish",
+      "goToPage": "Sahifaga o'tish",
+      "didYouMean": "Yoki shuni nazarda tutdingizmi:",
+      "voiceLabel": "ovozli",
+      "title": "Ovozli suhbat",
+      "state": {
+        "idle": "Tayyorlanmoqda...",
+        "listening": "Tinglayapman — gapiring",
+        "thinking": "O'ylayapman...",
+        "speaking": "Gapiryapman — to'xtatish uchun doirani bosing",
+        "error": "Mikrofon ishlamayapti"
+      },
+      "mute": "Mikrofonni o'chirish",
+      "unmute": "Mikrofonni yoqish",
+      "muted": "Mikrofon o'chiq",
+      "end": "Tugatish",
+      "tapToInterrupt": "To'xtatish uchun bosing"
     },
     "disclaimer": {
       "cardOne": "### 🧪 Test rejimi\n\nUşbu sun'iy intellekt yordamçisi hozirda **test rejimida** işlamoqda.  \nJavoblari hali töliq şakllanmagan va _notöğri bölişi mumkin_.",

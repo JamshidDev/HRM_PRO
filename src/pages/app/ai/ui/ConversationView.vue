@@ -7,6 +7,7 @@
   import Panel from './Panel.vue'
   import SuggestionChips from './SuggestionChips.vue'
   import TypingIndicator from './TypingIndicator.vue'
+  import VoiceMode from './VoiceMode.vue'
   import aiAssistantIcon from '@/assets/images/content/ai-assistant.svg?url'
   import aiConversationBg from '@/assets/images/svg/AIconBG.svg?raw'
 
@@ -133,6 +134,7 @@
         </div>
       </div>
 
+      <VoiceMode v-if="store.voiceMode" />
       <div class="w-full max-w-[1200px] relative flex-1 min-h-0 flex flex-col mx-auto">
         <div
           ref="chatContainer"

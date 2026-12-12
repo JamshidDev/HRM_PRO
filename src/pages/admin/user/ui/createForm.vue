@@ -9,6 +9,7 @@
   import Utils from '@/utils/Utils.js'
   import {
     renderRoleLabel,
+    renderRoleTag,
     sortRolesByScope,
     emptyDepartments,
     departmentsValid,
@@ -25,7 +26,7 @@
   roleTitles.ensure()
 
   const roleOptions = computed(() =>
-    sortRolesByScope(store.roleList.filter((r) => !r.is_default)).map((r) => ({ ...r, name: roleTitles.label(r) }))
+    sortRolesByScope(store.roleList.filter((r) => !r.is_default)).map((r) => ({ ...r, key: r.key ?? r.name, name: roleTitles.label(r) }))
   )
 
   // «Global qilish» — faqat tarkibi bilan ko'radigan (global) rol va faqat Admin uchun.
@@ -140,6 +141,7 @@
           filterable
           :options="roleOptions"
           :render-label="renderRoleLabel"
+          :render-tag="renderRoleTag"
           :menu-props="{ class: 'role-select-menu' }"
           label-field="name"
           value-field="id"
