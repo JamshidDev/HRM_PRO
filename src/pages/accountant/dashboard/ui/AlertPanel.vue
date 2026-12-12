@@ -38,7 +38,8 @@
           {{
             $t(item.messageKey, {
               name: item.card ? $t(item.card.titleKey) : '',
-              percent: item.card ? toPercent(item.card.delta?.percent) : ''
+              // Yo'nalishni so'z aytadi («kamaydi» / «oshdi») — foiz ishorasiz: «-4,0% kamaydi» emas.
+              percent: item.card ? toPercent(Math.abs(item.card.delta?.percent ?? 0)).replace('+', '') : ''
             })
           }}
         </p>

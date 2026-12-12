@@ -1,6 +1,6 @@
 <script setup>
   import { useAIConversationStore } from '@/store/modules/index.js'
-  import { ChatMultiple24Regular } from '@vicons/fluent'
+  import { ChatMultiple24Regular, Mic24Regular } from '@vicons/fluent'
   import Aitelegram from '@/assets/icons/AItelegram.svg'
 
   defineProps({
@@ -34,8 +34,20 @@
         maxRows: 1
       }"
       size="small"
-      :placeholder="$t(showPanel ? 'aiConversation.form.askQuestionOrMic' : 'aiConversation.form.askQuestion')"
+      :placeholder="
+        $t(showPanel ? 'aiConversation.form.askQuestionOrMic' : 'aiConversation.form.askQuestion')
+      "
     />
+    <!-- Ovozli suhbat rejimi (doira animatsiyasi bilan) -->
+    <button
+      type="button"
+      @click="store.openVoiceMode()"
+      :disabled="store.loading"
+      :title="$t('aiConversation.voice.title')"
+      class="kb-mic w-14 h-14 shrink-0 rounded-full flex items-center justify-center cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      <n-icon size="22"><Mic24Regular /></n-icon>
+    </button>
     <button
       type="button"
       @click="store.sendMessage()"
@@ -60,6 +72,11 @@
 </template>
 
 <style scoped>
+  .kb-mic {
+    background: var(--surface-line);
+    color: var(--color-textColor0);
+  }
+
   .keyboard-input--modal {
     --n-color: #eaecf0 !important;
     --n-color-focus: #eaecf0 !important;

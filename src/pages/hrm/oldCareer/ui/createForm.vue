@@ -4,6 +4,7 @@
   const formRef = ref(null)
   import { useOldCareerStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
+  import Utils from '@/utils/Utils.js'
 
   const { t } = i18n.global
   const store = useOldCareerStore()
@@ -12,14 +13,23 @@
   // Kalendarda kelajak kunlari yopiq; qo'lda yozilgan sana qoidalar orqali tekshiriladi.
   // Server ham to_date >= from_date va kelajak sanani tekshiradi (QA-22).
   const endOfToday = () => new Date().setHours(23, 59, 59, 999)
-  const isFutureDay = (ts) => ts > endOfToday()
+  // Yangi qatorda joriy ish joyi boshlanishidan keyingi kunlar yopiq.
+  const afterCurrent = (ts) =>
+    !!(store.visibleType && store.currentStart) &&
+    ts > new Date(store.currentStart).setHours(23, 59, 59, 999)
+  const isFutureDay = (ts) => ts > endOfToday() || afterCurrent(ts)
   const isToDateDisabled = (ts) =>
     isFutureDay(ts) ||
     (store.payload.from_date && ts < new Date(store.payload.from_date).setHours(0, 0, 0, 0))
 
   const DATE_TRIGGER = ['input', 'blur', 'change']
   const notFuture = {
-    validator: (_, value) => (!value || !isFutureDay(value) ? true : new Error(t('rules.futureDate'))),
+    validator: (_, value) => {
+      if (!value) return true
+      if (value > endOfToday()) return new Error(t('rules.futureDate'))
+      if (afterCurrent(value)) return new Error(t('oldCareerPage.afterCurrent', { date: Utils.timeOnlyDate(store.currentStart) }))
+      return true
+    },
     trigger: DATE_TRIGGER
   }
   const rules = {

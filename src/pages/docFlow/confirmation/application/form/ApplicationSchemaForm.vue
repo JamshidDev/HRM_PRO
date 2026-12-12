@@ -166,6 +166,17 @@
     return (ty - fy) * 12 + (tm - fm) + 1
   }
 
+  // Ta'til boshlanishigacha ariza sanasidan necha kun qolgan — tavsiya muddatidan kam bo'lsa son, aks holda null.
+  const lateNoticeDays = (f) => {
+    const from = f.kind === 'daterange' ? data.value[f.keys?.[0]] : data.value[f.key]
+    const appTs = store.payload.application_date
+    if (!f.recommend_days_before || !from || !appTs) return null
+    const app = new Date(appTs)
+    const [y, m, d] = from.split('-').map(Number)
+    const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(app.getFullYear(), app.getMonth(), app.getDate())) / 86400000)
+    return days >= 0 && days < f.recommend_days_before ? days : null
+  }
+
   const selectOptions = (f) =>
     f.other ? [...f.options, { value: OTHER, label: t('applicationPage.schema.other') }] : f.options
 
@@ -423,6 +434,18 @@
             </span>
           </div>
         </n-form-item>
+        <div v-if="f.recommend_days_before" class="-mt-2 mb-3 flex flex-col gap-2">
+          <span class="text-xs text-textColor3">
+            {{ $t('applicationPage.schema.noticeHint', { n: f.recommend_days_before }) }}
+          </span>
+          <div
+            v-if="lateNoticeDays(f) !== null"
+            class="flex gap-2 text-xs leading-[1.35] text-textColor1 bg-warning/10 border border-warning/40 rounded-lg px-3 py-2"
+          >
+            <span class="text-warning">⚠</span>
+            <span>{{ $t('applicationPage.schema.noticeLate', { n: lateNoticeDays(f), rec: f.recommend_days_before }) }}</span>
+          </div>
+        </div>
       </div>
 
       <!-- Vaqt oralig'i -->
@@ -461,6 +484,18 @@
             :value-format="DATE_FMT"
           />
         </n-form-item>
+        <div v-if="f.recommend_days_before" class="-mt-2 mb-3 flex flex-col gap-2">
+          <span class="text-xs text-textColor3">
+            {{ $t('applicationPage.schema.noticeHint', { n: f.recommend_days_before }) }}
+          </span>
+          <div
+            v-if="lateNoticeDays(f) !== null"
+            class="flex gap-2 text-xs leading-[1.35] text-textColor1 bg-warning/10 border border-warning/40 rounded-lg px-3 py-2"
+          >
+            <span class="text-warning">⚠</span>
+            <span>{{ $t('applicationPage.schema.noticeLate', { n: lateNoticeDays(f), rec: f.recommend_days_before }) }}</span>
+          </div>
+        </div>
       </div>
 
       <!-- Variantlar (+ «Boshqa» → matn); stavka sana bilan bir qatorda (yarim kenglik). -->

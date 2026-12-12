@@ -5,6 +5,9 @@
   import i18n from '@/i18n/index.js'
   import UIHelper from '@/utils/UIHelper.js'
   import { summaryOf } from './detail/auditValues.js'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   const { t } = i18n.global
   const store = useAuditStore()
@@ -125,7 +128,7 @@
             lastName: row.user.last_name,
             firstName: row.user.first_name,
             middleName: row.user.middle_name,
-            position: row.role?.name
+            position: roleTitles.label(row.role)
           }"
         />
         <!-- Tizim amali (cron / sinxronizatsiya) — foydalanuvchi yo'q -->

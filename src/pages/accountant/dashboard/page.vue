@@ -8,6 +8,7 @@
     FundDonut,
     ReportStatusCards
   } from './ui/index.js'
+  import HeatmapTable from './ui/HeatmapTable.vue'
   import ReportStatusModal from '@/pages/accountant/report/ui/ReportStatusModal.vue'
   import { useAccDashboardStore, useAccountStore } from '@/store/modules/index.js'
   import { getOneMonthAgoYearMonth } from '@utils'
@@ -38,18 +39,19 @@
         <!-- hisobot yuklash holati (upload-report-status summary) -->
         <ReportStatusCards v-if="accStore.checkPermission(accStore.pn.economist)" />
 
-        <!-- moliyaviy dinamika + e'tibor markazi -->
+        <!-- chapda moliyaviy dinamika; o'ngda e'tibor markazi + fond tarkibi -->
         <div class="flex flex-col items-stretch gap-4 lg:flex-row">
           <div class="min-w-0 flex-1">
             <DynamicChart />
           </div>
-          <div class="w-full shrink-0 lg:w-[264px]">
-            <AlertPanel />
+          <div class="flex w-full shrink-0 flex-col gap-4 lg:w-[320px]">
+            <AlertPanel class="flex-1" />
+            <FundDonut />
           </div>
         </div>
 
-        <!-- fond tarkibi -->
-        <FundDonut />
+        <!-- oylar kesimida heatmap -->
+        <HeatmapTable />
       </div>
     </n-spin>
 

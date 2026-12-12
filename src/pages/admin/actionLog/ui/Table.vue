@@ -4,6 +4,9 @@
   import { useActionLogStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
+  import { useRoleTitleStore } from '@/store/modules/index.js'
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   const { t } = i18n.global
 
@@ -70,7 +73,7 @@
           lastName: row?.causer?.worker?.last_name,
           firstName: row?.causer?.worker?.first_name,
           middleName: row?.causer?.worker?.middle_name,
-          position: row?.causer?.worker?.role?.name
+          position: roleTitles.label(row?.causer?.worker?.role)
         }"
       />
     </template>

@@ -1,7 +1,7 @@
 <script setup>
   import { useRoute } from 'vue-router'
   import dayjs from 'dayjs'
-  import { Edit24Regular, Delete24Regular } from '@vicons/fluent'
+  import { Edit24Regular, Delete24Regular, LockClosed16Regular } from '@vicons/fluent'
   import {
     UITable,
     UIDrawer,
@@ -26,35 +26,85 @@
     (store.positionList ?? []).filter((v) => v.contract?.type?.id !== 2)
   )
 
-  const systemColumns = computed(() => [
-    { key: 'full_position', title: t('oldCareerPage.form.post_name'), minWidth: 260 },
-    { key: 'from', title: t('oldCareerPage.form.from_date'), width: 160 },
-    { key: 'to', title: t('oldCareerPage.form.to_date'), width: 160 }
-  ])
-
-  const careerColumns = computed(() => [
+  const columns = computed(() => [
     { key: 'post_name', title: t('oldCareerPage.form.post_name'), minWidth: 260 },
-    { key: 'experience', title: t('oldCareerPage.experienceMonth'), width: 120 },
-    { key: 'period', title: t('oldCareerPage.period'), width: 220 }
+    { key: 'from_date', title: t('oldCareerPage.form.from_date'), width: 120 },
+    { key: 'to_date', title: t('oldCareerPage.form.to_date'), width: 130 },
+    { key: 'command', title: t('oldCareerPage.command'), width: 200 },
+    { key: 'experience', title: t('oldCareerPage.experience'), width: 150 }
   ])
 
-  // Har bir qatorning o'z staji — shu davrdagi to'liq oylar (QA-24). Ilgari har qatorda
-  // xodimning umumiy staji (`work_experience`) takrorlanardi.
-  const rowMonths = (row) => {
-    if (!row.from_date || !row.to_date) return ''
-    const months = dayjs(row.to_date).diff(dayjs(row.from_date), 'month')
-    return months >= 0 ? months : ''
+  // Qator staji sanalardan: «1 yil 3 oy 12 kun»; tugash sanasi yo'q bo'lsa — bugungacha.
+  const diffYmd = (from, to) => {
+    let a = dayjs(from).startOf('day')
+    const b = (to ? dayjs(to) : dayjs()).startOf('day')
+    if (!from || !a.isValid() || !b.isValid() || b.isBefore(a)) return null
+    const y = b.diff(a, 'year')
+    a = a.add(y, 'year')
+    const m = b.diff(a, 'month')
+    const d = b.diff(a.add(m, 'month'), 'day')
+    return { y, m, d }
   }
 
-  // Xodim darajasidagi qiymatlar — jadval ustida, sarlavha yonida bir marta
+  const formatYmd = (v) => {
+    if (!v) return ''
+    const parts = []
+    if (v.y) parts.push(t('oldCareerPage.years', { n: v.y }))
+    if (v.m) parts.push(t('oldCareerPage.months', { n: v.m }))
+    if (v.d || !parts.length) parts.push(t('oldCareerPage.days', { n: v.d }))
+    return parts.join(' ')
+  }
+
+  const duration = (from, to) => formatYmd(diffYmd(from, to))
+
+  // Umumiy staj: ustma-ust davrlar bir marta hisoblanadi; 30 kun = 1 oy, 12 oy = 1 yil.
+  const totalStaj = computed(() => {
+    const spans = careerStore.unifiedList
+      .filter((r) => r.in_staj && r.from_date)
+      .map((r) => [dayjs(r.from_date).startOf('day'), (r.to_date ? dayjs(r.to_date) : dayjs()).startOf('day')])
+      .filter(([a, b]) => !b.isBefore(a))
+      .sort((x, y) => x[0].valueOf() - y[0].valueOf())
+    const merged = []
+    for (const [a, b] of spans) {
+      const last = merged[merged.length - 1]
+      if (last && !a.isAfter(last[1])) {
+        if (b.isAfter(last[1])) last[1] = b
+      } else merged.push([a, b])
+    }
+    if (!merged.length) return null
+    const sum = merged.reduce(
+      (acc, [a, b]) => {
+        const v = diffYmd(a, b)
+        return { y: acc.y + v.y, m: acc.m + v.m, d: acc.d + v.d }
+      },
+      { y: 0, m: 0, d: 0 }
+    )
+    sum.m += Math.floor(sum.d / 30)
+    sum.d %= 30
+    sum.y += Math.floor(sum.m / 12)
+    sum.m %= 12
+    return sum
+  })
+
+  const commandText = (c) =>
+    c
+      ? [c.number ? `№ ${c.number}` : null, c.date ? Utils.timeOnlyDate(c.date) : null]
+          .filter(Boolean)
+          .join(' · ')
+      : ''
+
+  // Xodim darajasidagi stajlar — jadval ustida, aniq yil/oy/kun.
   const experienceSummary = computed(() => {
     const parts = []
-    if (store.data?.work_experience != null) {
-      parts.push(t('oldCareerPage.totalExperience', { n: store.data.work_experience }))
+    if (totalStaj.value) {
+      parts.push(t('oldCareerPage.totalStaj', { v: formatYmd(totalStaj.value) }))
     }
     if (store.data?.experience_date) {
       parts.push(
-        t('oldCareerPage.continuousSince', { date: Utils.timeOnlyDate(store.data.experience_date) })
+        t('oldCareerPage.continuousStaj', {
+          v: duration(store.data.experience_date),
+          date: Utils.timeOnlyDate(store.data.experience_date)
+        })
       )
     }
     return parts.join(' · ')
@@ -80,39 +130,33 @@
     careerStore._delete()
   }
 
-  const onDeleteSystem = (row) => {
-    careerStore.elementId = row.id
-    careerStore._delete_new_career()
-  }
-
   const actions = computed(() => [
     {
       label: t('content.edit'),
       key: Utils.ActionTypes.edit,
       icon: UIHelper.renderIcon(Edit24Regular),
-      action: onEdit
+      action: onEdit,
+      visible: (row) => !row.locked
     },
     {
       label: t('content.delete'),
       key: Utils.ActionTypes.delete,
       icon: UIHelper.renderIcon(Delete24Regular),
-      action: onDelete
-    }
-  ])
-
-  const systemActions = computed(() => [
-    {
-      label: t('content.delete'),
-      key: Utils.ActionTypes.delete,
-      icon: UIHelper.renderIcon(Delete24Regular),
-      action: onDeleteSystem
+      action: onDelete,
+      visible: (row) => !row.locked
     }
   ])
 
   onMounted(() => {
     careerStore.uuid = route.query.id
-    careerStore._index()
-    careerStore._newCareer()
+    careerStore.unified = true
+    careerStore.unifiedList = []
+    careerStore._unified()
+  })
+
+  onBeforeUnmount(() => {
+    careerStore.unified = false
+    careerStore.currentStart = null
   })
 </script>
 
@@ -120,37 +164,53 @@
   <div class="flex flex-col gap-5 w-full">
     <PositionBlock v-for="item in positions" :key="item.id" :item="item" />
 
-    <UIProfileSection :title="$t('oldCareerPage.systemTitle')" :addable="false">
-      <UITable
-        auto-height
-        :columns="systemColumns"
-        :actions="systemActions"
-        :data="careerStore.newCareers"
-        :loading="careerStore.newCareerLoading"
-        :per-page="careerStore.newCareers.length || 1"
-      >
-        <template #empty><UIProfileEmpty /></template>
-        <template #cell-from="{ row }">{{ Utils.timeOnlyDate(row.from) }}</template>
-        <template #cell-to="{ row }">{{ Utils.timeOnlyDate(row.to) }}</template>
-      </UITable>
-    </UIProfileSection>
-
     <UIProfileSection :title="$t('oldCareerPage.title')" @add="onAdd">
       <template v-if="experienceSummary" #trailing>
         <span class="text-sm text-fig-text-secondary">{{ experienceSummary }}</span>
       </template>
       <UITable
         auto-height
-        :columns="careerColumns"
+        :columns="columns"
         :actions="actions"
-        :data="careerStore.list"
+        :data="careerStore.unifiedList"
         :loading="careerStore.loading"
-        :per-page="careerStore.list.length || 1"
+        :per-page="careerStore.unifiedList.length || 1"
       >
         <template #empty><UIProfileEmpty /></template>
-        <template #cell-experience="{ row }">{{ rowMonths(row) }}</template>
-        <template #cell-period="{ row }">
-          {{ Utils.timeOnlyDate(row.from_date) }} - {{ Utils.timeOnlyDate(row.to_date) }}
+        <template #cell-from_date="{ row }">{{ Utils.timeOnlyDate(row.from_date) }}</template>
+        <template #cell-to_date="{ row }">
+          <span v-if="row.to_date">{{ Utils.timeOnlyDate(row.to_date) }}</span>
+          <span
+            v-else
+            class="inline-flex items-center gap-1 text-primary"
+            :title="$t('oldCareerPage.lockedHint')"
+          >
+            {{ $t('oldCareerPage.untilNow') }}
+            <n-icon :size="14"><LockClosed16Regular /></n-icon>
+          </span>
+        </template>
+        <template #cell-command="{ row }">
+          <div v-if="row.start_command || row.end_command" class="flex flex-col text-xs leading-5">
+            <span v-if="row.start_command">
+              <span class="text-fig-text-secondary">{{ $t('oldCareerPage.commandIn') }}:</span>
+              {{ commandText(row.start_command) }}
+            </span>
+            <span v-if="row.end_command">
+              <span class="text-fig-text-secondary">{{ $t('oldCareerPage.commandOut') }}:</span>
+              {{ commandText(row.end_command) }}
+            </span>
+          </div>
+          <span v-else class="text-xs text-fig-text-secondary">
+            {{ row.source === 1 ? $t('oldCareerPage.manualRow') : '—' }}
+          </span>
+        </template>
+        <template #cell-experience="{ row }">
+          <span
+            :class="{ 'text-fig-text-secondary line-through': !row.in_staj }"
+            :title="row.in_staj ? '' : $t('oldCareerPage.notInStaj')"
+          >
+            {{ duration(row.from_date, row.to_date) }}
+          </span>
         </template>
       </UITable>
     </UIProfileSection>

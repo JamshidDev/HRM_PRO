@@ -1,7 +1,7 @@
 <script setup>
   import { computed, h } from 'vue'
-  import { NTag, NIcon } from 'naive-ui'
-  import { UIChip, UIModal, UIYearMonth } from '@/components/index.js'
+  import { NIcon } from 'naive-ui'
+  import { UIChip, UIModal, UITable, UIYearMonth } from '@/components/index.js'
   import { useUploadReportStore } from '@/store/modules/index.js'
   import {
     Search24Regular,
@@ -29,11 +29,10 @@
     const s = (row.stats || []).find((x) => x.id === typeId)
     const count = s?.uploaded_count ?? 0
     const confirmed = s?.confirmed ?? false
-    if (count === 0) {
-      return h('span', { class: 'text-red-400 font-medium' }, '—')
-    }
+    // Yuklanmagan — katak bo'sh (loyiha qoidasi: «—» qo'yilmaydi; «Jami» ustunida 0 / 4 ko'rinadi).
+    if (count === 0) return null
     return h('div', { class: 'flex items-center justify-center gap-1' }, [
-      h(NTag, { size: 'small', round: true, type: confirmed ? 'success' : 'info' }, () => count),
+      h(UIChip, { tone: confirmed ? 'green' : 'brand', compact: true, label: String(count) }),
       h(
         NIcon,
         {
@@ -45,15 +44,12 @@
     ])
   }
 
+  // Kartalar: jami korxona (total_orgs, bo'lmasa yuklagan + yuklamagan); foiz — yuklaganlar ulushi.
+  const totalOf = (s) => store.reportStatusTotalOrgs || (s.uploaded_orgs || 0) + (s.not_uploaded_orgs || 0)
+  const percentOf = (s) => (totalOf(s) ? Math.round(((s.uploaded_orgs || 0) / totalOf(s)) * 100) : 0)
+
   const columns = computed(() => {
     const cols = [
-      {
-        title: '№',
-        key: '_index',
-        width: 60,
-        align: 'center',
-        render: (_row, index) => index + 1
-      },
       {
         title: t('uploadReport.reportStatus.organization'),
         key: 'name',
@@ -76,16 +72,11 @@
       align: 'center',
       width: 90,
       render: (row) =>
-        h(
-          NTag,
-          {
-            size: 'small',
-            round: true,
-            bordered: false,
-            type: row.uploaded_types >= typeCols.value.length ? 'success' : 'default'
-          },
-          () => `${row.uploaded_types} / ${typeCols.value.length}`
-        )
+        h(UIChip, {
+          tone: row.uploaded_types >= typeCols.value.length ? 'green' : 'neutral',
+          compact: true,
+          label: `${row.uploaded_types} / ${typeCols.value.length}`
+        })
     })
     return cols
   })
@@ -94,35 +85,59 @@
 <template>
   <UIModal
     :width="1000"
+    height="min(85vh, 720px)"
     v-model:visible="store.reportStatusVisible"
     :title="$t('uploadReport.reportStatus.title')"
   >
-    <div class="flex flex-col gap-3">
-      <!-- Xulosa chiplari — har tur bo'yicha yuklagan/yuklamagan/tasdiqlagan -->
-      <div v-if="store.reportStatusSummary.length" class="flex flex-wrap gap-2">
+    <!-- Oyna balandligi qat'iy: jadval qolgan joyni egallaydi va o'zi skroll bo'ladi (qidiruv / yuklanish
+         paytida oyna o'lchami o'zgarmaydi). -->
+    <div class="flex h-full min-h-0 flex-col gap-3">
+      <!-- Xulosa — 4 tur bir qatorda, butun kenglik bo'ylab (dashboard kartalari bilan bir xil ko'rinish) -->
+      <div class="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
+        <template v-if="!store.reportStatusSummary.length">
+          <n-skeleton v-for="i in 4" :key="i" height="86px" :sharp="false" class="!rounded-2xl" />
+        </template>
         <div
           v-for="s in store.reportStatusSummary"
           :key="s.id"
-          class="flex flex-col gap-1 border border-surface-line rounded-lg px-3 py-2 min-w-[150px]"
+          class="flex min-w-0 flex-col gap-2 rounded-2xl border border-surface-line px-3 pt-2.5 pb-2"
         >
-          <div class="text-sm font-medium truncate">{{ s.type }}</div>
-          <div class="flex items-center gap-2 text-xs">
-            <UIChip tone="success" compact>
-              {{ $t('uploadReport.reportStatus.uploaded') }}: {{ s.uploaded_orgs }}
-            </UIChip>
-            <UIChip tone="error" compact>
-              {{ $t('uploadReport.reportStatus.notUploaded') }}: {{ s.not_uploaded_orgs }}
-            </UIChip>
+          <div class="flex items-start justify-between gap-2">
+            <p class="min-w-0 flex-1 truncate text-[13px] leading-[18px] font-medium text-fig-text-tertiary">
+              {{ s.type }}
+            </p>
+            <p class="shrink-0 whitespace-nowrap">
+              <span class="text-[18px] leading-[22px] font-semibold text-fig-text-primary">{{ s.uploaded_orgs }}</span>
+              <span class="text-[12px] text-fig-text-tertiary"> / {{ totalOf(s) }}</span>
+            </p>
           </div>
-          <div class="text-xs text-secondary">
-            {{ $t('uploadReport.reportStatus.confirmed') }}: {{ s.confirmed_orgs }}
+          <n-progress
+            type="line"
+            :percentage="percentOf(s)"
+            :height="6"
+            :border-radius="6"
+            color="#16a34a"
+            rail-color="rgba(148,163,184,0.25)"
+            :show-indicator="false"
+          />
+          <div class="flex items-center justify-between gap-1 whitespace-nowrap text-[12px] leading-4 text-fig-text-tertiary">
+            <span class="flex items-center gap-1">
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-red-500"></span>
+              {{ $t('uploadReport.reportStatus.notUploaded') }}:
+              <span class="font-semibold text-fig-text-primary">{{ s.not_uploaded_orgs }}</span>
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-green-500"></span>
+              {{ $t('uploadReport.reportStatus.confirmed') }}:
+              <span class="font-semibold text-fig-text-primary">{{ s.confirmed_orgs }}</span>
+            </span>
           </div>
         </div>
       </div>
 
       <!-- Davr tanlash + qidiruv + eksport -->
-      <div class="flex items-center gap-2">
-        <div class="max-w-[170px]">
+      <div class="flex shrink-0 items-center gap-2">
+        <div class="w-[170px] shrink-0">
           <UIYearMonth
             v-model:year="store.reportStatusPeriod.year"
             v-model:month="store.reportStatusPeriod.month"
@@ -154,19 +169,17 @@
         </n-button>
       </div>
 
-      <!-- Jadval -->
-      <n-data-table
-        :columns="columns"
-        :data="filteredRows"
-        :loading="store.reportStatusLoading"
-        :bordered="true"
-        :single-line="false"
-        size="small"
-        max-height="440"
-        :scroll-x="900"
-      />
+      <!-- Jadval — loyihaning umumiy jadvali (UITable), qolgan joyni to'liq egallaydi -->
+      <div class="report-status-table min-h-0 flex-1">
+        <UITable :columns="columns" :data="filteredRows" :loading="store.reportStatusLoading" row-key="id" />
+      </div>
     </div>
   </UIModal>
 </template>
 
-<style scoped></style>
+<style scoped>
+  /* UITable sahifa uchun min-balandlik qo'yadi — oynada esa u aniq qolgan joyga sig'ishi kerak. */
+  .report-status-table :deep(.ui-table__wrapper) {
+    min-height: 0;
+  }
+</style>

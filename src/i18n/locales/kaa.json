@@ -829,11 +829,14 @@
       "scopeGlobal": "Global (kárxana + quramı)",
       "eimzoSkip": "E-IMZO tastıyıǵı",
       "key": "Gilt",
-      "keyLocked": "Gilt kodta qollanıladı — jaratılǵannan keyin ózgermeydi",
+      "keyLocked": "Gilt kodta qollanıladı, jaratılǵannan keyin ózgermeydi",
       "keyPlaceholder": "Mısalı: HRAsistent",
       "keyInvalid": "Gilt latın háribi menen baslanadı; tek hárip, san, «-» hám «_» (2–64 belgi)",
       "displayName": "Atı",
       "displayNamePlaceholder": "Mısalı: HR járdemshisi",
+      "displayNameRu": "Atı (orıssha)",
+      "displayNameEn": "Atı (inglisshe)",
+      "displayNameOptional": "Májbúriy emes, bos bolsa ózbekshesi",
       "scopeLevel": "Kesim",
       "scopeKind": "Sheńber",
       "level_organization": "Kárxana",
@@ -843,7 +846,7 @@
       "scope_subtree": "Óz kárxanası hám tómengi kárxanalar",
       "scope_subtree_desc": "Kárxana hám oǵan baǵınıshlı kárxanalar",
       "scope_all": "Global",
-      "integrationScopeInfo": "Integration rolleri sırtqı sistemalar ushın — kóriniw sheńberi tańlanbaydı.",
+      "integrationScopeInfo": "Integration rolleri sırtqı sistemalar ushın, kóriniw sheńberi tańlanbaydı.",
       "scope_all_desc": "Pútkil sistema",
       "scope_selected": "Tańlanǵan bólimler",
       "scope_selected_desc": "Tómengi bólimleri menen birge",
@@ -875,7 +878,42 @@
       "sectionScopeDesc": "Rol iyesi qaysı kárxana yamasa bólimler maǵlıwmatın kóretuǵının belgileydi.",
       "keyHint": "Tek latın háripleri, san, «-» hám «_». Jaratılǵannan keyin ózgermeydi.",
       "displayNameHint": "Dizimlerde hám rol beriw formasında usı at kórinedi.",
-      "scopeLevelHint": "Rol kárxanaǵa beriledi me yamasa kárxananıń bólimlerine."
+      "scopeLevelHint": "Rol kárxanaǵa beriledi me yamasa kárxananıń bólimlerine.",
+      "onlyAccess": "Bul modulde bólek ruqsatlar joq. Tek joqarıdaǵı «Modulge kiriw».",
+      "moreActions": "Jáne {n} ámel",
+      "typeSanctumDesc": "Sistemaǵa kiretuǵın xızmetkerler ushın",
+      "typeIntegrationDesc": "Sırtqı sistemalar ushın (API gilt)",
+      "sectionGrant": "Roldi beriw",
+      "sectionGrantDesc": "Rol jańa xızmetkerlerge ózi beriledi me hám onıń iyesi basqalarǵa qaysı rollerdi bere aladı.",
+      "moduleAccessSwitch": "Modulge kiriw",
+      "moduleAccessHint": "Menyuda modul kórinedi. Moduldegi qanday da bir ruqsattı qossańız, bul ózi qosıladı.",
+      "moduleAllOn": "Hámmesin qosıw",
+      "moduleAllOff": "Hámmesin óshiriw",
+      "moduleOnOf": "{on} / {total} ruqsat qosılǵan",
+      "searchResults": "Tabıldı: {n}",
+      "otherHint": "Modul kartalarına kirmegen ruqsatlar",
+      "levelHint_organization": "Xızmetker tańlanǵan shólkem maǵlıwmatın kóredi.",
+      "levelHint_department": "Tek tańlanǵan bólimler maǵlıwmatın kóredi.",
+      "searchPlaceholder": "Ruqsat yamasa /api jolı",
+      "showSlugs": "Texnikalıq atlar",
+      "all": "Hámmesi",
+      "noMatch": "«{q}» boyınsha bul bólimde hesh nárse tabılmadı",
+      "tabOn": "Qosılǵan: {n}",
+      "tabHits": "Tabıldı: {n}",
+      "apiCount": "API: {n}",
+      "noApi": "API joq",
+      "noApiHint": "Hesh bir API endpoint'inde tekserilmeydi. Menyu yamasa servis ishinde qollanılıwı múmkin.",
+      "otherTab": "Basqa",
+      "otherActive": "Qollanılatuǵın ruqsatlar",
+      "otherActiveHint": "Modul kartalarına kirmegen, biraq API'da tekseriletuǵın ruqsatlar.",
+      "otherLegacy": "Eskirgen ruqsatlar",
+      "otherLegacyHint": "Hesh bir API'da tekserilmeydi. Tiykarınan eski menyu ruqsatları (ornına kartadaǵı «Kóriw» qollanıladı). Jańa rolge beriw shárt emes.",
+      "deptOffModule": "Bul moduldegi bólimler bólim kesiminde islemeydi",
+      "deptOffWhy": "Rol «Bólim» kesiminde. Gúńgirt kartalardaǵı bólimler bólim sheńberin tekserimeydi, berilse xızmetker pútkil shólkem maǵlıwmatın kórip qaladı. Sonıń ushın olardı beriw múmkin emes; kerek bolsa, «Shólkem» kesimindegi rol jaratıń.",
+      "summaryBtn": "Tańlanǵan: {n}",
+      "summaryTitle": "Qosılǵan ruqsatlar",
+      "summaryHint": "Barlıǵı {n}. Moduldı bassańız, sol tab ashıladı.",
+      "summaryEmpty": "Ele hesh bir ruqsat qosılmaǵan"
     }
   },
   "userPage": {
@@ -2731,7 +2769,21 @@
     "experienceMonth": "Staj (ay)",
     "continuousExperience": "Úzliksiz jumıs staji",
     "totalExperience": "Ulıwma staj: {n} ay",
+    "experience": "Jumıs staji",
+    "years": "{n} jıl",
+    "months": "{n} ay",
+    "days": "{n} kún",
     "continuousSince": "Úzliksiz jumıs staji: {date} den",
+    "command": "Buyrıq",
+    "commandIn": "Kiriw",
+    "commandOut": "Shığıw",
+    "untilNow": "h.ǵa shekem",
+    "lockedHint": "Házirgi jumıs ornı tek buyrıq arqalı ózgeredi",
+    "manualRow": "Qolda kiritilgen",
+    "notInStaj": "Stajǵa kirmeydi",
+    "totalStaj": "Ulıwma jumıs staji: {v}",
+    "continuousStaj": "Úzliksiz jumıs staji: {v} ({date} dan)",
+    "afterCurrent": "Házirgi jumıs ornı {date} dan baslanǵan — tek usı sánege shekemgi dáwir kiritiledi",
     "period": "Qashannan-qashanǵa shekem"
   },
   "workerPositionCertificatePage": {
@@ -3713,6 +3765,8 @@
       "childBirthday": "Tuwılǵan sánesi",
       "days": "Kúnler sanı: {n}",
       "months": "Aylar sanı: {n}",
+      "noticeHint": "Dem alıs baslanıwınan keminde {n} kún aldın arza beriw usınıs etiledi.",
+      "noticeLate": "Dem alıs baslanıwına {n} kún qaldı (usınıs — {rec} kún). Buyrıq hám dem alıs pulın óz waqtında rásmiylestiriw qıyınlasıwı múmkin. Arza bárqulla jiberiledi.",
       "weekdays": {
         "1": "Dúyshembi",
         "2": "Siyshembi",
@@ -4382,12 +4436,49 @@
       "evening": "Qayırlı kesh, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Jıllıq miynet dem alısı neshe kún?",
-      "lastSalary": "Artıqsha jumıs waqtı qalay tólenedi?",
-      "getReference": "Miynet shártnaması qalay dúziledi?",
-      "workedDays": "Háptelik jumıs waqtı norması?",
-      "workedDaysShort": "Sınaq múddeti neshe ay?",
-      "workSchedule": "Jumıstan bosatıw tártibi?"
+      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
+      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
+      "getReference": "Buyruqni qanday imzolayman?",
+      "workedDaysShort": "Men kimman?",
+      "workSchedule": "Ta'til grafigi qayerda?",
+      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+    },
+    "card": {
+      "steps": "{n} qadam",
+      "next": "Keyin: ",
+      "found": "«{q}» bo'yicha {n} ta xodim topildi",
+      "openProfile": "Profilni ochish",
+      "organization": "Korxona",
+      "department": "Bo'lim",
+      "type": "Turi",
+      "date": "Lavozimga tayinlangan",
+      "rate": "Stavka",
+      "contract": "Shartnoma №",
+      "birthday": "Tug'ilgan sana",
+      "mobile": "Mobil ilova"
+    },
+    "voice": {
+      "listening": "Tinglayapman... to'xtatish uchun bosing",
+      "tooShort": "Yozuv juda qisqa — qaytadan gapiring",
+      "micDenied": "Mikrofonga ruxsat berilmadi",
+      "play": "Ovozda tinglash",
+      "stop": "To'xtatish",
+      "goToPage": "Sahifaga o'tish",
+      "didYouMean": "Yoki shuni nazarda tutdingizmi:",
+      "voiceLabel": "ovozli",
+      "title": "Ovozli suhbat",
+      "state": {
+        "idle": "Tayyorlanmoqda...",
+        "listening": "Tinglayapman — gapiring",
+        "thinking": "O'ylayapman...",
+        "speaking": "Gapiryapman — to'xtatish uchun doirani bosing",
+        "error": "Mikrofon ishlamayapti"
+      },
+      "mute": "Mikrofonni o'chirish",
+      "unmute": "Mikrofonni yoqish",
+      "muted": "Mikrofon o'chiq",
+      "end": "Tugatish",
+      "tapToInterrupt": "To'xtatish uchun bosing"
     },
     "disclaimer": {
       "cardOne": "### 🧪 Test rejimi\n\nUsı jasalma intellekt járdemshisi házir **test rejiminde** islemekte.  \nJuwapları ele tolıq qáliplespegen hám _qáte bolıwı múmkin_.",
@@ -5107,6 +5198,12 @@
       "reported_tax": "Esabat dáwirinde esaplanǵan salıq summası"
     },
     "chart": {
+      "average": "Ortasha",
+      "growth": "{n} ayda ózgeris",
+      "clickHint": "Aydı ashıw ushın baǵanaǵa basıń",
+      "notUploaded": "Esabat júklenbegen",
+      "noSeries": "Aylar boyınsha maǵlıwmat joq",
+      "missingMonths": "{n} ayǵa esabat júklenbegen, baǵanalar bos",
       "sum": "Jıyındı",
       "total_one": "Miynet haqı fondına kiretuǵın tólem túrleri",
       "total_two": "Dáramat quramına kiritilmeytuǵın tólemler",
@@ -5128,10 +5225,17 @@
       "reported_tax": "Esabat dáwirindegi salıq summası"
     },
     "card": {
+      "vsAverage": "{n} ay ortashasına",
+      "taxRate": "Salıq stavkası",
+      "taxRateHint": "Dáwir salıǵı ÷ dáwir dáramatı",
+      "pp": "p.p.",
+      "trendTitle": "{n} aylıq dinamika",
+      "maxMonth": "Eń joqarı",
+      "minMonth": "Eń tómen",
       "noData": "Maǵlıwmat kiritilmegen",
       "salary_fund": "Miynet haqı fondı",
-      "tax_four": "Salıq — 4-qosımsha",
-      "tax_five": "Salıq — 5-qosımsha",
+      "tax_four": "4-qosımsha salıǵı",
+      "tax_five": "5-qosımsha salıǵı",
       "pension": "INPS badalları",
       "prev_month": "Ótken ayǵa"
     },
@@ -5148,18 +5252,30 @@
       "taxes": "JSHDS salıqları",
       "inps": "INPS badalları"
     },
+    "metric": {
+      "fund": "Miynet haqı fondı",
+      "outside": "Fondqa kirmeytuǵın",
+      "deductions": "Ustap qalıwlar",
+      "tax4_income": "4-qosımsha: dáramat",
+      "tax4_tax": "4-qosımsha: salıq",
+      "tax5_income": "5-qosımsha: dáramat",
+      "tax5_tax": "5-qosımsha: salıq",
+      "rate": "Salıq stavkası"
+    },
     "panel": {
+      "heatmap": "Aylar kesiminde",
+      "heatmap_subtitle": "Reń ótken ayǵa salıstırǵanda ózgeristi kórsetedi",
       "dynamics": "Finanslıq dinamika",
       "attention": "Dıqqat orayı",
       "fund": "Fond quramı",
-      "fund_subtitle": "Tólem túrleri — donut",
+      "fund_subtitle": "Tańlanǵan ay, tólem túrleri boyınsha",
       "details": "Tolıǵıraq",
       "total_suffix": "jámi",
       "alert_count": "{count} eskertiw",
       "no_alerts": "Eskertiwler joq"
     },
     "alert": {
-      "noData": "Tańlanǵan ay ushın esabat ele júklenbegen — ótken ayǵa salıstırǵanda ózgeris esaplanbaydı",
+      "noData": "Tańlanǵan ay ushın esabat ele júklenbegen, sonıń ushın ótken ayǵa salıstırǵanda ózgeris esaplanbaydı",
       "sharpDrop": "{name} {percent}% keskin tómenledi",
       "decline": "{name} {percent}% kemeydi",
       "growth": "{name} {percent}% arttı",
@@ -8320,7 +8436,77 @@
     "tabs": {
       "services": "Hújjet sozlamalari",
       "settings": "Umumiy sozlamalar",
-      "periods": "Oshiq davrlar"
+      "periods": "Oshiq davrlar",
+      "blanks": "Blankalar"
+    },
+    "blanks": {
+      "table": {
+        "organization": "Shólkem",
+        "preview": "Blanka",
+        "mode": "Túri",
+        "status": "Jaǵdayı",
+        "updated": "Ózgertti"
+      },
+      "modes": {
+        "text": "Tekst jazıw",
+        "image": "Súwret júklew"
+      },
+      "kinds": {
+        "text": "Shablon",
+        "image": "Súwret"
+      },
+      "status": {
+        "filled": "Toltırılǵan",
+        "empty": "Toltırılmaǵan"
+      },
+      "editTitle": "Blankanı ózgertiw",
+      "previewLabel": "Hújjetlerde usılay shıǵadı",
+      "previewHint": "Bólimin basıp ózgertiń",
+      "previewSize": "Standart ólshem · 654 × 87",
+      "imageEmpty": "Blanka súwreti ele júklenbegen",
+      "soonHint": "Tayar blanka súwretin júklew islep shıǵılmaqta",
+      "titleLabel": "Joqarı qatar — bas shólkem",
+      "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
+      "subtitleLabel": "Tómengi qatar — shólkem atı",
+      "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
+      "lines": {
+        "one": "Bir qatar",
+        "two": "Kóbi menen 2 qatar"
+      },
+      "tooLong": "Tekst blankaǵa sıymadı — qısqartıń",
+      "req": {
+        "title": "Súwretke talaplar",
+        "bg": {
+          "title": "Aq fon",
+          "text": "Aq yamasa móldir"
+        },
+        "ratio": {
+          "title": "Ólshem qatnası",
+          "text": "Eni boyınan ≈ 7,5 ese uzın (654 × 87 sıyaqlı)"
+        },
+        "auto": "Sistema ózi átiraptaǵı bos orındı kesedi hám súwretti standart ólshemge sáykesleydi"
+      },
+      "upload": {
+        "drop": "Súwretti usı jerge taslań yamasa basıp tańlań",
+        "processing": "Súwret sáykeslenbekte…",
+        "replace": "Almastırıw",
+        "remove": "Alıp taslaw",
+        "saved": "Saqlanǵan blanka súwreti",
+        "fitted": "{w} × {h} px → 654 × 87 ge sáykeslendi"
+      },
+      "warn": {
+        "bg": "Fon aq emes — hújjette reńli tórtmúyeshlik bolıp shıǵadı. Aq fondaǵı súwret júkleń",
+        "ratio": "Qatnası standarttan parıq qıladı — shetleri aq penen toltırıldı. Kórinisin tekseriń"
+      },
+      "error": {
+        "type": "Tek PNG, JPG yamasa WEBP súwret júklenedi",
+        "size": "Súwret {n} MB dan úlken bolmasın",
+        "read": "Súwretti oqıp bolmadı — basqa fayl tańlań",
+        "empty": "Súwret bos (tolıq aq) — blanka súwretin tańlań"
+      },
+      "confirmTitle": "Blankanı saqlaw",
+      "confirmText": "«{name}» blankası usı shólkemniń keyingi barlıq hújjetlerine qollanıladı. Saqlaysız ba?",
+      "saved": "Blanka saqlandı"
     },
     "models": {
       "commands": "Buyruq",
