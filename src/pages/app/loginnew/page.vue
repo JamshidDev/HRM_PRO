@@ -26,7 +26,9 @@ import SnowCap from '@/components/effects/SnowCap.vue'
 import { useRoute } from 'vue-router'
 import loginPatternUrl from '@/assets/images/svg/login-pattern.png?url'
 import loginPatternBottomUrl from '@/assets/images/svg/pattern-bottom.png?url'
-import banner from '@/assets/images/content/banner.png?url'
+// Yangi yil 2027 banneri (oldingi: content/banner.png)
+import banner from '@/assets/images/home/banner-new-year.webp?url'
+import BannerFireworks from '@/components/effects/BannerFireworks.vue'
 
 
 const appStore = useAppStore()
@@ -251,11 +253,13 @@ const onDone = () => {
         >
           {{ $t('loginPage.description.text') }}
         </p>
-        <img
-          :src="banner"
-          alt=""
-          class="login-new__fade-in login-new__fade-in-delay-2 w-full max-w-[1020px] rounded-2xl mt-6 shadow-md"
-        />
+        <!-- Yangi yil banneri + ustida salyut (canvas, bosishga xalaqit bermaydi) -->
+        <div
+          class="login-new__fade-in login-new__fade-in-delay-2 relative w-full max-w-[1020px] mt-6 rounded-2xl overflow-hidden shadow-md"
+        >
+          <img :src="banner" alt="" class="block w-full" />
+          <BannerFireworks />
+        </div>
       </div>
 
       <!-- Mobil ilovani yuklab olish — hero pastida (faqat desktop) -->
