@@ -1,22 +1,14 @@
 <script setup>
   // Ruxsat(lar) ochadigan API method badge'lari + hover'da to'liq ro'yxat.
   import { computed } from 'vue'
+  import { endpointsOf, methodsOf } from '../permSearch.js'
 
   const props = defineProps({
     names: { type: Array, default: () => [] },
     map: { type: Object, default: () => ({}) }
   })
-  const ORDER = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
-  const list = computed(() => {
-    const seen = new Set()
-    return props.names
-      .flatMap((n) => props.map[n] ?? [])
-      .filter((e) => !seen.has(e.method + e.path) && seen.add(e.method + e.path))
-  })
-  const methods = computed(() => {
-    const set = new Set(list.value.map((e) => e.method))
-    return ORDER.filter((m) => set.has(m))
-  })
+  const list = computed(() => endpointsOf(props.names, props.map))
+  const methods = computed(() => methodsOf(list.value))
   const ready = computed(() => Object.keys(props.map).length > 0)
 </script>
 
@@ -27,36 +19,46 @@
         <span v-for="m in methods" :key="m" class="perm-method" :class="`perm-method--${m.toLowerCase()}`">{{ m }}</span>
       </span>
     </template>
-    <div class="mb-1 text-xs opacity-70">API: {{ list.length }}</div>
+    <div class="mb-1 text-xs opacity-70">{{ $t('userRole.form.apiCount', { n: list.length }) }}</div>
     <div class="flex max-h-[45vh] flex-col gap-1 overflow-y-auto pr-1 text-xs">
       <div v-for="e in list" :key="e.method + e.path" class="flex gap-1.5">
         <span class="perm-method shrink-0 self-start" :class="`perm-method--${e.method.toLowerCase()}`">{{ e.method }}</span>
         <span class="font-mono break-all">{{ e.path }}</span>
-        <span v-if="e.summary" class="opacity-70">— {{ e.summary }}</span>
+        <span v-if="e.summary" class="opacity-70">· {{ e.summary }}</span>
       </div>
     </div>
   </n-tooltip>
   <n-tooltip v-else-if="ready && names.length" trigger="hover">
     <template #trigger>
-      <span class="perm-method perm-method--none cursor-help">API yo'q</span>
+      <span class="perm-method perm-method--none cursor-help">{{ $t('userRole.form.noApi') }}</span>
     </template>
-    <span class="text-xs">Endpoint dekoratorida ishlatilmaydi — servis ichida yoki menyu uchun tekshiriladi</span>
+    <span class="text-xs">{{ $t('userRole.form.noApiHint') }}</span>
   </n-tooltip>
 </template>
 
-<style scoped>
+<style>
+  /* Global: rol formasidagi qidiruv natijalari (topilgan API yo'llari) ham shu badge'ni ishlatadi. */
   .perm-method {
+    display: inline-block;
     font-size: 9px;
     font-weight: 700;
     line-height: 14px;
     padding: 0 4px;
     border-radius: 4px;
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    white-space: nowrap;
+    flex: none;
+    background: color-mix(in srgb, currentColor 13%, transparent);
   }
-  .perm-method--get { background: #e7f6ec; color: #1a7f37; }
-  .perm-method--post { background: #e6f0ff; color: #1f5fd1; }
+  .perm-method--get { color: #1a7f37; }
+  .perm-method--post { color: #1f5fd1; }
   .perm-method--put,
-  .perm-method--patch { background: #fff4e0; color: #9a6700; }
-  .perm-method--delete { background: #fde8e8; color: #c62828; }
-  .perm-method--none { background: rgba(128, 128, 128, 0.12); color: var(--textColor3); font-weight: 600; }
+  .perm-method--patch { color: #9a6700; }
+  .perm-method--delete { color: #c62828; }
+  .perm-method--none { color: var(--textColor3); font-weight: 600; }
+  [data-theme='dark'] .perm-method--get { color: #4ade80; }
+  [data-theme='dark'] .perm-method--post { color: #7aa7ff; }
+  [data-theme='dark'] .perm-method--put,
+  [data-theme='dark'] .perm-method--patch { color: #f5c04a; }
+  [data-theme='dark'] .perm-method--delete { color: #ff8a8a; }
 </style>
