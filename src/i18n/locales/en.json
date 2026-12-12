@@ -2878,7 +2878,21 @@
     "experienceMonth": "Experience (mo.)",
     "continuousExperience": "Continuous experience",
     "totalExperience": "Total experience: {n} mo.",
+    "experience": "Work experience",
+    "years": "{n} y",
+    "months": "{n} mo",
+    "days": "{n} d",
     "continuousSince": "Continuous experience since {date}",
+    "command": "Order",
+    "commandIn": "In",
+    "commandOut": "Out",
+    "untilNow": "present",
+    "lockedHint": "The current job changes only by an order",
+    "manualRow": "Entered manually",
+    "notInStaj": "Not counted in experience",
+    "totalStaj": "Total experience: {v}",
+    "continuousStaj": "Continuous experience: {v} (since {date})",
+    "afterCurrent": "Current job started on {date} — only periods up to this date can be added",
     "period": "From - to"
   },
   "workerPositionCertificatePage": {
@@ -4532,12 +4546,49 @@
       "evening": "Good evening, {n}"
     },
     "suggestions": {
-      "leaveBalance": "How many days is annual leave?",
-      "lastSalary": "How is overtime work paid?",
-      "getReference": "How is an employment contract made?",
-      "workedDays": "What is the weekly work-hour norm?",
-      "workedDaysShort": "How long is the probation period?",
-      "workSchedule": "Dismissal procedure?"
+      "leaveBalance": "How do I apply for leave?",
+      "lastSalary": "Where can I see my payslip?",
+      "getReference": "How do I sign an order?",
+      "workedDaysShort": "Who am I?",
+      "workSchedule": "Where is the vacation schedule?",
+      "workedDays": "How do I hire a new employee?"
+    },
+    "card": {
+      "steps": "{n} steps",
+      "next": "Next: ",
+      "found": "{n} employees found for “{q}”",
+      "openProfile": "Open profile",
+      "organization": "Organization",
+      "department": "Department",
+      "type": "Type",
+      "date": "Appointed on",
+      "rate": "Rate",
+      "contract": "Contract no.",
+      "birthday": "Date of birth",
+      "mobile": "Mobile app"
+    },
+    "voice": {
+      "listening": "Listening... click to stop",
+      "tooShort": "Recording too short — please repeat",
+      "micDenied": "Microphone access denied",
+      "play": "Listen",
+      "stop": "Stop",
+      "goToPage": "Go to page",
+      "didYouMean": "Or did you mean:",
+      "voiceLabel": "voice",
+      "title": "Voice chat",
+      "state": {
+        "idle": "Getting ready...",
+        "listening": "Listening — speak now",
+        "thinking": "Thinking...",
+        "speaking": "Speaking — tap the circle to interrupt",
+        "error": "Microphone unavailable"
+      },
+      "mute": "Mute microphone",
+      "unmute": "Unmute microphone",
+      "muted": "Microphone muted",
+      "end": "End",
+      "tapToInterrupt": "Tap to interrupt"
     },
     "disclaimer": {
       "cardOne": "### 🧪 Test mode\n\nThis AI assistant is currently in **test mode**.  \nAnswers may be incomplete or _incorrect_.",

@@ -29,7 +29,12 @@ export const useOldCareerStore = defineStore('oldCareerStore', {
     uuid: null,
     sortableLoading: false,
     newCareers: [],
-    newCareerLoading: false
+    newCareerLoading: false,
+    // Profilda bitta jadval (qo'lda + buyruqdan) rejimi.
+    unified: false,
+    unifiedList: [],
+    // Joriy ish joyi boshlanishi — qo'lda faqat shu sanagacha tugagan davr.
+    currentStart: null
   }),
   actions: {
     _newCareer() {
@@ -42,6 +47,23 @@ export const useOldCareerStore = defineStore('oldCareerStore', {
         .finally(() => {
           this.newCareerLoading = false
         })
+    },
+    _unified() {
+      this.loading = true
+      $ApiService.olCareerService
+        ._unified({ params: { uuid: this.uuid } })
+        .then((res) => {
+          this.unifiedList = res.data.data
+          const open = this.unifiedList.filter((r) => r.locked).map((r) => r.from_date)
+          this.currentStart = open.length ? open.sort()[0] : null
+        })
+        .finally(() => {
+          this.loading = false
+        })
+    },
+    _reload() {
+      if (this.unified) this._unified()
+      else this._index()
     },
     _index() {
       this.loading = true
@@ -67,7 +89,7 @@ export const useOldCareerStore = defineStore('oldCareerStore', {
         ._create({ data })
         .then((res) => {
           this.visible = false
-          this._index()
+          this._reload()
         })
         .finally(() => {
           this.saveLoading = false
@@ -86,7 +108,7 @@ export const useOldCareerStore = defineStore('oldCareerStore', {
         ._update({ data, id: this.elementId })
         .then((res) => {
           this.visible = false
-          this._index()
+          this._reload()
         })
         .finally(() => {
           this.saveLoading = false
@@ -104,7 +126,7 @@ export const useOldCareerStore = defineStore('oldCareerStore', {
     _delete() {
       this.loading = true
       $ApiService.olCareerService._delete({ id: this.elementId }).then((res) => {
-        this._index()
+        this._reload()
       })
     },
     _delete_new_career() {

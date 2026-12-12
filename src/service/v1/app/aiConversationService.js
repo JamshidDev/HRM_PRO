@@ -11,6 +11,9 @@ const questions = async (payload) => {
 const list = async (payload) => {
   return await axios.get(`/v1/ai/list`, { params: payload?.params })
 }
+const speech = async (payload) => {
+  return await axios.post(`/v1/ai/questions/${payload.id}/speech`, {}, { responseType: 'blob' })
+}
 const like = async (payload) => {
   return await axios.post(`/v1/ai/questions/${payload.id}/like`, payload.data)
 }
@@ -19,5 +22,6 @@ export default {
   conversation,
   questions,
   list,
-  like
+  like,
+  speech
 }
