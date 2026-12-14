@@ -7669,6 +7669,7 @@
     }
   },
   "integrationPerm": {
+    "cards": "Employee card (read — secure ID, write — card written)",
     "enums": "References",
     "dashboard": "Dashboard",
     "structure": "Structure",

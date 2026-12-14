@@ -7727,6 +7727,7 @@
     }
   },
   "integrationPerm": {
+    "cards": "Xodim kartasi (o'qish — maxfiy ID, yozish — karta yozildi)",
     "enums": "Ma'lumotnomalar",
     "dashboard": "Dashboard",
     "structure": "Tuzilma",
