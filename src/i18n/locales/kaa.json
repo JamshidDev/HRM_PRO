@@ -1930,6 +1930,7 @@
         "tooBig": "«{name}» {max} MB dan úlken",
         "wrongType": "«{name}» — tek PDF, PNG yamasa JPG júklew múmkin",
         "deleteConfirm": "«{name}» faylın óshiresiz be?",
+        "empty": "Biriktirilgen hújjet joq",
         "attachApplication": "Arza biriktiriw",
         "backToDocument": "Hújjetke qaytıw",
         "noApplications": "Baylanıstırıw múmkin bolǵan arza tabılmadı",

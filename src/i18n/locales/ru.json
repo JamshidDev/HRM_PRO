@@ -1945,6 +1945,7 @@
         "tooBig": "«{name}» больше {max} МБ",
         "wrongType": "«{name}» — можно загружать только PDF, PNG или JPG",
         "deleteConfirm": "Удалить файл «{name}»?",
+        "empty": "Нет прикреплённых документов",
         "attachApplication": "Прикрепить заявление",
         "backToDocument": "Вернуться к документу",
         "noApplications": "Нет заявлений для прикрепления",

@@ -1839,6 +1839,7 @@
         "tooBig": "«{name}» {max} MB дан катта",
         "wrongType": "«{name}» — фақат PDF, PNG ёки JPG юклаш мумкин",
         "deleteConfirm": "«{name}» файлини ўчирасизми?",
+        "empty": "Бириктирилган ҳужжат йўқ",
         "attachApplication": "Ариза бириктириш",
         "backToDocument": "Ҳужжатга қайтиш",
         "noApplications": "Боғлаш мумкин бўлган ариза топилмади",

@@ -1959,6 +1959,7 @@
         "tooBig": "«{name}» {max} MB dan katta",
         "wrongType": "«{name}» — faqat PDF, PNG yoki JPG yuklash mumkin",
         "deleteConfirm": "«{name}» faylini o'chirasizmi?",
+        "empty": "Biriktirilgan hujjat yo'q",
         "attachApplication": "Ariza biriktirish",
         "backToDocument": "Hujjatga qaytish",
         "noApplications": "Bog'lash mumkin bo'lgan ariza topilmadi",
