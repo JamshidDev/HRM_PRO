@@ -6908,7 +6908,12 @@
       "replaceSlide": "Almastırıw",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Súwret yamasa video qosıw",
-      "previewHint": "Telefonda usınday kórinedi"
+      "previewHint": "Telefonda usınday kórinedi",
+      "fitFull": "Tolıq súwret",
+      "fitFullHint": "Súwret kartanı tolıq toltıradı",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon fonı: telefon kartada makettegi orınǵa qoyıladı",
+      "fitPickAgain": "Bul súwretti qayta tayarlap bolmadı, fayldı qayta saylań"
     },
     "deleteConfirm": "Bul story óshirilsin be?",
     "slideDeleteConfirm": "Bul slayd óshirilsin be?",

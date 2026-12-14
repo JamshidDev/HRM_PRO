@@ -7050,7 +7050,12 @@
       "replaceSlide": "Almashtirish",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Rasm yoki video qo'shish",
-      "previewHint": "Telefonda shunday ko'rinadi"
+      "previewHint": "Telefonda shunday ko'rinadi",
+      "fitFull": "To'liq rasm",
+      "fitFullHint": "Rasm kartani butunlay to'ldiradi",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon foni: telefon kartada maketdagi joyga qo'yiladi",
+      "fitPickAgain": "Bu rasmni qayta tayyorlab bo'lmadi, faylni qayta tanlang"
     },
     "deleteConfirm": "Ushbu story o'chirilsinmi?",
     "slideDeleteConfirm": "Ushbu slayd o'chirilsinmi?",

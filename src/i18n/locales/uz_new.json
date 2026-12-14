@@ -7125,7 +7125,12 @@
       "replaceSlide": "Almaştiriş",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Rasm yoki video qöşiş",
-      "previewHint": "Telefonda şunday körinadi"
+      "previewHint": "Telefonda şunday körinadi",
+      "fitFull": "Töliq rasm",
+      "fitFullHint": "Rasm kartani butunlay töldiradi",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon foni: telefon kartada maketdagi joyga qöyiladi",
+      "fitPickAgain": "Bu rasmni qayta tayyorlab bölmadi, faylni qayta tanlang"
     },
     "deleteConfirm": "Uşbu story öçirilsinmi?",
     "slideDeleteConfirm": "Uşbu slayd öçirilsinmi?",

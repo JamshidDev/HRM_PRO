@@ -6992,7 +6992,12 @@
       "replaceSlide": "Replace",
       "slidesPanel": "Slides",
       "addSlideHint": "Add photo or video",
-      "previewHint": "This is how it looks on a phone"
+      "previewHint": "This is how it looks on a phone",
+      "fitFull": "Full image",
+      "fitFullHint": "The image fills the whole card",
+      "fitDesign": "Phone mockup",
+      "fitDesignHint": "Figma phone background: the phone is placed as in the design",
+      "fitPickAgain": "Couldn't prepare this image again, please pick the file again"
     },
     "deleteConfirm": "Delete this story?",
     "slideDeleteConfirm": "Delete this slide?",
