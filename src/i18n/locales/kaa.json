@@ -5029,6 +5029,10 @@
       "fio": "F.A.Á.",
       "noData": "Maǵlıwmat joq"
     },
+    "status": {
+      "inBase": "Bazada bar",
+      "notInBase": "Bazada joq"
+    },
     "name": "Aylıq esabat",
     "createTitle": "Tolıq maǵlıwmat",
     "exportTitle": "Eksport paneli",

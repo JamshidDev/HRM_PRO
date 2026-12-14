@@ -143,7 +143,7 @@
             <div class="min-w-0">
               <p class="text-[13px] font-semibold text-textColor1 truncate leading-4">{{ data.worker.full_name }}</p>
               <p class="text-[11px] text-fig-text-secondary truncate leading-4">
-                {{ data.worker.position || '—' }} · {{ data.organization.name }}
+                {{ [data.worker.position, data.organization.name].filter(Boolean).join(' · ') }}
               </p>
               <p class="text-[10px] text-fig-text-tertiary leading-4">{{ monthLabel }} · {{ data.worker.pin }}</p>
             </div>
@@ -167,7 +167,7 @@
             <div class="sh-stat">
               <span class="sh-stat-label">{{ $t('monthReport.systemHours.statement') }}</span>
               <span class="sh-stat-num">
-                {{ data.statement_hours ?? '—' }}
+                {{ data.statement_hours }}
                 <i v-if="data.statement_hours != null">{{ $t('monthReport.systemHours.hourShort') }}</i>
               </span>
             </div>
@@ -229,7 +229,7 @@
                     </span>
                     <span class="sh-cell-hours">
                       <template v-if="c.tone === 'rest'">{{ $t('monthReport.systemHours.rest') }}</template>
-                      <template v-else-if="c.tone === 'vacation'">—</template>
+                      <template v-else-if="c.tone === 'vacation'"></template>
                       <template v-else>
                         {{ c.hours ?? 0 }}<i>{{ $t('monthReport.systemHours.hourShort') }}</i>
                       </template>

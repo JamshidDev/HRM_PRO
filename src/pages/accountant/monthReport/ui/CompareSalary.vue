@@ -39,7 +39,7 @@
   }
 
   const fmt = (n) => {
-    if (n === null || n === undefined) return '—'
+    if (n === null || n === undefined) return ''
     return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   }
 
@@ -71,8 +71,8 @@
   )
 
   const diff = (a, b) => (toNum(b) ?? 0) - (toNum(a) ?? 0)
-  // Ikkala oyda ham summa bo'lmasa, "0,00" o'rniga chiziqcha.
-  const diffText = (a, b) => (toNum(a) === null && toNum(b) === null ? '—' : fmtSigned(diff(a, b)))
+  // Ikkala oyda ham summa bo'lmasa, "0,00" o'rniga bo'sh katak.
+  const diffText = (a, b) => (toNum(a) === null && toNum(b) === null ? '' : fmtSigned(diff(a, b)))
   const diffClass = (d) => (d > 0 ? 'text-success' : d < 0 ? 'text-danger' : 'text-textColor3')
   const onlyOneSide = (row) => !row.a || !row.b
 
@@ -219,9 +219,9 @@
         >
           <div class="text-xs text-textColor3 mb-2">{{ $t(card.label) }}</div>
           <div class="flex items-baseline justify-between gap-2">
-            <span class="tnum text-textColor1">{{ card.a ?? '—' }}</span>
+            <span class="tnum text-textColor1">{{ card.a }}</span>
             <span class="text-textColor3">→</span>
-            <span class="tnum font-semibold">{{ card.b ?? '—' }}</span>
+            <span class="tnum font-semibold">{{ card.b }}</span>
           </div>
           <div class="mt-2 flex items-center gap-1" :class="diffClass(diff(card.a, card.b))">
             <n-icon size="14">
@@ -269,14 +269,14 @@
               :key="row.code"
               :class="onlyOneSide(row) && 'bg-warning/5'"
             >
-              <td class="font-semibold py-1!">{{ row.a?.code ?? '—' }}</td>
-              <td class="py-1!">{{ row.a?.type ?? '—' }}</td>
-              <td class="py-1! text-right tnum">{{ row.a?.amount ?? '—' }}</td>
+              <td class="font-semibold py-1!">{{ row.a?.code }}</td>
+              <td class="py-1!">{{ row.a?.type }}</td>
+              <td class="py-1! text-right tnum">{{ row.a?.amount }}</td>
               <td class="font-semibold py-1! border-l! border-surface-line!">
-                {{ row.b?.code ?? '—' }}
+                {{ row.b?.code }}
               </td>
-              <td class="py-1!">{{ row.b?.type ?? '—' }}</td>
-              <td class="py-1! text-right tnum">{{ row.b?.amount ?? '—' }}</td>
+              <td class="py-1!">{{ row.b?.type }}</td>
+              <td class="py-1! text-right tnum">{{ row.b?.amount }}</td>
               <td
                 class="py-1! text-right tnum font-semibold border-l! border-surface-line!"
                 :class="diffClass(diff(row.a?.amount, row.b?.amount))"

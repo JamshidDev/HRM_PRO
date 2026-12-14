@@ -5161,6 +5161,10 @@
       "fio": "F.I.O.",
       "noData": "Ma'lumot yo'q"
     },
+    "status": {
+      "inBase": "Bazada bor",
+      "notInBase": "Bazada yo'q"
+    },
     "name": "Oylik hisobot",
     "createTitle": "To'liq ma'lumot",
     "exportTitle": "Eksport paneli",

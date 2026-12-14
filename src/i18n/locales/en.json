@@ -5119,6 +5119,10 @@
       "fio": "Full name",
       "noData": "No data"
     },
+    "status": {
+      "inBase": "In database",
+      "notInBase": "Not in database"
+    },
     "name": "Monthly report",
     "createTitle": "Full details",
     "exportTitle": "Export panel",
