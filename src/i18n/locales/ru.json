@@ -1380,6 +1380,8 @@
       "contractNumber": "Номер договора",
       "contractDate": "Дата договора",
       "contractToDate": "Срок договора",
+      "contractIndefinite": "Бессрочный",
+      "contractToDateMissing": "Не указан",
       "positionDate": "Дата должности",
       "position": "Должность",
       "title": "Данные должности"
@@ -2865,6 +2867,9 @@
     "notInStaj": "Не входит в стаж",
     "totalStaj": "Общий стаж: {v}",
     "continuousStaj": "Непрерывный стаж: {v} (с {date})",
+    "totalStajTitle": "Общий стаж",
+    "continuousStajTitle": "Непрерывный стаж",
+    "continuousSince": "с {date}",
     "afterCurrent": "Текущая работа начата {date} — можно внести только период до этой даты",
     "period": "С какого по какое"
   },

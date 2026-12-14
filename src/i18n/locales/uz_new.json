@@ -1394,6 +1394,8 @@
       "contractNumber": "Şartnoma raqami",
       "contractDate": "Şartnoma sanasi",
       "contractToDate": "Şartnoma muddati",
+      "contractIndefinite": "Muddatsiz",
+      "contractToDateMissing": "Kiritilmagan",
       "positionDate": "Lavozim sanasi",
       "position": "Lavozimi",
       "title": "Lavozim ma'lumotlari"
@@ -2955,6 +2957,9 @@
     "notInStaj": "Stajga kirmaydi",
     "totalStaj": "Umumiy ish staji: {v}",
     "continuousStaj": "Uzluksiz ish staji: {v} ({date} dan)",
+    "totalStajTitle": "Umumiy ish staji",
+    "continuousStajTitle": "Uzluksiz ish staji",
+    "continuousSince": "{date} dan",
     "afterCurrent": "Joriy ish joyi {date} dan boshlangan — faqat shu sanagacha bo'lgan davr kiritiladi",
     "period": "Qaçondan-qaçongaça"
   },

@@ -1365,6 +1365,8 @@
       "contractNumber": "Shártnama nomeri",
       "contractDate": "Shártnama sánesi",
       "contractToDate": "Shártnama múddeti",
+      "contractIndefinite": "Múddetsiz",
+      "contractToDateMissing": "Kiritilmegen",
       "positionDate": "Lawazım sánesi",
       "position": "Lawazımı",
       "title": "Lawazım maǵlıwmatları"
@@ -2748,6 +2750,9 @@
     "notInStaj": "Stajǵa kirmeydi",
     "totalStaj": "Ulıwma jumıs staji: {v}",
     "continuousStaj": "Úzliksiz jumıs staji: {v} ({date} dan)",
+    "totalStajTitle": "Ulıwma jumıs staji",
+    "continuousStajTitle": "Úzliksiz jumıs staji",
+    "continuousSince": "{date} dan",
     "afterCurrent": "Házirgi jumıs ornı {date} dan baslanǵan — tek usı sánege shekemgi dáwir kiritiledi",
     "period": "Qashannan-qashanǵa shekem"
   },

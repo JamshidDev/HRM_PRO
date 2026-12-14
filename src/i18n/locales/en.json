@@ -1378,6 +1378,8 @@
       "contractNumber": "Contract number",
       "contractDate": "Contract date",
       "contractToDate": "Contract expiry",
+      "contractIndefinite": "Indefinite",
+      "contractToDateMissing": "Not specified",
       "positionDate": "Position date",
       "position": "Position",
       "title": "Position details"
@@ -2857,6 +2859,9 @@
     "notInStaj": "Not counted in experience",
     "totalStaj": "Total experience: {v}",
     "continuousStaj": "Continuous experience: {v} (since {date})",
+    "totalStajTitle": "Total experience",
+    "continuousStajTitle": "Continuous experience",
+    "continuousSince": "since {date}",
     "afterCurrent": "Current job started on {date} — only periods up to this date can be added",
     "period": "From - to"
   },

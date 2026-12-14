@@ -1293,6 +1293,8 @@
       "contractNumber": "Шартнома рақами",
       "contractDate": "Шартнома санаси",
       "contractToDate": "Шартнома муддати",
+      "contractIndefinite": "Муддатсиз",
+      "contractToDateMissing": "Киритилмаган",
       "positionDate": "Лавозим санаси",
       "position": "Лавозими",
       "title": "Лавозим маълумотлари"
@@ -2677,6 +2679,9 @@
     "notInStaj": "Стажга кирмайди",
     "totalStaj": "Умумий иш стажи: {v}",
     "continuousStaj": "Узлуксиз иш стажи: {v} ({date} дан)",
+    "totalStajTitle": "Умумий иш стажи",
+    "continuousStajTitle": "Узлуксиз иш стажи",
+    "continuousSince": "{date} дан",
     "afterCurrent": "Жорий иш жойи {date} дан бошланган — фақат шу санагача бўлган давр киритилади",
     "period": "Қачондан-қачонгача"
   },

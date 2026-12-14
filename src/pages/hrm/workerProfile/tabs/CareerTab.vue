@@ -1,7 +1,7 @@
 <script setup>
   import { useRoute } from 'vue-router'
   import dayjs from 'dayjs'
-  import { Edit24Regular, Delete24Regular, LockClosed16Regular } from '@vicons/fluent'
+  import { Edit24Regular, Delete24Regular } from '@vicons/fluent'
   import {
     UITable,
     UIDrawer,
@@ -93,21 +93,31 @@
           .join(' · ')
       : ''
 
-  // Xodim darajasidagi stajlar — jadval ustida, aniq yil/oy/kun.
-  const experienceSummary = computed(() => {
-    const parts = []
+  // Xodim darajasidagi stajlar — jadval ustida ikki kartada.
+  const stajCards = computed(() => {
+    const cards = []
     if (totalStaj.value) {
-      parts.push(t('oldCareerPage.totalStaj', { v: formatYmd(totalStaj.value) }))
+      // Eng birinchi ishga kirgan sana — umumiy staj shundan.
+      const first = careerStore.unifiedList
+        .filter((r) => r.in_staj && r.from_date)
+        .map((r) => r.from_date)
+        .sort()[0]
+      cards.push({
+        key: 'total',
+        title: t('oldCareerPage.totalStajTitle'),
+        value: formatYmd(totalStaj.value),
+        hint: first ? t('oldCareerPage.continuousSince', { date: Utils.timeOnlyDate(first) }) : null
+      })
     }
     if (store.data?.experience_date) {
-      parts.push(
-        t('oldCareerPage.continuousStaj', {
-          v: duration(store.data.experience_date),
-          date: Utils.timeOnlyDate(store.data.experience_date)
-        })
-      )
+      cards.push({
+        key: 'continuous',
+        title: t('oldCareerPage.continuousStajTitle'),
+        value: duration(store.data.experience_date),
+        hint: t('oldCareerPage.continuousSince', { date: Utils.timeOnlyDate(store.data.experience_date) })
+      })
     }
-    return parts.join(' · ')
+    return cards
   })
 
   const onAdd = () => {
@@ -162,12 +172,22 @@
 
 <template>
   <div class="flex flex-col gap-5 w-full">
+    <div v-if="stajCards.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div
+        v-for="c in stajCards"
+        :key="c.key"
+        class="flex items-end justify-between gap-3 rounded-xl border border-surface-line bg-white px-4 py-3"
+      >
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="text-xs leading-4 text-fig-text-secondary">{{ c.title }}</span>
+          <span class="text-lg font-semibold leading-6 text-fig-text-primary">{{ c.value }}</span>
+        </div>
+        <span v-if="c.hint" class="shrink-0 text-right text-xs leading-5 text-fig-text-secondary">{{ c.hint }}</span>
+      </div>
+    </div>
     <PositionBlock v-for="item in positions" :key="item.id" :item="item" />
 
     <UIProfileSection :title="$t('oldCareerPage.title')" @add="onAdd">
-      <template v-if="experienceSummary" #trailing>
-        <span class="text-sm text-fig-text-secondary">{{ experienceSummary }}</span>
-      </template>
       <UITable
         auto-height
         :columns="columns"
@@ -186,7 +206,6 @@
             :title="$t('oldCareerPage.lockedHint')"
           >
             {{ $t('oldCareerPage.untilNow') }}
-            <n-icon :size="14"><LockClosed16Regular /></n-icon>
           </span>
         </template>
         <template #cell-command="{ row }">
