@@ -1022,7 +1022,9 @@
       "offerView": "Kóriw"
     },
     "sidebar": {
-      "title": "Profil bólimleri"
+      "title": "Profil bólimleri",
+      "cardGroup": "Jeke kartochka",
+      "accountGroup": "Esap hám sazlamalar"
     },
     "tabs": {
       "profileInfo": "Akkaunt maǵlıwmatları",

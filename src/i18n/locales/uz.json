@@ -1037,7 +1037,9 @@
       "offerView": "Ko'rish"
     },
     "sidebar": {
-      "title": "Profil bo'limlari"
+      "title": "Profil bo'limlari",
+      "cardGroup": "Shaxsiy kartochka",
+      "accountGroup": "Hisob va sozlamalar"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",

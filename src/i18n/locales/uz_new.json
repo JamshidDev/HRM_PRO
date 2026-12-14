@@ -1037,7 +1037,9 @@
       "offerView": "Köriş"
     },
     "sidebar": {
-      "title": "Profil bölimlari"
+      "title": "Profil bölimlari",
+      "cardGroup": "Şaxsiy kartoçka",
+      "accountGroup": "Hisob va sozlamalar"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",

@@ -1022,7 +1022,9 @@
       "offerView": "View"
     },
     "sidebar": {
-      "title": "Profile sections"
+      "title": "Profile sections",
+      "cardGroup": "Personal card",
+      "accountGroup": "Account and settings"
     },
     "tabs": {
       "profileInfo": "Account info",
