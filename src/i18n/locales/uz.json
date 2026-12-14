@@ -1037,7 +1037,9 @@
       "offerView": "Ko'rish"
     },
     "sidebar": {
-      "title": "Profil bo'limlari"
+      "title": "Profil bo'limlari",
+      "cardGroup": "Shaxsiy kartochka",
+      "accountGroup": "Hisob va sozlamalar"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",
@@ -5161,6 +5163,10 @@
       "fio": "F.I.O.",
       "noData": "Ma'lumot yo'q"
     },
+    "status": {
+      "inBase": "Bazada bor",
+      "notInBase": "Bazada yo'q"
+    },
     "name": "Oylik hisobot",
     "createTitle": "To'liq ma'lumot",
     "exportTitle": "Eksport paneli",
@@ -5969,6 +5975,11 @@
     "tab": {
       "month": "Oy kesimida",
       "organization": "Korxona kesimida"
+    },
+    "sheet": {
+      "workers": "Xodim, kishi",
+      "fund": "Fond, ming so'm",
+      "hint": "Katakni tanlang: to'liq ustun nomi va qiymati shu yerda chiqadi. Strelkalar bilan yuring."
     },
     "label": {
       "external": "Tashish (ekspluatatsiya)",
@@ -7050,7 +7061,12 @@
       "replaceSlide": "Almashtirish",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Rasm yoki video qo'shish",
-      "previewHint": "Telefonda shunday ko'rinadi"
+      "previewHint": "Telefonda shunday ko'rinadi",
+      "fitFull": "To'liq rasm",
+      "fitFullHint": "Rasm kartani butunlay to'ldiradi",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon foni: telefon kartada maketdagi joyga qo'yiladi",
+      "fitPickAgain": "Bu rasmni qayta tayyorlab bo'lmadi, faylni qayta tanlang"
     },
     "deleteConfirm": "Ushbu story o'chirilsinmi?",
     "slideDeleteConfirm": "Ushbu slayd o'chirilsinmi?",
@@ -8595,7 +8611,8 @@
       },
       "kinds": {
         "text": "Shablon",
-        "image": "Rasm"
+        "image": "Rasm",
+        "legacy": "Eski blanka"
       },
       "status": {
         "filled": "To'ldirilgan",
@@ -8648,7 +8665,10 @@
       },
       "confirmTitle": "Blankani saqlash",
       "confirmText": "«{name}» blankasi shu korxonaning keyingi barcha hujjatlariga qo'llanadi. Saqlaysizmi?",
-      "saved": "Blanka saqlandi"
+      "saved": "Blanka saqlandi",
+      "reset": "Standartga qaytarish",
+      "resetConfirm": "«{name}» blankasi standartga qaytarilsinmi? Keyingi buyruqlar standart blanka bilan chiqadi, avvalgi buyruqlar o'zgarmaydi.",
+      "resetDone": "Blanka standartga qaytarildi"
     },
     "models": {
       "commands": "Buyruq",

@@ -1,4 +1,6 @@
 <script setup>
+  import { UIChip } from '@/components/index.js'
+
   const props = defineProps({
     status: {
       type: Boolean,
@@ -11,12 +13,11 @@
   })
 
   const type = computed(() => {
-    return props.status ? 'success' : 'warning'
+    return props.status ? 'green' : 'amber'
   })
 </script>
 
 <template>
-  <div v-if="count > 0">
-    <n-button circle :type="type" secondary size="tiny" round>{{ count }}</n-button>
-  </div>
+  <!-- Soni (bosiladigan tugma emas): tasdiqlangan — yashil, tasdiqlanmagan — sariq. -->
+  <UIChip v-if="count > 0" compact :tone="type" :label="count" />
 </template>

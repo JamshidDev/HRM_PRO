@@ -65,8 +65,9 @@
               class="md:col-span-1 rounded-3xl p-4 relative overflow-hidden"
               :class="isActive(idx) ? 'bg-success/5' : 'bg-surface-ground'"
             >
-              <div class="absolute inset-y-0 right-2 flex items-center pointer-events-none">
-                <n-icon size="110" :class="isActive(idx) ? 'text-success/10' : 'text-textColor3/10'">
+              <!-- Fon ikonkasi karta balandligiga teng, to'liq ko'rinadi (110px edi — past/tepasi kesilib qolardi) -->
+              <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+                <n-icon size="64" :class="isActive(idx) ? 'text-success/10' : 'text-textColor3/10'">
                   <HeartPulse24Filled />
                 </n-icon>
               </div>
@@ -75,7 +76,7 @@
                   {{ $t('workerView.med.currentStatus') }}
                 </div>
                 <div
-                  class="font-bold text-2xl"
+                  class="font-semibold text-lg"
                   :class="isActive(idx) ? 'text-success' : 'text-textColor0'"
                 >
                   {{ item.status?.name }}

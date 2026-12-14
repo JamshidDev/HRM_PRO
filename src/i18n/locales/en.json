@@ -1022,7 +1022,9 @@
       "offerView": "View"
     },
     "sidebar": {
-      "title": "Profile sections"
+      "title": "Profile sections",
+      "cardGroup": "Personal card",
+      "accountGroup": "Account and settings"
     },
     "tabs": {
       "profileInfo": "Account info",
@@ -5119,6 +5121,10 @@
       "fio": "Full name",
       "noData": "No data"
     },
+    "status": {
+      "inBase": "In database",
+      "notInBase": "Not in database"
+    },
     "name": "Monthly report",
     "createTitle": "Full details",
     "exportTitle": "Export panel",
@@ -5924,6 +5930,11 @@
     "tab": {
       "month": "By month",
       "organization": "By organization"
+    },
+    "sheet": {
+      "workers": "Employees, people",
+      "fund": "Fund, thous. UZS",
+      "hint": "Select a cell to see the full column name and value here. Use the arrow keys to move."
     },
     "label": {
       "external": "Transportation (operation)",
@@ -6992,7 +7003,12 @@
       "replaceSlide": "Replace",
       "slidesPanel": "Slides",
       "addSlideHint": "Add photo or video",
-      "previewHint": "This is how it looks on a phone"
+      "previewHint": "This is how it looks on a phone",
+      "fitFull": "Full image",
+      "fitFullHint": "The image fills the whole card",
+      "fitDesign": "Phone mockup",
+      "fitDesignHint": "Figma phone background: the phone is placed as in the design",
+      "fitPickAgain": "Couldn't prepare this image again, please pick the file again"
     },
     "deleteConfirm": "Delete this story?",
     "slideDeleteConfirm": "Delete this slide?",
@@ -8399,7 +8415,8 @@
       },
       "kinds": {
         "text": "Template",
-        "image": "Image"
+        "image": "Image",
+        "legacy": "Old letterhead"
       },
       "status": {
         "filled": "Filled",
@@ -8452,7 +8469,10 @@
       },
       "confirmTitle": "Save letterhead",
       "confirmText": "The «{name}» letterhead will be used in all next documents of this organization. Save?",
-      "saved": "Letterhead saved"
+      "saved": "Letterhead saved",
+      "reset": "Reset to standard",
+      "resetConfirm": "Reset «{name}» to the standard letterhead? New orders will use the standard one, earlier orders stay as they are.",
+      "resetDone": "Letterhead reset to standard"
     },
     "models": {
       "commands": "Command",

@@ -1,4 +1,5 @@
 <script setup>
+  import { UIChip } from '@/components/index.js'
   import { useUploadReportStore } from '@/store/modules/index.js'
   import {
     ChevronRight12Regular,
@@ -149,8 +150,8 @@
         <tbody>
           <template v-for="(item, idx) in flattenData" :key="idx">
             <tr
-              class="hover-row"
-              :class="[item.id === store.params.organization_id && 'selectedRow']"
+              class="tree-row"
+              :class="{ 'is-current': item.id === store.params.organization_id }"
             >
               <td @click.stop="store.toggleConfirmSelect(item.id)">
                 <n-checkbox
@@ -184,22 +185,14 @@
                   <!-- 1C kodi sozlangan korxona — buxgalteriya 1C da yuritiladi (ajratib ko'rsatish) -->
                   <n-tooltip v-if="item.has_ones_code">
                     <template #trigger>
-                      <span
-                        class="flex-shrink-0 ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none bg-success/15 text-success"
-                      >
-                        1C
-                      </span>
+                      <span class="flex-shrink-0 ml-1.5 inline-flex"><UIChip compact tone="green">1C</UIChip></span>
                     </template>
                     {{ $t('uploadReport.hasOnesCode') }}
                   </n-tooltip>
                   <!-- Hisobot yuklamaydigan korxona — ota korxona yuklaydi (belgi) -->
                   <n-tooltip v-if="item.reports_enabled === false">
                     <template #trigger>
-                      <span
-                        class="flex-shrink-0 ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none bg-warning/15 text-warning"
-                      >
-                        {{ $t('uploadReport.participation.badge') }}
-                      </span>
+                      <span class="flex-shrink-0 ml-1.5 inline-flex"><UIChip compact tone="amber">{{ $t('uploadReport.participation.badge') }}</UIChip></span>
                     </template>
                     {{ $t('uploadReport.participation.badgeTooltip') }}
                   </n-tooltip>
@@ -262,3 +255,14 @@
     </div>
   </n-spin>
 </template>
+
+<style scoped>
+  /* Qator hover / tanlangan korxona — loyihaning ko'k rangi (avval global binafsha
+     `hover-row` / `selectedRow` edi). */
+  .tree-row:hover td {
+    background-color: color-mix(in srgb, var(--primary-color) 6%, var(--surface-section));
+  }
+  .tree-row.is-current td {
+    background-color: color-mix(in srgb, var(--primary-color) 12%, var(--surface-section));
+  }
+</style>

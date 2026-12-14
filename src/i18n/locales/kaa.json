@@ -1022,7 +1022,9 @@
       "offerView": "Kóriw"
     },
     "sidebar": {
-      "title": "Profil bólimleri"
+      "title": "Profil bólimleri",
+      "cardGroup": "Jeke kartochka",
+      "accountGroup": "Esap hám sazlamalar"
     },
     "tabs": {
       "profileInfo": "Akkaunt maǵlıwmatları",
@@ -5029,6 +5031,10 @@
       "fio": "F.A.Á.",
       "noData": "Maǵlıwmat joq"
     },
+    "status": {
+      "inBase": "Bazada bar",
+      "notInBase": "Bazada joq"
+    },
     "name": "Aylıq esabat",
     "createTitle": "Tolıq maǵlıwmat",
     "exportTitle": "Eksport paneli",
@@ -5837,6 +5843,11 @@
     "tab": {
       "month": "Ay kesiminde",
       "organization": "Kárxana kesiminde"
+    },
+    "sheet": {
+      "workers": "Xızmetker, adam",
+      "fund": "Fond, mıń swm",
+      "hint": "Katakshanı saylań: tolıq baǵana atı hám mánisi usı jerde shıǵadı. Strelkalar menen júriń."
     },
     "label": {
       "external": "Tasıw (ekspluataciya)",
@@ -6908,7 +6919,12 @@
       "replaceSlide": "Almastırıw",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Súwret yamasa video qosıw",
-      "previewHint": "Telefonda usınday kórinedi"
+      "previewHint": "Telefonda usınday kórinedi",
+      "fitFull": "Tolıq súwret",
+      "fitFullHint": "Súwret kartanı tolıq toltıradı",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon fonı: telefon kartada makettegi orınǵa qoyıladı",
+      "fitPickAgain": "Bul súwretti qayta tayarlap bolmadı, fayldı qayta saylań"
     },
     "deleteConfirm": "Bul story óshirilsin be?",
     "slideDeleteConfirm": "Bul slayd óshirilsin be?",
@@ -8453,7 +8469,8 @@
       },
       "kinds": {
         "text": "Shablon",
-        "image": "Súwret"
+        "image": "Súwret",
+        "legacy": "Eski blanka"
       },
       "status": {
         "filled": "Toltırılǵan",
@@ -8506,7 +8523,10 @@
       },
       "confirmTitle": "Blankanı saqlaw",
       "confirmText": "«{name}» blankası usı shólkemniń keyingi barlıq hújjetlerine qollanıladı. Saqlaysız ba?",
-      "saved": "Blanka saqlandı"
+      "saved": "Blanka saqlandı",
+      "reset": "Standartqa qaytarıw",
+      "resetConfirm": "«{name}» blankası standartqa qaytarılsın ba? Keyingi buyrıqlar standart blanka menen shıǵadı, aldınǵı buyrıqlar ózgermeydi.",
+      "resetDone": "Blanka standartqa qaytarıldı"
     },
     "models": {
       "commands": "Buyruq",

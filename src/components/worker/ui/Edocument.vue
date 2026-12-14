@@ -148,21 +148,21 @@
 
       <div class="w-full flex flex-col lg:flex-row gap-3 sm:gap-4 items-start justify-center">
         <template v-if="activeId === 1">
-          <!-- <IdCard :data="idCardData" class="w-[100%] lg:w-[55%]" /> -->
+          <!-- <IdCard :data="idCardData" class="w-[100%] lg:w-[55%] lg:max-w-[520px] shrink-0" /> -->
           <div
-            class="w-[100%] lg:w-[55%] aspect-[1014/638] rounded-2xl border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center"
+            class="w-[100%] lg:w-[55%] lg:max-w-[520px] shrink-0 aspect-[1014/638] rounded-2xl border border-dashed border-surface-line bg-surface-ground flex items-center justify-center"
           >
             <span class="text-secondary text-sm sm:text-base">
               {{ $t('content.developmentProcess') }}
             </span>
           </div>
-          <IdCardDetail :data="idCardData" class="w-[100%] h-[100%] lg:w-[45%]" />
+          <IdCardDetail :data="idCardData" class="w-[100%] h-[100%] lg:w-auto lg:flex-1 min-w-0" />
         </template>
 
         <template v-else-if="activeId === 2">
           <template v-if="hasCertificate">
-            <IdRailWay ref="idRailWayRef" :data="idRailWayData" class="w-[100%] lg:w-[55%]" />
-            <div class="w-[100%] lg:w-[45%] flex flex-col gap-3">
+            <IdRailWay ref="idRailWayRef" :data="idRailWayData" class="w-[100%] lg:w-[55%] lg:max-w-[520px] shrink-0" />
+            <div class="w-[100%] lg:w-auto lg:flex-1 min-w-0 flex flex-col gap-3">
               <IdRailWayDetail :data="idRailWayData" class="w-full" />
               <div class="self-end flex flex-wrap justify-end gap-2">
                 <n-button
@@ -191,15 +191,15 @@
 
         <template v-else-if="activeId === 3">
           <template v-if="hasForeignPassport">
-            <!-- <IdForeign :data="idForeignData" class="w-[100%] lg:w-[55%]" /> -->
+            <!-- <IdForeign :data="idForeignData" class="w-[100%] lg:w-[55%] lg:max-w-[520px] shrink-0" /> -->
             <div
-              class="w-[100%] lg:w-[55%] aspect-[1014/638] rounded-2xl border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center"
+              class="w-[100%] lg:w-[55%] lg:max-w-[520px] shrink-0 aspect-[1014/638] rounded-2xl border border-dashed border-surface-line bg-surface-ground flex items-center justify-center"
             >
               <span class="text-secondary text-sm sm:text-base">
                 {{ $t('content.developmentProcess') }}
               </span>
             </div>
-            <IdForeignDetail :data="idForeignData" class="w-[100%] h-[100%] lg:w-[45%]" />
+            <IdForeignDetail :data="idForeignData" class="w-[100%] h-[100%] lg:w-auto lg:flex-1 min-w-0" />
           </template>
           <h4 v-else class="w-full text-center text-secondary">
             {{ $t('content.no-data') }}
