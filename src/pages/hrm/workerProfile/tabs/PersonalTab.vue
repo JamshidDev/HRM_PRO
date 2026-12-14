@@ -7,6 +7,7 @@
   import PersonalInfoBlock from '../ui/blocks/PersonalInfoBlock.vue'
   import PhoneBlock from '../ui/blocks/PhoneBlock.vue'
   import PassportBlock from '../ui/blocks/PassportBlock.vue'
+  import CardBlock from '../ui/blocks/CardBlock.vue'
 
   /** Figma "Shaxsiy" bobi (node 2584:199394) — ma'lumot ProfilePage'da yuklanadi */
   const store = useWorkerProfileStore()
@@ -55,6 +56,7 @@
     <PhotoBlock />
     <PersonalInfoBlock />
     <PhoneBlock />
+    <CardBlock />
 
     <n-spin :show="store.passportLoading">
       <div class="flex flex-col gap-4">

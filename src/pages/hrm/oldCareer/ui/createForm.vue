@@ -9,18 +9,15 @@
   const { t } = i18n.global
   const store = useOldCareerStore()
 
-  // Oldingi ish joyi — sanalar kelajakda bo'lmaydi, tugash sanasi boshlanishdan oldin emas (QA-22).
-  // Kalendarda kelajak kunlari yopiq; qo'lda yozilgan sana qoidalar orqali tekshiriladi.
-  // Server ham to_date >= from_date va kelajak sanani tekshiradi (QA-22).
+  // Kalendarda faqat bugundan keyingi kunlar yopiq; qolgan cheklovlar saqlashda validatsiya bilan (QA-22).
   const endOfToday = () => new Date().setHours(23, 59, 59, 999)
-  // Yangi qatorda joriy ish joyi boshlanishidan keyingi kunlar yopiq.
+  // Yangi qator joriy ish joyi boshlanishidan keyin bo'lmaydi.
   const afterCurrent = (ts) =>
     !!(store.visibleType && store.currentStart) &&
     ts > new Date(store.currentStart).setHours(23, 59, 59, 999)
-  const isFutureDay = (ts) => ts > endOfToday() || afterCurrent(ts)
-  const isToDateDisabled = (ts) =>
-    isFutureDay(ts) ||
-    (store.payload.from_date && ts < new Date(store.payload.from_date).setHours(0, 0, 0, 0))
+  const dayStart = (v) => new Date(v).setHours(0, 0, 0, 0)
+  // Bir kunlik davr yo'q: «Qachongacha» da boshlanish kuni va undan oldingi kunlar yopiq.
+  const isToDateDisabled = (ts) => !!store.payload.from_date && dayStart(ts) <= dayStart(store.payload.from_date)
 
   const DATE_TRIGGER = ['input', 'blur', 'change']
   const notFuture = {
@@ -39,10 +36,10 @@
       validationRules.oldCareerPage.to_date,
       notFuture,
       {
-        validator: (_, value) =>
-          !value || !store.payload.from_date || value >= store.payload.from_date
-            ? true
-            : new Error(t('rules.endBeforeStart')),
+        validator: (_, value) => {
+          if (!value || !store.payload.from_date) return true
+          return dayStart(value) < dayStart(store.payload.from_date) ? new Error(t('rules.endBeforeStart')) : true
+        },
         key: 'endDate',
         trigger: DATE_TRIGGER
       }
@@ -77,7 +74,8 @@
           class="w-full"
           v-model:value="store.payload.from_date"
           mode="day"
-          :is-date-disabled="isFutureDay"
+          :quick="false"
+          :max-date="Date.now()"
           @update:value="onFromDateChange"
         />
       </n-form-item>
@@ -86,11 +84,18 @@
           class="w-full"
           v-model:value="store.payload.to_date"
           mode="day"
+          :quick="false"
+          :max-date="Date.now()"
           :is-date-disabled="isToDateDisabled"
+          :default-calendar-start-time="store.payload.from_date ?? undefined"
         />
       </n-form-item>
       <n-form-item :label="$t(`oldCareerPage.form.post_name`)" path="post_name">
-        <n-input type="textarea" autosize v-model:value="store.payload.post_name" />
+        <n-input
+          type="textarea"
+          :autosize="{ minRows: 3, maxRows: 8 }"
+          v-model:value="store.payload.post_name"
+        />
       </n-form-item>
     </n-form>
   </div>

@@ -1395,6 +1395,26 @@
     "name": "Hujjatlar tarixi"
   },
   "workerProfile": {
+    "card": {
+      "title": "Karta (guvohnoma)",
+      "issue": "Karta berish",
+      "issueHint": "Guvohnomadagi karta raqamini kiriting yoki kartani reader'ga tekkizing.",
+      "numberPlaceholder": "Karta raqami",
+      "issuedAt": "Berilgan",
+      "writtenAt": "Yozilgan",
+      "pendingHint": "Karta yozish qurilmasida yozilgach faol bo'ladi.",
+      "revoke": "Bekor qilish",
+      "revokeTitle": "Kartani bekor qilish",
+      "revokeHint": "Karta hamma tizimlarda ishlamay qoladi. Keyin xodimga yangi karta berish mumkin.",
+      "notePlaceholder": "Izoh (ixtiyoriy)",
+      "empty": "Karta berilmagan",
+      "history": "Oldingi kartalar ({n})",
+      "reasons": {
+        "lost": "Yo'qolgan",
+        "damaged": "Buzilgan",
+        "other": "Boshqa"
+      }
+    },
     "fundedEducation": {
       "title": "Ta'lim moliyalaştirilişi",
       "marked": "Belgilangan",
@@ -1431,6 +1451,8 @@
       "contractNumber": "Şartnoma raqami",
       "contractDate": "Şartnoma sanasi",
       "contractToDate": "Şartnoma muddati",
+      "contractIndefinite": "Muddatsiz",
+      "contractToDateMissing": "Kiritilmagan",
       "positionDate": "Lavozim sanasi",
       "position": "Lavozimi",
       "title": "Lavozim ma'lumotlari"
@@ -2004,6 +2026,7 @@
         "tooBig": "«{name}» {max} MB dan katta",
         "wrongType": "«{name}» — faqat PDF, PNG yoki JPG yuklaş mumkin",
         "deleteConfirm": "«{name}» faylini öçirasizmi?",
+        "empty": "Biriktirilgan hujjat yo'q",
         "attachApplication": "Ariza biriktiriş",
         "backToDocument": "Hujjatga qaytiş",
         "noApplications": "Boğlaş mumkin bölgan ariza topilmadi",
@@ -2982,8 +3005,9 @@
     "years": "{n} yil",
     "months": "{n} oy",
     "days": "{n} kun",
-    "continuousSince": "Uzluksiz iş staji: {date} dan",
-    "command": "Buyruq",
+    "continuousSince": "{date} dan",
+    "edited": "Özgartirilgan",
+    "command": "Asoslovçi buyruq",
     "commandIn": "Kiriş",
     "commandOut": "Çiqiş",
     "untilNow": "h.gaça",
@@ -2992,6 +3016,8 @@
     "notInStaj": "Stajga kirmaydi",
     "totalStaj": "Umumiy iş staji: {v}",
     "continuousStaj": "Uzluksiz iş staji: {v} ({date} dan)",
+    "totalStajTitle": "Umumiy iş staji",
+    "continuousStajTitle": "Uzluksiz iş staji",
     "afterCurrent": "Joriy iş joyi {date} dan boşlangan — faqat şu sanagaça bölgan davr kiritiladi",
     "period": "Qaçondan-qaçongaça"
   },

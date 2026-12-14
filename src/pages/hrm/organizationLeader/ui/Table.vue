@@ -28,7 +28,7 @@
   }
 
   const onDelete = (row) => {
-    if (!accStore.checkAction(accStore.pn.hrLeadersWrite)) return
+    if (!accStore.checkAction(accStore.pn.hrLeadersDelete)) return
     store.elementId = row.id
     store._delete()
   }

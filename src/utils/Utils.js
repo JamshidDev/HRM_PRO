@@ -439,6 +439,15 @@ const debouncedFn = useDebounceFn(
   { maxWait: 5000 }
 )
 
+// Xodim tanlash ro'yxatida lavozimni ajratish: «O'rindosh · Stavka: 0,5».
+const positionMeta = (v) =>
+  [
+    v?.type_short,
+    v?.rate != null ? `${t('documentPage.form.rate')}: ${String(v.rate).replace('.', ',')}` : null
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
 const colorTypes = {
   info: 'Info',
   warning: 'Warning',
@@ -715,6 +724,7 @@ export default {
   latestByDate,
   debouncedFn,
   colorTypes,
+  positionMeta,
   blobFileDownload,
   downloadFileByUrl,
   checkRequestBody,

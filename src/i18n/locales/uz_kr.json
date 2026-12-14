@@ -1295,6 +1295,26 @@
     "name": "Ҳужжатлар тарихи"
   },
   "workerProfile": {
+    "card": {
+      "title": "Карта (гувоҳнома)",
+      "issue": "Карта бериш",
+      "issueHint": "Гувоҳномадаги карта рақамини киритинг ёки картани ридерга теккизинг.",
+      "numberPlaceholder": "Карта рақами",
+      "issuedAt": "Берилган",
+      "writtenAt": "Ёзилган",
+      "pendingHint": "Карта ёзиш қурилмасида ёзилгач фаол бўлади.",
+      "revoke": "Бекор қилиш",
+      "revokeTitle": "Картани бекор қилиш",
+      "revokeHint": "Карта ҳамма тизимларда ишламай қолади. Кейин ходимга янги карта бериш мумкин.",
+      "notePlaceholder": "Изоҳ (ихтиёрий)",
+      "empty": "Карта берилмаган",
+      "history": "Олдинги карталар ({n})",
+      "reasons": {
+        "lost": "Йўқолган",
+        "damaged": "Бузилган",
+        "other": "Бошқа"
+      }
+    },
     "fundedEducation": {
       "title": "Таълим молиялаштирилиши",
       "marked": "Белгиланган",
@@ -1330,6 +1350,8 @@
       "contractNumber": "Шартнома рақами",
       "contractDate": "Шартнома санаси",
       "contractToDate": "Шартнома муддати",
+      "contractIndefinite": "Муддатсиз",
+      "contractToDateMissing": "Киритилмаган",
       "positionDate": "Лавозим санаси",
       "position": "Лавозими",
       "title": "Лавозим маълумотлари"
@@ -1874,6 +1896,7 @@
         "tooBig": "«{name}» {max} MB дан катта",
         "wrongType": "«{name}» — фақат PDF, PNG ёки JPG юклаш мумкин",
         "deleteConfirm": "«{name}» файлини ўчирасизми?",
+        "empty": "Бириктирилган ҳужжат йўқ",
         "attachApplication": "Ариза бириктириш",
         "backToDocument": "Ҳужжатга қайтиш",
         "noApplications": "Боғлаш мумкин бўлган ариза топилмади",
@@ -2705,7 +2728,8 @@
     "months": "{n} ой",
     "days": "{n} кун",
     "continuousSince": "Узлуксиз иш стажи: {date} дан",
-    "command": "Буйруқ",
+    "edited": "Ўзгартирилган",
+    "command": "Асословчи буйруқ",
     "commandIn": "Кириш",
     "commandOut": "Чиқиш",
     "untilNow": "ҳ.гача",
@@ -2714,6 +2738,9 @@
     "notInStaj": "Стажга кирмайди",
     "totalStaj": "Умумий иш стажи: {v}",
     "continuousStaj": "Узлуксиз иш стажи: {v} ({date} дан)",
+    "totalStajTitle": "Умумий иш стажи",
+    "continuousStajTitle": "Узлуксиз иш стажи",
+    "continuousSince": "{date} дан",
     "afterCurrent": "Жорий иш жойи {date} дан бошланган — фақат шу санагача бўлган давр киритилади",
     "period": "Қачондан-қачонгача"
   },

@@ -1379,6 +1379,26 @@
     "name": "Document history"
   },
   "workerProfile": {
+    "card": {
+      "title": "Card (ID badge)",
+      "issue": "Issue card",
+      "issueHint": "Enter the card number from the ID badge or tap the card on the reader.",
+      "numberPlaceholder": "Card number",
+      "issuedAt": "Issued",
+      "writtenAt": "Written",
+      "pendingHint": "Becomes active once written on the card writer.",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke card",
+      "revokeHint": "The card will stop working in all systems. A new card can then be issued.",
+      "notePlaceholder": "Note (optional)",
+      "empty": "No card issued",
+      "history": "Previous cards ({n})",
+      "reasons": {
+        "lost": "Lost",
+        "damaged": "Damaged",
+        "other": "Other"
+      }
+    },
     "fundedEducation": {
       "title": "Education funding",
       "marked": "Marked",
@@ -1415,6 +1435,8 @@
       "contractNumber": "Contract number",
       "contractDate": "Contract date",
       "contractToDate": "Contract expiry",
+      "contractIndefinite": "Indefinite",
+      "contractToDateMissing": "Not specified",
       "positionDate": "Position date",
       "position": "Position",
       "title": "Position details"
@@ -1978,6 +2000,7 @@
         "tooBig": "«{name}» is larger than {max} MB",
         "wrongType": "«{name}» — only PDF, PNG or JPG can be uploaded",
         "deleteConfirm": "Delete the file «{name}»?",
+        "empty": "No attached documents",
         "attachApplication": "Attach an application",
         "backToDocument": "Back to document",
         "noApplications": "No applications available to attach",
@@ -2885,7 +2908,8 @@
     "months": "{n} mo",
     "days": "{n} d",
     "continuousSince": "Continuous experience since {date}",
-    "command": "Order",
+    "edited": "Edited",
+    "command": "Basis order",
     "commandIn": "In",
     "commandOut": "Out",
     "untilNow": "present",
@@ -2894,6 +2918,9 @@
     "notInStaj": "Not counted in experience",
     "totalStaj": "Total experience: {v}",
     "continuousStaj": "Continuous experience: {v} (since {date})",
+    "totalStajTitle": "Total experience",
+    "continuousStajTitle": "Continuous experience",
+    "continuousSince": "since {date}",
     "afterCurrent": "Current job started on {date} — only periods up to this date can be added",
     "period": "From - to"
   },

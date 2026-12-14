@@ -147,18 +147,6 @@
 
         <!-- Maketda yo'q, lekin mavjud maydonlar — tahrirlash imkoni yo'qolmasligi uchun saqlab qolindi -->
         <UIFigField
-          :label="$t('createWorkerPage.form.work_experience')"
-          :value="store.payload.work_experience"
-          :editing="editing"
-        >
-          <n-input
-            v-model:value="store.payload.work_experience"
-            class="w-full"
-            :allow-input="Utils.onlyAllowNumber"
-          />
-        </UIFigField>
-
-        <UIFigField
           :label="$t('createWorkerPage.form.experience_date')"
           :value="Utils.timeOnlyDate(store.payload.experience_date)"
           :editing="editing"

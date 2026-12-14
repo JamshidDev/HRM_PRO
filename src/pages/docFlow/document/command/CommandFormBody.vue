@@ -200,7 +200,12 @@
           'fallback-src': Utils.noAvailableImage
         }),
         h('div', { class: 'flex flex-col min-w-0' }, [
-          h('div', { class: 'text-xs font-medium text-textColor2 !text-wrap' }, option.name || ''),
+          h('div', { class: 'text-xs font-medium text-textColor2 !text-wrap' }, [
+            option.name || '',
+            option.positionMeta
+              ? h('span', { class: 'ml-1' }, `(${option.positionMeta})`)
+              : null
+          ]),
           // FXSH xodimida lavozim yo'q (position_id NULL) — o'sha o'ringa shartnoma turi.
           h(
             'div',

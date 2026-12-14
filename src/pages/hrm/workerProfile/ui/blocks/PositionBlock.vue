@@ -1,17 +1,29 @@
 <script setup>
   import Utils from '@/utils/Utils.js'
+  import i18n from '@/i18n/index.js'
   import icons from '@/assets/icons'
-  import { UIFigBlock, UIFigField } from '@/components/index.js'
+  import { UIBadge, UIFigBlock, UIFigField } from '@/components/index.js'
 
   /** Figma "Lavozim ma'lumotlari" bloki (node 2789:71773) — faqat ko'rish; lavozim buyruq orqali o'zgaradi. */
   const props = defineProps({
     item: { type: Object, required: true }
   })
 
+  const { t } = i18n.global
+
+  // Muddat yo'q: muayyan (6) shartnomada — kiritilmagan, boshqalarda — muddatsiz.
+  const contractToDate = computed(() => {
+    const c = props.item.contract
+    if (c?.contract_to_date) return Utils.timeOnlyDate(c.contract_to_date)
+    return c?.type?.id === 6
+      ? t('workerProfile.position.contractToDateMissing')
+      : t('workerProfile.position.contractIndefinite')
+  })
+
   const fields = computed(() => [
     {
       label: 'workerProfile.position.contractToDate',
-      value: Utils.timeOnlyDate(props.item.contract?.contract_to_date)
+      value: contractToDate.value
     },
     {
       label: 'workerProfile.position.contractDate',
@@ -36,9 +48,17 @@
         <span class="text-sm font-semibold leading-[18px] text-fig-text-primary">
           {{ item.post_name }}
         </span>
-        <span class="text-xs leading-4 text-fig-text-secondary">
-          {{ $t('workerProfile.position.contractType') }} — {{ item.contract?.type?.name }}
-        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs leading-4 text-fig-text-secondary">
+            {{ $t('workerProfile.position.contractType') }}
+          </span>
+          <UIBadge
+            v-if="item.contract?.type?.name"
+            :label="item.contract.type.name"
+            :type="Utils.colorTypes.info"
+            :show-icon="false"
+          />
+        </div>
       </div>
 
       <div class="position-separator"></div>

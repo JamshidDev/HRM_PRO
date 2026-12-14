@@ -1395,6 +1395,26 @@
     "name": "Hujjatlar tarixi"
   },
   "workerProfile": {
+    "card": {
+      "title": "Karta (guvohnoma)",
+      "issue": "Karta berish",
+      "issueHint": "Guvohnomadagi karta raqamini kiriting yoki kartani reader'ga tekkizing.",
+      "numberPlaceholder": "Karta raqami",
+      "issuedAt": "Berilgan",
+      "writtenAt": "Yozilgan",
+      "pendingHint": "Karta yozish qurilmasida yozilgach faol bo'ladi.",
+      "revoke": "Bekor qilish",
+      "revokeTitle": "Kartani bekor qilish",
+      "revokeHint": "Karta hamma tizimlarda ishlamay qoladi. Keyin xodimga yangi karta berish mumkin.",
+      "notePlaceholder": "Izoh (ixtiyoriy)",
+      "empty": "Karta berilmagan",
+      "history": "Oldingi kartalar ({n})",
+      "reasons": {
+        "lost": "Yo'qolgan",
+        "damaged": "Buzilgan",
+        "other": "Boshqa"
+      }
+    },
     "fundedEducation": {
       "title": "Ta'lim moliyalashtirilishi",
       "marked": "Belgilangan",
@@ -1431,6 +1451,8 @@
       "contractNumber": "Shartnoma raqami",
       "contractDate": "Shartnoma sanasi",
       "contractToDate": "Shartnoma muddati",
+      "contractIndefinite": "Muddatsiz",
+      "contractToDateMissing": "Kiritilmagan",
       "positionDate": "Lavozim sanasi",
       "position": "Lavozimi",
       "title": "Lavozim ma'lumotlari"
@@ -1994,6 +2016,7 @@
         "tooBig": "«{name}» {max} MB dan katta",
         "wrongType": "«{name}» — faqat PDF, PNG yoki JPG yuklash mumkin",
         "deleteConfirm": "«{name}» faylini o'chirasizmi?",
+        "empty": "Biriktirilgan hujjat yo'q",
         "attachApplication": "Ariza biriktirish",
         "backToDocument": "Hujjatga qaytish",
         "noApplications": "Bog'lash mumkin bo'lgan ariza topilmadi",
@@ -2908,7 +2931,8 @@
     "months": "{n} oy",
     "days": "{n} kun",
     "continuousSince": "Uzluksiz ish staji: {date} dan",
-    "command": "Buyruq",
+    "edited": "O'zgartirilgan",
+    "command": "Asoslovchi buyruq",
     "commandIn": "Kirish",
     "commandOut": "Chiqish",
     "untilNow": "h.gacha",
@@ -2917,6 +2941,9 @@
     "notInStaj": "Stajga kirmaydi",
     "totalStaj": "Umumiy ish staji: {v}",
     "continuousStaj": "Uzluksiz ish staji: {v} ({date} dan)",
+    "totalStajTitle": "Umumiy ish staji",
+    "continuousStajTitle": "Uzluksiz ish staji",
+    "continuousSince": "{date} dan",
     "afterCurrent": "Joriy ish joyi {date} dan boshlangan — faqat shu sanagacha bo'lgan davr kiritiladi",
     "period": "Qachondan-qachongacha"
   },

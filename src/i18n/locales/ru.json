@@ -1381,6 +1381,26 @@
     "name": "История документов"
   },
   "workerProfile": {
+    "card": {
+      "title": "Карта (удостоверение)",
+      "issue": "Выдать карту",
+      "issueHint": "Введите номер карты из удостоверения или приложите карту к считывателю.",
+      "numberPlaceholder": "Номер карты",
+      "issuedAt": "Выдана",
+      "writtenAt": "Записана",
+      "pendingHint": "Станет активной после записи на устройстве записи карт.",
+      "revoke": "Аннулировать",
+      "revokeTitle": "Аннулировать карту",
+      "revokeHint": "Карта перестанет работать во всех системах. Затем сотруднику можно выдать новую карту.",
+      "notePlaceholder": "Комментарий (необязательно)",
+      "empty": "Карта не выдана",
+      "history": "Прежние карты ({n})",
+      "reasons": {
+        "lost": "Утеряна",
+        "damaged": "Повреждена",
+        "other": "Другое"
+      }
+    },
     "fundedEducation": {
       "title": "Финансирование обучения",
       "marked": "Отмечено",
@@ -1417,6 +1437,8 @@
       "contractNumber": "Номер договора",
       "contractDate": "Дата договора",
       "contractToDate": "Срок договора",
+      "contractIndefinite": "Бессрочный",
+      "contractToDateMissing": "Не указан",
       "positionDate": "Дата должности",
       "position": "Должность",
       "title": "Данные должности"
@@ -1980,6 +2002,7 @@
         "tooBig": "«{name}» больше {max} МБ",
         "wrongType": "«{name}» — можно загружать только PDF, PNG или JPG",
         "deleteConfirm": "Удалить файл «{name}»?",
+        "empty": "Нет прикреплённых документов",
         "attachApplication": "Прикрепить заявление",
         "backToDocument": "Вернуться к документу",
         "noApplications": "Нет заявлений для прикрепления",
@@ -2893,7 +2916,8 @@
     "months": "{n} мес.",
     "days": "{n} дн.",
     "continuousSince": "Непрерывный стаж: с {date}",
-    "command": "Приказ",
+    "edited": "Изменено",
+    "command": "Основание (приказ)",
     "commandIn": "Приём",
     "commandOut": "Уход",
     "untilNow": "по н.в.",
@@ -2902,6 +2926,9 @@
     "notInStaj": "Не входит в стаж",
     "totalStaj": "Общий стаж: {v}",
     "continuousStaj": "Непрерывный стаж: {v} (с {date})",
+    "totalStajTitle": "Общий стаж",
+    "continuousStajTitle": "Непрерывный стаж",
+    "continuousSince": "с {date}",
     "afterCurrent": "Текущая работа начата {date} — можно внести только период до этой даты",
     "period": "С какого по какое"
   },

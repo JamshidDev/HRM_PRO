@@ -134,14 +134,18 @@
         [Utils.documentModels.adContract]: 'adContract'
       })[store.model] ?? null
   )
-  const hasDataTab = computed(() => isCommand.value || !!dataTabKind.value)
+  // «Mening hujjatlarim» — faqat ko'rish va imzolash; tahrir va «Ma'lumotlar» faqat Kadrlar boshqaruvida.
+  const isMyDocs = computed(() => route.path.startsWith('/docflow'))
+  const hasDataTab = computed(() => !isMyDocs.value && (isCommand.value || !!dataTabKind.value))
   // «Ma'lumotlar» faqat HR (o'qish ruxsati) uchun — imzolovchida qulf, forma so'ralmaydi.
   const DATA_READ = {
     [Utils.documentModels.command]: accountStore.pn.hrCommandsRead,
     [Utils.documentModels.contract]: accountStore.pn.hrContractsRead,
     [Utils.documentModels.adContract]: accountStore.pn.hrContractAdditionalRead
   }
-  const canViewData = computed(() => accountStore.checkPermission(DATA_READ[store.model]))
+  const canViewData = computed(
+    () => !isMyDocs.value && accountStore.checkPermission(DATA_READ[store.model])
+  )
   const activeTab = computed({
     get: () => (canViewData.value ? store.centerTab : 'document'),
     set: (v) => (store.centerTab = v)
@@ -836,6 +840,7 @@
   )
   const canRoute = computed(
     () =>
+      !isMyDocs.value &&
       isRouteDoc.value &&
       store.permissions.canEdit &&
       accountStore.checkPermission(ROUTE_WRITE[store.model])
@@ -859,6 +864,7 @@
   // Hujjat matnini (OnlyOffice) tahrirlash ham — buyruq/shartnomada faqat HR yozish ruxsati bilan.
   const canEditDoc = computed(
     () =>
+      !isMyDocs.value &&
       store.permissions.canEdit &&
       (!isRouteDoc.value || accountStore.checkPermission(ROUTE_WRITE[store.model]))
   )
