@@ -69,6 +69,17 @@
           {{ $t('content.cancel') }}
         </n-button>
         <n-button
+          type="info"
+          :disabled="invalid"
+          :loading="store.reportExcelLoading"
+          @click="store._downloadReportsExcel()"
+        >
+          {{ $t('uploadReport.zip.downloadExcel') }}
+          <template #icon>
+            <n-icon><ArrowDownload20Regular /></n-icon>
+          </template>
+        </n-button>
+        <n-button
           type="primary"
           :disabled="invalid"
           :loading="store.reportZipLoading"
