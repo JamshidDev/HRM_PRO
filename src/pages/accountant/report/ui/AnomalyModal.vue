@@ -3,7 +3,7 @@
   // paying_code (to'lov turi bo'yicha). HRM hisob-kitob xatoligi manbasini aniqlash va
   // 1C'da kodlarni to'g'rilash uchun.
   import { computed } from 'vue'
-  import { UIModal } from '@/components/index.js'
+  import { UIModal, UIChip } from '@/components/index.js'
   import { useUploadReportStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
@@ -47,12 +47,8 @@
           <span class="text-textColor3"> · {{ monthName(store.params.month) }} {{ store.params.year }}</span>
         </div>
         <div class="flex items-center gap-2 text-xs">
-          <span class="px-2 py-0.5 rounded-full bg-error/10 text-error font-medium">
-            {{ $t('uploadReport.anomaly.duplicatePinfl') }}: {{ store.anomalySummary.duplicate_pinfl }}
-          </span>
-          <span class="px-2 py-0.5 rounded-full bg-warning/10 text-warning font-medium">
-            {{ $t('uploadReport.anomaly.missingCode') }}: {{ store.anomalySummary.missing_code }}
-          </span>
+          <UIChip tone="red">{{ $t('uploadReport.anomaly.duplicatePinfl') }}: {{ store.anomalySummary.duplicate_pinfl }}</UIChip>
+          <UIChip tone="amber">{{ $t('uploadReport.anomaly.missingCode') }}: {{ store.anomalySummary.missing_code }}</UIChip>
         </div>
       </div>
 
@@ -81,12 +77,10 @@
             >
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="text-sm font-semibold">
-                  {{ row.fio || '—' }}
+                  {{ row.fio }}
                   <span class="text-xs text-textColor3 font-normal">JSHSHIR: {{ row.pinfl }}</span>
                 </div>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-error/10 text-error">
-                  {{ $t('uploadReport.anomaly.cameNTimes', { n: row.detail?.count ?? 2 }) }}
-                </span>
+                <UIChip tone="red">{{ $t('uploadReport.anomaly.cameNTimes', { n: row.detail?.count ?? 2 }) }}</UIChip>
               </div>
               <div v-if="row.detail?.diff_fields?.length" class="mt-1 text-xs text-textColor3">
                 {{ $t('uploadReport.anomaly.diffFields') }}:
@@ -109,8 +103,8 @@
                   <tbody>
                     <tr v-for="(e, i) in row.detail?.entries ?? []" :key="i" class="border-t border-surface-line">
                       <td class="py-1 pr-2">{{ i + 1 }}</td>
-                      <td class="py-1 pr-2" :class="row.detail?.diff_fields?.includes('tab_nomer') && 'text-error font-medium'">{{ e.tab_nomer || '—' }}</td>
-                      <td class="py-1 pr-2" :class="row.detail?.diff_fields?.includes('position') && 'text-error font-medium'">{{ e.position || '—' }}</td>
+                      <td class="py-1 pr-2" :class="row.detail?.diff_fields?.includes('tab_nomer') && 'text-error font-medium'">{{ e.tab_nomer }}</td>
+                      <td class="py-1 pr-2" :class="row.detail?.diff_fields?.includes('position') && 'text-error font-medium'">{{ e.position }}</td>
                       <td class="py-1 pr-2 text-right">{{ money(e.oklad) }}</td>
                       <td class="py-1 pr-2 text-right" :class="row.detail?.diff_fields?.includes('accrual') && 'text-error font-medium'">{{ money(e.accrual) }}</td>
                       <td class="py-1 pr-2 text-right" :class="row.detail?.diff_fields?.includes('deduction') && 'text-error font-medium'">{{ money(e.deduction) }}</td>
@@ -127,13 +121,11 @@
             >
               <div class="flex items-start justify-between gap-2 flex-wrap">
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold break-words">{{ row.detail?.paying_name || row.fio || '—' }}</div>
+                  <div class="text-sm font-semibold break-words">{{ row.detail?.paying_name || row.fio }}</div>
                   <div class="mt-1 flex items-center gap-2 flex-wrap text-xs">
-                    <span class="px-1.5 py-0.5 rounded bg-error/10 text-error font-medium">
-                      {{ $t('uploadReport.anomaly.code') }}:
-                      {{ (row.detail?.paying_code ?? '') === '' ? $t('uploadReport.anomaly.empty') : row.detail.paying_code }}
-                    </span>
-                    <span class="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary">{{ typeLabel(row.detail?.type) }}</span>
+                    <UIChip tone="red">{{ $t('uploadReport.anomaly.code') }}:
+                      {{ (row.detail?.paying_code ?? '') === '' ? $t('uploadReport.anomaly.empty') : row.detail.paying_code }}</UIChip>
+                    <UIChip tone="neutral">{{ typeLabel(row.detail?.type) }}</UIChip>
                   </div>
                 </div>
                 <div class="text-right text-xs shrink-0">
