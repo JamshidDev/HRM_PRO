@@ -5970,6 +5970,11 @@
       "month": "Oy kesimida",
       "organization": "Korxona kesimida"
     },
+    "sheet": {
+      "workers": "Xodim, kishi",
+      "fund": "Fond, ming so'm",
+      "hint": "Katakni tanlang: to'liq ustun nomi va qiymati shu yerda chiqadi. Strelkalar bilan yuring."
+    },
     "label": {
       "external": "Tashish (ekspluatatsiya)",
       "capital": "Kapital ta'mirlash",

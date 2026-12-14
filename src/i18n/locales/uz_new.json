@@ -6045,6 +6045,11 @@
       "month": "Oy kesimida",
       "organization": "Korxona kesimida"
     },
+    "sheet": {
+      "workers": "Xodim, kişi",
+      "fund": "Fond, ming söm",
+      "hint": "Katakni tanlang: töliq ustun nomi va qiymati şu yerda çiqadi. Strelkalar bilan yuring."
+    },
     "label": {
       "external": "Taşiş (ekspluatatsiya)",
       "capital": "Kapital ta'mirlaş",

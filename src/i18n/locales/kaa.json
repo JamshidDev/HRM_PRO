@@ -5838,6 +5838,11 @@
       "month": "Ay kesiminde",
       "organization": "Kárxana kesiminde"
     },
+    "sheet": {
+      "workers": "Xızmetker, adam",
+      "fund": "Fond, mıń swm",
+      "hint": "Katakshanı saylań: tolıq baǵana atı hám mánisi usı jerde shıǵadı. Strelkalar menen júriń."
+    },
     "label": {
       "external": "Tasıw (ekspluataciya)",
       "capital": "Kapital remont",

@@ -5925,6 +5925,11 @@
       "month": "By month",
       "organization": "By organization"
     },
+    "sheet": {
+      "workers": "Employees, people",
+      "fund": "Fund, thous. UZS",
+      "hint": "Select a cell to see the full column name and value here. Use the arrow keys to move."
+    },
     "label": {
       "external": "Transportation (operation)",
       "capital": "Capital repair",
