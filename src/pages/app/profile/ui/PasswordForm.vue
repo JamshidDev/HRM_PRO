@@ -78,10 +78,12 @@
 
   const passwordInputRef = ref(null)
 
-  /* Profil sahifasiga kirganda yangi parol inputiga fokus qo'yiladi. Input
-     ekrandan tashqarida bo'lsa, ko'rinadigan joygacha suriladi (`nearest` —
-     allaqachon ko'rinib turgan bo'lsa sahifa sakramaydi). */
+  /* Parolni almashtirish SHART bo'lsa (muddat o'tgan / backend `must_change`) yangi parol inputiga fokus
+     qo'yiladi va u ko'rinadigan joygacha suriladi (`nearest` — ko'rinib turgan bo'lsa sahifa sakramaydi).
+     Oddiy holatda fokus yo'q: kabinetda «Hisob va sozlamalar» ochilganda input o'z-o'zidan bosilgan
+     bo'lib ko'rinmasin. */
   onMounted(async () => {
+    if (!store.passwordExpired) return
     await nextTick()
     const el = passwordInputRef.value
     if (!el) return

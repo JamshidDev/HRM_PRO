@@ -26,7 +26,10 @@ import SnowCap from '@/components/effects/SnowCap.vue'
 import { useRoute } from 'vue-router'
 import loginPatternUrl from '@/assets/images/svg/login-pattern.png?url'
 import loginPatternBottomUrl from '@/assets/images/svg/pattern-bottom.png?url'
-import banner from '@/assets/images/content/banner.png?url'
+// Yangi yil 2027 banneri (oldingi: content/banner.png)
+import banner from '@/assets/images/home/banner-new-year.webp?url'
+import BannerFireworks from '@/components/effects/BannerFireworks.vue'
+import FlipLogo from '@/components/effects/FlipLogo.vue'
 
 
 const appStore = useAppStore()
@@ -240,7 +243,8 @@ const onDone = () => {
       <SeasonEffect :season="useAppSetting.loginSeason" />
 
       <div class="relative z-10 flex-1 flex flex-col items-center justify-center text-center max-w-[560px] mx-auto">
-        <img src="/logo-new.png" alt=" " class="h-20 w-auto mb-6 login-new__fade-in animation-logo" />
+        <!-- Logotip: vaqti-vaqti bilan 3D aylanadi, Yangi yilda Qorbobo qalpoqchasi bilan (bosh sahifadagi bilan bir xil) -->
+        <FlipLogo :height="80" class="mb-6 login-new__fade-in" />
         <h1
           class="login-new__shiny-text login-new__fade-in login-new__fade-in-delay-1 font-grotesk text-4xl xl:text-[46px] font-bold text-login-ink leading-[1.15]"
         >
@@ -251,11 +255,13 @@ const onDone = () => {
         >
           {{ $t('loginPage.description.text') }}
         </p>
-        <img
-          :src="banner"
-          alt=""
-          class="login-new__fade-in login-new__fade-in-delay-2 w-full max-w-[1020px] rounded-2xl mt-6 shadow-md"
-        />
+        <!-- Yangi yil banneri + ustida salyut (canvas, bosishga xalaqit bermaydi) -->
+        <div
+          class="login-new__fade-in login-new__fade-in-delay-2 relative w-full max-w-[1020px] mt-6 rounded-2xl overflow-hidden shadow-md"
+        >
+          <img :src="banner" alt="" class="block w-full" />
+          <BannerFireworks />
+        </div>
       </div>
 
       <!-- Mobil ilovani yuklab olish — hero pastida (faqat desktop) -->

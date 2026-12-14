@@ -2,7 +2,8 @@
   import { computed } from 'vue'
   import { UIModal } from '@/components/index.js'
   import { useUserRoleStore } from '@/store/modules/index.js'
-  import { Info16Regular, Warning16Regular } from '@vicons/fluent'
+  import { Building20Regular, Info16Regular, Organization20Regular, Warning16Regular } from '@vicons/fluent'
+  import ChoiceCards from './ChoiceCards.vue'
   import i18n from '@/i18n/index.js'
   import {
     DB_SCOPE,
@@ -19,8 +20,15 @@
   const store = useUserRoleStore()
   defineProps({ disabled: { type: Boolean, default: false } })
 
+  // Kesim — kartalar (nom + nimani anglatishi).
+  const LEVEL_ICONS = { organization: Building20Regular, department: Organization20Regular }
   const levelOptions = computed(() =>
-    SCOPE_LEVELS.map((value) => ({ value, label: t(`userRole.form.level_${value}`) }))
+    SCOPE_LEVELS.map((value) => ({
+      value,
+      label: t(`userRole.form.level_${value}`),
+      desc: t(`userRole.form.levelHint_${value}`),
+      icon: LEVEL_ICONS[value]
+    }))
   )
 
   // Bo'linma kesimiga o'tishda olib tashlanadigan tanlangan ruxsatlar.
@@ -61,18 +69,18 @@
 </script>
 
 <template>
-  <!-- Integration: doira o'rnida izoh, balandlik ikki maydonniki bilan bir xil. -->
-  <div v-if="disabled" class="h-[166px] flex items-center justify-center pb-4">
+  <!-- Integration: doira o'rnida izoh. -->
+  <div v-if="disabled">
     <div class="flex items-start gap-2 rounded-lg px-3 py-2 text-sm scope-info">
       <n-icon size="18" class="mt-0.5 flex-none"><Info16Regular /></n-icon>
       <span>{{ $t('userRole.form.integrationScopeInfo') }}</span>
     </div>
   </div>
   <div v-else class="grid grid-cols-1">
-    <n-form-item :label="$t('userRole.form.scopeLevel')">
-      <n-select v-model:value="level" :options="levelOptions" />
+    <n-form-item :label="$t('userRole.form.scopeLevel')" :show-feedback="false" class="mb-4">
+      <ChoiceCards v-model:value="level" :options="levelOptions" />
     </n-form-item>
-    <n-form-item :label="$t('userRole.form.scopeKind')">
+    <n-form-item :label="$t('userRole.form.scopeKind')" :show-feedback="false">
       <n-select
         v-model:value="store.payload.scope_type"
         :options="typeOptions"

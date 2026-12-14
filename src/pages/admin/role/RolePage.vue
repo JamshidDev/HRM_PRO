@@ -6,6 +6,8 @@
   import EimzoGateCard from './ui/EimzoGateCard.vue'
   import { useEimzoGate } from './ui/useEimzoGate.js'
   import RoleSettings from './ui/RoleSettings.vue'
+  import PermSummary from './ui/PermSummary.vue'
+  import { showSlugs } from './permSearch.js'
   import { isRoleSettingsValid } from './roleScope.js'
   import { renderScopeLabel } from '@pages/hrm/worker/ui/roleDepartments.js'
   import i18n from '@/i18n/index.js'
@@ -15,7 +17,6 @@
     Checkmark16Filled,
     Dismiss20Regular,
     Save20Regular,
-    Search24Regular,
     Settings20Regular,
     ShieldKeyhole20Regular
   } from '@vicons/fluent'
@@ -51,6 +52,11 @@
     else if (store.visibleType) store._create()
     else store._update()
   }
+
+  // Ruxsatlar qadami footer'i: tanlanganlar xulosasi (createForm'dan).
+  const permSummary = computed(() => createFormRef.value?.summary ?? [])
+  const permTotal = computed(() => createFormRef.value?.summaryTotal ?? 0)
+  const openPermTab = (tab) => createFormRef.value?.openTab(tab)
 
   const onSearch = () => {
     store.params.page = 1
@@ -170,9 +176,9 @@
     <Table :key="eimzoGate.available.value ? 'with-eimzo' : 'plain'" />
     <UIModal
       v-model:visible="store.visible"
-      :width="1200"
+      :width="onSettingsStep ? 800 : 1200"
       height="85vh"
-      card-class="relative"
+      card-class="relative role-modal"
       :title="store.visibleType ? $t('userRole.createTitle') : $t('userRole.updateTitle')"
     >
       <template #header-title>
@@ -205,23 +211,19 @@
       <template #default>
         <RoleSettings v-if="onSettingsStep" />
         <!-- Ruxsatlar formasi saqlab turiladi (v-show) — qadamlar orasida tanlov yo'qolmaydi. -->
-        <div v-show="!onSettingsStep">
+        <div v-show="!onSettingsStep" class="h-full">
           <createFrom ref="createFormRef" />
         </div>
       </template>
       <template #footer>
         <div class="flex items-center gap-2 px-4 py-2 border-t border-surface-line">
-          <n-input
-            v-if="!onSettingsStep"
-            v-model:value="store.query"
-            clearable
-            style="width: 320px; max-width: 40%"
-            :placeholder="$t('content.search')"
-          >
-            <template #prefix>
-              <n-icon :component="Search24Regular" />
-            </template>
-          </n-input>
+          <template v-if="!onSettingsStep">
+            <PermSummary :summary="permSummary" :total="permTotal" @open="openPermTab" />
+            <label class="flex items-center gap-1.5 text-sm text-textColor3 cursor-pointer select-none whitespace-nowrap">
+              <n-switch v-model:value="showSlugs" size="small" />
+              {{ $t('userRole.form.showSlugs') }}
+            </label>
+          </template>
           <div class="flex-1"></div>
           <n-button type="error" ghost class="w-[130px]" @click="store.openVisible(false)">
             <template #icon><n-icon :component="Dismiss20Regular" /></template>
@@ -311,5 +313,19 @@
   }
   .role-steps__line.done {
     background: var(--success-color, #12b76a);
+  }
+</style>
+
+<style>
+  /* Rol oynasi: «Rol sozlamalari»da tor (800), «Ruxsatlar»da keng (1200) — eni silliq o'zgaradi.
+     UIModal body'ga teleport qilinadi, shuning uchun scoped emas. */
+  .n-card.role-modal {
+    transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: width;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .n-card.role-modal {
+      transition: none;
+    }
   }
 </style>

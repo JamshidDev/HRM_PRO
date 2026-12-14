@@ -827,21 +827,21 @@
       "type": "Rol turi",
       "typeSanctum": "Foydalanuvchi",
       "typeIntegration": "Integration",
-      "integrationScopeInfo": "Integration rollari tashqi tizimlar uchun — ko'rinish doirasi tanlanmaydi.",
+      "integrationScopeInfo": "Integration rollari tashqi tizimlar uchun, ko'rinish doirasi tanlanmaydi.",
       "orphanWarning": "Ushbu rolda ro'yxatda ko'rinmaydigan {n} ta ruxsat bor (ruxsatlar ro'yxati to'liq yuklanmagan bo'lishi mumkin). Ular saqlashda o'zgarishsiz qoladi.",
       "scopeType": "Korxona ko'lami",
       "scopeLocal": "Local (faqat shu korxona)",
       "scopeGlobal": "Global (korxona + tarkibi)",
       "eimzoSkip": "E-IMZO tasdig'i",
       "key": "Kalit",
-      "keyLocked": "Kalit kodda ishlatiladi — yaratilgandan keyin o'zgarmaydi",
+      "keyLocked": "Kalit kodda ishlatiladi, yaratilgandan keyin o'zgarmaydi",
       "keyPlaceholder": "Masalan: HRAsistent",
       "keyInvalid": "Kalit lotin harfi bilan boshlanadi; faqat harf, raqam, «-» va «_» (2–64 belgi)",
       "displayName": "Nomi",
       "displayNamePlaceholder": "Masalan: HR yordamchisi",
       "displayNameRu": "Nomi (ruscha)",
       "displayNameEn": "Nomi (inglizcha)",
-      "displayNameOptional": "Ixtiyoriy — bo'sh bo'lsa o'zbekchasi",
+      "displayNameOptional": "Ixtiyoriy, bo'sh bo'lsa o'zbekchasi",
       "scopeLevel": "Kesim",
       "scopeKind": "Doira",
       "level_organization": "Korxona",
@@ -882,7 +882,42 @@
       "sectionScopeDesc": "Rol egasi qaysi korxona yoki bo'linmalar ma'lumotini ko'rishini belgilaydi.",
       "keyHint": "Faqat lotin harflari, raqam, «-» va «_». Yaratilgandan keyin o'zgarmaydi.",
       "displayNameHint": "Ro'yxatlarda va rol berish formasida shu nom ko'rinadi.",
-      "scopeLevelHint": "Rol korxonaga beriladimi yoki korxonaning bo'linmalariga."
+      "scopeLevelHint": "Rol korxonaga beriladimi yoki korxonaning bo'linmalariga.",
+      "onlyAccess": "Bu modulda alohida ruxsatlar yo'q. Faqat yuqoridagi «Modulga kirish».",
+      "moreActions": "Yana {n} ta amal",
+      "typeSanctumDesc": "Tizimga kiradigan xodimlar uchun",
+      "typeIntegrationDesc": "Tashqi tizimlar uchun (API kalit)",
+      "sectionGrant": "Rolni berish",
+      "sectionGrantDesc": "Rol yangi xodimlarga o'zi beriladimi va uning egasi boshqalarga qaysi rollarni bera oladi.",
+      "moduleAccessSwitch": "Modulga kirish",
+      "moduleAccessHint": "Menyuda modul ko'rinadi. Moduldagi biror ruxsatni yoqsangiz, bu o'zi yoqiladi.",
+      "moduleAllOn": "Hammasini yoqish",
+      "moduleAllOff": "Hammasini o'chirish",
+      "moduleOnOf": "{on} / {total} ruxsat yoqilgan",
+      "searchResults": "Topildi: {n} ta",
+      "otherHint": "Modul kartalariga kirmagan ruxsatlar",
+      "levelHint_organization": "Xodim tanlangan korxona ma'lumotini ko'radi.",
+      "levelHint_department": "Faqat tanlangan bo'linmalar ma'lumotini ko'radi.",
+      "searchPlaceholder": "Ruxsat yoki /api yo'li",
+      "showSlugs": "Texnik nomlar",
+      "all": "Hammasi",
+      "noMatch": "«{q}» bo'yicha bu bo'limda hech narsa topilmadi",
+      "tabOn": "Yoqilgan: {n} ta",
+      "tabHits": "Topildi: {n} ta",
+      "apiCount": "API: {n}",
+      "noApi": "API yo'q",
+      "noApiHint": "Hech bir API endpoint'ida tekshirilmaydi. Menyu yoki servis ichida ishlatilishi mumkin.",
+      "otherTab": "Boshqa",
+      "otherActive": "Ishlatiladigan ruxsatlar",
+      "otherActiveHint": "Modul kartalariga kirmagan, lekin API'da tekshiriladigan ruxsatlar.",
+      "otherLegacy": "Eskirgan ruxsatlar",
+      "otherLegacyHint": "Hech bir API'da tekshirilmaydi. Asosan eski menyu ruxsatlari (o'rniga kartadagi «Ko'rish» ishlatiladi). Yangi rolga berish shart emas.",
+      "deptOffModule": "Bu moduldagi bo'limlar bo'linma kesimida ishlamaydi",
+      "deptOffWhy": "Rol «Bo'linma» kesimida. Xira kartalardagi bo'limlar bo'linma doirasini tekshirmaydi, berilsa xodim butun korxona ma'lumotini ko'rib qoladi. Shuning uchun ularni berib bo'lmaydi; kerak bo'lsa, «Korxona» kesimidagi rol yarating.",
+      "summaryBtn": "Tanlangan: {n}",
+      "summaryTitle": "Yoqilgan ruxsatlar",
+      "summaryHint": "Jami {n} ta. Modulni bossangiz, o'sha tab ochiladi.",
+      "summaryEmpty": "Hali hech bir ruxsat yoqilmagan"
     }
   },
   "userPage": {
@@ -1002,7 +1037,9 @@
       "offerView": "Ko'rish"
     },
     "sidebar": {
-      "title": "Profil bo'limlari"
+      "title": "Profil bo'limlari",
+      "cardGroup": "Shaxsiy kartochka",
+      "accountGroup": "Hisob va sozlamalar"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",
@@ -5153,6 +5190,10 @@
       "fio": "F.I.O.",
       "noData": "Ma'lumot yo'q"
     },
+    "status": {
+      "inBase": "Bazada bor",
+      "notInBase": "Bazada yo'q"
+    },
     "name": "Oylik hisobot",
     "createTitle": "To'liq ma'lumot",
     "exportTitle": "Eksport paneli",
@@ -5961,6 +6002,11 @@
     "tab": {
       "month": "Oy kesimida",
       "organization": "Korxona kesimida"
+    },
+    "sheet": {
+      "workers": "Xodim, kishi",
+      "fund": "Fond, ming so'm",
+      "hint": "Katakni tanlang: to'liq ustun nomi va qiymati shu yerda chiqadi. Strelkalar bilan yuring."
     },
     "label": {
       "external": "Tashish (ekspluatatsiya)",
@@ -7042,7 +7088,12 @@
       "replaceSlide": "Almashtirish",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Rasm yoki video qo'shish",
-      "previewHint": "Telefonda shunday ko'rinadi"
+      "previewHint": "Telefonda shunday ko'rinadi",
+      "fitFull": "To'liq rasm",
+      "fitFullHint": "Rasm kartani butunlay to'ldiradi",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon foni: telefon kartada maketdagi joyga qo'yiladi",
+      "fitPickAgain": "Bu rasmni qayta tayyorlab bo'lmadi, faylni qayta tanlang"
     },
     "deleteConfirm": "Ushbu story o'chirilsinmi?",
     "slideDeleteConfirm": "Ushbu slayd o'chirilsinmi?",
@@ -8587,7 +8638,8 @@
       },
       "kinds": {
         "text": "Shablon",
-        "image": "Rasm"
+        "image": "Rasm",
+        "legacy": "Eski blanka"
       },
       "status": {
         "filled": "To'ldirilgan",
@@ -8640,7 +8692,10 @@
       },
       "confirmTitle": "Blankani saqlash",
       "confirmText": "«{name}» blankasi shu korxonaning keyingi barcha hujjatlariga qo'llanadi. Saqlaysizmi?",
-      "saved": "Blanka saqlandi"
+      "saved": "Blanka saqlandi",
+      "reset": "Standartga qaytarish",
+      "resetConfirm": "«{name}» blankasi standartga qaytarilsinmi? Keyingi buyruqlar standart blanka bilan chiqadi, avvalgi buyruqlar o'zgarmaydi.",
+      "resetDone": "Blanka standartga qaytarildi"
     },
     "models": {
       "commands": "Buyruq",

@@ -1,7 +1,8 @@
 <script setup>
   import { UITable, UIUser, UIChip } from '@/components/index.js'
   import { useMonthReportStore } from '@/store/modules/index.js'
-  import { CheckmarkCircle24Filled, ErrorCircle24Filled, Eye16Regular, Clock20Regular, ArrowSync16Regular } from '@vicons/fluent'
+  import { ErrorCircle12Filled, Eye16Regular, Clock20Regular, ArrowSync16Regular } from '@vicons/fluent'
+  import icons from '@/assets/icons'
   import UIHelper from '@/utils/UIHelper.js'
   import i18n from '@/i18n/index.js'
   import SystemHoursModal from './SystemHoursModal.vue'
@@ -73,7 +74,7 @@
     {
       key: 'status',
       title: t('content.status'),
-      width: 100,
+      width: 140,
       align: 'center',
       sortable: true
     },
@@ -81,13 +82,13 @@
       key: 'worker_organization.name',
       title: t('monthReport.form.workerOrganization'),
       minWidth: 230,
-      render: (row) => row.worker_organization?.name ?? '—'
+      render: (row) => row.worker_organization?.name ?? ''
     },
     {
       key: 'organization.name',
       title: t('monthReport.form.reportOrganization'),
       minWidth: 230,
-      render: (row) => row.organization?.name ?? '—'
+      render: (row) => row.organization?.name ?? ''
     },
     {
       key: 'main_salary',
@@ -151,7 +152,7 @@
     :total="store.totalItems"
     :sort-by="store.params.sort_by"
     :sort-order="store.params.sort_order"
-    storage-key="accountant-month-report-v2"
+    storage-key="accountant-month-report-v3"
     @change-page="changePage"
     @sort="onSort"
   >
@@ -188,28 +189,25 @@
       </template>
     </template>
 
+    <!-- Holat: xodim HRM bazasida bormi (boshqa sahifalardagi holat chipi bilan bir xil). -->
     <template #cell-status="{ row }">
-      <n-icon size="26" :class="[row.worker ? 'text-success' : 'text-danger']">
-        <CheckmarkCircle24Filled v-if="row.worker" />
-        <ErrorCircle24Filled v-else />
-      </n-icon>
+      <UIChip
+        compact
+        :tone="row.worker ? 'green' : 'red'"
+        :icon="row.worker ? icons.figBadgeCheck : ErrorCircle12Filled"
+        :label="$t(row.worker ? 'monthReport.status.inBase' : 'monthReport.status.notInBase')"
+      />
     </template>
 
+    <!-- Kataklarda bosiladigan narsa yo'q (qoida): «Batafsil» va «Tizim soati» ⋮ menyusida. -->
     <template #cell-total_four="{ row }">
-      <UIChip :tone="row.diff ? 'success' : 'error'" compact class="cursor-pointer" @click="onShow(row)">{{ row.total_four }}</UIChip>
+      <UIChip :tone="row.diff ? 'success' : 'error'" compact :label="row.total_four" />
     </template>
 
-    <!-- Tizim soati: xodim bazada bo'lmasa 0, bosilsa kunlar kesimi (⋮ menyu → «Tizim soati» ham bor) -->
     <template #cell-system_hours="{ row }">
-      <button
-        v-if="row.worker"
-        type="button"
-        class="text-sm tabular-nums text-textColor1 underline decoration-dotted underline-offset-4 hover:text-primary cursor-pointer"
-        @click="onSystemHours(row)"
-      >
-        {{ row.system_hours ?? 0 }}
-      </button>
-      <span v-else class="text-sm tabular-nums text-textColor1">0</span>
+      <span class="text-sm tabular-nums text-textColor1">
+        {{ row.worker ? (row.system_hours ?? 0) : 0 }}
+      </span>
     </template>
   </UITable>
   <SystemHoursModal v-model:visible="sysHoursVisible" :statement-id="sysHoursId" />

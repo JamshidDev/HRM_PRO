@@ -19,6 +19,7 @@
    */
   import { useHomeStore } from '@/store/modules/index.js'
   import { useAppSetting, Utils } from '@/utils/index.js'
+  import { detectStoryFit } from '@/utils/storySlideFit.js'
   import { Dismiss24Regular } from '@vicons/fluent'
   import icons from '@/assets/icons'
   // Maketdagi naqsh (4054:30040) — oq, 4% shaffof vektor; 90° burilib, vertikal aks ettirilgan.
@@ -47,17 +48,14 @@
   const markLoaded = (url) => {
     if (url) loaded[url] = true
   }
-  // Rasm shakli: Figma «Stories Mobile» foni (402×874 yoki 2× 804×1748) → telefon maketdagi joyga suriladi
-  // ('design'). Boshqa shakldagi rasm (faqat telefon qirqib olingan 783×1242, foto, kvadrat banner…) suriladigan
-  // bo'lsa tepasi kesilib qolardi → kartani tepadan to'ldiradi ('cover'). Kartadan kengroq rasm (kvadrat banner)
-  // `cover` da yon tomonlari (matni) kesilardi → to'liq enida, tepadan ('wide'), qolgan joy — shisha.
-  const DESIGN_RATIO = 402 / 874
-  const CARD_RATIO = 450 / 663
+  // Rasm joylashuvi o'lchamidan (`utils/storySlideFit.js`): 'design' — Figma telefon foni (402×874 ning aniq 1x/2x/3x),
+  // telefon maketdagi joyga suriladi; 'full' — admin «To'liq rasm» bilan yuklagan (eni 1080) yoki telefon ekranidagi
+  // oddiy rasm, kartani to'ldiradi; 'cover' / 'wide' — tanlovsiz yuklangan eski rasmlar (avvalgidek).
   const shotFit = reactive({})
+  const fitOf = (slide, url) => slide?.fit || shotFit[url]
   const setFit = (url, w, h) => {
     if (!url || !w || !h) return
-    const r = w / h
-    shotFit[url] = Math.abs(r - DESIGN_RATIO) / DESIGN_RATIO < 0.03 ? 'design' : r > CARD_RATIO ? 'wide' : 'cover'
+    shotFit[url] = detectStoryFit(w, h)
   }
   const onShotLoad = (e, url) => {
     setFit(url, e.target.naturalWidth, e.target.naturalHeight)
@@ -244,19 +242,18 @@
     stopTimer()
   })
 
-  /** Kartadagi rasm: faolda — joriy slayd, qo'shnida — muqova. */
-  const shotSrc = (item) =>
-    (item.offset === 0 ? currentSlide.value?.url : coverOf(item.story)) || useAppSetting.noAvailableImage
-
-  /** Yon kartalar uchun muqova — birinchi rasm slaydi. */
-  const coverOf = (story) => {
-    const list = sortedSlides(story)
-    return (
-      list.find((s) => s.media_type === 'image')?.url ||
-      list[0]?.url ||
-      useAppSetting.noAvailableImage
-    )
+  /** Kartadagi slayd: faolda — joriy slayd, qo'shnida — muqova (birinchi rasm slaydi). */
+  const shotSlide = (item) => {
+    if (item.offset === 0) return currentSlide.value
+    const list = sortedSlides(item.story)
+    return list.find((s) => s.media_type === 'image') || list[0] || null
   }
+
+  /** Kartadagi rasm manzili. */
+  const shotSrc = (item) => shotSlide(item)?.url || useAppSetting.noAvailableImage
+
+  /** Kartadagi rasm joylashuvi: 'design' | 'cover' | 'wide' | 'full'. */
+  const shotMode = (item) => fitOf(shotSlide(item), shotSrc(item))
 
   watch(
     () => store.activeStoryIndex,
@@ -266,7 +263,7 @@
         const story = store.stories[i]
         if (!story) continue
         if (i === active) sortedSlides(story).forEach((sl) => sl.media_type === 'image' && preload(sl.url))
-        else preload(coverOf(story))
+        else preload(shotSrc({ story, offset: i - active }))
       }
     },
     { immediate: true }
@@ -349,8 +346,9 @@
                     class="story-viewer__shot"
                     :class="{
                       'is-loading': !loaded[shotSrc(item)],
-                      'is-cover': shotFit[shotSrc(item)] === 'cover',
-                      'is-wide': shotFit[shotSrc(item)] === 'wide'
+                      'is-cover': shotMode(item) === 'cover',
+                      'is-wide': shotMode(item) === 'wide',
+                      'is-full': shotMode(item) === 'full'
                     }"
                   >
                     <img
@@ -607,7 +605,8 @@
 
   /* Maket shaklida bo'lmagan rasm (qirqilgan telefon, foto, banner) — surilmaydi, kartani tepadan to'ldiradi. */
   .story-viewer__shot.is-cover,
-  .story-viewer__shot.is-wide {
+  .story-viewer__shot.is-wide,
+  .story-viewer__shot.is-full {
     left: 0;
     width: 100%;
     margin-top: 0;
@@ -617,13 +616,21 @@
     object-fit: cover;
     object-position: center top;
   }
+  /* To'liq rasm (maket «Yangi yil — Desktop»): kartani chetdan-chetga to'ldiradi, markazdan; tubi so'nmaydi. */
+  .story-viewer__shot.is-full .story-viewer__shot-img {
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
   /* Keng rasm — to'liq enida, tepadan; pastki qirrasi so'nmaydi (rasm o'zi tugaydi). */
   .story-viewer__shot.is-wide .story-viewer__shot-img {
     -webkit-mask-image: none;
     mask-image: none;
   }
 
-  .story-viewer__card:not(.is-active) .story-viewer__shot {
+  .story-viewer__card:not(.is-active) .story-viewer__shot:not(.is-full) {
     transform: translate(-2.25px, -6.75px);
   }
 

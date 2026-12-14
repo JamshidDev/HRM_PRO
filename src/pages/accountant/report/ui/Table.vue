@@ -1,5 +1,5 @@
 <script setup>
-  import { UIStatus } from '@/components/index.js'
+  import { UIStatus, UIChip } from '@/components/index.js'
   import { useUploadReportStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import {
@@ -78,12 +78,7 @@
     <div class="flex items-center justify-between gap-2 mt-4">
       <h2 class="text-base font-semibold flex items-center gap-2 min-w-0">
         <span class="shrink-0">{{ $t('content.historyUpload') }}</span>
-        <span
-          v-if="selectedCard"
-          class="truncate px-2 h-6 inline-flex items-center rounded-full bg-primary/10 text-primary text-xs font-medium"
-        >
-          {{ selectedCard.name }}
-        </span>
+        <UIChip v-if="selectedCard" tone="brand" class="min-w-0" tooltip :label="selectedCard.name" />
       </h2>
       <n-tooltip>
         <template #trigger>
@@ -110,25 +105,12 @@
           <div class="border-l-2 border-primary pl-2">
             <h1 class="font-semibold text-xs flex items-center gap-1 flex-wrap">
               {{ Utils.getMonthNameById(latest.month) }} - {{ latest.year }}
-              <span
-                class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-success/15 text-success"
-              >
-                {{ $t('uploadReport.latest') }}
-              </span>
-              <span
-                class="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                :class="
-                  latest.source === 2
-                    ? 'bg-primary/10 text-primary'
-                    : 'bg-secondary/10 text-secondary'
-                "
-              >
-                {{
+              <UIChip compact tone="green">{{ $t('uploadReport.latest') }}</UIChip>
+              <UIChip compact :tone="latest.source === 2 ? 'brand' : 'neutral'">{{
                   latest.source === 2
                     ? $t('uploadReport.source.ones')
                     : $t('uploadReport.source.excel')
-                }}
-              </span>
+                }}</UIChip>
             </h1>
             <div class="text-secondary text-xs">
               {{ Utils.timeOnlyDate(latest.created_at) }}
@@ -198,20 +180,10 @@
         </div>
         <!-- 1C dan qayta tortishda eski↔yangi o'zgarishlar (sonlar mavjud bo'lsa) -->
         <div v-if="latest.added_count != null" class="flex flex-wrap gap-1 mt-2">
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-success/10 text-success">
-            {{ $t('uploadReport.changes.added') }}: {{ latest.added_count }}
-          </span>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-warning/10 text-warning">
-            {{ $t('uploadReport.changes.changed') }}: {{ latest.changed_count }}
-          </span>
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-error/10 text-error">
-            {{ $t('uploadReport.changes.removed') }}: {{ latest.removed_count }}
-          </span>
-          <span
-            class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary"
-          >
-            {{ $t('uploadReport.changes.unchanged') }}: {{ latest.unchanged_count }}
-          </span>
+          <UIChip compact tone="green">{{ $t('uploadReport.changes.added') }}: {{ latest.added_count }}</UIChip>
+          <UIChip compact tone="amber">{{ $t('uploadReport.changes.changed') }}: {{ latest.changed_count }}</UIChip>
+          <UIChip compact tone="red">{{ $t('uploadReport.changes.removed') }}: {{ latest.removed_count }}</UIChip>
+          <UIChip compact tone="neutral">{{ $t('uploadReport.changes.unchanged') }}: {{ latest.unchanged_count }}</UIChip>
         </div>
       </div>
 
@@ -236,20 +208,11 @@
                 <div class="border-l-2 border-secondary pl-2">
                   <h1 class="font-semibold text-xs flex items-center gap-1 flex-wrap">
                     {{ Utils.getMonthNameById(item.month) }} - {{ item.year }}
-                    <span
-                      class="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                      :class="
-                        item.source === 2
-                          ? 'bg-primary/10 text-primary'
-                          : 'bg-secondary/10 text-secondary'
-                      "
-                    >
-                      {{
+                    <UIChip compact :tone="item.source === 2 ? 'brand' : 'neutral'">{{
                         item.source === 2
                           ? $t('uploadReport.source.ones')
                           : $t('uploadReport.source.excel')
-                      }}
-                    </span>
+                      }}</UIChip>
                   </h1>
                   <div class="text-secondary text-xs">
                     {{ Utils.timeOnlyDate(item.created_at) }}
@@ -308,24 +271,10 @@
                 </div>
               </div>
               <div v-if="item.added_count != null" class="flex flex-wrap gap-1 mt-2">
-                <span
-                  class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-success/10 text-success"
-                >
-                  {{ $t('uploadReport.changes.added') }}: {{ item.added_count }}
-                </span>
-                <span
-                  class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-warning/10 text-warning"
-                >
-                  {{ $t('uploadReport.changes.changed') }}: {{ item.changed_count }}
-                </span>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-error/10 text-error">
-                  {{ $t('uploadReport.changes.removed') }}: {{ item.removed_count }}
-                </span>
-                <span
-                  class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary"
-                >
-                  {{ $t('uploadReport.changes.unchanged') }}: {{ item.unchanged_count }}
-                </span>
+                <UIChip compact tone="green">{{ $t('uploadReport.changes.added') }}: {{ item.added_count }}</UIChip>
+                <UIChip compact tone="amber">{{ $t('uploadReport.changes.changed') }}: {{ item.changed_count }}</UIChip>
+                <UIChip compact tone="red">{{ $t('uploadReport.changes.removed') }}: {{ item.removed_count }}</UIChip>
+                <UIChip compact tone="neutral">{{ $t('uploadReport.changes.unchanged') }}: {{ item.unchanged_count }}</UIChip>
               </div>
             </div>
           </template>

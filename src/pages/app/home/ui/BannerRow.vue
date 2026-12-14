@@ -11,7 +11,9 @@
    * bir xil qoladi).
    */
   import appBanner from '@/assets/images/home/banner-app.png'
-  import independenceBanner from '@/assets/images/home/banner-independence.jpg'
+  // Mustaqillik banneri (banner-independence.jpg) o'rniga — Yangi yil 2027.
+  import newYearBanner from '@/assets/images/home/banner-new-year.webp'
+  import BannerFireworks from '@/components/effects/BannerFireworks.vue'
   import railwayDayBanner from '@/assets/images/home/banner-railway-day.jpg'
 
   const BANNERS = [
@@ -24,9 +26,11 @@
       gradient: true
     },
     {
-      key: 'independence',
-      image: independenceBanner,
-      alt: "O'zbekiston Respublikasi Mustaqilligiga 35 yil"
+      key: 'new-year',
+      image: newYearBanner,
+      alt: 'Yangi yilingiz bilan! 2027',
+      // Ustida uzluksiz salyut (BannerFireworks)
+      fireworks: true
     },
     {
       key: 'railway-day',
@@ -67,6 +71,7 @@
         :alt="banner.alt"
         :class="banner.gradient ? 'banner__art' : 'banner__cover'"
       />
+      <BannerFireworks v-if="banner.fireworks" />
     </button>
   </div>
 </template>
@@ -76,7 +81,9 @@
     position: relative;
     display: block;
     width: 100%;
-    height: 140px;
+    /* Bannerlar ~3:1 (1024×343). Qat'iy 140px balandlik keng ekranda rasm tepasi va pastini kesardi —
+       endi karta rasm nisbatida, hech narsa kesilmaydi. */
+    aspect-ratio: 1024 / 343;
     padding: 0;
     overflow: hidden;
     border: 0;

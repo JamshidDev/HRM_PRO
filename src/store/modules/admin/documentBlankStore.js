@@ -1,12 +1,16 @@
 import { defineStore } from 'pinia'
 import i18n from '@/i18n/index.js'
+import { renderBlankPng } from '@/pages/admin/documentTemplate/blankRender.js'
 
 const { t } = i18n.global
 
 /**
- * «Blankalar» tabi — har bir korxona hujjatlari tepasidagi blanka (bitta standart o'lcham, 654×87).
+ * «Blankalar» tabi — har bir korxona buyruqlari tepasidagi blanka (`${photo}`, bitta standart o'lcham, 654×87).
  * Ikki turi bor: 'text' — standart shablonga 2 qator matn, 'image' — tayyor blanka rasmi.
- * Saqlangan blanka shu korxonaning keyingi buyruq / shartnoma / qo'shimcha kelishuv / arizalariga qo'llanadi.
+ * Ikkala holatda ham backend'ga TAYYOR PNG (1962×261) ketadi — uni frontend chizadi (`blankRender.js` / `blankImage.js`),
+ * backend faqat saqlab buyruqqa qo'yadi. Saqlangan blanka shu korxonaning keyingi buyruqlariga qo'llanadi, eskilari o'zgarmaydi.
+ * Qator: { organization {id, name, parent_name}, source: custom | legacy | default, mode, title, subtitle, image_url, is_filled,
+ * updated_at, updated_by }.
  */
 export const useDocumentBlankStore = defineStore('documentBlankStore', {
   state: () => ({
@@ -41,7 +45,9 @@ export const useDocumentBlankStore = defineStore('documentBlankStore', {
       image_new: null
     },
     // Oyna ochilgandagi qiymatlar — o'zgarish bo'lmasa «Saqlash» nofaol
-    initial: null
+    initial: null,
+    // «Standartga qaytarish» ketayotgan korxona id'si
+    resettingId: null
   }),
 
   getters: {
@@ -62,7 +68,10 @@ export const useDocumentBlankStore = defineStore('documentBlankStore', {
       this.loading = true
       const params = {
         ...this.params,
-        organizations: this.params.organizations.map((o) => o.id)
+        // Kontrakt: vergul bilan («94,103»), boshqa sahifalardagidek; bo'sh bo'lsa yuborilmaydi.
+        organizations: this.params.organizations.map((o) => o.id).join(',') || undefined,
+        status: this.params.status || undefined,
+        search: this.params.search || undefined
       }
       try {
         const res = await $ApiService.documentBlankService._index({ params })
@@ -110,37 +119,45 @@ export const useDocumentBlankStore = defineStore('documentBlankStore', {
       this.form.image_url = null
     },
 
-    async _uploadImage() {
-      const file = new File([this.form.image_new.blob], 'blank.png', { type: 'image/png' })
-      const form = new FormData()
-      form.append('file', file)
-      const res = await $ApiService.documentBlankService._uploadImage({ data: form })
-      return res.data.data.url
+    // Yuboriladigan tayyor PNG: matn — shablonga chizilgani, rasm — yangi tanlangan (allaqachon 1962×261 ga moslangan).
+    async _buildFile() {
+      if (this.form.mode === 'image') {
+        if (!this.form.image_new) throw new Error('blank image missing')
+        return new File([this.form.image_new.blob], 'blank.png', { type: 'image/png' })
+      }
+      const blob = await renderBlankPng({ title: this.form.title, subtitle: this.form.subtitle })
+      return new File([blob], 'blank.png', { type: 'image/png' })
     },
 
     async _save() {
       this.saving = true
       try {
-        const isImage = this.form.mode === 'image'
-        // Rasm avval yuklanadi; yuklanmasa blanka saqlanmaydi.
-        const imageUrl =
-          isImage && this.form.image_new ? await this._uploadImage() : this.form.image_url
-        // Ikkala turdagi ma'lumot ham yuboriladi — turi almashtirilsa, ikkinchisi yo'qolmasin.
-        const data = {
-          mode: this.form.mode,
-          title: this.form.title.trim(),
-          subtitle: this.form.subtitle.trim(),
-          image_url: imageUrl
-        }
-        await $ApiService.documentBlankService._update({
-          organizationId: this.form.organization_id,
-          data
-        })
+        const form = new FormData()
+        form.append('mode', this.form.mode)
+        // Matnlar faqat keyin qayta tahrirlash uchun saqlanadi; rasm rejimida bo'sh bo'lsa yuborilmaydi.
+        const title = this.form.title.trim()
+        const subtitle = this.form.subtitle.trim()
+        if (title) form.append('title', title)
+        if (subtitle) form.append('subtitle', subtitle)
+        form.append('file', await this._buildFile())
+        await $ApiService.documentBlankService._save({ organizationId: this.form.organization_id, data: form })
         $Toast.success(t('documentsMenu.blanks.saved'))
         this.visible = false
         await this._index()
       } finally {
         this.saving = false
+      }
+    },
+
+    // Standart blankaga qaytarish — keyingi buyruqlar standart blanka bilan chiqadi.
+    async _reset(row) {
+      this.resettingId = row.organization.id
+      try {
+        await $ApiService.documentBlankService._reset({ organizationId: row.organization.id })
+        $Toast.success(t('documentsMenu.blanks.resetDone'))
+        await this._index()
+      } finally {
+        this.resettingId = null
       }
     }
   }

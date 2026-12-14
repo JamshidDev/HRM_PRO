@@ -827,21 +827,21 @@
       "type": "Rol turi",
       "typeSanctum": "Foydalanuvçi",
       "typeIntegration": "Integration",
-      "integrationScopeInfo": "Integration rollari taşqi tizimlar uçun — köriniş doirasi tanlanmaydi.",
+      "integrationScopeInfo": "Integration rollari taşqi tizimlar uçun, köriniş doirasi tanlanmaydi.",
       "orphanWarning": "Uşbu rolda röyxatda körinmaydigan {n} ta ruxsat bor (ruxsatlar röyxati töliq yuklanmagan bölişi mumkin). Ular saqlaşda özgarişsiz qoladi.",
       "scopeType": "Korxona kölami",
       "scopeLocal": "Local (faqat şu korxona)",
       "scopeGlobal": "Global (korxona + tarkibi)",
       "eimzoSkip": "E-IMZO tasdiği",
       "key": "Kalit",
-      "keyLocked": "Kalit kodda işlatiladi — yaratilgandan keyin özgarmaydi",
+      "keyLocked": "Kalit kodda işlatiladi, yaratilgandan keyin özgarmaydi",
       "keyPlaceholder": "Masalan: HRAsistent",
       "keyInvalid": "Kalit lotin harfi bilan boşlanadi; faqat harf, raqam, «-» va «_» (2–64 belgi)",
       "displayName": "Nomi",
       "displayNamePlaceholder": "Masalan: HR yordamçisi",
-      "displayNameRu": "Nomi (ruscha)",
-      "displayNameEn": "Nomi (inglizcha)",
-      "displayNameOptional": "Ixtiyoriy — bo'sh bo'lsa o'zbekchasi",
+      "displayNameRu": "Nomi (rusça)",
+      "displayNameEn": "Nomi (inglizça)",
+      "displayNameOptional": "Ixtiyoriy, böş bölsa özbekçasi",
       "scopeLevel": "Kesim",
       "scopeKind": "Doira",
       "level_organization": "Korxona",
@@ -882,7 +882,42 @@
       "sectionScopeDesc": "Rol egasi qaysi korxona yoki bölinmalar ma'lumotini körişini belgilaydi.",
       "keyHint": "Faqat lotin harflari, raqam, «-» va «_». Yaratilgandan keyin özgarmaydi.",
       "displayNameHint": "Röyxatlarda va rol beriş formasida şu nom körinadi.",
-      "scopeLevelHint": "Rol korxonaga beriladimi yoki korxonaning bölinmalariga."
+      "scopeLevelHint": "Rol korxonaga beriladimi yoki korxonaning bölinmalariga.",
+      "onlyAccess": "Bu modulda alohida ruxsatlar yöq. Faqat yuqoridagi «Modulga kiriş».",
+      "moreActions": "Yana {n} ta amal",
+      "typeSanctumDesc": "Tizimga kiradigan xodimlar uçun",
+      "typeIntegrationDesc": "Taşqi tizimlar uçun (API kalit)",
+      "sectionGrant": "Rolni beriş",
+      "sectionGrantDesc": "Rol yangi xodimlarga özi beriladimi va uning egasi boşqalarga qaysi rollarni bera oladi.",
+      "moduleAccessSwitch": "Modulga kiriş",
+      "moduleAccessHint": "Menyuda modul körinadi. Moduldagi biror ruxsatni yoqsangiz, bu özi yoqiladi.",
+      "moduleAllOn": "Hammasini yoqiş",
+      "moduleAllOff": "Hammasini öçiriş",
+      "moduleOnOf": "{on} / {total} ruxsat yoqilgan",
+      "searchResults": "Topildi: {n} ta",
+      "otherHint": "Modul kartalariga kirmagan ruxsatlar",
+      "levelHint_organization": "Xodim tanlangan korxona ma'lumotini köradi.",
+      "levelHint_department": "Faqat tanlangan bölinmalar ma'lumotini köradi.",
+      "searchPlaceholder": "Ruxsat yoki /api yöli",
+      "showSlugs": "Texnik nomlar",
+      "all": "Hammasi",
+      "noMatch": "«{q}» böyiça bu bölimda heç narsa topilmadi",
+      "tabOn": "Yoqilgan: {n} ta",
+      "tabHits": "Topildi: {n} ta",
+      "apiCount": "API: {n}",
+      "noApi": "API yöq",
+      "noApiHint": "Heç bir API endpoint'ida tekşirilmaydi. Menyu yoki servis içida işlatilişi mumkin.",
+      "otherTab": "Boşqa",
+      "otherActive": "Işlatiladigan ruxsatlar",
+      "otherActiveHint": "Modul kartalariga kirmagan, lekin API'da tekşiriladigan ruxsatlar.",
+      "otherLegacy": "Eskirgan ruxsatlar",
+      "otherLegacyHint": "Heç bir API'da tekşirilmaydi. Asosan eski menyu ruxsatlari (örniga kartadagi «Köriş» işlatiladi). Yangi rolga beriş şart emas.",
+      "deptOffModule": "Bu moduldagi bölimlar bölinma kesimida işlamaydi",
+      "deptOffWhy": "Rol «Bölinma» kesimida. Xira kartalardagi bölimlar bölinma doirasini tekşirmaydi, berilsa xodim butun korxona ma'lumotini körib qoladi. Şuning uçun ularni berib bölmaydi; kerak bölsa, «Korxona» kesimidagi rol yarating.",
+      "summaryBtn": "Tanlangan: {n}",
+      "summaryTitle": "Yoqilgan ruxsatlar",
+      "summaryHint": "Jami {n} ta. Modulni bossangiz, öşa tab oçiladi.",
+      "summaryEmpty": "Hali heç bir ruxsat yoqilmagan"
     }
   },
   "userPage": {
@@ -1002,7 +1037,9 @@
       "offerView": "Köriş"
     },
     "sidebar": {
-      "title": "Profil bölimlari"
+      "title": "Profil bölimlari",
+      "cardGroup": "Şaxsiy kartoçka",
+      "accountGroup": "Hisob va sozlamalar"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",
@@ -1258,8 +1295,8 @@
       "rankFull": "Razryad",
       "rateFull": "Stavka",
       "position_date": "Lavozim sanasi",
-      "contract_number": "Sh/raqami",
-      "contract_date": "Sh/sanasi",
+      "contract_number": "Ş/raqami",
+      "contract_date": "Ş/sanasi",
       "birthday": "Tuğilgan sanasi",
       "position": "Lavozim",
       "organization": "Korxona",
@@ -2968,21 +3005,20 @@
     "years": "{n} yil",
     "months": "{n} oy",
     "days": "{n} kun",
-    "continuousSince": "Uzluksiz iş staji: {date} dan",
-    "edited": "O'zgartirilgan",
-    "command": "Asoslovchi buyruq",
-    "commandIn": "Kirish",
-    "commandOut": "Chiqish",
-    "untilNow": "h.gacha",
-    "lockedHint": "Joriy ish joyi faqat buyruq orqali o'zgaradi",
-    "manualRow": "Qo'lda kiritilgan",
-    "notInStaj": "Stajga kirmaydi",
-    "totalStaj": "Umumiy ish staji: {v}",
-    "continuousStaj": "Uzluksiz ish staji: {v} ({date} dan)",
-    "totalStajTitle": "Umumiy ish staji",
-    "continuousStajTitle": "Uzluksiz ish staji",
     "continuousSince": "{date} dan",
-    "afterCurrent": "Joriy ish joyi {date} dan boshlangan — faqat shu sanagacha bo'lgan davr kiritiladi",
+    "edited": "Özgartirilgan",
+    "command": "Asoslovçi buyruq",
+    "commandIn": "Kiriş",
+    "commandOut": "Çiqiş",
+    "untilNow": "h.gaça",
+    "lockedHint": "Joriy iş joyi faqat buyruq orqali özgaradi",
+    "manualRow": "Qölda kiritilgan",
+    "notInStaj": "Stajga kirmaydi",
+    "totalStaj": "Umumiy iş staji: {v}",
+    "continuousStaj": "Uzluksiz iş staji: {v} ({date} dan)",
+    "totalStajTitle": "Umumiy iş staji",
+    "continuousStajTitle": "Uzluksiz iş staji",
+    "afterCurrent": "Joriy iş joyi {date} dan boşlangan — faqat şu sanagaça bölgan davr kiritiladi",
     "period": "Qaçondan-qaçongaça"
   },
   "workerPositionCertificatePage": {
@@ -3964,8 +4000,8 @@
       "childBirthday": "Tuğilgan sanasi",
       "days": "Kunlar soni: {n}",
       "months": "Oylar soni: {n}",
-      "noticeHint": "Ta'til boshlanishidan kamida {n} kun oldin ariza berish tavsiya etiladi.",
-      "noticeLate": "Ta'til boshlanishiga {n} kun qoldi (tavsiya — {rec} kun). Buyruq va ta'til pulini o'z vaqtida rasmiylashtirish qiyinlashishi mumkin. Ariza baribir yuboriladi.",
+      "noticeHint": "Ta'til boşlanişidan kamida {n} kun oldin ariza beriş tavsiya etiladi.",
+      "noticeLate": "Ta'til boşlanişiga {n} kun qoldi (tavsiya — {rec} kun). Buyruq va ta'til pulini öz vaqtida rasmiylaştiriş qiyinlaşişi mumkin. Ariza baribir yuboriladi.",
       "weekdays": {
         "1": "Duşanba",
         "2": "Seşanba",
@@ -4492,12 +4528,12 @@
       "notifications": "Xabarnoma"
     },
     "notification": {
-      "add": "Xabarnoma oluvchilarini qo'shish",
-      "edit": "Xabarnoma turlarini tahrirlash",
+      "add": "Xabarnoma oluvçilarini qöşiş",
+      "edit": "Xabarnoma turlarini tahrirlaş",
       "types": "Xabarnoma turlari",
       "workers": "Xodimlar",
-      "noAccount": "Tizimda hisobi yo'q — xabar yetib bormaydi",
-      "inactive": "Korxonada faol lavozimi yo'q — xabar yetib bormaydi"
+      "noAccount": "Tizimda hisobi yöq — xabar yetib bormaydi",
+      "inactive": "Korxonada faol lavozimi yöq — xabar yetib bormaydi"
     }
   },
   "reportPage": {
@@ -4636,48 +4672,48 @@
     },
     "suggestions": {
       "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
+      "lastSalary": "Oylik varaqamni qayerdan köraman?",
       "getReference": "Buyruqni qanday imzolayman?",
       "workedDaysShort": "Men kimman?",
       "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+      "workedDays": "Yangi xodimni işga qanday qabul qilaman?"
     },
     "card": {
       "steps": "{n} qadam",
       "next": "Keyin: ",
-      "found": "«{q}» bo'yicha {n} ta xodim topildi",
-      "openProfile": "Profilni ochish",
+      "found": "«{q}» böyiça {n} ta xodim topildi",
+      "openProfile": "Profilni oçiş",
       "organization": "Korxona",
-      "department": "Bo'lim",
+      "department": "Bölim",
       "type": "Turi",
       "date": "Lavozimga tayinlangan",
       "rate": "Stavka",
-      "contract": "Shartnoma №",
-      "birthday": "Tug'ilgan sana",
+      "contract": "Şartnoma №",
+      "birthday": "Tuğilgan sana",
       "mobile": "Mobil ilova"
     },
     "voice": {
-      "listening": "Tinglayapman... to'xtatish uchun bosing",
+      "listening": "Tinglayapman... töxtatiş uçun bosing",
       "tooShort": "Yozuv juda qisqa — qaytadan gapiring",
       "micDenied": "Mikrofonga ruxsat berilmadi",
-      "play": "Ovozda tinglash",
-      "stop": "To'xtatish",
-      "goToPage": "Sahifaga o'tish",
-      "didYouMean": "Yoki shuni nazarda tutdingizmi:",
+      "play": "Ovozda tinglaş",
+      "stop": "Töxtatiş",
+      "goToPage": "Sahifaga ötiş",
+      "didYouMean": "Yoki şuni nazarda tutdingizmi:",
       "voiceLabel": "ovozli",
       "title": "Ovozli suhbat",
       "state": {
         "idle": "Tayyorlanmoqda...",
         "listening": "Tinglayapman — gapiring",
-        "thinking": "O'ylayapman...",
-        "speaking": "Gapiryapman — to'xtatish uchun doirani bosing",
-        "error": "Mikrofon ishlamayapti"
+        "thinking": "Öylayapman...",
+        "speaking": "Gapiryapman — töxtatiş uçun doirani bosing",
+        "error": "Mikrofon işlamayapti"
       },
-      "mute": "Mikrofonni o'chirish",
-      "unmute": "Mikrofonni yoqish",
-      "muted": "Mikrofon o'chiq",
-      "end": "Tugatish",
-      "tapToInterrupt": "To'xtatish uchun bosing"
+      "mute": "Mikrofonni öçiriş",
+      "unmute": "Mikrofonni yoqiş",
+      "muted": "Mikrofon öçiq",
+      "end": "Tugatiş",
+      "tapToInterrupt": "Töxtatiş uçun bosing"
     },
     "disclaimer": {
       "cardOne": "### 🧪 Test rejimi\n\nUşbu sun'iy intellekt yordamçisi hozirda **test rejimida** işlamoqda.  \nJavoblari hali töliq şakllanmagan va _notöğri bölişi mumkin_.",
@@ -5228,11 +5264,15 @@
       "fio": "F.I.O.",
       "noData": "Ma'lumot yöq"
     },
+    "status": {
+      "inBase": "Bazada bor",
+      "notInBase": "Bazada yöq"
+    },
     "name": "Oylik hisobot",
     "createTitle": "Töliq ma'lumot",
     "exportTitle": "Eksport paneli",
     "refreshDescription": "JŞŞIRlarni qayta tekşiriş",
-    "repull": "1C'dan yangilash",
+    "repull": "1C'dan yangilaş",
     "exportFiltered": "Excelga yuklaş (filtr böyiça)",
     "tab": {
       "multipleSalary": "Birdan ortiq joydan oylik olayotgan xodimlarni röyxatini yuklaş",
@@ -6036,6 +6076,11 @@
     "tab": {
       "month": "Oy kesimida",
       "organization": "Korxona kesimida"
+    },
+    "sheet": {
+      "workers": "Xodim, kişi",
+      "fund": "Fond, ming söm",
+      "hint": "Katakni tanlang: töliq ustun nomi va qiymati şu yerda çiqadi. Strelkalar bilan yuring."
     },
     "label": {
       "external": "Taşiş (ekspluatatsiya)",
@@ -7117,7 +7162,12 @@
       "replaceSlide": "Almaştiriş",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Rasm yoki video qöşiş",
-      "previewHint": "Telefonda şunday körinadi"
+      "previewHint": "Telefonda şunday körinadi",
+      "fitFull": "Töliq rasm",
+      "fitFullHint": "Rasm kartani butunlay töldiradi",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon foni: telefon kartada maketdagi joyga qöyiladi",
+      "fitPickAgain": "Bu rasmni qayta tayyorlab bölmadi, faylni qayta tanlang"
     },
     "deleteConfirm": "Uşbu story öçirilsinmi?",
     "slideDeleteConfirm": "Uşbu slayd öçirilsinmi?",
@@ -8662,7 +8712,8 @@
       },
       "kinds": {
         "text": "Şablon",
-        "image": "Rasm"
+        "image": "Rasm",
+        "legacy": "Eski blanka"
       },
       "status": {
         "filled": "Töldirilgan",
@@ -8715,7 +8766,10 @@
       },
       "confirmTitle": "Blankani saqlaş",
       "confirmText": "«{name}» blankasi şu korxonaning keyingi barça hujjatlariga qöllanadi. Saqlaysizmi?",
-      "saved": "Blanka saqlandi"
+      "saved": "Blanka saqlandi",
+      "reset": "Standartga qaytariş",
+      "resetConfirm": "«{name}» blankasi standartga qaytarilsinmi? Keyingi buyruqlar standart blanka bilan çiqadi, avvalgi buyruqlar özgarmaydi.",
+      "resetDone": "Blanka standartga qaytarildi"
     },
     "models": {
       "commands": "Buyruq",
