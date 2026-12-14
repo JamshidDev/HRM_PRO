@@ -618,6 +618,7 @@ const commandStoreOptions = {
             ...v,
             name: v.worker.last_name + ' ' + v.worker.first_name + ' ' + v.worker.middle_name,
             position: v.position?.name || v?.post_name,
+            positionMeta: Utils.positionMeta(v),
             id: v.id,
             typeId: v.contract?.type?.id,
             // FXSH xodimida `position` null (shtat lavozimi band qilinmaydi) —

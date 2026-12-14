@@ -14,7 +14,7 @@
 
   const vedOptions = computed(() =>
     store.vedCodeList.map((v) => ({
-      label: v.name ? `${v.id} — ${v.name}` : v.id,
+      label: v.name ? `${v.id} · ${v.name}` : v.id,
       value: v.id
     }))
   )

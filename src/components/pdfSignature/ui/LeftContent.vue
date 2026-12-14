@@ -1,5 +1,5 @@
 <script setup>
-  import { usePdfViewerStore } from '@/store/modules/index.js'
+  import { usePdfViewerStore, useAccountStore } from '@/store/modules/index.js'
   import {
     Add16Regular,
     MailAttach16Regular,
@@ -19,6 +19,7 @@
   const { t } = i18n.global
   const route = useRoute()
   const store = usePdfViewerStore()
+  const accountStore = useAccountStore()
   const notify = useNotify()
 
   // Biriktirish qoidalari backend bilan bir xil: PDF/PNG/JPG, faylga 10 MB, hujjatga 10 ta.
@@ -62,7 +63,22 @@
   // Tasdiqlangan yoki HR yopgan hujjatning fayllari muzlatiladi.
   const isApproved = computed(() => store.document?.document?.confirmation?.id === 3)
   const isClosed = computed(() => !!store.document?.document?.closed)
-  const canEdit = computed(() => showDocumentFiles.value && !isApproved.value && !isClosed.value)
+  // «Mening hujjatlarim»da faqat ariza egasi o'z arizasiga biriktiradi.
+  const isOwnApplication = computed(
+    () =>
+      route.path === '/docflow/conf-application' &&
+      (store.confirmations || []).some(
+        (c) => c.type === 'w' && c.worker?.id === accountStore.account?.worker?.id
+      )
+  )
+  // Biriktirish/uzish Kadrlar boshqaruvida; kelishuvchilar faqat ko'radi.
+  const canEdit = computed(
+    () =>
+      showDocumentFiles.value &&
+      (route.path.startsWith('/hrm') || isOwnApplication.value) &&
+      !isApproved.value &&
+      !isClosed.value
+  )
   // Fayllar — plitkalarda, bog'langan arizalar — alohida ro'yxatda.
   const files = computed(() => store.fileList.filter((v) => v?.file))
   const applications = computed(() =>
@@ -187,6 +203,9 @@
     class="w-full"
   >
     <div class="flex flex-col gap-3">
+      <div v-if="!canEdit && !files.length && !applications.length" class="px-1 py-2 text-xs text-textColor3">
+        {{ $t('documentPage.signature.files.empty') }}
+      </div>
       <!-- Fayllar: sarlavha + soni -->
       <div v-if="files.length || canEdit" class="flex flex-col gap-1.5">
         <div

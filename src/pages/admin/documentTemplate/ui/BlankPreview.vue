@@ -149,7 +149,10 @@
     margin: 0;
     overflow: hidden;
     color: #2f72b9;
-    font-family: 'BlankPoppins', 'Poppins', sans-serif;
+    /* Blanka — qog'oz, har doim Poppins (Figma + backend'ga ketadigan PNG ham shu shriftda, blankRender.js).
+       Global shrift tanlovi `:where(...) { font-family: var(--app-font) !important }` uni almashtirib yuborardi →
+       oyna ko'rinishi PNG bilan farq qilardi. :where() ning og'irligi 0, shuning uchun bu !important yutadi. */
+    font-family: 'BlankPoppins', 'Poppins', sans-serif !important;
     text-align: center;
     text-transform: uppercase;
     word-break: break-word;

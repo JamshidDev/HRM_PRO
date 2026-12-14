@@ -1795,6 +1795,7 @@ export default {
     },
     post_name: {
       required: true,
+      whitespace: true,
       message: t(`rules.requiredField`),
       trigger: triggerEvents
     }

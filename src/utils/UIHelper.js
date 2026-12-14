@@ -61,7 +61,12 @@ const selectLabel = (option) => {
       },
       [
         h('div', { class: 'flex flex-col' }, [
-          h('div', { class: 'text-xs font-medium text-textColor2 !text-wrap' }, `${option.name}`),
+          h('div', { class: 'text-xs font-medium text-textColor2 !text-wrap' }, [
+            `${option.name}`,
+            option.positionMeta
+              ? h('span', { class: 'ml-1' }, `(${option.positionMeta})`)
+              : null
+          ]),
           h(
             'div',
             { class: option.position ? 'text-xs text-textColor3 !text-wrap' : 'text-xs text-primary !text-wrap' },

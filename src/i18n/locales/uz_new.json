@@ -1037,7 +1037,9 @@
       "offerView": "Köriş"
     },
     "sidebar": {
-      "title": "Profil bölimlari"
+      "title": "Profil bölimlari",
+      "cardGroup": "Şaxsiy kartoçka",
+      "accountGroup": "Hisob va sozlamalar"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",
@@ -1393,6 +1395,26 @@
     "name": "Hujjatlar tarixi"
   },
   "workerProfile": {
+    "card": {
+      "title": "Karta (guvohnoma)",
+      "issue": "Karta berish",
+      "issueHint": "Guvohnomadagi karta raqamini kiriting yoki kartani reader'ga tekkizing.",
+      "numberPlaceholder": "Karta raqami",
+      "issuedAt": "Berilgan",
+      "writtenAt": "Yozilgan",
+      "pendingHint": "Karta yozish qurilmasida yozilgach faol bo'ladi.",
+      "revoke": "Bekor qilish",
+      "revokeTitle": "Kartani bekor qilish",
+      "revokeHint": "Karta hamma tizimlarda ishlamay qoladi. Keyin xodimga yangi karta berish mumkin.",
+      "notePlaceholder": "Izoh (ixtiyoriy)",
+      "empty": "Karta berilmagan",
+      "history": "Oldingi kartalar ({n})",
+      "reasons": {
+        "lost": "Yo'qolgan",
+        "damaged": "Buzilgan",
+        "other": "Boshqa"
+      }
+    },
     "fundedEducation": {
       "title": "Ta'lim moliyalaştirilişi",
       "marked": "Belgilangan",
@@ -1429,6 +1451,8 @@
       "contractNumber": "Şartnoma raqami",
       "contractDate": "Şartnoma sanasi",
       "contractToDate": "Şartnoma muddati",
+      "contractIndefinite": "Muddatsiz",
+      "contractToDateMissing": "Kiritilmagan",
       "positionDate": "Lavozim sanasi",
       "position": "Lavozimi",
       "title": "Lavozim ma'lumotlari"
@@ -2002,6 +2026,7 @@
         "tooBig": "«{name}» {max} MB dan katta",
         "wrongType": "«{name}» — faqat PDF, PNG yoki JPG yuklaş mumkin",
         "deleteConfirm": "«{name}» faylini öçirasizmi?",
+        "empty": "Biriktirilgan hujjat yo'q",
         "attachApplication": "Ariza biriktiriş",
         "backToDocument": "Hujjatga qaytiş",
         "noApplications": "Boğlaş mumkin bölgan ariza topilmadi",
@@ -2980,17 +3005,20 @@
     "years": "{n} yil",
     "months": "{n} oy",
     "days": "{n} kun",
-    "continuousSince": "Uzluksiz iş staji: {date} dan",
-    "command": "Buyruq",
-    "commandIn": "Kirish",
-    "commandOut": "Chiqish",
-    "untilNow": "h.gacha",
-    "lockedHint": "Joriy ish joyi faqat buyruq orqali o'zgaradi",
-    "manualRow": "Qo'lda kiritilgan",
+    "continuousSince": "{date} dan",
+    "edited": "Özgartirilgan",
+    "command": "Asoslovçi buyruq",
+    "commandIn": "Kiriş",
+    "commandOut": "Çiqiş",
+    "untilNow": "h.gaça",
+    "lockedHint": "Joriy iş joyi faqat buyruq orqali özgaradi",
+    "manualRow": "Qölda kiritilgan",
     "notInStaj": "Stajga kirmaydi",
-    "totalStaj": "Umumiy ish staji: {v}",
-    "continuousStaj": "Uzluksiz ish staji: {v} ({date} dan)",
-    "afterCurrent": "Joriy ish joyi {date} dan boshlangan — faqat shu sanagacha bo'lgan davr kiritiladi",
+    "totalStaj": "Umumiy iş staji: {v}",
+    "continuousStaj": "Uzluksiz iş staji: {v} ({date} dan)",
+    "totalStajTitle": "Umumiy iş staji",
+    "continuousStajTitle": "Uzluksiz iş staji",
+    "afterCurrent": "Joriy iş joyi {date} dan boşlangan — faqat şu sanagaça bölgan davr kiritiladi",
     "period": "Qaçondan-qaçongaça"
   },
   "workerPositionCertificatePage": {
@@ -4644,48 +4672,48 @@
     },
     "suggestions": {
       "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
+      "lastSalary": "Oylik varaqamni qayerdan köraman?",
       "getReference": "Buyruqni qanday imzolayman?",
       "workedDaysShort": "Men kimman?",
       "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+      "workedDays": "Yangi xodimni işga qanday qabul qilaman?"
     },
     "card": {
       "steps": "{n} qadam",
       "next": "Keyin: ",
-      "found": "«{q}» bo'yicha {n} ta xodim topildi",
-      "openProfile": "Profilni ochish",
+      "found": "«{q}» böyiça {n} ta xodim topildi",
+      "openProfile": "Profilni oçiş",
       "organization": "Korxona",
-      "department": "Bo'lim",
+      "department": "Bölim",
       "type": "Turi",
       "date": "Lavozimga tayinlangan",
       "rate": "Stavka",
-      "contract": "Shartnoma №",
-      "birthday": "Tug'ilgan sana",
+      "contract": "Şartnoma №",
+      "birthday": "Tuğilgan sana",
       "mobile": "Mobil ilova"
     },
     "voice": {
-      "listening": "Tinglayapman... to'xtatish uchun bosing",
+      "listening": "Tinglayapman... töxtatiş uçun bosing",
       "tooShort": "Yozuv juda qisqa — qaytadan gapiring",
       "micDenied": "Mikrofonga ruxsat berilmadi",
-      "play": "Ovozda tinglash",
-      "stop": "To'xtatish",
-      "goToPage": "Sahifaga o'tish",
-      "didYouMean": "Yoki shuni nazarda tutdingizmi:",
+      "play": "Ovozda tinglaş",
+      "stop": "Töxtatiş",
+      "goToPage": "Sahifaga ötiş",
+      "didYouMean": "Yoki şuni nazarda tutdingizmi:",
       "voiceLabel": "ovozli",
       "title": "Ovozli suhbat",
       "state": {
         "idle": "Tayyorlanmoqda...",
         "listening": "Tinglayapman — gapiring",
-        "thinking": "O'ylayapman...",
-        "speaking": "Gapiryapman — to'xtatish uchun doirani bosing",
-        "error": "Mikrofon ishlamayapti"
+        "thinking": "Öylayapman...",
+        "speaking": "Gapiryapman — töxtatiş uçun doirani bosing",
+        "error": "Mikrofon işlamayapti"
       },
-      "mute": "Mikrofonni o'chirish",
-      "unmute": "Mikrofonni yoqish",
-      "muted": "Mikrofon o'chiq",
-      "end": "Tugatish",
-      "tapToInterrupt": "To'xtatish uchun bosing"
+      "mute": "Mikrofonni öçiriş",
+      "unmute": "Mikrofonni yoqiş",
+      "muted": "Mikrofon öçiq",
+      "end": "Tugatiş",
+      "tapToInterrupt": "Töxtatiş uçun bosing"
     },
     "disclaimer": {
       "cardOne": "### 🧪 Test rejimi\n\nUşbu sun'iy intellekt yordamçisi hozirda **test rejimida** işlamoqda.  \nJavoblari hali töliq şakllanmagan va _notöğri bölişi mumkin_.",
@@ -5235,6 +5263,10 @@
       "export": "Excelga yuklaş",
       "fio": "F.I.O.",
       "noData": "Ma'lumot yöq"
+    },
+    "status": {
+      "inBase": "Bazada bor",
+      "notInBase": "Bazada yöq"
     },
     "name": "Oylik hisobot",
     "createTitle": "Töliq ma'lumot",
@@ -6044,6 +6076,11 @@
     "tab": {
       "month": "Oy kesimida",
       "organization": "Korxona kesimida"
+    },
+    "sheet": {
+      "workers": "Xodim, kişi",
+      "fund": "Fond, ming söm",
+      "hint": "Katakni tanlang: töliq ustun nomi va qiymati şu yerda çiqadi. Strelkalar bilan yuring."
     },
     "label": {
       "external": "Taşiş (ekspluatatsiya)",
@@ -7125,7 +7162,12 @@
       "replaceSlide": "Almaştiriş",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Rasm yoki video qöşiş",
-      "previewHint": "Telefonda şunday körinadi"
+      "previewHint": "Telefonda şunday körinadi",
+      "fitFull": "Töliq rasm",
+      "fitFullHint": "Rasm kartani butunlay töldiradi",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon foni: telefon kartada maketdagi joyga qöyiladi",
+      "fitPickAgain": "Bu rasmni qayta tayyorlab bölmadi, faylni qayta tanlang"
     },
     "deleteConfirm": "Uşbu story öçirilsinmi?",
     "slideDeleteConfirm": "Uşbu slayd öçirilsinmi?",
@@ -7759,6 +7801,7 @@
     }
   },
   "integrationPerm": {
+    "cards": "Xodim kartasi (o'qish — maxfiy ID, yozish — karta yozildi)",
     "enums": "Ma'lumotnomalar",
     "dashboard": "Dashboard",
     "structure": "Tuzilma",
@@ -8670,7 +8713,8 @@
       },
       "kinds": {
         "text": "Şablon",
-        "image": "Rasm"
+        "image": "Rasm",
+        "legacy": "Eski blanka"
       },
       "status": {
         "filled": "Töldirilgan",
@@ -8723,7 +8767,10 @@
       },
       "confirmTitle": "Blankani saqlaş",
       "confirmText": "«{name}» blankasi şu korxonaning keyingi barça hujjatlariga qöllanadi. Saqlaysizmi?",
-      "saved": "Blanka saqlandi"
+      "saved": "Blanka saqlandi",
+      "reset": "Standartga qaytariş",
+      "resetConfirm": "«{name}» blankasi standartga qaytarilsinmi? Keyingi buyruqlar standart blanka bilan çiqadi, avvalgi buyruqlar özgarmaydi.",
+      "resetDone": "Blanka standartga qaytarildi"
     },
     "models": {
       "commands": "Buyruq",

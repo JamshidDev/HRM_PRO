@@ -59,7 +59,9 @@
     // Naive'dan qolgan — qabul qilinadi, ishlatilmaydi.
     format: { type: String, default: null },
     actions: { type: [Array, null], default: undefined },
-    updateValueOnClose: { type: Boolean, default: false }
+    updateValueOnClose: { type: Boolean, default: false },
+    // false — tez tanlash sahifasisiz, to'g'ri kalendar.
+    quick: { type: Boolean, default: true }
   })
   const emit = defineEmits(['update:value', 'update:formatted-value'])
 
@@ -204,6 +206,8 @@
       })
   })
 
+  const hasQuick = computed(() => props.quick && presetRows.value.length > 0)
+
   // Faqat joriy rejimning tez tanlashlari bilan solishtiriladi.
   const presetKey = computed(() => {
     if (!hasValue.value) return null
@@ -286,7 +290,8 @@
       // Oy rejimida kalendar — darhol oylar to'ri.
       calView.value = baseView.value
       // Ixtiyoriy qiymat tanlangan bo'lsa — to'g'ri kalendarga; aks holda tez tanlash.
-      page.value = hasValue.value && !presetKey.value ? 'calendar' : 'quick'
+      // Tez tanlash o'chirilgan yoki tugmasi qolmagan bo'lsa — to'g'ri kalendar.
+      page.value = (hasValue.value && !presetKey.value) || !hasQuick.value ? 'calendar' : 'quick'
       quickAnimKey.value++
     }
     reset()
@@ -648,7 +653,7 @@
           <div class="udp-head">
             <div class="flex min-w-0 items-center">
               <!-- Tez tanlashga qaytish (← — oy strelkalari ‹ › bilan adashmasin). -->
-              <button type="button" class="udp-nav udp-back" @click="goPage('quick')">
+              <button v-if="hasQuick" type="button" class="udp-nav udp-back" @click="goPage('quick')">
                 <n-icon :size="15"><ArrowLeft16Regular /></n-icon>
               </button>
               <button type="button" class="udp-title" @click="onTitle">
