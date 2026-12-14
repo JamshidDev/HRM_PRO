@@ -1342,6 +1342,26 @@
     "name": "Document history"
   },
   "workerProfile": {
+    "card": {
+      "title": "Card (ID badge)",
+      "issue": "Issue card",
+      "issueHint": "Enter the card number from the ID badge or tap the card on the reader.",
+      "numberPlaceholder": "Card number",
+      "issuedAt": "Issued",
+      "writtenAt": "Written",
+      "pendingHint": "Becomes active once written on the card writer.",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke card",
+      "revokeHint": "The card will stop working in all systems. A new card can then be issued.",
+      "notePlaceholder": "Note (optional)",
+      "empty": "No card issued",
+      "history": "Previous cards ({n})",
+      "reasons": {
+        "lost": "Lost",
+        "damaged": "Damaged",
+        "other": "Other"
+      }
+    },
     "fundedEducation": {
       "title": "Education funding",
       "marked": "Marked",

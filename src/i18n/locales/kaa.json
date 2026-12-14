@@ -1329,6 +1329,26 @@
     "name": "Hújjetler tariyxı"
   },
   "workerProfile": {
+    "card": {
+      "title": "Karta (gúwalıq)",
+      "issue": "Karta beriw",
+      "issueHint": "Gúwalıqtaǵı karta nomerin kiritiń yamasa kartanı oqıǵıshqa tiygiziń.",
+      "numberPlaceholder": "Karta nomeri",
+      "issuedAt": "Berilgen",
+      "writtenAt": "Jazılǵan",
+      "pendingHint": "Karta jazıw qurılmasında jazılǵannan keyin aktiv boladı.",
+      "revoke": "Biykarlaw",
+      "revokeTitle": "Kartanı biykarlaw",
+      "revokeHint": "Karta barlıq sistemalarda islemey qaladı. Keyin xızmetkerge jańa karta beriw múmkin.",
+      "notePlaceholder": "Túsindirme (májbúriy emes)",
+      "empty": "Karta berilmegen",
+      "history": "Aldınǵı kartalar ({n})",
+      "reasons": {
+        "lost": "Joǵalǵan",
+        "damaged": "Buzılǵan",
+        "other": "Basqa"
+      }
+    },
     "fundedEducation": {
       "title": "Bilimlendiriwdi qarjılandırıw",
       "marked": "Belgilengen",

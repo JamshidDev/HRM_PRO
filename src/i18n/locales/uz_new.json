@@ -1358,6 +1358,26 @@
     "name": "Hujjatlar tarixi"
   },
   "workerProfile": {
+    "card": {
+      "title": "Karta (guvohnoma)",
+      "issue": "Karta berish",
+      "issueHint": "Guvohnomadagi karta raqamini kiriting yoki kartani reader'ga tekkizing.",
+      "numberPlaceholder": "Karta raqami",
+      "issuedAt": "Berilgan",
+      "writtenAt": "Yozilgan",
+      "pendingHint": "Karta yozish qurilmasida yozilgach faol bo'ladi.",
+      "revoke": "Bekor qilish",
+      "revokeTitle": "Kartani bekor qilish",
+      "revokeHint": "Karta hamma tizimlarda ishlamay qoladi. Keyin xodimga yangi karta berish mumkin.",
+      "notePlaceholder": "Izoh (ixtiyoriy)",
+      "empty": "Karta berilmagan",
+      "history": "Oldingi kartalar ({n})",
+      "reasons": {
+        "lost": "Yo'qolgan",
+        "damaged": "Buzilgan",
+        "other": "Boshqa"
+      }
+    },
     "fundedEducation": {
       "title": "Ta'lim moliyalaştirilişi",
       "marked": "Belgilangan",
