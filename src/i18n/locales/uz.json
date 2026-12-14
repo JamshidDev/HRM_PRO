@@ -8600,7 +8600,8 @@
       },
       "kinds": {
         "text": "Shablon",
-        "image": "Rasm"
+        "image": "Rasm",
+        "legacy": "Eski blanka"
       },
       "status": {
         "filled": "To'ldirilgan",
@@ -8653,7 +8654,10 @@
       },
       "confirmTitle": "Blankani saqlash",
       "confirmText": "«{name}» blankasi shu korxonaning keyingi barcha hujjatlariga qo'llanadi. Saqlaysizmi?",
-      "saved": "Blanka saqlandi"
+      "saved": "Blanka saqlandi",
+      "reset": "Standartga qaytarish",
+      "resetConfirm": "«{name}» blankasi standartga qaytarilsinmi? Keyingi buyruqlar standart blanka bilan chiqadi, avvalgi buyruqlar o'zgarmaydi.",
+      "resetDone": "Blanka standartga qaytarildi"
     },
     "models": {
       "commands": "Buyruq",

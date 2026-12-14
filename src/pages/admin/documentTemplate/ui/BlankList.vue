@@ -1,12 +1,13 @@
 <script setup>
   // «Blankalar» tabi: korxonalar blankalari ro'yxati (ko'rinishi bilan), filtr va tahrirlash.
-  import { Edit32Regular, ErrorCircle12Filled } from '@vicons/fluent'
+  import { ArrowReset24Regular, Edit32Regular, ErrorCircle12Filled } from '@vicons/fluent'
   import dayjs from 'dayjs'
   import { UIChip, UIPageFilter, UISelect, UITable } from '@/components/index.js'
   import icons from '@/assets/icons'
   import UIHelper from '@/utils/UIHelper.js'
   import { useAccountStore, useComponentStore, useDocumentBlankStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
+  import { confirmDialog } from '@/components/notify/alertDialog.js'
   import BlankPreview from './BlankPreview.vue'
   import BlankEditModal from './BlankEditModal.vue'
 
@@ -70,8 +71,28 @@
       icon: UIHelper.renderIcon(Edit32Regular),
       disabled: () => !canWrite.value,
       action: (row) => store.openEdit(row)
+    },
+    {
+      // O'z (custom) yoki eski (legacy) blankasi bor korxona → standart blankaga qaytariladi (DELETE).
+      label: t('documentsMenu.blanks.reset'),
+      key: 'reset-blank',
+      icon: UIHelper.renderIcon(ArrowReset24Regular),
+      disabled: (row) => !canWrite.value || !row.is_filled || store.resettingId != null,
+      action: (row) =>
+        confirmDialog({
+          type: 'warning',
+          title: t('documentsMenu.blanks.reset'),
+          message: t('documentsMenu.blanks.resetConfirm', { name: row.organization.name }),
+          confirmText: t('documentsMenu.blanks.reset'),
+          onConfirm: () => store._reset(row)
+        })
     }
   ])
+
+  // Ko'rinishi: matnli blanka — shablonda chiziladi (tiniq), eski / rasmli blanka — saqlangan PNG.
+  const previewImage = (row) => (row.mode === 'text' ? null : row.image_url)
+  const kindLabel = (row) =>
+    row.source === 'legacy' ? 'legacy' : row.mode === 'image' ? 'image' : 'text'
 
   onMounted(() => store._index())
 </script>
@@ -140,14 +161,14 @@
           <BlankPreview
             :title="row.title"
             :subtitle="row.subtitle"
-            :image="row.mode === 'image' ? row.image_url : null"
+            :image="previewImage(row)"
             :width="320"
           />
         </div>
       </template>
       <template #cell-mode="{ row }">
         <span v-if="row.is_filled" class="text-sm text-textColor1">
-          {{ $t(`documentsMenu.blanks.kinds.${row.mode === 'image' ? 'image' : 'text'}`) }}
+          {{ $t(`documentsMenu.blanks.kinds.${kindLabel(row)}`) }}
         </span>
       </template>
       <template #cell-is_filled="{ row }">

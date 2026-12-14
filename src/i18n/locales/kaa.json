@@ -8458,7 +8458,8 @@
       },
       "kinds": {
         "text": "Shablon",
-        "image": "Súwret"
+        "image": "Súwret",
+        "legacy": "Eski blanka"
       },
       "status": {
         "filled": "Toltırılǵan",
@@ -8511,7 +8512,10 @@
       },
       "confirmTitle": "Blankanı saqlaw",
       "confirmText": "«{name}» blankası usı shólkemniń keyingi barlıq hújjetlerine qollanıladı. Saqlaysız ba?",
-      "saved": "Blanka saqlandı"
+      "saved": "Blanka saqlandı",
+      "reset": "Standartqa qaytarıw",
+      "resetConfirm": "«{name}» blankası standartqa qaytarılsın ba? Keyingi buyrıqlar standart blanka menen shıǵadı, aldınǵı buyrıqlar ózgermeydi.",
+      "resetDone": "Blanka standartqa qaytarıldı"
     },
     "models": {
       "commands": "Buyruq",

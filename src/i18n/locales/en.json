@@ -8404,7 +8404,8 @@
       },
       "kinds": {
         "text": "Template",
-        "image": "Image"
+        "image": "Image",
+        "legacy": "Old letterhead"
       },
       "status": {
         "filled": "Filled",
@@ -8457,7 +8458,10 @@
       },
       "confirmTitle": "Save letterhead",
       "confirmText": "The «{name}» letterhead will be used in all next documents of this organization. Save?",
-      "saved": "Letterhead saved"
+      "saved": "Letterhead saved",
+      "reset": "Reset to standard",
+      "resetConfirm": "Reset «{name}» to the standard letterhead? New orders will use the standard one, earlier orders stay as they are.",
+      "resetDone": "Letterhead reset to standard"
     },
     "models": {
       "commands": "Command",
