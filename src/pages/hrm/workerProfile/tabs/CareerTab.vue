@@ -1,7 +1,7 @@
 <script setup>
   import { useRoute } from 'vue-router'
   import dayjs from 'dayjs'
-  import { Edit24Regular, Delete24Regular } from '@vicons/fluent'
+  import { Edit24Regular, Delete24Regular, Info24Filled } from '@vicons/fluent'
   import {
     UITable,
     UIDrawer,
@@ -26,11 +26,15 @@
     (store.positionList ?? []).filter((v) => v.contract?.type?.id !== 2)
   )
 
+  // Buyruqdan kelgan qatorni kim/qachon o'zgartirgani.
+  const editedHint = (e) =>
+    [Utils.timeOnlyDate(e.at) + ' ' + dayjs(e.at).format('HH:mm'), e.by].filter(Boolean).join(' · ')
+
   const columns = computed(() => [
     { key: 'post_name', title: t('oldCareerPage.form.post_name'), minWidth: 260 },
     { key: 'from_date', title: t('oldCareerPage.form.from_date'), width: 120 },
     { key: 'to_date', title: t('oldCareerPage.form.to_date'), width: 130 },
-    { key: 'command', title: t('oldCareerPage.command'), width: 200 },
+    { key: 'command', title: t('oldCareerPage.command'), width: 230 },
     { key: 'experience', title: t('oldCareerPage.experience'), width: 150 }
   ])
 
@@ -209,15 +213,23 @@
           </span>
         </template>
         <template #cell-command="{ row }">
-          <div v-if="row.start_command || row.end_command" class="flex flex-col text-xs leading-5">
-            <span v-if="row.start_command">
-              <span class="text-fig-text-secondary">{{ $t('oldCareerPage.commandIn') }}:</span>
-              {{ commandText(row.start_command) }}
-            </span>
-            <span v-if="row.end_command">
-              <span class="text-fig-text-secondary">{{ $t('oldCareerPage.commandOut') }}:</span>
-              {{ commandText(row.end_command) }}
-            </span>
+          <div v-if="row.start_command || row.end_command || row.edited" class="flex items-center gap-2">
+            <div class="flex flex-col whitespace-nowrap text-xs leading-5">
+              <span v-if="row.start_command">
+                <span class="text-fig-text-secondary">{{ $t('oldCareerPage.commandIn') }}:</span>
+                {{ commandText(row.start_command) }}
+              </span>
+              <span v-if="row.end_command">
+                <span class="text-fig-text-secondary">{{ $t('oldCareerPage.commandOut') }}:</span>
+                {{ commandText(row.end_command) }}
+              </span>
+            </div>
+            <n-tooltip v-if="row.edited" trigger="hover">
+              <template #trigger>
+                <n-icon size="20" class="shrink-0 cursor-help text-primary"><Info24Filled /></n-icon>
+              </template>
+              {{ $t('oldCareerPage.edited') }} · {{ editedHint(row.edited) }}
+            </n-tooltip>
           </div>
           <span v-else class="text-xs text-fig-text-secondary">
             {{ row.source === 1 ? $t('oldCareerPage.manualRow') : '—' }}
