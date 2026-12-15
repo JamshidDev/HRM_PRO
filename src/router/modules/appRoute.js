@@ -26,6 +26,14 @@ export const appRoutes = [
     }
   },
   {
+    path: AppPaths.PersonalInfo,
+    name: AppPaths.PersonalInfo.substring(1),
+    component: () => import('@/pages/app/personalInfo/PersonalInfoPage.vue'),
+    meta: {
+      layout: AppLayouts.main
+    }
+  },
+  {
     path: AppPaths.Home,
     name: AppPaths.Home.substring(1),
     component: () => import('@/pages/app/home/page.vue'),

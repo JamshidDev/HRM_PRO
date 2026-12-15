@@ -1,10 +1,9 @@
 <script setup>
-  import { Warning24Filled, NumberSymbol20Regular, QuestionCircle20Regular } from '@vicons/fluent'
+  import { Warning24Filled } from '@vicons/fluent'
   import { useComponentStore } from '@/store/modules/index.js'
   import SectionHeader from './shared/SectionHeader.vue'
   import Utils from '../../../utils/Utils.js'
-  import CalendarIcon from '@/assets/icons/calendarIcon.svg'
-  import DepartmentIcon from '@/assets/icons/departmentIcon.svg'
+  import InfoBox from './shared/InfoBox.vue'
   import RecordStatusBadge from '@/pages/hrm/_shared/RecordStatusBadge.vue'
 
   const store = useComponentStore()
@@ -13,11 +12,12 @@
 <template>
   <div class="flex flex-col gap-4">
     <SectionHeader :title="$t('workerView.tabs.punishment')" :icon="Warning24Filled">
-      <div v-if="store.workerPreview?.worker?.disciplinary_actions?.length" class="flex flex-col gap-4">
+      <div v-if="store.workerPreview?.worker?.disciplinary_actions?.length" class="flex flex-col">
         <div
           v-for="(item, idx) in store.workerPreview?.worker?.disciplinary_actions"
           :key="idx"
-          class="bg-surface-section rounded-3xl p-4"
+          class="py-4"
+          :class="idx !== 0 ? 'border-t border-surface-line' : 'pt-0'"
         >
           <div class="flex items-start justify-between gap-3 mb-3">
             <n-tooltip trigger="hover" :style="{ maxWidth: '300px' }">
@@ -36,41 +36,10 @@
             />
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="bg-surface-section rounded-3xl px-4 py-3">
-              <div class="flex items-center gap-1.5 text-textColor3 text-sm mb-1">
-                <n-icon size="14"><CalendarIcon /></n-icon>
-                {{ $t('content.date') }}
-              </div>
-              <div class="font-semibold text-textColor0">{{ Utils.timeOnlyDate(item.date) }}</div>
-            </div>
-            <div class="bg-surface-section rounded-3xl px-4 py-3">
-              <div class="flex items-center gap-1.5 text-textColor3 text-sm mb-1">
-                <n-icon size="14"><DepartmentIcon /></n-icon>
-                {{ $t('content.organization') }}
-              </div>
-              <n-tooltip trigger="hover" :style="{ maxWidth: '300px' }">
-                <template #trigger>
-                  <div class="font-semibold text-textColor0 truncate-text cursor-pointer">
-                    {{ item.organization?.name }}
-                  </div>
-                </template>
-                {{ item.organization?.name }}
-              </n-tooltip>
-            </div>
-            <div class="bg-surface-section rounded-3xl px-4 py-3">
-              <div class="flex items-center gap-1.5 text-textColor3 text-sm mb-1">
-                <n-icon size="14"><NumberSymbol20Regular /></n-icon>
-                {{ $t('content.number') }}
-              </div>
-              <div class="font-semibold text-textColor0">{{ item.number }}</div>
-            </div>
-            <div class="bg-surface-section rounded-3xl px-4 py-3">
-              <div class="flex items-center gap-1.5 text-textColor3 text-sm mb-1">
-                <n-icon size="14"><QuestionCircle20Regular /></n-icon>
-                {{ $t('incentive.form.reason') }}
-              </div>
-              <div class="font-semibold text-textColor0">{{ item.reason }}</div>
-            </div>
+            <InfoBox :label="$t('content.date')" :value="Utils.timeOnlyDate(item.date) || ''" />
+            <InfoBox :label="$t('content.organization')" :value="item.organization?.name || ''" />
+            <InfoBox :label="$t('content.number')" :value="item.number || ''" />
+            <InfoBox :label="$t('incentive.form.reason')" :value="item.reason || ''" />
           </div>
         </div>
       </div>

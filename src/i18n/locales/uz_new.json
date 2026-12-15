@@ -1022,6 +1022,45 @@
       "parent": "Yuqori taşkilot",
       "empty": "Korxona biriktirilmagan"
     },
+    "personal": {
+      "title": "Şaxsiy ma'lumotlar",
+      "lastName": "Familiyasi",
+      "firstName": "Ismi",
+      "middleName": "Otasining ismi",
+      "pin": "JŞŞIR",
+      "passport": "Pasport ma'lumotlari",
+      "passportNumber": "Pasport seriyasi va raqami",
+      "issuedAt": "Berilgan sana",
+      "expiresAt": "Amal qiliş muddati",
+      "gender": "Jinsi",
+      "male": "Erkak",
+      "female": "Ayol",
+      "birthday": "Tuğilgan sana",
+      "nationality": "Millati",
+      "birthPlace": "Tuğilgan joyi",
+      "birthCountry": "Tuğilgan mamlakati",
+      "citizenship": "Fuqaroligi",
+      "issuedBy": "Kim tomondan berilgan",
+      "addressTitle": "Manzil va iş joyi",
+      "address": "Yaşaş manzili",
+      "maritalStatus": "Oilaviy holati",
+      "position": "Lavozimi",
+      "department": "Bölimi",
+      "education": "Ma'lumoti",
+      "university": "Öquv yurti",
+      "degree": "Ta'lim darajasi",
+      "specialty": "Mutaxassisligi",
+      "period": "Öqiş davri",
+      "foreignPassport": "Xorijiy pasport",
+      "refresh": "Ma'lumotlarni yangilaş",
+      "unavailable": "Pasport va boşqa şaxsiy ma'lumotlaringiz hozirça şu yerda körsatilmaydi. Ular tez orada qöşiladi.",
+      "startDate": "Öqişga kirgan sana",
+      "endDate": "Tamomlagan sana",
+      "saveConfirmTitle": "Özgarişlarni saqlaysizmi?",
+      "saveConfirmText": "«{section}» bölimidagi özgarişlar saqlanadi.",
+      "saved": "Ma'lumotlar saqlandi",
+      "addRelative": "Qarindoş qöşiş"
+    },
     "copy": "Nusxalaş",
     "copied": "Nusxalandi",
     "roles": {
@@ -1037,9 +1076,7 @@
       "offerView": "Köriş"
     },
     "sidebar": {
-      "title": "Profil bölimlari",
-      "cardGroup": "Şaxsiy kartoçka",
-      "accountGroup": "Hisob va sozlamalar"
+      "title": "Profil bölimlari"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",

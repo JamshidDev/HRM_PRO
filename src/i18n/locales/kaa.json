@@ -1007,6 +1007,45 @@
     }
   },
   "profilePage": {
+    "personal": {
+      "title": "Jeke maǵlıwmatlar",
+      "lastName": "Familiyası",
+      "firstName": "Atı",
+      "middleName": "Ákesiniń atı",
+      "pin": "JShShIR",
+      "passport": "Pasport maǵlıwmatları",
+      "passportNumber": "Pasport seriyası hám nomeri",
+      "issuedAt": "Berilgen sáne",
+      "expiresAt": "Ámel etiw múddeti",
+      "gender": "Jınısı",
+      "male": "Er adam",
+      "female": "Hayal",
+      "birthday": "Tuwılǵan sáne",
+      "nationality": "Milleti",
+      "birthPlace": "Tuwılǵan jeri",
+      "birthCountry": "Tuwılǵan mámleketi",
+      "citizenship": "Puqaralıǵı",
+      "issuedBy": "Kim tárepinen berilgen",
+      "addressTitle": "Mánzil hám jumıs ornı",
+      "address": "Jasaw mánzili",
+      "maritalStatus": "Shańaraq jaǵdayı",
+      "position": "Lawazımı",
+      "department": "Bólimi",
+      "education": "Bilimi",
+      "university": "Oqıw orını",
+      "degree": "Bilim dárejesi",
+      "specialty": "Qánigeligi",
+      "period": "Oqıw dáwiri",
+      "foreignPassport": "Shet el pasportı",
+      "refresh": "Maǵlıwmatlardı jańalaw",
+      "unavailable": "Pasport hám basqa jeke maǵlıwmatlarıńız házirshe bul jerde kórsetilmeydi. Olar jaqın arada qosıladı.",
+      "startDate": "Oqıwǵa kirgen sáne",
+      "endDate": "Tamamlaǵan sáne",
+      "saveConfirmTitle": "Ózgerislerdi saqlaysız ba?",
+      "saveConfirmText": "«{section}» bólimindegi ózgerisler saqlanadı.",
+      "saved": "Maǵlıwmatlar saqlandı",
+      "addRelative": "Tuwısqan qosıw"
+    },
     "copy": "Nusqalaw",
     "copied": "Nusqalandı",
     "roles": {
@@ -1022,9 +1061,7 @@
       "offerView": "Kóriw"
     },
     "sidebar": {
-      "title": "Profil bólimleri",
-      "cardGroup": "Jeke kartochka",
-      "accountGroup": "Esap hám sazlamalar"
+      "title": "Profil bólimleri"
     },
     "tabs": {
       "profileInfo": "Akkaunt maǵlıwmatları",

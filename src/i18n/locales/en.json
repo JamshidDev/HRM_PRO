@@ -1007,6 +1007,45 @@
       "parent": "Parent organization",
       "empty": "No organization assigned"
     },
+    "personal": {
+      "title": "Personal details",
+      "lastName": "Last name",
+      "firstName": "First name",
+      "middleName": "Middle name",
+      "pin": "PINFL",
+      "passport": "Passport details",
+      "passportNumber": "Passport series and number",
+      "issuedAt": "Date of issue",
+      "expiresAt": "Expiry date",
+      "gender": "Gender",
+      "male": "Male",
+      "female": "Female",
+      "birthday": "Date of birth",
+      "nationality": "Nationality",
+      "birthPlace": "Place of birth",
+      "birthCountry": "Country of birth",
+      "citizenship": "Citizenship",
+      "issuedBy": "Issued by",
+      "addressTitle": "Address and workplace",
+      "address": "Home address",
+      "maritalStatus": "Marital status",
+      "position": "Position",
+      "department": "Department",
+      "education": "Education",
+      "university": "Institution",
+      "degree": "Education level",
+      "specialty": "Speciality",
+      "period": "Study period",
+      "foreignPassport": "Foreign passport",
+      "refresh": "Refresh data",
+      "unavailable": "Your passport and other personal details are not shown here yet. They will be added soon.",
+      "startDate": "Start date",
+      "endDate": "Graduation date",
+      "saveConfirmTitle": "Save changes?",
+      "saveConfirmText": "Changes in «{section}» will be saved.",
+      "saved": "Data saved",
+      "addRelative": "Add relative"
+    },
     "copy": "Copy",
     "copied": "Copied",
     "roles": {
@@ -1022,9 +1061,7 @@
       "offerView": "View"
     },
     "sidebar": {
-      "title": "Profile sections",
-      "cardGroup": "Personal card",
-      "accountGroup": "Account and settings"
+      "title": "Profile sections"
     },
     "tabs": {
       "profileInfo": "Account info",
