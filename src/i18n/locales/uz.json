@@ -5169,9 +5169,9 @@
       "badgeTooltip": "Bu korxona hisobot yuklamaydi (ota korxona yuklaydi) — «Hisobot holati»da ko'rinmaydi"
     },
     "zip": {
-      "button": "ZIP yuklab olish",
-      "title": "Hisobotlarni ZIP qilib yuklab olish",
-      "hint": "«{org}» korxonasining tanlangan oy oralig'idagi hisobotlari va davr bo'yicha umumiy yig'ma hisobot (ved'lar bilan) bitta ZIP faylga yuklanadi.",
+      "button": "Hisobotlarni yuklab olish",
+      "title": "Hisobotlarni yuklab olish",
+      "hint": "«{org}» korxonasining tanlangan oy oralig'idagi hisobotlarini bitta ZIP (har hisobot alohida fayl) yoki bitta Excel (oyma-oy varaqli, jamlanma summalar bilan) qilib yuklab oling.",
       "from": "Boshlang'ich oy",
       "to": "Oxirgi oy",
       "invalid": "Oy oralig'i noto'g'ri (boshlang'ich oy oxirgisidan katta bo'lmasin).",
