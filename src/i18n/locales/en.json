@@ -6023,7 +6023,8 @@
       "total": "Total",
       "code": "Code",
       "salaryType": "Payroll fund, reflected in 1-T report"
-    }
+    },
+    "openMonthReport": "Open in monthly report"
   },
   "pensionPayment": {
     "name": "INPS payments",

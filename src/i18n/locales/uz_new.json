@@ -6142,7 +6142,8 @@
       "total": "Jami",
       "code": "Şifr",
       "salaryType": "Mehnatga haq tölaş fondi, 1-T hisobotida aks etuvçi"
-    }
+    },
+    "openMonthReport": "Oylik hisobotda oçiş"
   },
   "pensionPayment": {
     "name": "ŞJPH (INPS) tölov",

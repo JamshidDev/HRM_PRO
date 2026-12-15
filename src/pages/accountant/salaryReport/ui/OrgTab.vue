@@ -1,23 +1,43 @@
 <script setup>
+  import { UISheet } from '@/components/index.js'
   import { useAccountStore, useSalaryReportStore } from '@/store/modules/index.js'
-  import 'vue3-virtual-scroller/dist/vue3-virtual-scroller.css'
   import Utils from '@/utils/Utils.js'
   import { AppPaths } from '@/utils/index.js'
+  import i18n from '@/i18n/index.js'
+
+  const { t } = i18n.global
   const store = useSalaryReportStore()
   const accStore = useAccountStore()
   const router = useRouter()
 
-  const totalCol = computed(() => Number(Object.keys(store.organizationList).length) + 4)
-  const organizationCount = computed(() => Number(Object.keys(store.organizationList).length))
+  const isGroup = (item) => !String(item.type_code ?? '').trim()
 
-  const goPush = (v, month) => {
+  // Korxona ustunlari API'dagi tartibda (kalit = katak kaliti, qiymat = korxona nomi).
+  const orgEntries = computed(() => Object.entries(store.organizationList || {}))
+
+  const columns = computed(() => [
+    { key: 'idx', title: '#', width: 48, align: 'center', frozen: 'left' },
+    { key: 'type_name', title: t('salaryReport.form.name'), width: 320, align: 'left', frozen: 'left' },
+    { key: 'type_code', title: t('salaryReport.form.code'), width: 72, align: 'center', frozen: 'left' },
+    ...orgEntries.value.map(([key, name]) => ({ key, title: name, width: 150, group: t('content.organization') })),
+    { key: 'total_year', title: t('salaryReport.form.total'), width: 150, frozen: 'right' }
+  ])
+
+  const rows = computed(() =>
+    store.organizationData.map((item, idx) => ({
+      id: idx,
+      item,
+      strong: isGroup(item),
+      cells: { ...item, idx: idx + 1 }
+    }))
+  )
+
+  // Oylik hisobotga o'tish (avval «Shifr» katagini bosish edi) — endi holat qatoridagi tugma.
+  const canOpen = (row) => !isGroup(row.item)
+  const goPush = (row) => {
     router.push({
       path: Utils.routeAccountantPathMaker(AppPaths.MonthReport),
-      query: {
-        month: store.params.month,
-        year: store.params.year,
-        code: v.type_code
-      }
+      query: { month: store.params.month, year: store.params.year, code: row.item.type_code }
     })
   }
 
@@ -30,67 +50,23 @@
 </script>
 
 <template>
-  <n-spin :show="store.loading">
-    <div class="w-full pb-4 mt-4 overflow-y-auto h-[calc(100vh-210px)]">
-      <n-table
-        class="sticky-table-header sticky-table-body-element table-hover-row"
-        :single-line="false"
-        size="small"
-      >
-        <thead>
-          <tr>
-            <th :colspan="totalCol">{{ $t('salaryReport.form.title') }}</th>
-          </tr>
-          <tr>
-            <th rowspan="2" class="min-w-[40px] w-[40px] !text-center">#</th>
-            <th rowspan="2" class="min-w-[400px] !text-center">
-              {{ $t('salaryReport.form.name') }}
-            </th>
-            <th rowspan="2" class="min-w-[60px] w-[60px] !text-center">
-              {{ $t('salaryReport.form.code') }}
-            </th>
-            <th :colspan="organizationCount" v-if="organizationCount" class="min-w-[60px] w-[60px]">
-              {{ $t('content.organization') }}
-            </th>
-            <th
-              rowspan="3"
-              class="min-w-[150px] w-[150px] !text-center sticky-element !right-0 !border"
-            >
-              {{ $t('salaryReport.form.total') }}
-            </th>
-          </tr>
-          <tr>
-            <template v-for="item in store.organizationList" :key="item.key">
-              <th class="min-w-[150px] w-[150px] !text-center !border-r">{{ item }}</th>
-            </template>
-          </tr>
-          <tr>
-            <th class="!border-r" :colspan="totalCol - 1">
-              {{ $t('salaryReport.form.salaryType') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="(item, idx) in store.organizationData" :key="idx">
-            <tr
-              class="!text-right"
-              :class="[!Boolean(item.type_code.toString().trim()) && '!font-semibold selectedRow']"
-            >
-              <td class="!text-center">{{ idx + 1 }}</td>
-              <td class="sticky-element !left-0 text-left">{{ item.type_name }}</td>
-              <td @click="goPush(item)" class="!font-semibold sticky-element !left-[400px]">
-                <span class="hover:text-primary">{{ item.type_code }}</span>
-              </td>
-              <template v-for="(value, key) in item" :key="key">
-                <td v-if="!['type_name', 'type_code', 'total_year', 'id'].includes(key)">
-                  {{ value }}
-                </td>
-              </template>
-              <td class="sticky-element !right-0 !border-l">{{ item.total_year }}</td>
-            </tr>
-          </template>
-        </tbody>
-      </n-table>
-    </div>
-  </n-spin>
+  <div class="mt-4">
+    <p class="mb-2 text-[13px] leading-5 text-textColor3">
+      <b class="font-semibold text-textColor1">{{ $t('salaryReport.form.title') }}</b>
+      · {{ $t('salaryReport.form.salaryType') }}
+    </p>
+    <UISheet
+      :columns="columns"
+      :rows="rows"
+      :loading="store.loading"
+      row-label-key="type_name"
+      :hint="$t('salaryCategory.sheet.hint')"
+    >
+      <template #status-actions="{ row }">
+        <n-button v-if="canOpen(row)" size="tiny" type="primary" secondary @click="goPush(row)">
+          {{ $t('salaryReport.openMonthReport') }}
+        </n-button>
+      </template>
+    </UISheet>
+  </div>
 </template>
