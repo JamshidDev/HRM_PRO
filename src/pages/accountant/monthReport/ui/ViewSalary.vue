@@ -196,7 +196,7 @@
                 <tr v-for="(card, index) in currentItem.in" :key="index">
                   <td class="w-[120px] font-semibold py-0!">{{ card.code }}</td>
                   <td class="py-0!">{{ card.type }}</td>
-                  <td class="py-0!">{{ card.hours_worked ? card.hours_worked : '—' }}</td>
+                  <td class="py-0!">{{ card.hours_worked || '' }}</td>
                   <td class="font-semibold py-0!">{{ card.amount }}</td>
                 </tr>
                 <tr>
@@ -254,9 +254,9 @@
                 <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm mb-2">
                   <div>
                     <span class="text-primary">{{ $t('monthReport.view.kareshok.tab') }}:</span>
-                    <b> {{ k.tab_nomer || '—' }}</b>
+                    <b> {{ k.tab_nomer }}</b>
                   </div>
-                  <div><span class="text-primary">{{ $t('content.position') }}:</span> {{ k.position || '—' }}</div>
+                  <div><span class="text-primary">{{ $t('content.position') }}:</span> {{ k.position }}</div>
                   <div><span class="text-primary">{{ $t('monthReport.view.main_salary') }}:</span> {{ k.main_salary }}</div>
                   <div><span class="text-primary">{{ $t('monthReport.view.work_time') }}:</span> {{ k.work_time }} {{ $t('content.hour') }}</div>
                 </div>
@@ -266,7 +266,7 @@
                       <tr v-for="(c, i) in k.in" :key="'in' + i" class="border-t border-surface-line">
                         <td class="w-[90px] font-medium py-0.5">{{ c.code }}</td>
                         <td class="py-0.5">{{ c.type }}</td>
-                        <td class="w-[80px] text-right py-0.5">{{ c.hours_worked ? c.hours_worked : '—' }}</td>
+                        <td class="w-[80px] text-right py-0.5">{{ c.hours_worked || '' }}</td>
                         <td class="w-[120px] text-right font-medium py-0.5">{{ c.amount }}</td>
                       </tr>
                       <tr class="border-t border-surface-line">

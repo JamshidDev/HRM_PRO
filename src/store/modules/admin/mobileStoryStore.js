@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia'
-import { compressImageFile, generateUUIDKey, MAX_UPLOAD_SIZE } from '@/utils/index.js'
+import { generateUUIDKey, MAX_UPLOAD_SIZE } from '@/utils/index.js'
+import { detectStoryFit, guessUploadFit, prepareStorySlide } from '@/utils/storySlideFit.js'
 import i18n from '@/i18n/index.js'
+
+// Shu seansda yuklangan asl fayllar (slayd id → File): joylashuv o'zgarsa rasm qayta tanlanmasdan qayta tayyorlanadi.
+const originals = new Map()
 
 const { t } = i18n.global
 
@@ -44,13 +48,14 @@ export const useMobileStoryStore = defineStore('mobileStory', {
     detailLoading: false,
     saveLoading: false,
     payload: emptyPayload(),
-    slides: [], // {id, media_type, url, sort}
+    slides: [], // {id, media_type, url, sort, fit}
     // Create rejimida — story hali yaratilmagani uchun slaydlar lokal to'planadi
     // ({id, media_type, url: objectURL, file, pending: true}) va saqlashda yuklanadi.
     pendingSlides: [],
     viewsCount: 0,
     slideUploading: false,
-    slideDeletingId: null
+    slideDeletingId: null,
+    slideReplacingId: null
   }),
   getters: {
     // Preview/overlay matni — joriy interfeys tili, bo'lmasa uz.
@@ -114,18 +119,21 @@ export const useMobileStoryStore = defineStore('mobileStory', {
     },
 
     // Create rejimida slaydni lokal to'plash (server'ga saqlash paytida ketadi).
-    _addPendingSlide(file) {
+    // Boshlang'ich vebdagi joylashuv (`fit`) rasmdan taxmin qilinadi: aniq Figma o'lchami → 'design', qolgani → 'full'.
+    async _addPendingSlide(file) {
       const isVideo = (file.type ?? '').startsWith('video/')
       // Rasm keyinchalik siqiladi, videoni brauzerda siqib bo'lmaydi — darhol tekshiramiz.
       if (isVideo && file.size > MAX_UPLOAD_SIZE) {
         $Alert.validation(t('mobileStoryPage.form.fileTooLarge'))
         return
       }
+      const fit = await guessUploadFit(file)
       this.pendingSlides.push({
         id: generateUUIDKey(),
         media_type: isVideo ? 'video' : 'image',
         url: URL.createObjectURL(file),
         file,
+        fit,
         pending: true
       })
     },
@@ -166,7 +174,8 @@ export const useMobileStoryStore = defineStore('mobileStory', {
             id: s.id,
             media_type: s.media_type,
             url: s.url,
-            sort: s.sort
+            sort: s.sort,
+            fit: s.fit ?? null
           }))
         })
         .finally(() => {
@@ -195,7 +204,7 @@ export const useMobileStoryStore = defineStore('mobileStory', {
 
         const pending = [...this.pendingSlides]
         this._clearPendingSlides()
-        for (const slide of pending) await this._addSlide(slide.file)
+        for (const slide of pending) await this._addSlide(slide.file, slide.fit)
 
         this.openVisible(false)
         this._index()
@@ -218,9 +227,19 @@ export const useMobileStoryStore = defineStore('mobileStory', {
         })
     },
 
-    // Rasm siqiladi (video tegilmaydi); limitdan katta bo'lsa null — yuborilmaydi.
-    async _prepareSlideFile(file) {
-      const prepared = await compressImageFile(file)
+    // Rasm tanlangan joylashuv o'lchamiga keltiriladi (`utils/storySlideFit.js`: maket 804×1748 / to'liq eni 1080) —
+    // vebdagi ko'ruvchi joylashuvni shu o'lchamdan biladi, backend maydoni kerak emas. Video tegilmaydi.
+    // Limitdan katta bo'lsa null — yuborilmaydi.
+    async _prepareSlideFile(file, fit = 'full') {
+      let prepared
+      try {
+        // ~1 MB ga intiladi (avvalgi siqish bilan bir xil), 4 MB — qat'iy chegara pastda.
+        prepared = await prepareStorySlide(file, fit, 1024 * 1024)
+      } catch (error) {
+        // Brauzer rasmni o'qiy olmadi — avvalgidek asl fayl ketadi (joylashuv o'lchamdan taxmin qilinadi).
+        console.error('Story rasmini tayyorlashda xatolik:', error)
+        prepared = file
+      }
       if (prepared.size > MAX_UPLOAD_SIZE) {
         $Alert.validation(t('mobileStoryPage.form.fileTooLarge'))
         return null
@@ -229,11 +248,13 @@ export const useMobileStoryStore = defineStore('mobileStory', {
     },
 
     // Slayd qo'shish — darhol yuklanadi, natija (preview URL bilan) ro'yxatga qo'shiladi.
-    async _addSlide(file) {
+    // `fit` berilmasa — rasmdan taxmin (aniq Figma o'lchami → maket, qolgani → to'liq).
+    async _addSlide(file, fit) {
       this.slideUploading = true
       try {
         const mediaType = (file.type ?? '').startsWith('video/') ? 'video' : 'image'
-        const prepared = await this._prepareSlideFile(file)
+        if (mediaType === 'image' && !fit) fit = await guessUploadFit(file)
+        const prepared = await this._prepareSlideFile(file, fit)
         if (!prepared) return
 
         const fd = new FormData()
@@ -242,18 +263,20 @@ export const useMobileStoryStore = defineStore('mobileStory', {
         fd.append('sort', this.slides.length + 1)
         const res = await $ApiService.mobileStoryService._createSlide({ id: this.elementId, data: fd })
         const s = res.data.data
-        this.slides.push({ id: s.id, media_type: s.media_type, url: s.url, sort: s.sort })
+        if (mediaType === 'image') originals.set(s.id, file)
+        this.slides.push({ id: s.id, media_type: s.media_type, url: s.url, sort: s.sort, fit: mediaType === 'image' ? fit : null })
       } finally {
         this.slideUploading = false
       }
     },
 
     // Slayd media'sini almashtirish — darhol; ro'yxatdagi slaydni yangilaydi (id saqlanadi).
-    async _replaceSlide(slideId, file) {
+    async _replaceSlide(slideId, file, fit = 'full') {
       this.slideUploading = true
+      this.slideReplacingId = slideId
       try {
         const mediaType = (file.type ?? '').startsWith('video/') ? 'video' : 'image'
-        const prepared = await this._prepareSlideFile(file)
+        const prepared = await this._prepareSlideFile(file, fit)
         if (!prepared) return
 
         const fd = new FormData()
@@ -262,12 +285,48 @@ export const useMobileStoryStore = defineStore('mobileStory', {
         const res = await $ApiService.mobileStoryService._replaceSlide({ slideId, data: fd })
         const s = res.data.data
         const idx = this.slides.findIndex((x) => x.id === slideId)
+        if (mediaType === 'image') originals.set(s.id, file)
         if (idx !== -1) {
-          this.slides[idx] = { id: s.id, media_type: s.media_type, url: s.url, sort: s.sort }
+          this.slides[idx] = { id: s.id, media_type: s.media_type, url: s.url, sort: s.sort, fit: mediaType === 'image' ? fit : null }
         }
       } finally {
         this.slideUploading = false
+        this.slideReplacingId = null
       }
+    },
+
+    // Yuklangan eski slaydning joylashuvi rasm o'lchamidan aniqlanadi (tile rasmi yuklanganda).
+    _noteSlideFit(slideId, w, h) {
+      const slide = this.slides.find((s) => s.id === slideId)
+      if (slide && !slide.fit && slide.media_type === 'image') slide.fit = detectStoryFit(w, h)
+    },
+
+    /**
+     * Bitta slayd joylashuvini o'zgartirish (har rasm o'ziniki — bir story'da ikkalasi bo'lishi mumkin).
+     * Lokal slayd — darhol (saqlashda shu o'lchamga keltiriladi). Yuklangan slayd — joylashuv rasm o'lchamida, shuning
+     * uchun rasm qayta tayyorlanib almashtiriladi: asl fayl shu seansda bo'lsa o'shandan, bo'lmasa serverdagi rasmdan.
+     * Ikkalasi ham bo'lmasa `false` — sahifa faylni qayta tanlashni so'raydi.
+     */
+    async _changeSlideFit(slideId, fit) {
+      const pending = this.pendingSlides.find((s) => s.id === slideId)
+      if (pending) {
+        pending.fit = fit
+        return true
+      }
+      const slide = this.slides.find((s) => s.id === slideId)
+      if (!slide || slide.fit === fit) return true
+      let file = originals.get(slideId)
+      if (!file) {
+        try {
+          const blob = await fetch(slide.url).then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+          if (!blob.type.startsWith('image/')) return false
+          file = new File([blob], `slide-${slideId}.${blob.type.split('/')[1] || 'png'}`, { type: blob.type })
+        } catch {
+          return false
+        }
+      }
+      await this._replaceSlide(slideId, file, fit)
+      return true
     },
 
     // Slayd o'chirish — darhol.

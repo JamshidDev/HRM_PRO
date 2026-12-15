@@ -1022,7 +1022,9 @@
       "offerView": "Kóriw"
     },
     "sidebar": {
-      "title": "Profil bólimleri"
+      "title": "Profil bólimleri",
+      "cardGroup": "Jeke kartochka",
+      "accountGroup": "Esap hám sazlamalar"
     },
     "tabs": {
       "profileInfo": "Akkaunt maǵlıwmatları",
@@ -1364,6 +1366,26 @@
     "name": "Hújjetler tariyxı"
   },
   "workerProfile": {
+    "card": {
+      "title": "Karta (gúwalıq)",
+      "issue": "Karta beriw",
+      "issueHint": "Gúwalıqtaǵı karta nomerin kiritiń yamasa kartanı oqıǵıshqa tiygiziń.",
+      "numberPlaceholder": "Karta nomeri",
+      "issuedAt": "Berilgen",
+      "writtenAt": "Jazılǵan",
+      "pendingHint": "Karta jazıw qurılmasında jazılǵannan keyin aktiv boladı.",
+      "revoke": "Biykarlaw",
+      "revokeTitle": "Kartanı biykarlaw",
+      "revokeHint": "Karta barlıq sistemalarda islemey qaladı. Keyin xızmetkerge jańa karta beriw múmkin.",
+      "notePlaceholder": "Túsindirme (májbúriy emes)",
+      "empty": "Karta berilmegen",
+      "history": "Aldınǵı kartalar ({n})",
+      "reasons": {
+        "lost": "Joǵalǵan",
+        "damaged": "Buzılǵan",
+        "other": "Basqa"
+      }
+    },
     "fundedEducation": {
       "title": "Bilimlendiriwdi qarjılandırıw",
       "marked": "Belgilengen",
@@ -1400,6 +1422,8 @@
       "contractNumber": "Shártnama nomeri",
       "contractDate": "Shártnama sánesi",
       "contractToDate": "Shártnama múddeti",
+      "contractIndefinite": "Múddetsiz",
+      "contractToDateMissing": "Kiritilmegen",
       "positionDate": "Lawazım sánesi",
       "position": "Lawazımı",
       "title": "Lawazım maǵlıwmatları"
@@ -1715,6 +1739,7 @@
         "confirm": "Kelisiwshiler",
         "director_id": "Basshı",
         "finance_id": "Buxgalter",
+        "accountantRequired": "Bul buyrıq ushın buxgalter menen kelisiw shárt — kelisiwshiler quramına buxgalterdi qosıń",
         "day": "Kún",
         "from": "Dem alısqa shıǵıw sánesi",
         "period_from": "Dem alıs dáwiri (-dan)",
@@ -1963,6 +1988,7 @@
         "tooBig": "«{name}» {max} MB dan úlken",
         "wrongType": "«{name}» — tek PDF, PNG yamasa JPG júklew múmkin",
         "deleteConfirm": "«{name}» faylın óshiresiz be?",
+        "empty": "Biriktirilgen hújjet joq",
         "attachApplication": "Arza biriktiriw",
         "backToDocument": "Hújjetke qaytıw",
         "noApplications": "Baylanıstırıw múmkin bolǵan arza tabılmadı",
@@ -2774,7 +2800,8 @@
     "months": "{n} ay",
     "days": "{n} kún",
     "continuousSince": "Úzliksiz jumıs staji: {date} den",
-    "command": "Buyrıq",
+    "edited": "O'zgertilgen",
+    "command": "Tiykarlawshı buyrıq",
     "commandIn": "Kiriw",
     "commandOut": "Shığıw",
     "untilNow": "h.ǵa shekem",
@@ -2783,6 +2810,9 @@
     "notInStaj": "Stajǵa kirmeydi",
     "totalStaj": "Ulıwma jumıs staji: {v}",
     "continuousStaj": "Úzliksiz jumıs staji: {v} ({date} dan)",
+    "totalStajTitle": "Ulıwma jumıs staji",
+    "continuousStajTitle": "Úzliksiz jumıs staji",
+    "continuousSince": "{date} dan",
     "afterCurrent": "Házirgi jumıs ornı {date} dan baslanǵan — tek usı sánege shekemgi dáwir kiritiledi",
     "period": "Qashannan-qashanǵa shekem"
   },
@@ -5029,6 +5059,10 @@
       "fio": "F.A.Á.",
       "noData": "Maǵlıwmat joq"
     },
+    "status": {
+      "inBase": "Bazada bar",
+      "notInBase": "Bazada joq"
+    },
     "name": "Aylıq esabat",
     "createTitle": "Tolıq maǵlıwmat",
     "exportTitle": "Eksport paneli",
@@ -5837,6 +5871,11 @@
     "tab": {
       "month": "Ay kesiminde",
       "organization": "Kárxana kesiminde"
+    },
+    "sheet": {
+      "workers": "Xızmetker, adam",
+      "fund": "Fond, mıń swm",
+      "hint": "Katakshanı saylań: tolıq baǵana atı hám mánisi usı jerde shıǵadı. Strelkalar menen júriń."
     },
     "label": {
       "external": "Tasıw (ekspluataciya)",
@@ -6908,7 +6947,12 @@
       "replaceSlide": "Almastırıw",
       "slidesPanel": "Slaydlar",
       "addSlideHint": "Súwret yamasa video qosıw",
-      "previewHint": "Telefonda usınday kórinedi"
+      "previewHint": "Telefonda usınday kórinedi",
+      "fitFull": "Tolıq súwret",
+      "fitFullHint": "Súwret kartanı tolıq toltıradı",
+      "fitDesign": "Telefon maketi",
+      "fitDesignHint": "Figma telefon fonı: telefon kartada makettegi orınǵa qoyıladı",
+      "fitPickAgain": "Bul súwretti qayta tayarlap bolmadı, fayldı qayta saylań"
     },
     "deleteConfirm": "Bul story óshirilsin be?",
     "slideDeleteConfirm": "Bul slayd óshirilsin be?",
@@ -7542,6 +7586,7 @@
     }
   },
   "integrationPerm": {
+    "cards": "Xızmetker kartası (oqıw — jasırın ID, jazıw — karta jazıldı)",
     "enums": "Maǵlıwmatnamalar",
     "dashboard": "Dashboard",
     "structure": "Dúzilis",
@@ -8453,7 +8498,8 @@
       },
       "kinds": {
         "text": "Shablon",
-        "image": "Súwret"
+        "image": "Súwret",
+        "legacy": "Eski blanka"
       },
       "status": {
         "filled": "Toltırılǵan",
@@ -8506,7 +8552,10 @@
       },
       "confirmTitle": "Blankanı saqlaw",
       "confirmText": "«{name}» blankası usı shólkemniń keyingi barlıq hújjetlerine qollanıladı. Saqlaysız ba?",
-      "saved": "Blanka saqlandı"
+      "saved": "Blanka saqlandı",
+      "reset": "Standartqa qaytarıw",
+      "resetConfirm": "«{name}» blankası standartqa qaytarılsın ba? Keyingi buyrıqlar standart blanka menen shıǵadı, aldınǵı buyrıqlar ózgermeydi.",
+      "resetDone": "Blanka standartqa qaytarıldı"
     },
     "models": {
       "commands": "Buyruq",

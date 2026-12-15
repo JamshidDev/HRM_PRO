@@ -5,6 +5,7 @@
   import { useCommandFormStore } from './commandFormStore.js'
   import { NAvatar, NSwitch } from 'naive-ui'
   import Utils from '@/utils/Utils.js'
+  import ApiService from '@/service/ApiService.js'
   import VacationForm_41 from '@/pages/docFlow/document/command/ui/VacationForm_41.vue'
   import { UIDayPicker, UISelect, SuperSelect } from '@/components/index.js'
   import EmptyForm from '@/pages/docFlow/document/command/ui/EmptyForm.vue'
@@ -114,7 +115,6 @@
   const formRef = ref(null)
   const rootRef = ref(null)
   const confirmationList = ref([])
-  const financeList = ref([])
 
   const cancelForm_32 = ref(null)
   const cancelCommandForm_34 = ref(null)
@@ -177,6 +177,9 @@
                 { class: 'text-xs text-textColor3 leading-snug !text-wrap' },
                 option.position
               )
+            : null,
+          option.kind === ACCOUNTANT_KIND
+            ? h('div', { class: 'text-xs text-primary leading-snug' }, option.kindName)
             : null
         ])
       ])
@@ -200,7 +203,12 @@
           'fallback-src': Utils.noAvailableImage
         }),
         h('div', { class: 'flex flex-col min-w-0' }, [
-          h('div', { class: 'text-xs font-medium text-textColor2 !text-wrap' }, option.name || ''),
+          h('div', { class: 'text-xs font-medium text-textColor2 !text-wrap' }, [
+            option.name || '',
+            option.positionMeta
+              ? h('span', { class: 'ml-1' }, `(${option.positionMeta})`)
+              : null
+          ]),
           // FXSH xodimida lavozim yo'q (position_id NULL) — o'sha o'ringa shartnoma turi.
           h(
             'div',
@@ -296,6 +304,12 @@
         // Tanishuvchilar ham `confirmations` da ketadi — `role: 'view'`, navbatda turmaydi.
         const signers = store.sortableConfirmations.filter((v) => v.role !== 'view')
         const viewers = store.sortableConfirmations.filter((v) => v.role === 'view')
+        accountantTouched.value = true
+        if (accountantMissing.value) {
+          editingSigners.value = true
+          resolve({ isValid: false })
+          return
+        }
         if (!error) {
           const mainData = {
             command_date: Utils.timeToZone(store.payload.command_date),
@@ -760,13 +774,46 @@
       : allConfirmations.value
   )
   const syncConfirmationEv = () => {
-    if (store.payload.finance_id === store.payload.director_id) store.payload.finance_id = null
-    const ids = [store.payload.finance_id, store.payload.director_id]
-    financeList.value = allConfirmations.value.filter((v) => v.id !== store.payload.director_id)
-    confirmationList.value = allConfirmations.value.filter((v) => !ids.includes(v.id))
-    onRemoveEv(store.payload.finance_id)
+    confirmationList.value = allConfirmations.value.filter((v) => v.id !== store.payload.director_id)
     onRemoveEv(store.payload.director_id)
+    ensureAccountant()
   }
+
+  // Buxgalter alohida tanlanmaydi — kelishuvchilar tarkibida; shablon talab qilsa majburiy.
+  const ACCOUNTANT_KIND = 'accountant'
+  const accountantRequired = ref(false)
+  const accountantTouched = ref(false)
+  const accountantIds = computed(
+    () => new Set(allConfirmations.value.filter((v) => v.kind === ACCOUNTANT_KIND).map((v) => v.id))
+  )
+  const accountantMissing = computed(
+    () =>
+      accountantRequired.value &&
+      !store.sortableConfirmations.some((v) => v.role !== 'view' && accountantIds.value.has(v.id))
+  )
+  // Yangi buyruqda korxona buxgalteri kelishuvchilarga oldindan qo'shiladi.
+  const ensureAccountant = () => {
+    if (isEdit.value || !accountantMissing.value) return
+    const acc = confirmationList.value.find((v) => v.kind === ACCOUNTANT_KIND)
+    if (!acc || store.payload.confirmations.includes(acc.id)) return
+    store.payload.confirmations = [...store.payload.confirmations, acc.id]
+    fillSortableConfirmations()
+  }
+  watch(
+    () => store.payload.command_type,
+    async (type) => {
+      accountantRequired.value = false
+      accountantTouched.value = false
+      if (!type) return
+      const res = await ApiService.commandService
+        ._accountantRequired({ params: { command_type: type } })
+        .catch(() => null)
+      if (store.payload.command_type !== type) return
+      accountantRequired.value = !!res?.data?.data?.required
+      ensureAccountant()
+    },
+    { immediate: true }
+  )
   // Avval tanlanganlar o'z o'rni va roli bilan qoladi, yangilari kelishuvchilar oxiriga qo'shiladi.
   // Ilgari ro'yxat har safar qaytadan tuzilib, sudrab berilgan tartib yo'qolardi.
   const fillSortableConfirmations = () => {
@@ -1132,29 +1179,13 @@
         <div
           class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
         >
-          <div class="col-span-12" :class="isFreeCommand ? '' : '@lg:col-span-6'">
+          <div class="col-span-12">
             <n-form-item :label="$t(`documentPage.command.form.director_id`)" path="director_id">
               <n-select
                 value-field="id"
                 label-field="last_name"
                 v-model:value="store.payload.director_id"
                 :options="directorOptions"
-                :loading="componentStore.confirmationLoading"
-                :render-label="renderLabel"
-                :virtual-scroll="false"
-                :render-tag="renderValue"
-                @update:value="syncConfirmationEv"
-              />
-            </n-form-item>
-          </div>
-          <div v-if="!isFreeCommand" class="col-span-12 @lg:col-span-6">
-            <n-form-item :label="$t(`documentPage.command.form.finance_id`)">
-              <n-select
-                :disabled="!store.payload.director_id"
-                value-field="id"
-                label-field="last_name"
-                v-model:value="store.payload.finance_id"
-                :options="financeList"
                 :loading="componentStore.confirmationLoading"
                 :render-label="renderLabel"
                 :virtual-scroll="false"
@@ -1195,6 +1226,8 @@
               :label="$t(`documentPage.command.form.confirm`)"
               :show-label="!isEdit"
               path="confirmations"
+              :validation-status="accountantTouched && accountantMissing ? 'error' : undefined"
+              :feedback="accountantTouched && accountantMissing ? $t('documentPage.command.form.accountantRequired') : undefined"
             >
               <n-select
                 :disabled="!store.payload.director_id"

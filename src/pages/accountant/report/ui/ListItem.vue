@@ -1,6 +1,8 @@
 <script setup>
   import { useAccountStore, useUploadReportStore } from '@/store/modules/index.js'
-  import { CheckmarkCircle20Filled, ChevronRight20Regular, Timer16Regular } from '@vicons/fluent'
+  import { ChevronRight20Regular, Timer16Regular } from '@vicons/fluent'
+  import { UIChip } from '@/components/index.js'
+  import icons from '@/assets/icons'
   import { confirmDialog } from '@/components/notify/alertDialog.js'
   import i18n from '@/i18n/index.js'
 
@@ -44,16 +46,14 @@
       >
         <div class="flex items-start justify-between gap-2">
           <span class="text-sm font-semibold leading-tight">{{ item.name }}</span>
-          <span
-            class="shrink-0 inline-flex items-center gap-1 px-2 h-6 rounded-full text-xs font-medium"
-            :class="item.status ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'"
-          >
-            <n-icon size="14">
-              <CheckmarkCircle20Filled v-if="item.status" />
-              <Timer16Regular v-else />
-            </n-icon>
-            {{ $t(item.status ? 'uploadReport.form.confirmed' : 'uploadReport.ui.notConfirmed') }}
-          </span>
+          <UIChip
+            class="shrink-0"
+            :tone="item.status ? 'green' : 'amber'"
+            :icon="item.status ? icons.figBadgeCheck : Timer16Regular"
+            :label="
+              $t(item.status ? 'uploadReport.form.confirmed' : 'uploadReport.ui.notConfirmed')
+            "
+          />
         </div>
 
         <div class="flex items-end justify-between gap-2">

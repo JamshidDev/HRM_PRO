@@ -110,7 +110,8 @@
   /* ——— Saqlash ——— */
   const canSave = computed(() => {
     if (!store.dirty) return false
-    if (isImage.value) return IMAGE_UPLOAD_READY && Boolean(store.shownImage)
+    // Backend har saqlashda tayyor PNG kutadi → rasm rejimida yangi tanlangan rasm bo'lishi shart.
+    if (isImage.value) return IMAGE_UPLOAD_READY && Boolean(store.form.image_new)
     return (
       Boolean(store.form.title.trim()) &&
       Boolean(store.form.subtitle.trim()) &&

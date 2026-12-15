@@ -42,7 +42,11 @@
   }
   const onReplaceFile = (e) => {
     const f = e.target.files?.[0]
-    if (f && replaceTargetId.value != null) store._replaceSlide(replaceTargetId.value, f)
+    if (f && replaceTargetId.value != null) {
+      // Almashtirilgan rasm avvalgi joylashuvda qoladi (to'liq / maket).
+      const fit = store.slides.find((s) => s.id === replaceTargetId.value)?.fit
+      store._replaceSlide(replaceTargetId.value, f, fit === 'design' ? 'design' : 'full')
+    }
     e.target.value = ''
     replaceTargetId.value = null
   }

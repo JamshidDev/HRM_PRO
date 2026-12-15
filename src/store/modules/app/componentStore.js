@@ -793,6 +793,8 @@ export const useComponentStore = defineStore('componentStore', {
             ...v.worker,
             worker_id: v.worker?.id ?? null,
             id: v.id,
+            kind: v.kind?.id ?? null,
+            kindName: v.kind?.name ?? null,
             fullName: Utils.combineFullName(v.worker)
           }))
         })
@@ -889,6 +891,7 @@ export const useComponentStore = defineStore('componentStore', {
             ...v,
             name: v.worker.last_name + ' ' + v.worker.first_name + ' ' + v.worker.middle_name,
             position: v.position?.name || v?.post_name,
+            positionMeta: Utils.positionMeta(v),
             id: v.id,
             typeId: v.contract?.type?.id,
             // FXSH (shartnoma turi 2) xodimlarida `position` DOIM null: fuqarolik-huquqiy

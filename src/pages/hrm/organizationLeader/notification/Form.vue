@@ -23,10 +23,19 @@
   }
 
   const changeOrg = (v) => {
-    store.payload.organization_id = v
+    store.payload.organization_id = v ?? []
     store.payload.worker_position_ids = []
     store.selectedWorkers = []
-    componentStore.workerParams.organization_id = v[0].id
+    const orgId = v?.[0]?.id
+    if (!orgId) return
+    // Umumiy store'da boshqa joydan qolgan qidiruv/bo'lim filtri ro'yxatni toraytirmasin.
+    Object.assign(componentStore.workerParams, {
+      organization_id: orgId,
+      page: 1,
+      search: null,
+      department_id: null,
+      organizations: null
+    })
     componentStore._workers()
   }
 
@@ -79,11 +88,14 @@
       path="types"
       rule-path="requiredMultiSelectField"
     >
-      <n-checkbox-group v-model:value="store.payload.types">
-        <div class="flex flex-col gap-2">
-          <n-checkbox v-for="tp in store.types" :key="tp.id" :value="tp.id" :label="tp.name" />
-        </div>
-      </n-checkbox-group>
+      <n-select
+        v-model:value="store.payload.types"
+        multiple
+        :options="store.types"
+        label-field="name"
+        value-field="id"
+        :placeholder="$t('content.choose')"
+      />
     </n-form-item>
 
     <template v-if="store.visibleType">

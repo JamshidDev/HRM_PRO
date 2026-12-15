@@ -1022,7 +1022,9 @@
       "offerView": "View"
     },
     "sidebar": {
-      "title": "Profile sections"
+      "title": "Profile sections",
+      "cardGroup": "Personal card",
+      "accountGroup": "Account and settings"
     },
     "tabs": {
       "profileInfo": "Account info",
@@ -1377,6 +1379,26 @@
     "name": "Document history"
   },
   "workerProfile": {
+    "card": {
+      "title": "Card (ID badge)",
+      "issue": "Issue card",
+      "issueHint": "Enter the card number from the ID badge or tap the card on the reader.",
+      "numberPlaceholder": "Card number",
+      "issuedAt": "Issued",
+      "writtenAt": "Written",
+      "pendingHint": "Becomes active once written on the card writer.",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke card",
+      "revokeHint": "The card will stop working in all systems. A new card can then be issued.",
+      "notePlaceholder": "Note (optional)",
+      "empty": "No card issued",
+      "history": "Previous cards ({n})",
+      "reasons": {
+        "lost": "Lost",
+        "damaged": "Damaged",
+        "other": "Other"
+      }
+    },
     "fundedEducation": {
       "title": "Education funding",
       "marked": "Marked",
@@ -1413,6 +1435,8 @@
       "contractNumber": "Contract number",
       "contractDate": "Contract date",
       "contractToDate": "Contract expiry",
+      "contractIndefinite": "Indefinite",
+      "contractToDateMissing": "Not specified",
       "positionDate": "Position date",
       "position": "Position",
       "title": "Position details"
@@ -1728,6 +1752,7 @@
         "confirm": "Approvers",
         "director_id": "Director",
         "finance_id": "Accountant",
+        "accountantRequired": "This command must be agreed with the accountant — add the accountant to the approvers",
         "day": "Day",
         "from": "Vacation start date",
         "period_from": "Vacation period (from)",
@@ -1976,6 +2001,7 @@
         "tooBig": "«{name}» is larger than {max} MB",
         "wrongType": "«{name}» — only PDF, PNG or JPG can be uploaded",
         "deleteConfirm": "Delete the file «{name}»?",
+        "empty": "No attached documents",
         "attachApplication": "Attach an application",
         "backToDocument": "Back to document",
         "noApplications": "No applications available to attach",
@@ -2883,7 +2909,8 @@
     "months": "{n} mo",
     "days": "{n} d",
     "continuousSince": "Continuous experience since {date}",
-    "command": "Order",
+    "edited": "Edited",
+    "command": "Basis order",
     "commandIn": "In",
     "commandOut": "Out",
     "untilNow": "present",
@@ -2892,6 +2919,9 @@
     "notInStaj": "Not counted in experience",
     "totalStaj": "Total experience: {v}",
     "continuousStaj": "Continuous experience: {v} (since {date})",
+    "totalStajTitle": "Total experience",
+    "continuousStajTitle": "Continuous experience",
+    "continuousSince": "since {date}",
     "afterCurrent": "Current job started on {date} — only periods up to this date can be added",
     "period": "From - to"
   },
@@ -5119,6 +5149,10 @@
       "fio": "Full name",
       "noData": "No data"
     },
+    "status": {
+      "inBase": "In database",
+      "notInBase": "Not in database"
+    },
     "name": "Monthly report",
     "createTitle": "Full details",
     "exportTitle": "Export panel",
@@ -5924,6 +5958,11 @@
     "tab": {
       "month": "By month",
       "organization": "By organization"
+    },
+    "sheet": {
+      "workers": "Employees, people",
+      "fund": "Fund, thous. UZS",
+      "hint": "Select a cell to see the full column name and value here. Use the arrow keys to move."
     },
     "label": {
       "external": "Transportation (operation)",
@@ -6992,7 +7031,12 @@
       "replaceSlide": "Replace",
       "slidesPanel": "Slides",
       "addSlideHint": "Add photo or video",
-      "previewHint": "This is how it looks on a phone"
+      "previewHint": "This is how it looks on a phone",
+      "fitFull": "Full image",
+      "fitFullHint": "The image fills the whole card",
+      "fitDesign": "Phone mockup",
+      "fitDesignHint": "Figma phone background: the phone is placed as in the design",
+      "fitPickAgain": "Couldn't prepare this image again, please pick the file again"
     },
     "deleteConfirm": "Delete this story?",
     "slideDeleteConfirm": "Delete this slide?",
@@ -7626,6 +7670,7 @@
     }
   },
   "integrationPerm": {
+    "cards": "Employee card (read — secure ID, write — card written)",
     "enums": "References",
     "dashboard": "Dashboard",
     "structure": "Structure",
@@ -8399,7 +8444,8 @@
       },
       "kinds": {
         "text": "Template",
-        "image": "Image"
+        "image": "Image",
+        "legacy": "Old letterhead"
       },
       "status": {
         "filled": "Filled",
@@ -8452,7 +8498,10 @@
       },
       "confirmTitle": "Save letterhead",
       "confirmText": "The «{name}» letterhead will be used in all next documents of this organization. Save?",
-      "saved": "Letterhead saved"
+      "saved": "Letterhead saved",
+      "reset": "Reset to standard",
+      "resetConfirm": "Reset «{name}» to the standard letterhead? New orders will use the standard one, earlier orders stay as they are.",
+      "resetDone": "Letterhead reset to standard"
     },
     "models": {
       "commands": "Command",

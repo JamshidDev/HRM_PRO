@@ -1388,7 +1388,8 @@ export const PERMISSION_GROUPS = [
       },
       { prefix: 'integration-mobile-face-schedules', label: 'integrationPerm.mobileFaceSchedules' },
       { prefix: 'integration-otp-verify', label: 'integrationPerm.otpVerify' },
-      { prefix: 'integration-holiday-greetings', label: 'integrationPerm.holidayGreetings' }
+      { prefix: 'integration-holiday-greetings', label: 'integrationPerm.holidayGreetings' },
+      { prefix: 'integration-cards', label: 'integrationPerm.cards' }
     ]
   }
 ]
