@@ -88,6 +88,14 @@ const _reportsZip = async (payload) => {
   })
 }
 
+// Oylik hisobotlarni oyma-oy bitta Excel faylga jamlab yuklab olish.
+const _reportsCombined = async (payload) => {
+  return await axios.get(`/v1/economist/upload/reports-combined`, {
+    params: payload?.params,
+    responseType: 'blob'
+  })
+}
+
 // «1C dan ommaviy yuklash» xatolarini Excel (.xlsx) qilib yuklab olish.
 const _onesErrorsExport = async (payload) => {
   return await axios.post(`/v1/economist/upload/ones-errors-export`, payload.data, {
@@ -184,6 +192,7 @@ export default {
   _reportStatus,
   _reportStatusExport,
   _reportsZip,
+  _reportsCombined,
   _onesErrorsExport,
   _onesStatementExcel,
   _taxFourExcel,

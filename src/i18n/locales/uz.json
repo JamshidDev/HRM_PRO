@@ -1805,6 +1805,7 @@
         "confirm": "Kelishuvchilar",
         "director_id": "Rahbar",
         "finance_id": "Buxgalter",
+        "accountantRequired": "Bu buyruq uchun buxgalter bilan kelishish shart — kelishuvchilar tarkibiga buxgalterni qo'shing",
         "day": "Kun",
         "from": "Ta'tilga chiqish sanasi",
         "period_from": "Ta'til davri (dan)",
@@ -5174,7 +5175,8 @@
       "from": "Boshlang'ich oy",
       "to": "Oxirgi oy",
       "invalid": "Oy oralig'i noto'g'ri (boshlang'ich oy oxirgisidan katta bo'lmasin).",
-      "download": "Yuklab olish"
+      "download": "ZIP yuklab olish",
+      "downloadExcel": "Excelga yuklab olish"
     }
   },
   "instructionPage": {

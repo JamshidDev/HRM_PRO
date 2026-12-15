@@ -57,6 +57,13 @@ const SHIFT_RE =
   /navbatchi|dispetcher|qorovul|qo'riqchi|soqchi|pereyezd|stansiya|smenali|post|storoj/
 export const isShiftPosition = (lav) => SHIFT_RE.test(normLav(lav))
 
+// —— Haydovchi / mashinist lavozimlari — 025 to'lov turi FAQAT shular uchun ————
+// 025 boshqa lavozimga hisoblangani risk. Uz lotin (haydovchi/xaydovchi), kirill
+// (хайдовчи/ҳайдовчи), rus (водител), mashinist/машинист. normLav kichik harf qiladi.
+const DRIVER_RE =
+  /haydovchi|xaydovchi|mashinist|машинист|хайдовчи|ҳайдовчи|водител/
+export const isDriverOrMachinist = (lav) => DRIVER_RE.test(normLav(lav))
+
 // —— Oy ish-soat me'yori — kalendardan (DAS-16730) ————————————————————————
 // Qotirilgan 176/168 o'rniga: 5 kunlik hafta (Dush–Juma) × 8 soat, bayram kunlari
 // (ish kuniga to'g'ri kelsa) ayriladi. Shaxsiy tabel me'yori kelgunча — umumiy baza.

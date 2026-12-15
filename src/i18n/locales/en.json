@@ -1789,6 +1789,7 @@
         "confirm": "Approvers",
         "director_id": "Director",
         "finance_id": "Accountant",
+        "accountantRequired": "This command must be agreed with the accountant — add the accountant to the approvers",
         "day": "Day",
         "from": "Vacation start date",
         "period_from": "Vacation period (from)",
