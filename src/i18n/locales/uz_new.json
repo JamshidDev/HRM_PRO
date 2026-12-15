@@ -1434,22 +1434,22 @@
   "workerProfile": {
     "card": {
       "title": "Karta (guvohnoma)",
-      "issue": "Karta berish",
+      "issue": "Karta beriş",
       "issueHint": "Guvohnomadagi karta raqamini kiriting yoki kartani reader'ga tekkizing.",
       "numberPlaceholder": "Karta raqami",
       "issuedAt": "Berilgan",
       "writtenAt": "Yozilgan",
-      "pendingHint": "Karta yozish qurilmasida yozilgach faol bo'ladi.",
-      "revoke": "Bekor qilish",
-      "revokeTitle": "Kartani bekor qilish",
-      "revokeHint": "Karta hamma tizimlarda ishlamay qoladi. Keyin xodimga yangi karta berish mumkin.",
+      "pendingHint": "Karta yoziş qurilmasida yozilgaç faol böladi.",
+      "revoke": "Bekor qiliş",
+      "revokeTitle": "Kartani bekor qiliş",
+      "revokeHint": "Karta hamma tizimlarda işlamay qoladi. Keyin xodimga yangi karta beriş mumkin.",
       "notePlaceholder": "Izoh (ixtiyoriy)",
       "empty": "Karta berilmagan",
       "history": "Oldingi kartalar ({n})",
       "reasons": {
-        "lost": "Yo'qolgan",
+        "lost": "Yöqolgan",
         "damaged": "Buzilgan",
-        "other": "Boshqa"
+        "other": "Boşqa"
       }
     },
     "fundedEducation": {
@@ -2063,7 +2063,7 @@
         "tooBig": "«{name}» {max} MB dan katta",
         "wrongType": "«{name}» — faqat PDF, PNG yoki JPG yuklaş mumkin",
         "deleteConfirm": "«{name}» faylini öçirasizmi?",
-        "empty": "Biriktirilgan hujjat yo'q",
+        "empty": "Biriktirilgan hujjat yöq",
         "attachApplication": "Ariza biriktiriş",
         "backToDocument": "Hujjatga qaytiş",
         "noApplications": "Boğlaş mumkin bölgan ariza topilmadi",
@@ -7857,7 +7857,7 @@
     }
   },
   "integrationPerm": {
-    "cards": "Xodim kartasi (o'qish — maxfiy ID, yozish — karta yozildi)",
+    "cards": "Xodim kartasi (öqiş — maxfiy ID, yoziş — karta yozildi)",
     "enums": "Ma'lumotnomalar",
     "dashboard": "Dashboard",
     "structure": "Tuzilma",
