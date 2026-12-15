@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import i18n from '@/i18n/index.js'
+import Utils from '@/utils/Utils.js'
 const { t } = i18n.global
 export const usePositionStore = defineStore('positionStore', {
   state: () => ({
@@ -7,6 +8,7 @@ export const usePositionStore = defineStore('positionStore', {
     loading: false,
     saveLoading: false,
     deleteLoading: false,
+    downloadLoading: false,
     visible: false,
     visibleType: true,
     elementId: null,
@@ -96,6 +98,36 @@ export const usePositionStore = defineStore('positionStore', {
         })
         .finally(() => {
           this.allLoading = false
+        })
+    },
+    // Lavozimlarni Excelga yuklab olish (lavozim id/nomi + tashkilot id/nomi).
+    _download() {
+      this.downloadLoading = true
+      const XLSX_MIME =
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      $ApiService.positionService
+        ._export({ params: { search: this.params.search || undefined } })
+        .then(async (res) => {
+          const blob = res?.data
+          // Biznes-xato HTTP 200 + JSON (blob JSON bo'lsa — xato, fayl emas).
+          if (blob && blob.type && blob.type.includes('application/json')) {
+            let msg = t('content.error')
+            try {
+              const parsed = JSON.parse(await blob.text())
+              if (typeof parsed?.message === 'string') msg = parsed.message
+            } catch {
+              // JSON emas — standart xato
+            }
+            $Toast.error(msg)
+            return
+          }
+          Utils.blobFileDownload(blob, XLSX_MIME, 'lavozimlar.xlsx')
+        })
+        .catch(() => {
+          $Toast.error(t('content.error'))
+        })
+        .finally(() => {
+          this.downloadLoading = false
         })
     },
     openVisible(data) {
