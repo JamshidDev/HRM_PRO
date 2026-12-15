@@ -26,7 +26,7 @@
     padding: 56px 24px;
     text-align: center;
     background: var(--fig-block-bg);
-    border: 0.8px dashed var(--fig-blue-300);
+    box-shadow: var(--card-shadow);
     border-radius: 16px;
   }
   .sc-empty-text {

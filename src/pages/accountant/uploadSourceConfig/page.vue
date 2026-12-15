@@ -1,15 +1,17 @@
 <script setup>
 import { useUploadSourceConfigStore, useAccountStore } from '@/store/modules/index.js'
-import { UIPageContent } from '@/components/index.js'
+import { UIPageContent, UIChip } from '@/components/index.js'
 import {
-  ChevronRight12Regular,
-  Folder20Filled,
-  FolderOpen24Filled,
-  DocumentBulletList24Filled,
+  ChevronRight20Regular,
   Save24Regular,
   Delete24Regular
 } from '@vicons/fluent'
 import { useElementBounding, useMediaQuery, useResizeObserver, useWindowSize } from '@vueuse/core'
+import i18n from '@/i18n/index.js'
+import icons from '@/assets/icons'
+import { collapseBranch, expandBranch } from '@/utils/treeMotion.js'
+
+const { t } = i18n.global
 
 const store = useUploadSourceConfigStore()
 const accStore = useAccountStore()
@@ -41,10 +43,15 @@ const matches = (node) =>
 const isOpen = (id) =>
   store.expandedIds.includes(id) || (!!query.value)
 
-const toggleExpand = (id) => {
+// «Tortma» animatsiyasi (utils/treeMotion.js): ochilganda pastdagi qatorlar silliq pastga suriladi,
+// yopilganda tugun qatorlari ustidan yuqoriga suriladi
+const toggleExpand = (id, e) => {
   const idx = store.expandedIds.indexOf(id)
-  if (idx >= 0) store.expandedIds.splice(idx, 1)
-  else store.expandedIds.push(id)
+  if (idx < 0) return expandBranch(e?.target, () => store.expandedIds.push(id))
+  collapseBranch(e?.target, () => {
+    const i = store.expandedIds.indexOf(id)
+    if (i >= 0) store.expandedIds.splice(i, 1)
+  })
 }
 
 const flattenData = computed(() => {
@@ -142,15 +149,19 @@ const toggleAll = () => {
   }
 }
 
-/* ── badge ── */
-const sourceBadge = (src) => ({
-  label: src === 1 ? 'Excel' : src === 2 ? '1C' : 'Ikkalasi',
-  cls: src === 1
-    ? 'bg-green-100 text-green-700'
+/* ── manba chipi (loyihaning yagona chip ko'rinishi) ── */
+const sourceBadge = (src) =>
+  src === 1
+    ? { label: 'Excel', tone: 'green' }
     : src === 2
-    ? 'bg-purple-100 text-purple-700'
-    : 'bg-gray-100 text-gray-500'
-})
+      ? { label: '1C', tone: 'brand' }
+      : { label: t('uploadSourceConfig.both'), tone: 'neutral' }
+
+const sourceOptions = computed(() => [
+  { value: 3, label: t('uploadSourceConfig.bothOption'), desc: t('uploadSourceConfig.bothDesc') },
+  { value: 1, label: t('uploadSourceConfig.excelOption'), desc: t('uploadSourceConfig.excelDesc') },
+  { value: 2, label: t('uploadSourceConfig.onecOption'), desc: t('uploadSourceConfig.onecDesc') }
+])
 
 /* ── saqlash ── */
 const leafSelected = computed(() => store.selectedOrgs.filter((o) => !o.group))
@@ -163,7 +174,7 @@ const onReset = () => store._delete()
   <UIPageContent>
     <div class="w-full flex flex-col">
       <div ref="headerRef" class="mb-3">
-        <h2 class="text-base font-semibold text-textColor1">Yuklash manbasi cheklovi</h2>
+        <h2 class="text-base font-semibold text-textColor1">{{ $t('uploadSourceConfig.title') }}</h2>
       </div>
 
       <div ref="bodyRef" :style="bodyStyle" class="grid grid-cols-12 gap-3">
@@ -172,10 +183,10 @@ const onReset = () => store._delete()
         <div class="col-span-12 lg:col-span-7 h-[70vh] lg:h-full min-h-0 rounded-2xl bg-surface-section overflow-hidden flex flex-col">
 
           <!-- Qidiruv -->
-          <div class="p-2 border-b border-surface-border">
+          <div class="p-2">
             <n-input
               v-model:value="store.orgSearch"
-              placeholder="Korxona qidiring..."
+              :placeholder="$t('uploadSourceConfig.searchOrg')"
               clearable
               size="small"
             />
@@ -194,13 +205,17 @@ const onReset = () => store._delete()
                         @update:checked="toggleAll"
                       />
                     </th>
-                    <th class="!text-left">Tashkilot</th>
-                    <th class="min-w-[90px] w-[90px] !text-center text-xs">Manbasi</th>
+                    <th class="!text-left">{{ $t('content.organization') }}</th>
+                    <th class="min-w-[90px] w-[90px] !text-center text-xs">{{ $t('uploadSourceConfig.source') }}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <template v-for="(item, idx) in flattenData" :key="idx">
-                    <tr class="hover-row" :class="{ selectedRow: isSelected(item.id) }">
+                  <template v-for="item in flattenData" :key="item.id">
+                    <tr
+                      class="tree-row"
+                      :class="{ 'is-current': isSelected(item.id) }"
+                      :data-tree-depth="item.level"
+                    >
                       <!-- Checkbox (yakka) -->
                       <td class="!text-center" @click.stop="toggleRow(item)">
                         <n-checkbox :checked="isSelected(item.id)" />
@@ -208,26 +223,31 @@ const onReset = () => store._delete()
 
                       <!-- Korxona nomi -->
                       <td class="!text-left select-none cursor-pointer" @click="toggleRow(item)">
-                        <div :style="{ paddingLeft: item.level * 15 + 'px' }" class="flex items-center">
-                          <div class="flex justify-end w-[40px]">
+                        <div :style="{ paddingLeft: `${item.level * 20}px` }" class="flex items-center gap-2">
+                          <!-- Daraxt «Plan va Fakt» dagidek: chevron silliq aylanadi, papka ochiq / yopiq, 18px -->
+                          <span class="w-5 h-5 shrink-0 inline-flex items-center justify-center">
                             <n-icon
                               v-if="item.isHasChildren"
-                              @click.stop="toggleExpand(item.id)"
-                              :class="isOpen(item.id) ? 'rotate-90' : 'rotate-0'"
-                              class="transition-all cursor-pointer"
-                              size="18"
+                              size="14"
+                              class="tree-chevron text-fig-text-tertiary cursor-pointer"
+                              :class="isOpen(item.id) && 'rotate-90'"
+                              @click.stop="toggleExpand(item.id, $event)"
                             >
-                              <ChevronRight12Regular />
+                              <ChevronRight20Regular />
                             </n-icon>
-                            <n-icon size="20">
-                              <template v-if="item.isHasChildren">
-                                <FolderOpen24Filled v-if="isOpen(item.id)" class="text-primary" />
-                                <Folder20Filled v-else class="text-primary" />
-                              </template>
-                              <DocumentBulletList24Filled v-else class="text-primary" />
-                            </n-icon>
-                          </div>
-                          <span class="ml-2 text-sm leading-tight flex-1">{{ item.name }}</span>
+                          </span>
+                          <span class="tree-icon shrink-0 text-primary">
+                            <component
+                              :is="
+                                item.isHasChildren
+                                  ? isOpen(item.id)
+                                    ? icons.figFolderOpenFilled
+                                    : icons.figFolderFilled
+                                  : icons.figDocumentListFilled
+                              "
+                            />
+                          </span>
+                          <span class="text-sm leading-tight flex-1 min-w-0 break-words">{{ item.name }}</span>
                           <!-- Radio: faqat parentlar uchun — childlar bilan birga tanlash -->
                           <n-radio
                             v-if="item.isHasChildren"
@@ -241,18 +261,16 @@ const onReset = () => store._delete()
 
                       <!-- Manba badge -->
                       <td class="!text-center">
-                        <span
-                          class="inline-block text-[10px] px-2 py-0.5 rounded-full font-medium"
-                          :class="sourceBadge(item.allowed_source).cls"
-                        >
-                          {{ sourceBadge(item.allowed_source).label }}
-                        </span>
+                        <UIChip
+                          :tone="sourceBadge(item.allowed_source).tone"
+                          :label="sourceBadge(item.allowed_source).label"
+                        />
                       </td>
                     </tr>
                   </template>
                   <tr v-if="!flattenData.length && !store.loading">
                     <td colspan="3" class="!py-10 !text-center text-sm text-textColor3">
-                      Ma'lumot topilmadi
+                      {{ $t('content.no-data') }}
                     </td>
                   </tr>
                 </tbody>
@@ -267,15 +285,15 @@ const onReset = () => store._delete()
             v-if="!store.selectedOrgs.length"
             class="rounded-2xl bg-surface-section p-6 flex items-center justify-center text-textColor3 text-sm h-32"
           >
-            Chap daraxtdan korxona(lar) tanlang
+            {{ $t('uploadSourceConfig.pickHint') }}
           </div>
 
           <div v-else class="rounded-2xl bg-surface-section p-4 flex flex-col gap-4">
 
             <!-- Tanlangan -->
             <div>
-              <div class="text-xs text-textColor3 mb-1">Tanlangan</div>
-              <div class="text-sm font-semibold text-textColor1">{{ leafSelected.length }} ta korxona</div>
+              <div class="text-xs text-textColor3 mb-1">{{ $t('uploadSourceConfig.selected') }}</div>
+              <div class="text-sm font-semibold text-textColor1">{{ $t('uploadSourceConfig.orgCount', { n: leafSelected.length }) }}</div>
               <div v-if="leafSelected.length <= 3" class="mt-1 space-y-0.5">
                 <div v-for="o in leafSelected" :key="o.id" class="text-xs text-textColor2 truncate">{{ o.name }}</div>
               </div>
@@ -285,14 +303,10 @@ const onReset = () => store._delete()
 
             <!-- Yuklash manbasi -->
             <div>
-              <div class="text-xs font-medium text-textColor3 mb-3">Yuklash manbasi</div>
+              <div class="text-xs font-medium text-textColor3 mb-3">{{ $t('uploadSourceConfig.sourceTitle') }}</div>
               <div class="flex flex-col gap-3">
                 <label
-                  v-for="opt in [
-                    { value: 3, label: 'Ikkalasi (default)', desc: 'Excel va 1C dan yuklash mumkin' },
-                    { value: 1, label: 'Faqat Excel', desc: '1C dan yuklash bloklangan' },
-                    { value: 2, label: 'Faqat 1C', desc: 'Excel yuklamasini bloklaydi' },
-                  ]"
+                  v-for="opt in sourceOptions"
                   :key="opt.value"
                   class="flex items-start gap-2 cursor-pointer"
                   @click="store.allowedSource = opt.value"
@@ -322,7 +336,7 @@ const onReset = () => store._delete()
                 class="flex-1"
               >
                 <template #icon><n-icon :component="Save24Regular" /></template>
-                Saqlash
+                {{ $t('content.save') }}
               </n-button>
               <n-button
                 type="error"
@@ -332,13 +346,11 @@ const onReset = () => store._delete()
                 @click="onReset"
               >
                 <template #icon><n-icon :component="Delete24Regular" /></template>
-                Default
+                {{ $t('uploadSourceConfig.reset') }}
               </n-button>
             </div>
 
-            <p class="text-xs text-textColor3">
-              <span class="text-amber-600 font-medium">Default</span> — cheklov olib tashlanadi, "Ikkalasi"ga qaytadi.
-            </p>
+            <p class="text-xs text-textColor3">{{ $t('uploadSourceConfig.resetHint') }}</p>
           </div>
         </div>
 
@@ -346,3 +358,34 @@ const onReset = () => store._delete()
     </div>
   </UIPageContent>
 </template>
+
+<style scoped>
+/* Qator hover / tanlangan korxona: loyihaning ko'k rangi (yuklash hisoboti daraxti bilan
+   bir xil; avval global binafsha `hover-row` / `selectedRow` edi). */
+.tree-row:hover td {
+  background-color: color-mix(in srgb, var(--primary-color) 6%, var(--surface-section));
+}
+.tree-row.is-current td {
+  background-color: color-mix(in srgb, var(--primary-color) 12%, var(--surface-section));
+}
+
+/* Daraxt: «Plan va Fakt» (`hrm/report/ui/TableView.vue`) bilan bir xil — chevron silliq aylanadi,
+   ikonka 18px, ochilgan qatorlar sekin paydo bo'ladi. */
+.tree-chevron {
+  transition: transform 0.2s ease;
+}
+.tree-icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+.tree-icon :deep(svg) {
+  width: 18px;
+  height: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-chevron {
+    transition: none;
+  }
+}
+</style>

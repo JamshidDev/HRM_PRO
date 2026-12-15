@@ -6874,7 +6874,25 @@
     }
   },
   "uploadSourceConfig": {
-    "name": "Júklew deregi"
+    "name": "Júklew deregi",
+    "title": "Júklew deregi sheklewi",
+    "searchOrg": "Kárxananı izleń",
+    "source": "Deregi",
+    "pickHint": "Shep taraptaǵı daraqtan kárxana saylań",
+    "selected": "Saylanǵan",
+    "orgCount": "{n} kárxana",
+    "sourceTitle": "Júklew deregi",
+    "both": "Ekewi de",
+    "bothOption": "Ekewi de (standart)",
+    "bothDesc": "Excel hám 1C den júklewge boladı",
+    "excelOption": "Tek Excel",
+    "excelDesc": "1C den júklew bloklanǵan",
+    "onecOption": "Tek 1C",
+    "onecDesc": "Excel den júklew bloklanǵan",
+    "reset": "Standart",
+    "resetHint": "«Standart» basılsa, sheklew alıp taslanadı hám «Ekewi de» jaǵdayına qaytadı.",
+    "saved": "Saqlandı",
+    "resetDone": "Standart jaǵdayǵa qaytarıldı"
   },
   "salaryHidden": {
     "name": "Jasırılǵan aylıqlar",

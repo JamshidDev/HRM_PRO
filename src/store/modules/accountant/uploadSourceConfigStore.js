@@ -1,4 +1,7 @@
 import { defineStore } from 'pinia'
+import i18n from '@/i18n/index.js'
+
+const { t } = i18n.global
 
 export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
   state: () => ({
@@ -49,7 +52,7 @@ export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
             })
           )
         )
-        $Toast.success('Saqlandi')
+        $Toast.success(t('uploadSourceConfig.saved'))
         this._index()
       } finally {
         this.saveLoading = false
@@ -64,7 +67,7 @@ export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
         await Promise.all(
           leaf.map((org) => $ApiService.uploadSourceConfigService._delete(org.id))
         )
-        $Toast.success("Default holatga qaytarildi")
+        $Toast.success(t('uploadSourceConfig.resetDone'))
         this.allowedSource = 3
         this._index()
       } finally {

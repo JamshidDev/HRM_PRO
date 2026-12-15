@@ -1,5 +1,5 @@
 <script setup>
-  import { UISelect } from '@/components/index.js'
+  import { UISelect, UIChip } from '@/components/index.js'
   import { useComponentStore, useDepartmentStore, useReport2Store } from '@/store/modules/index.js'
   import { useAccountStore } from '@/store/modules/index.js'
   import {
@@ -95,23 +95,12 @@
         @onSubmit="onSearch"
       >
         <template #label="{ data }">
-          <div class="flex items-center justify-between w-full pl-1 pt-1">
-            <div class="leading-[1.1]">{{ data.name }}</div>
-            <div class="shrink-0 w-[80px] grid grid-cols-2 gap-1 pr-2">
-              <n-button
-                :type="data.rate > data.real_rate ? 'success' : 'default'"
-                class="!text-[10px]"
-                size="tiny"
-                secondary
-                >{{ data.rate }}</n-button
-              >
-              <n-button
-                :type="data.real_rate > data.rate ? 'error' : 'default'"
-                class="!text-[10px]"
-                size="tiny"
-                secondary
-                >{{ data.real_rate }}</n-button
-              >
+          <div class="flex items-center justify-between gap-2 w-full pl-1 pt-1">
+            <div class="min-w-0 flex-1 leading-[1.1]">{{ data.name }}</div>
+            <!-- Reja / fakt: loyihaning yagona chipi (avval 80px'ga siqilgan mayda tugmalar edi, son sig'masdi). -->
+            <div class="flex shrink-0 items-center gap-1 pr-2">
+              <UIChip compact :tone="data.rate > data.real_rate ? 'green' : 'neutral'" :label="data.rate" />
+              <UIChip compact :tone="data.real_rate > data.rate ? 'red' : 'neutral'" :label="data.real_rate" />
             </div>
           </div>
         </template>

@@ -57,7 +57,7 @@
         formatter: (p) => {
           if (!p || !p.length) return ''
           const r = rows[p[0].dataIndex]
-          return `<b>${normText(r.fio) || '—'}</b><br>${r.lav || '—'}<br>${money(r.tot)}`
+          return `<b>${normText(r.fio) || ''}</b><br>${r.lav || ''}<br>${money(r.tot)}`
         }
       },
       xAxis: {
@@ -107,7 +107,7 @@
         formatter: (p) => {
           if (!p || !p.length) return ''
           const r = rows[p[0].dataIndex]
-          return `<b>${normText(r.fio) || '—'}</b><br>${r.lav || '—'}<br>${money(r.ytd)}`
+          return `<b>${normText(r.fio) || ''}</b><br>${r.lav || ''}<br>${money(r.ytd)}`
         }
       },
       xAxis: {
@@ -163,7 +163,7 @@
         formatter: (p) => {
           if (!p || !p.length) return ''
           const r = rows[p[0].dataIndex]
-          return `<b>${normText(r.fio) || '—'}</b><br>${r.lav || '—'}<br>${t('salaryControl.who.topAccrued')}: ${money(
+          return `<b>${normText(r.fio) || ''}</b><br>${r.lav || ''}<br>${t('salaryControl.who.topAccrued')}: ${money(
             r.tot
           )}<br>${money(r.avg)}<br>${r.r.toFixed(2)}×`
         }
@@ -222,7 +222,7 @@
     ]
     const tip = (o) => {
       const p = o.data.p
-      return `<b>${normText(p.fio) || '—'}</b><br>${p.lav || '—'}<br>Oklad: ${money(
+      return `<b>${normText(p.fio) || ''}</b><br>${p.lav || ''}<br>Oklad: ${money(
         p.ok
       )}<br>${t('salaryControl.common.total')}: ${money(p.tot)} (${(p.tot / p.ok).toFixed(2)}×)`
     }

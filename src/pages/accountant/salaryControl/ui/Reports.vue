@@ -86,13 +86,12 @@
               <div class="sc-muted">{{ r.src }}</div>
             </td>
             <td class="num">{{ money(r.ved) }}</td>
-            <td class="num">{{ hasReportSide ? money(r.rep) : '—' }}</td>
+            <td class="num">{{ hasReportSide ? money(r.rep) : '' }}</td>
             <td
               class="num"
               :class="hasReportSide ? (r.bad ? 'sc-diff--bad' : 'sc-diff--ok') : 'sc-muted'"
             >
               <template v-if="hasReportSide">{{ r.bad ? '⚠ ' : '✓ ' }}{{ money(r.diff) }}</template>
-              <template v-else>—</template>
             </td>
           </tr>
         </tbody>

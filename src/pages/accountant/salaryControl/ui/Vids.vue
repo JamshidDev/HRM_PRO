@@ -342,7 +342,7 @@
       const wp = Math.round(((e.v?.['004'] || 0) / e.ok) * 100)
       const bp = Math.round(((e.v?.['011'] || 0) / e.ok) * 100)
       return (
-        `<b>${normText(e.fio) || '—'}</b><br/>${normText(e.lav) || ''}<br/>` +
+        `<b>${normText(e.fio) || ''}</b><br/>${normText(e.lav) || ''}<br/>` +
         `Oklad: ${money(e.ok)}<br/>004 (vaqtbay): ${money(e.v?.['004'] || 0)} (${wp}%)<br/>` +
         `011 (mukofot): ${money(e.v?.['011'] || 0)} (${bp}%)`
       )
@@ -441,7 +441,7 @@
       ;(bad ? risk : norm).push(pt)
     })
     const tip = (p) =>
-      `<b>${normText(p.e.fio) || '—'}</b><br/>${normText(p.e.lav) || ''}<br/>` +
+      `<b>${normText(p.e.fio) || ''}</b><br/>${normText(p.e.lav) || ''}<br/>` +
       `011/004: ${Math.round(p.r * 100)}%<br/>011: ${money(p.e.v['011'])} · 004: ${money(p.e.v['004'])}`
     return {
       grid: { top: 12, left: 8, right: 22, bottom: 30, containLabel: true },
@@ -542,12 +542,12 @@
     const v11 = e.v?.['011'] || 0
     const ok = e.ok || 0
     return [
-      { label: t('salaryControl.risk.table.position'), value: normText(e.lav) || '—' },
-      { label: t('salaryControl.vids.colDep'), value: normText(e.dep) || '—' },
+      { label: t('salaryControl.risk.table.position'), value: normText(e.lav) || '' },
+      { label: t('salaryControl.vids.colDep'), value: normText(e.dep) || '' },
       { label: t('salaryControl.employees.oklad'), value: money(ok) },
       { label: '004 (vaqtbay)', value: `${money(v4)} · ${ok ? Math.round((v4 / ok) * 100) : 0}%` },
       { label: '011 (mukofot)', value: `${money(v11)} · ${ok ? Math.round((v11 / ok) * 100) : 0}%` },
-      { label: t('salaryControl.vids.bonusToWork'), value: v4 ? Math.round((v11 / v4) * 100) + '%' : '—' },
+      { label: t('salaryControl.vids.bonusToWork'), value: v4 ? Math.round((v11 / v4) * 100) + '%' : '' },
       { label: t('salaryControl.common.total'), value: money(e.tot || 0) }
     ]
   })

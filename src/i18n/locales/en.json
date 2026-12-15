@@ -6892,7 +6892,25 @@
     }
   },
   "uploadSourceConfig": {
-    "name": "Upload Source"
+    "name": "Upload Source",
+    "title": "Upload source restriction",
+    "searchOrg": "Search organization",
+    "source": "Source",
+    "pickHint": "Select an organization in the tree on the left",
+    "selected": "Selected",
+    "orgCount": "{n} organizations",
+    "sourceTitle": "Upload source",
+    "both": "Both",
+    "bothOption": "Both (default)",
+    "bothDesc": "Upload from Excel and 1C is allowed",
+    "excelOption": "Excel only",
+    "excelDesc": "Upload from 1C is blocked",
+    "onecOption": "1C only",
+    "onecDesc": "Upload from Excel is blocked",
+    "reset": "Default",
+    "resetHint": "«Default» removes the restriction and returns to «Both».",
+    "saved": "Saved",
+    "resetDone": "Restored to default"
   },
   "salaryHidden": {
     "name": "Hidden Salaries",

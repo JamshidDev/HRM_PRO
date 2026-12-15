@@ -191,12 +191,13 @@
 
     <div class="mb-3 flex items-end justify-between gap-3">
       <div>
-        <h1 class="text-[18px] leading-6 font-semibold text-textColor1">
-          {{ $t('salaryControl.title') }}
-        </h1>
-        <p v-if="periodLabel" class="mt-0.5 text-[12px] leading-4 text-textColor3">
-          {{ periodLabel }}
-        </p>
+        <!-- Sarlavha va davr bitta qatorda -->
+        <div class="flex items-baseline gap-2">
+          <h1 class="text-[18px] leading-6 font-semibold text-textColor1">
+            {{ $t('salaryControl.title') }}
+          </h1>
+          <span v-if="periodLabel" class="text-[12px] leading-4 text-textColor3">{{ periodLabel }}</span>
+        </div>
         <!-- DAS-16735: faol filtr — tanlangan korxona nomlari (davr yonida). -->
         <div v-if="selectedOrgs.length" class="sc-orgchips">
           <span class="sc-orgchips__lbl">{{ $t('content.organization') }}:</span>
@@ -206,23 +207,28 @@
       </div>
     </div>
 
-    <UITabs
-      :value="activeTab"
-      @update:value="onTabChange"
-      type="line"
-      class="mb-2"
-    >
-      <n-tab-pane name="summary" :tab="$t('salaryControl.tabs.summary')" />
-      <n-tab-pane name="risks" :tab="$t('salaryControl.tabs.risks')" />
-      <n-tab-pane name="rules" :tab="$t('salaryControl.tabs.rules')" />
-      <n-tab-pane name="who" :tab="$t('salaryControl.tabs.who')" />
-      <n-tab-pane name="vids" :tab="$t('salaryControl.tabs.vids')" />
-      <n-tab-pane name="deductions" :tab="$t('salaryControl.tabs.deductions')" />
-      <n-tab-pane name="reports" :tab="$t('salaryControl.tabs.reports')" />
-      <n-tab-pane name="employees" :tab="$t('salaryControl.tabs.employees')" />
-    </UITabs>
+    <!-- Tablar va filtr (davr + «Filterlar») bitta qatorda; tor ekranda filtr pastga tushadi. -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <UITabs
+        :value="activeTab"
+        @update:value="onTabChange"
+        type="line"
+        class="shrink-0"
+      >
+        <n-tab-pane name="summary" :tab="$t('salaryControl.tabs.summary')" />
+        <n-tab-pane name="risks" :tab="$t('salaryControl.tabs.risks')" />
+        <n-tab-pane name="rules" :tab="$t('salaryControl.tabs.rules')" />
+        <n-tab-pane name="who" :tab="$t('salaryControl.tabs.who')" />
+        <n-tab-pane name="vids" :tab="$t('salaryControl.tabs.vids')" />
+        <n-tab-pane name="deductions" :tab="$t('salaryControl.tabs.deductions')" />
+        <n-tab-pane name="reports" :tab="$t('salaryControl.tabs.reports')" />
+        <n-tab-pane name="employees" :tab="$t('salaryControl.tabs.employees')" />
+      </UITabs>
 
-    <Filter />
+      <div class="min-w-[280px] flex-1">
+        <Filter />
+      </div>
+    </div>
 
     <ErrorState v-if="viewError" @retry="store._retryView(activeTab)" />
     <EmptyState v-else-if="showOrgPrompt" :text="$t('salary1c.selectOrg')" />

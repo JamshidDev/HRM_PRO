@@ -21,53 +21,48 @@
   }
 
   const columns = computed(() => [
-    {
-      key: 'row_no',
-      title: t('paymentAnalysis.table.rowNo'),
-      width: 70,
-      align: 'center'
-    },
+    // «№» ustuni UITable'ning o'zida bor (avtomatik) — ikkinchisi olib tashlandi.
     {
       key: 'fio',
       title: t('paymentAnalysis.table.fio'),
-      minWidth: 240
+      minWidth: 220
     },
     {
       key: 'organization',
       title: t('paymentAnalysis.table.organization'),
-      minWidth: 200
+      minWidth: 180
     },
     {
       key: 'position',
       title: t('paymentAnalysis.table.position'),
-      minWidth: 200
+      minWidth: 160
     },
     {
       key: 'pinfl',
       title: t('paymentAnalysis.table.pinfl'),
-      width: 160
+      width: 140
     },
     {
       key: 'paying_code',
       title: t('paymentAnalysis.table.payingCode'),
-      width: 110,
+      width: 90,
       align: 'center'
     },
     {
       key: 'summa',
       title: t('paymentAnalysis.table.summa'),
-      width: 140,
+      width: 130,
       align: 'right'
     },
     {
       key: 'reason',
       title: t('paymentAnalysis.table.reason'),
-      minWidth: 260
+      minWidth: 200
     },
     {
       key: 'verdict',
       title: t('paymentAnalysis.table.verdict'),
-      width: 180,
+      width: 150,
       align: 'center'
     }
   ])
@@ -81,7 +76,7 @@
     :page="store.params.page"
     :per-page="store.params.per_page"
     :total="store.totalItems"
-    storage-key="accountant-payment-analysis"
+    storage-key="accountant-payment-analysis-v2"
     @change-page="onChange"
   >
     <template #cell-summa="{ row }">

@@ -66,7 +66,7 @@
         icon: statusMeta[status]?.icon ?? 'chart',
         label: RISK_STATUS[status],
         count: items.length,
-        hint: items.map((r) => r.n).join(', ') || '—'
+        hint: items.map((r) => r.n).join(', ') || ''
       }
     })
   })
@@ -126,7 +126,7 @@
       .trim()
       .split(/\s+/)
       .filter(Boolean)
-    if (!parts.length) return '—'
+    if (!parts.length) return ''
     const a = parts[0]?.[0] ?? ''
     const b = parts[1]?.[0] ?? ''
     return (a + b).toUpperCase()
@@ -358,7 +358,7 @@
     line-height: 1.5;
     color: var(--fig-text-tertiary);
     background: var(--fig-block-bg);
-    border: 0.8px dashed var(--fig-blue-300);
+    box-shadow: var(--card-shadow);
     border-radius: 16px;
   }
 
@@ -375,7 +375,7 @@
     gap: 8px;
     padding: 14px 16px;
     border-radius: 16px;
-    border: 0.8px solid var(--fig-blue-300);
+    box-shadow: var(--card-shadow);
     background: var(--fig-block-bg);
   }
 
@@ -565,7 +565,7 @@
     gap: 8px;
     padding: 12px 14px 14px;
     border-radius: 16px;
-    border: 0.8px solid var(--fig-blue-300);
+    box-shadow: var(--card-shadow);
     background: var(--fig-block-bg);
   }
 

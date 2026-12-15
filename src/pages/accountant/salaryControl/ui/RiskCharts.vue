@@ -34,7 +34,7 @@
   const spreadGroups = computed(() => {
     const byLav = new Map()
     for (const e of store.empsMonth ?? []) {
-      const lav = e.lav || '—'
+      const lav = e.lav || ''
       const ok = Math.round(Number(e.ok) || 0)
       if (!ok) continue
       if (!byLav.has(lav)) byLav.set(lav, new Set())
@@ -115,7 +115,7 @@
         const tot = Number(e.tot) || 0
         const ded = totalWithheld(e)
         const share = tot > 0 ? ded / tot : 0
-        return { fio: e.fio || '—', share, ded }
+        return { fio: e.fio || '', share, ded }
       })
       .filter((e) => e.share > 0)
       .sort((a, b) => b.share - a.share)
@@ -252,9 +252,9 @@
     return registry.map((x) => ({
       riskN: x.r,
       riskTitle: titleByN.get(x.r) || `Risk ${x.r}`,
-      fio: x.fio || '—',
+      fio: x.fio || '',
       position: x.lav || '',
-      detail: normText(x.d) || '—',
+      detail: normText(x.d) || '',
       summa: x.s
     }))
   })
@@ -369,7 +369,7 @@
               <td class="sc-muted">{{ r.detail }}</td>
               <!-- DAS-16735: faqat sanoqqa asoslangan risklar (masalan Risk 9) — pul
                    summasi yo'q, "0.00" o'rniga "—" ko'rsatiladi. -->
-              <td class="num">{{ r.summa ? money2(r.summa) : '—' }}</td>
+              <td class="num">{{ r.summa ? money2(r.summa) : '' }}</td>
             </tr>
             <tr v-if="!rows.length">
               <td colspan="5" class="sc-empty">{{ $t('salaryControl.common.empty') }}</td>

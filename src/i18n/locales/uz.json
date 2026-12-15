@@ -7016,7 +7016,25 @@
     }
   },
   "uploadSourceConfig": {
-    "name": "Yuklash manbasi"
+    "name": "Yuklash manbasi",
+    "title": "Yuklash manbasi cheklovi",
+    "searchOrg": "Korxona qidiring",
+    "source": "Manbasi",
+    "pickHint": "Chap daraxtdan korxona tanlang",
+    "selected": "Tanlangan",
+    "orgCount": "{n} ta korxona",
+    "sourceTitle": "Yuklash manbasi",
+    "both": "Ikkalasi",
+    "bothOption": "Ikkalasi (standart)",
+    "bothDesc": "Excel va 1C dan yuklash mumkin",
+    "excelOption": "Faqat Excel",
+    "excelDesc": "1C dan yuklash bloklangan",
+    "onecOption": "Faqat 1C",
+    "onecDesc": "Excel dan yuklash bloklangan",
+    "reset": "Standart",
+    "resetHint": "«Standart» bosilsa, cheklov olib tashlanadi va «Ikkalasi» holatiga qaytadi.",
+    "saved": "Saqlandi",
+    "resetDone": "Standart holatga qaytarildi"
   },
   "salaryHidden": {
     "name": "Yashirilgan oyliklar",

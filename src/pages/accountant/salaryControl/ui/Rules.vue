@@ -367,8 +367,8 @@
             <tbody>
               <tr v-for="(x, i) in regPaged" :key="i">
                 <td class="num">{{ (regPage - 1) * regPageSize + i + 1 }}</td>
-                <td><b class="sc-name">{{ x.fio || '—' }}</b></td>
-                <td class="sc-muted">{{ x.lav || '—' }}</td>
+                <td><b class="sc-name">{{ x.fio || '' }}</b></td>
+                <td class="sc-muted">{{ x.lav || '' }}</td>
                 <td>{{ normText(x.t) }} <span class="sc-muted">({{ x.k }})</span></td>
                 <td class="num">{{ money(x.s) }}</td>
                 <td class="sc-muted">{{ normText(x.why) }}</td>
@@ -414,7 +414,7 @@
   }
   .sc-kpi {
     background: var(--fig-block-bg);
-    border: 0.8px solid var(--fig-blue-300);
+    box-shadow: var(--card-shadow);
     border-radius: 14px;
     padding: 12px 14px;
   }

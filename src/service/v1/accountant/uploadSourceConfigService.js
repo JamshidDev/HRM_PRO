@@ -9,7 +9,7 @@ const _upsert = async (payload) => {
 }
 
 const _delete = async (org_id) => {
-  return await axios.delete(`/v1/economist/upload-source-config/${org_id}`)
+  return await axios.delete(`/v1/economist/upload-source-config/${org_id}`, { silentSuccess: true })
 }
 
 export default {
