@@ -8916,6 +8916,9 @@
     "empty": "Ссылки ещё не создавались",
     "newLink": "Новая ссылка создана"
   },
+  "documentBlanksPage": {
+    "name": "Бланки"
+  },
   "seasonalThemesPage": {
     "name": "Сезонное оформление",
     "table": {

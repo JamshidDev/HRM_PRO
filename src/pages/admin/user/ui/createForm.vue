@@ -4,7 +4,12 @@
   import { useUserStore, useComponentStore, useAccountStore } from '@/store/modules/index.js'
   import { UIChip, UIMenuButton, UISelect, UISegmentTabs, UIUser } from '@/components/index.js'
   import icons from '@/assets/icons'
-  import { Globe16Regular, Building16Regular, ShieldKeyhole16Regular } from '@vicons/fluent'
+  import {
+    Globe16Regular,
+    Building16Regular,
+    ShieldKeyhole16Regular,
+    PeopleTeam16Regular
+  } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
   import Utils from '@/utils/Utils.js'
   import {
@@ -17,6 +22,8 @@
     SCOPE_TIMESHEET
   } from '@pages/hrm/worker/ui/roleDepartments.js'
   import RoleDepartmentsField from '@/pages/hrm/worker/ui/RoleDepartmentsField.vue'
+  import RoleDepartmentsModal from '@/pages/hrm/worker/ui/RoleDepartmentsModal.vue'
+  import { departmentsCount, departmentsLabel } from '@pages/hrm/worker/ui/roleDepartments.js'
   import { useRoleTitleStore } from '@/store/modules/index.js'
 
   const componentStore = useComponentStore()
@@ -26,7 +33,11 @@
   roleTitles.ensure()
 
   const roleOptions = computed(() =>
-    sortRolesByScope(store.roleList.filter((r) => !r.is_default)).map((r) => ({ ...r, key: r.key ?? r.name, name: roleTitles.label(r) }))
+    sortRolesByScope(store.roleList.filter((r) => !r.is_default)).map((r) => ({
+      ...r,
+      key: r.key ?? r.name,
+      name: roleTitles.label(r)
+    }))
   )
 
   // «Global qilish» — faqat tarkibi bilan ko'radigan (global) rol va faqat Admin uchun.
@@ -55,10 +66,14 @@
   )
   watch(
     () => [deptScope.value, dept.value],
-    () => (store.payload.departments = deptScope.value && !store.payload.is_global ? dept.value.departments : null),
+    () =>
+      (store.payload.departments =
+        deptScope.value && !store.payload.is_global ? dept.value.departments : null),
     { deep: true }
   )
-  const deptValid = computed(() => store.payload.is_global || departmentsValid(deptScope.value, dept.value))
+  const deptValid = computed(
+    () => store.payload.is_global || departmentsValid(deptScope.value, dept.value)
+  )
 
   const { t } = i18n.global
 
@@ -84,10 +99,12 @@
   })
 
   // Global tanlansa korxona majburiy emas.
+  // Rol maydoni blur'da tekshirilmaydi — ro'yxatdagi tugmalar bosilganda bo'sh maydon qizarmasin.
+  const roleRule = { ...validationRules.userForm.role_id, trigger: ['input', 'change'] }
   const rules = computed(() =>
     store.payload.is_global
-      ? { role_id: validationRules.userForm.role_id }
-      : validationRules.userForm
+      ? { role_id: roleRule }
+      : { ...validationRules.userForm, role_id: roleRule }
   )
 
   const onSubmit = () => {
@@ -109,7 +126,35 @@
     }
   }
 
+  // Biriktirilgan bo'lim doirali rolning bo'limlari: qisqa yorliq va tahrirlash oynasi.
+  const deptShort = (v) =>
+    v?.whole ? t('workerRole.dept.whole') : t('workerRole.dept.count', { n: departmentsCount(v) })
+  const deptEdit = ref({ visible: false, item: null })
+  const onEditDepartments = (item) => (deptEdit.value = { visible: true, item })
+  // Admin «assign-role» mavjud rol + korxona uchun faqat bo'limlarni yangilaydi.
+  const saveDepartments = (fields) =>
+    $ApiService.userService._create({
+      data: {
+        uuid: store.elementId,
+        role_id: deptEdit.value.item.id,
+        organization_id: deptEdit.value.item.organization.id,
+        is_global: false,
+        ...fields
+      }
+    })
+
+  const DEPT_ACTION = 'departments'
+  const roleMenuExtra = (item) => [
+    {
+      label: t('workerRole.dept.editTitle'),
+      key: DEPT_ACTION,
+      icon: PeopleTeam16Regular,
+      visible: !!item.department_scope && !item.is_global
+    }
+  ]
+
   const onSelect = (v) => {
+    if (v.key === DEPT_ACTION) return onEditDepartments(v.data)
     if (v.key === Utils.ActionTypes.delete) {
       store.payload.role_id = v.data.id
       store.payload.organization_id = [v.data.organization]
@@ -150,7 +195,12 @@
         />
       </n-form-item>
 
-      <n-form-item v-if="canGlobal" :label="$t('userPage.assignMode')" :show-feedback="false" class="mb-5">
+      <n-form-item
+        v-if="canGlobal"
+        :label="$t('userPage.assignMode')"
+        :show-feedback="false"
+        class="mb-5"
+      >
         <UISegmentTabs v-model="mode" :tabs="modeTabs" />
       </n-form-item>
 
@@ -227,7 +277,9 @@
             </span>
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <div class="flex min-w-0 items-center gap-2">
-                <span class="truncate text-sm font-semibold text-textColor0">{{ roleTitles.label(item.name) }}</span>
+                <span class="truncate text-sm font-semibold text-textColor0">{{
+                  roleTitles.label(item.name)
+                }}</span>
                 <UIChip v-if="item.is_active" tone="success" :icon="icons.figBadgeCheck" compact>
                   {{ $t('content.active') }}
                 </UIChip>
@@ -239,8 +291,24 @@
                 <n-icon size="12" class="shrink-0"><Building16Regular /></n-icon>
                 <n-ellipsis>{{ item.organization.name }}</n-ellipsis>
               </span>
+              <n-tooltip v-if="item.department_scope && item.departments" trigger="hover">
+                <template #trigger>
+                  <span
+                    class="self-start rounded-full bg-fig-chip-amber px-2 py-0.5 text-[11px] font-medium text-fig-chip-amber-text"
+                  >
+                    {{ deptShort(item.departments) }}
+                  </span>
+                </template>
+                {{ departmentsLabel(item.departments) }}
+              </n-tooltip>
             </div>
-            <UIMenuButton v-if="!item.locked" :data="item" @selectEv="onSelect" />
+            <UIMenuButton
+              v-if="!item.locked"
+              :data="item"
+              :extra-options="roleMenuExtra(item)"
+              extra-first
+              @selectEv="onSelect"
+            />
           </div>
         </div>
         <div
@@ -258,11 +326,27 @@
       <n-button @click="store.openVisible(false)" type="error" ghost>
         {{ $t('content.cancel') }}
       </n-button>
-      <n-button @click="onSubmit" :loading="store.saveLoading" :disabled="!deptValid" type="primary">
+      <n-button
+        @click="onSubmit"
+        :loading="store.saveLoading"
+        :disabled="!deptValid"
+        type="primary"
+      >
         {{ $t('content.save') }}
       </n-button>
     </div>
   </n-form>
+
+  <RoleDepartmentsModal
+    v-model:visible="deptEdit.visible"
+    :role="deptEdit.item?.name"
+    :scope="deptEdit.item?.department_scope"
+    :role-label="roleTitles.label(deptEdit.item?.name)"
+    :organization="deptEdit.item?.organization"
+    :value="deptEdit.item?.departments"
+    :saver="saveDepartments"
+    @saved="store._myRoles()"
+  />
 </template>
 
 <style scoped></style>

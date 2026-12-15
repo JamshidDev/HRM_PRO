@@ -76,6 +76,11 @@
       type: Array,
       default: () => []
     },
+    // Qo'shimcha bandlar standart bandlardan (o'chirishdan) oldin chiqsin.
+    extraFirst: {
+      type: Boolean,
+      default: false
+    },
     loading: {
       type: Boolean,
       default: false
@@ -158,6 +163,13 @@
       .map((v) => ({ ...v, disabled: actionDisabled(v.key) }))
   })
 
+  const menuOptions = computed(() => {
+    const extra = props.extraOptions
+      .filter((i) => i.visible !== false)
+      .map((i) => ({ ...i, icon: UIHelper.renderIcon(i.icon) }))
+    return props.extraFirst ? [...extra, ...options.value] : [...options.value, ...extra]
+  })
+
   const onSelect = (v) => {
     if (v === Utils.ActionTypes.delete) {
       visible.value = true
@@ -181,17 +193,7 @@
 <template>
   <div class="flex gap-2 items-center justify-center relative" @click.stop>
     <n-spin v-if="loading" size="small" />
-    <n-dropdown
-      size="small"
-      :options="[
-        ...options,
-        ...extraOptions
-          .filter((i) => i.visible !== false)
-          .map((i) => ({ ...i, icon: UIHelper.renderIcon(i.icon) }))
-      ]"
-      trigger="click"
-      @select="onSelect"
-    >
+    <n-dropdown size="small" :options="menuOptions" trigger="click" @select="onSelect">
       <n-button
         :style="{ opacity: loading ? 0 : 1 }"
         :disabled="loading"
