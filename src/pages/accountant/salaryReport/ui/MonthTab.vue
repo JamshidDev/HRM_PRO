@@ -1,19 +1,45 @@
 <script setup>
+  import { UISheet } from '@/components/index.js'
   import { useAccountStore, useSalaryReportStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import { AppPaths, getOneMonthAgoYearMonth } from '@/utils/index.js'
+  import i18n from '@/i18n/index.js'
+
+  const { t } = i18n.global
   const router = useRouter()
   const store = useSalaryReportStore()
   const accStore = useAccountStore()
 
-  const goPush = (v, month) => {
+  const isGroup = (item) => !String(item.type_code ?? '').trim()
+
+  // Excel uslubidagi jadval ustunlari: № / nomi / turi chapda, «Yil boshidan» o'ngda muzlatilgan.
+  const columns = computed(() => [
+    { key: 'idx', title: '#', width: 48, align: 'center', frozen: 'left' },
+    { key: 'type_name', title: t('salaryReport.form.name'), width: 320, align: 'left', frozen: 'left' },
+    { key: 'type_code', title: t('salaryReport.form.type'), width: 72, align: 'center', frozen: 'left' },
+    ...Array.from({ length: 12 }, (_, i) => ({
+      key: String(i + 1),
+      title: Utils.getMonthNameById(i + 1),
+      group: String(store.params.year ?? '')
+    })),
+    { key: 'total_year', title: t('salaryReport.form.fromYear'), width: 160, frozen: 'right' }
+  ])
+
+  const rows = computed(() =>
+    store.list.map((item, idx) => ({
+      id: idx,
+      item,
+      strong: isGroup(item),
+      cells: { ...item, idx: idx + 1 }
+    }))
+  )
+
+  // Oylik hisobotga o'tish (avval oy katagini bosish edi) — endi holat qatoridagi tugma.
+  const canOpen = (row, column) => !isGroup(row.item) && /^\d+$/.test(column.key)
+  const goPush = (row, column) => {
     router.push({
       path: Utils.routeAccountantPathMaker(AppPaths.MonthReport),
-      query: {
-        month,
-        year: store.params.year,
-        code: v.type_code
-      }
+      query: { month: Number(column.key), year: store.params.year, code: row.item.type_code }
     })
   }
 
@@ -29,63 +55,23 @@
 </script>
 
 <template>
-  <n-spin :show="store.loading">
-    <div class="w-full pb-4 mt-4 overflow-y-auto h-[calc(100vh-210px)]">
-      <n-table
-        class="sticky-table-header sticky-table-body-element table-hover-row"
-        :single-line="false"
-        size="small"
-      >
-        <thead>
-          <tr>
-            <th colspan="16" class="!text-center">{{ $t('salaryReport.form.title') }}</th>
-          </tr>
-          <tr>
-            <th rowspan="2" class="min-w-[40px] w-[40px] !text-center">#</th>
-            <th rowspan="2" class="min-w-[400px] w-[400px] !text-center">
-              {{ $t('salaryReport.form.name') }}
-            </th>
-            <th rowspan="2" class="!text-center">{{ $t('salaryReport.form.type') }}</th>
-            <th colspan="12" class="!text-center">{{ store.params.year }}</th>
-            <th
-              rowspan="2"
-              class="min-w-[160px] w-[160px] !text-center sticky-element !right-0 !border-l"
-            >
-              {{ $t('salaryReport.form.fromYear') }}
-            </th>
-          </tr>
-          <tr>
-            <template v-for="item in Utils.monthList" :key="item.id">
-              <th class="min-w-[150px] w-[150px] !text-center">{{ item.name }}</th>
-            </template>
-          </tr>
-          <tr>
-            <th colspan="16">{{ $t('salaryReport.form.salaryType') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="(item, idx) in store.list" :key="idx">
-            <tr
-              class="!text-right"
-              :class="[!Boolean(item.type_code.toString().trim()) && '!font-semibold selectedRow']"
-            >
-              <td class="!text-center">{{ idx + 1 }}</td>
-              <td class="sticky-element text-left !left-0">{{ item.type_name }}</td>
-              <td class="!text-center !font-semibold sticky-element !left-[400px]">
-                {{ item.type_code }}
-              </td>
-              <template v-for="index in 12" :key="index">
-                <td>
-                  <span @click="goPush(item, index)" class="hover:text-primary cursor-pointer">{{
-                    item?.[index]
-                  }}</span>
-                </td>
-              </template>
-              <td class="sticky-element !right-0 !border-l">{{ item.total_year }}</td>
-            </tr>
-          </template>
-        </tbody>
-      </n-table>
-    </div>
-  </n-spin>
+  <div class="mt-4">
+    <p class="mb-2 text-[13px] leading-5 text-textColor3">
+      <b class="font-semibold text-textColor1">{{ $t('salaryReport.form.title') }}</b>
+      · {{ $t('salaryReport.form.salaryType') }}
+    </p>
+    <UISheet
+      :columns="columns"
+      :rows="rows"
+      :loading="store.loading"
+      row-label-key="type_name"
+      :hint="$t('salaryCategory.sheet.hint')"
+    >
+      <template #status-actions="{ row, column }">
+        <n-button v-if="canOpen(row, column)" size="tiny" type="primary" secondary @click="goPush(row, column)">
+          {{ $t('salaryReport.openMonthReport') }}
+        </n-button>
+      </template>
+    </UISheet>
+  </div>
 </template>

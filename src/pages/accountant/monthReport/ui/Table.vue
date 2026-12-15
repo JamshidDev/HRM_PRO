@@ -192,7 +192,6 @@
     <!-- Holat: xodim HRM bazasida bormi (boshqa sahifalardagi holat chipi bilan bir xil). -->
     <template #cell-status="{ row }">
       <UIChip
-        compact
         :tone="row.worker ? 'green' : 'red'"
         :icon="row.worker ? icons.figBadgeCheck : ErrorCircle12Filled"
         :label="$t(row.worker ? 'monthReport.status.inBase' : 'monthReport.status.notInBase')"
@@ -201,7 +200,8 @@
 
     <!-- Kataklarda bosiladigan narsa yo'q (qoida): «Batafsil» va «Tizim soati» ⋮ menyusida. -->
     <template #cell-total_four="{ row }">
-      <UIChip :tone="row.diff ? 'success' : 'error'" compact :label="row.total_four" />
+      <!-- Oddiy raqam, boshqa ustunlar kabi (avval 4-ilova bilan mosligiga qarab yashil/qizil chip edi). -->
+      <span class="tabular-nums">{{ row.total_four }}</span>
     </template>
 
     <template #cell-system_hours="{ row }">

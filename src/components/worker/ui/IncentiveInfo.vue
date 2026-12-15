@@ -1,11 +1,11 @@
 <script setup>
-  import { QuestionCircle20Regular, People20Regular, Money20Filled, BookOpen20Filled, Heart20Filled } from '@vicons/fluent'
+  import { Money20Filled, BookOpen20Filled, Heart20Filled } from '@vicons/fluent'
   import { useComponentStore } from '@/store/modules/index.js'
   import SectionHeader from './shared/SectionHeader.vue'
   import Utils from '../../../utils/Utils.js'
   import AwardIcon from '@/assets/icons/awardIcon.svg'
-  import DepartmentIcon from '@/assets/icons/departmentIcon.svg'
-  import CalendarIcon from '@/assets/icons/calendarIcon.svg'
+  import InfoBox from './shared/InfoBox.vue'
+  import { UIChip } from '@/components/index.js'
   import RecordStatusBadge from '@/pages/hrm/_shared/RecordStatusBadge.vue'
 
   const store = useComponentStore()
@@ -16,23 +16,26 @@
     {
       match: /pul mukofot/i,
       icon: Money20Filled,
-      color: '#16a34a',
+      color: 'var(--fig-icon-green)',
+      tone: 'green',
       categoryKey: 'workerView.incentive.categoryMaterial'
     },
     {
       match: /faxriy yorliq/i,
       icon: BookOpen20Filled,
-      color: '#a16207',
+      color: 'var(--fig-icon-amber)',
+      tone: 'amber',
       categoryKey: 'workerView.incentive.categoryState'
     },
     {
       match: /minnatdorchilik/i,
       icon: Heart20Filled,
-      color: '#2563eb',
+      color: 'var(--primary-color)',
+      tone: 'brand',
       categoryKey: 'workerView.incentive.categoryMoral'
     }
   ]
-  const DEFAULT_GIFT_META = { icon: Money20Filled, color: '#6b7280', categoryKey: null }
+  const DEFAULT_GIFT_META = { icon: Money20Filled, color: 'var(--textColor3)', tone: 'neutral', categoryKey: null }
 
   const giftMeta = (name) => GIFT_META.find((v) => v.match.test(name || '')) || DEFAULT_GIFT_META
 </script>
@@ -41,12 +44,12 @@
   <div class="flex flex-col gap-4">
     <SectionHeader :title="$t('workerView.tabs.incentive')" :icon="AwardIcon">
       <template #title-suffix>
-        <span
+        <UIChip
           v-if="store.workerPreview?.worker?.incentives?.length"
-          class="text-xs font-semibold text-amber-700 bg-amber-50 rounded-full px-3 py-1"
-        >
-          {{ $t('workerView.incentive.count', { count: store.workerPreview?.worker?.incentives?.length }) }}
-        </span>
+          tone="amber"
+          compact
+          :label="$t('workerView.incentive.count', { count: store.workerPreview?.worker?.incentives?.length })"
+        />
       </template>
 
       <div v-if="store.workerPreview?.worker?.incentives?.length" class="flex flex-col">
@@ -57,22 +60,21 @@
           :class="idx !== 0 ? 'border-t border-surface-line' : 'pt-0'"
         >
           <div class="flex items-center gap-2 flex-wrap mb-3">
+            <!-- Turi: rangli fon ustida o'z rangidagi ikonka (bildirishnoma plitkalari kabi) -->
             <span
-              class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-              :style="{ backgroundColor: giftMeta(item.gift).color }"
+              class="gift-tile w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+              :style="{ '--gift-color': giftMeta(item.gift).color }"
             >
-              <n-icon size="18" class="text-white">
+              <n-icon size="22">
                 <component :is="giftMeta(item.gift).icon" />
               </n-icon>
             </span>
             <span class="font-semibold text-textColor0">{{ item.gift }}</span>
-            <span
+            <UIChip
               v-if="giftMeta(item.gift).categoryKey"
-              class="text-xs font-semibold rounded-full px-3 py-1"
-              :style="{ backgroundColor: giftMeta(item.gift).color + '1A', color: giftMeta(item.gift).color }"
-            >
-              {{ $t(giftMeta(item.gift).categoryKey) }}
-            </span>
+              :tone="giftMeta(item.gift).tone"
+              :label="$t(giftMeta(item.gift).categoryKey)"
+            />
             <RecordStatusBadge
               class="ml-auto"
               :status="item.status"
@@ -82,34 +84,10 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="bg-surface-section rounded-3xl px-4 py-3">
-              <div class="flex items-center gap-1.5 text-textColor3 text-sm mb-1">
-                <n-icon size="14"><QuestionCircle20Regular /></n-icon>
-                {{ $t('incentive.form.reason') }}
-              </div>
-              <div class="font-semibold text-textColor0">{{ item.reason }}</div>
-            </div>
-            <div class="bg-surface-section rounded-3xl px-4 py-3">
-              <div class="flex items-center gap-1.5 text-textColor3 text-sm mb-1">
-                <n-icon size="14"><DepartmentIcon /></n-icon>
-                {{ $t('content.organization') }}
-              </div>
-              <div class="font-semibold text-textColor0">{{ item.organization?.name }}</div>
-            </div>
-            <div class="bg-surface-section rounded-3xl px-4 py-3">
-              <div class="flex items-center gap-1.5 text-textColor3 text-sm mb-1">
-                <n-icon size="14"><People20Regular /></n-icon>
-                {{ $t('incentive.form.who') }}
-              </div>
-              <div class="font-semibold text-textColor0">{{ item.by_whom }}</div>
-            </div>
-            <div class="bg-surface-section rounded-3xl px-4 py-3">
-              <div class="flex items-center gap-1.5 text-textColor3 text-sm mb-1">
-                <n-icon size="14"><CalendarIcon /></n-icon>
-                {{ $t('content.date') }}
-              </div>
-              <div class="font-semibold text-textColor0">{{ Utils.timeOnlyDate(item.date) }}</div>
-            </div>
+            <InfoBox :label="$t('incentive.form.reason')" :value="item.reason || ''" />
+            <InfoBox :label="$t('content.organization')" :value="item.organization?.name || ''" />
+            <InfoBox :label="$t('incentive.form.who')" :value="item.by_whom || ''" />
+            <InfoBox :label="$t('content.date')" :value="Utils.timeOnlyDate(item.date) || ''" />
           </div>
         </div>
       </div>
@@ -119,3 +97,10 @@
     </SectionHeader>
   </div>
 </template>
+
+<style scoped>
+  .gift-tile {
+    color: var(--gift-color);
+    background: color-mix(in srgb, var(--gift-color) 12%, transparent);
+  }
+</style>

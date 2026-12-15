@@ -35,6 +35,9 @@
     showIndex: { type: Boolean, default: true },
     page: { type: Number, default: 1 },
     perPage: { type: Number, default: 15 },
+    // Ixtiyoriy: 1-sahifada pastdagi bo'sh joyni qatorlar bilan to'ldirish (sahifa hajmini oshiradi). Faqat
+    // `change-page` da `per_page` ni qabul qiladigan sahifalarda yoqing.
+    fillScreen: { type: Boolean, default: false },
     total: { type: Number, default: null }, // renders the pagination footer when set
     selectable: { type: Boolean, default: false }, // swaps the row-number for a checkbox
     selectedKeys: { type: Array, default: () => [] },
@@ -163,7 +166,9 @@
         key: '__actions',
         width: props.actionsTitle ? 100 : 56,
         align: 'center',
-        fixed: 'right'
+        // Qatorlarda amal (⋮) bo'lmasa ustun faqat sarlavhadagi ⊕ uchun — uni o'ngga qotirmaymiz,
+        // aks holda gorizontal skrollda bo'sh, soyali yo'lak qolib ketadi.
+        fixed: visibleActions.value.length ? 'right' : undefined
       })
     }
     return cols
@@ -265,6 +270,83 @@
     return out
   }
   const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+  // `fillScreen` yoqilgan jadvallar uchun. Ekranga sig'adigan qator soni: 1-sahifada pastda bo'sh joy qolsa, sahifa hajmini sig'adigan qatorlar
+  // soniga oshirib (masalan 15 → 16) qayta so'raymiz — bo'sh joy haqiqiy qatorlar bilan to'ladi.
+  // Joy o'zgarsa (filtrlar keyin yuklanib, sahifa animatsiyasi tugab, oyna kattalashib) qayta tekshiriladi.
+  // Foydalanuvchi pagination'da o'zi hajm tanlasa — boshqa tegmaymiz.
+  const tableBody = () => tableWrapperRef.value?.querySelector('.n-data-table-base-table-body')
+  const tableBodyRows = (body) => body?.querySelectorAll('.n-data-table-tbody > tr.n-data-table-tr')
+  let autoPerPage = null // biz so'ragan hajm
+  let userPickedSize = false
+  let naturalRowHeight = 0 // cho'zilmagan qator balandligi
+
+  watch(
+    () => props.perPage,
+    (v, old) => {
+      if (old != null && v !== autoPerPage) userPickedSize = true
+    }
+  )
+
+  const fitRowsToScreen = (body, rows) => {
+    if (userPickedSize || props.total === null || props.page !== 1 || props.loading) return false
+    // Sahifa `per_page` ni qabul qilmadi (handler faqat `page` ni oladi) — qayta so'ramaymiz, aks holda
+    // cheksiz qayta yuklash bo'lardi. Faqat bir urinish.
+    if (autoPerPage !== null && props.perPage !== autoPerPage) return false
+    if (!naturalRowHeight || props.total <= rows.length) return false
+    const fits = Math.floor((body.clientHeight + 1) / naturalRowHeight)
+    if (fits > props.perPage && fits <= 100) {
+      autoPerPage = fits
+      emit('change-page', { page: 1, per_page: fits })
+      return true
+    }
+    return false
+  }
+
+  // Sahifa to'la bo'lsa ham pastda bir qatordan kichik bo'sh yo'lak qoladi (masalan 16 qator = 640px,
+  // joy 667px). Shu qoldiqni qatorlarga teng bo'lib beramiz — oxirgi qator footer'ga tegib turadi.
+  // Qatorlar kam bo'lsa (oxirgi sahifa) cho'zmaymiz.
+  const rowFillHeight = ref(null)
+  const fillRows = () => {
+    rowFillHeight.value = null
+    if (!props.fillScreen || props.autoHeight || props.loading) return
+    nextTick(() => {
+      const body = tableBody()
+      const rows = tableBodyRows(body)
+      if (!body || !rows?.length) return
+      const used = Array.from(rows).reduce((sum, r) => sum + r.getBoundingClientRect().height, 0)
+      naturalRowHeight = used / rows.length
+      if (fitRowsToScreen(body, rows)) return
+      if (rows.length < props.perPage) return
+      const free = body.clientHeight - used
+      if (free <= 0 || free >= naturalRowHeight) return
+      rowFillHeight.value = `${Math.floor((body.clientHeight / rows.length) * 100) / 100}px`
+    })
+  }
+
+  // Jadval qutisi o'lchami o'zgarsa (oyna, filtrlar, sidebar) — qayta hisoblaymiz
+  let resizeTimer = null
+  const wrapperObserver = new ResizeObserver(() => {
+    clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(fillRows, 150)
+  })
+  watch(tableWrapperRef, (el, old) => {
+    if (old) wrapperObserver.unobserve(old)
+    if (el) wrapperObserver.observe(el)
+  })
+  onBeforeUnmount(() => {
+    clearTimeout(resizeTimer)
+    wrapperObserver.disconnect()
+  })
+
+  watch(
+    () => [props.data, props.loading],
+    () => {
+      if (props.loading || !props.data?.length) return
+      nextTick(() => requestAnimationFrame(fillRows))
+    },
+    { immediate: true }
+  )
 
   // `rowProps` har qatorga `data-row-key` qo'yadi — DOM'dagi qatorni kalit bo'yicha topish uchun.
   const bodyRows = () =>
@@ -571,6 +653,7 @@
         !autoHeight && 'h-full min-h-[clamp(200px,calc(100vh-100%),600px)]',
         total === null && !slots.footer && 'ui-table__wrapper--no-footer'
       ]"
+      :style="rowFillHeight && { '--ui-row-fill': rowFillHeight }"
     >
       <n-data-table
         class="ui-table__table flex-1"
@@ -639,6 +722,11 @@
      bo'lmagan sahifalarda `height: 100%` `auto` ga aylanadi, ya'ni ular o'zgarishsiz qoladi. */
   .ui-table__spin :deep(.n-spin-content) {
     height: 100%;
+  }
+
+  /* `fillRows` hisoblagan balandlik: to'la sahifa qatorlari jadval qutisini oxirigacha to'ldiradi. */
+  .ui-table__table :deep(.n-data-table-tbody > .n-data-table-tr) {
+    height: var(--ui-row-fill, auto);
   }
 
   .ui-table__table :deep(.n-data-table-table),

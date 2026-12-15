@@ -6,9 +6,10 @@
     ChevronRight20Regular,
     Delete20Regular,
     Edit32Regular,
-    Folder20Regular,
     ReOrderDotsVertical20Regular
   } from '@vicons/fluent'
+  import icons from '@/assets/icons'
+  import { collapseBranch, expandBranch } from '@/utils/treeMotion.js'
   import Utils from '@/utils/Utils.js'
   import UIHelper from '@/utils/UIHelper.js'
   import i18n from '@/i18n/index.js'
@@ -45,6 +46,8 @@
   }))
   onMounted(() => nextTick(updateSheetTop))
 
+  // Daraxt animatsiyasi = «tortma» (utils/treeMotion.js): ochilganda pastdagi qatorlar silliq pastga suriladi,
+  // yopilganda tugun qatorlari ustidan yuqoriga suriladi. Keyin yuklangan lavozimlar `tree-enter` bilan paydo bo'ladi.
   const search = ref('')
   const status = ref('all')
 
@@ -52,14 +55,34 @@
   // ko'rinishidagi kabi. Ko'p bo'linmali tashkilotda yuzlab so'rov birdaniga ketmaydi.
   const filterActive = computed(() => !!search.value?.trim() || status.value !== 'all')
   const isOpen = (id) => filterActive.value || !!store.table.expanded[id]
-  const toggleDept = (id) => {
+  // Lavozimlar hali yuklanmagan bo'lsa: avval yuklaymiz (qatorda kichik spinner), keyin tayyor qatorlar bilan
+  // animatsiya qilib ochamiz — «yuklanish qatori bilan ochilib, keyin birdan cho'zilish» bo'lmaydi.
+  const pendingDept = reactive({})
+  const deptRow = (id) => sheetRef.value?.querySelector(`tr[data-dept-id="${id}"]`)
+  const toggleDept = (id, e) => {
     if (store.table.expanded[id]) {
-      delete store.table.expanded[id]
+      collapseBranch(e?.target, () => delete store.table.expanded[id])
       return
     }
-    store.table.expanded[id] = true
+    if (pendingDept[id]) {
+      delete pendingDept[id] // yuklanish paytida yana bosildi — ochishni bekor qilamiz
+      return
+    }
+    if (id in store.table.positions) {
+      expandBranch(e?.target, () => (store.table.expanded[id] = true))
+      return
+    }
+    pendingDept[id] = true
     store._requestTablePositions([id])
   }
+  watch(
+    () => Object.keys(pendingDept).filter((id) => id in store.table.positions),
+    (ready) =>
+      ready.forEach((id) => {
+        delete pendingDept[id]
+        expandBranch(deptRow(id), () => (store.table.expanded[id] = true))
+      })
+  )
 
   // Lavozimlarni sudrab tartiblash — faqat o'z bo'linmasi ichida. Qidiruv/filtr
   // paytida ro'yxat to'liq emas, tartib noto'g'ri saqlanardi — o'chiriladi.
@@ -256,19 +279,26 @@
 
   // Lavozim qatori bosilganda shu lavozimdagi xodimlar jadval ichida ochiladi.
   const workers = reactive({})
-  const toggleWorkers = (section, p) => {
+  // Xodimlar ham avval yuklanadi (lavozim qatorida spinner), keyin animatsiya bilan ochiladi.
+  const pendingWorkers = reactive({})
+  const toggleWorkers = (section, p, e) => {
     if (workers[p.id]) {
-      delete workers[p.id]
+      collapseBranch(e?.target, () => delete workers[p.id])
       return
     }
-    workers[p.id] = { loading: true, list: [] }
+    if (pendingWorkers[p.id]) {
+      delete pendingWorkers[p.id]
+      return
+    }
+    const row = e?.target?.closest?.('tr')
+    pendingWorkers[p.id] = true
     store
       ._tableWorkers(section.dept.id, p.id)
+      .catch(() => [])
       .then((list) => {
-        if (workers[p.id]) workers[p.id].list = list
-      })
-      .finally(() => {
-        if (workers[p.id]) workers[p.id].loading = false
+        if (!pendingWorkers[p.id]) return // kutish paytida bekor qilindi
+        delete pendingWorkers[p.id]
+        expandBranch(row, () => (workers[p.id] = { loading: false, list: list ?? [] }))
       })
   }
 
@@ -440,20 +470,30 @@
 
           <tbody v-else>
             <template v-for="section in visibleSections" :key="section.dept.id">
-              <tr class="report-sheet__dept cursor-pointer" @click="toggleDept(section.dept.id)">
+              <tr
+                class="report-sheet__dept cursor-pointer"
+                data-tree-depth="0"
+                :data-dept-id="section.dept.id"
+                @click="toggleDept(section.dept.id, $event)"
+              >
                 <td colspan="5">
                   <div
                     class="flex items-center gap-2"
                     :style="{ paddingLeft: `${section.depth * 20}px` }"
                   >
+                    <n-spin v-if="pendingDept[section.dept.id]" :size="14" class="shrink-0" />
                     <n-icon
+                      v-else
                       size="14"
-                      class="shrink-0 text-fig-text-tertiary transition-transform"
+                      class="tree-chevron shrink-0 text-fig-text-tertiary"
                       :class="section.open && 'rotate-90'"
                     >
                       <ChevronRight20Regular />
                     </n-icon>
-                    <n-icon size="18" class="shrink-0 text-primary"><Folder20Regular /></n-icon>
+                    <!-- Papka ikonkasi «Bo'linmalar» daraxtidagi kabi: yopiq / ochiq. -->
+                    <span class="tree-icon shrink-0 text-primary">
+                      <component :is="section.open ? icons.figFolderOpenFilled : icons.figFolderFilled" />
+                    </span>
                     <span class="font-semibold">{{ section.dept.name }}</span>
                     <span
                       v-if="section.loaded"
@@ -489,7 +529,7 @@
                         />
                       </div>
                       <span class="md:w-10 text-right text-xs font-semibold tabular-nums">
-                        {{ occupancy(section.dept).pct ?? '—' }}%
+                        {{ occupancy(section.dept).pct != null ? `${occupancy(section.dept).pct}%` : '' }}
                       </span>
                     </div>
                   </template>
@@ -503,7 +543,7 @@
               </tr>
 
               <template v-if="section.open">
-                <tr v-if="!section.loaded">
+                <tr v-if="!section.loaded" class="tree-enter" data-tree-depth="1">
                   <td></td>
                   <td colspan="10">
                     <div :style="{ paddingLeft: `${section.depth * 20 + 8}px` }">
@@ -511,7 +551,7 @@
                     </div>
                   </td>
                 </tr>
-                <tr v-else-if="!section.positions.length">
+                <tr v-else-if="!section.positions.length" class="tree-enter" data-tree-depth="1">
                   <td></td>
                   <td colspan="10" class="text-xs text-fig-text-tertiary italic">
                     <span :style="{ paddingLeft: `${section.depth * 20}px` }">
@@ -522,14 +562,15 @@
 
                 <template v-for="(p, idx) in section.positions" :key="p.id">
                   <tr
-                    class="report-sheet__position cursor-pointer"
+                    class="report-sheet__position tree-enter cursor-pointer"
+                    data-tree-depth="1"
                     :class="[
                       workers[p.id] && 'is-open',
                       drag.deptId === section.dept.id && drag.from === idx && 'is-dragging',
                       dropCls(section.dept.id, idx)
                     ]"
                     :draggable="canDrag"
-                    @click="toggleWorkers(section, p)"
+                    @click="toggleWorkers(section, p, $event)"
                     @dragstart="onDragStart($event, section.dept.id, idx)"
                     @dragover="onDragOver($event, section.dept.id, idx)"
                     @drop.prevent="onDrop(section.dept.id)"
@@ -547,13 +588,19 @@
                         class="flex items-center gap-1.5"
                         :style="{ paddingLeft: `${section.depth * 20 + 8}px` }"
                       >
+                        <n-spin v-if="pendingWorkers[p.id]" :size="14" class="shrink-0" />
                         <n-icon
+                          v-else
                           size="14"
-                          class="shrink-0 text-fig-text-tertiary transition-transform"
+                          class="tree-chevron shrink-0 text-fig-text-tertiary"
                           :class="workers[p.id] && 'rotate-90'"
                         >
                           <ChevronRight20Regular />
                         </n-icon>
+                        <!-- Lavozim = daraxtdagi «fayl» -->
+                        <span class="tree-icon shrink-0 text-primary">
+                          <component :is="icons.figDocumentListFilled" />
+                        </span>
                         <span>{{ p.position?.name }}</span>
                       </div>
                     </td>
@@ -593,7 +640,7 @@
                             />
                           </div>
                           <span class="md:w-10 text-right text-xs tabular-nums text-fig-text-secondary">
-                            {{ occupancy(p).pct ?? '—' }}%
+                            {{ occupancy(p).pct != null ? `${occupancy(p).pct}%` : '' }}
                           </span>
                         </div>
                       </template>
@@ -607,11 +654,11 @@
                   </tr>
 
                   <template v-if="workers[p.id]">
-                    <tr v-if="workers[p.id].loading" class="report-sheet__worker">
+                    <tr v-if="workers[p.id].loading" class="report-sheet__worker tree-enter" data-tree-depth="2">
                       <td></td>
                       <td colspan="10"><n-skeleton height="14px" width="40%" round /></td>
                     </tr>
-                    <tr v-else-if="!workers[p.id].list.length" class="report-sheet__worker">
+                    <tr v-else-if="!workers[p.id].list.length" class="report-sheet__worker tree-enter" data-tree-depth="2">
                       <td></td>
                       <td colspan="10" class="text-xs text-fig-text-tertiary">
                         <span :style="{ paddingLeft: `${section.depth * 20 + 30}px` }">
@@ -623,7 +670,8 @@
                       v-for="(w, wIdx) in workers[p.id].list"
                       v-else
                       :key="`w-${w.id}`"
-                      class="report-sheet__worker"
+                      class="report-sheet__worker tree-enter"
+                      data-tree-depth="2"
                     >
                       <td></td>
                       <td>
@@ -756,12 +804,52 @@
   }
 
   .report-sheet__dept td {
-    background: var(--fig-chip-brand-bg);
+    background: var(--surface-section);
   }
 
-  .report-sheet__position:hover td,
   .report-sheet__position.is-open td {
     background: var(--fig-bg-secondary);
+  }
+
+  /* Hover har bir katakka alohida (Excel kabi), butun qatorga emas. */
+  .report-sheet tbody td {
+    transition: background-color 0.12s ease;
+  }
+  .report-sheet tbody td:hover {
+    background: color-mix(in srgb, var(--primary-color) 10%, var(--surface-section));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 45%, transparent);
+  }
+
+  /* Daraxt: chevron silliq aylanadi, ikonka 18px. */
+  .tree-chevron {
+    transition: transform 0.2s ease;
+  }
+  .tree-icon {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+  }
+  .tree-icon :deep(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Papka / lavozim ochilganda yangi qatorlar sekin paydo bo'ladi (faqat shaffoflik — siljish yo'q). */
+  .tree-enter td {
+    animation: tree-row-in 0.2s ease-out both;
+  }
+  @keyframes tree-row-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tree-enter td {
+      animation: none;
+    }
+    .tree-chevron {
+      transition: none;
+    }
   }
 
   .report-sheet__handle {

@@ -1,8 +1,9 @@
 <script setup>
-  import { UIStatus, UITable, UIUser } from '@/components/index.js'
+  import { UIStatus, UITable, UIUser, UIChip } from '@/components/index.js'
   import { useTaxFourStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
-  import { CheckmarkCircle24Filled, ErrorCircle24Filled } from '@vicons/fluent'
+  import { ErrorCircle12Filled } from '@vicons/fluent'
+  import icons from '@/assets/icons'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
@@ -23,7 +24,7 @@
     {
       key: 'presence',
       title: t('content.status'),
-      width: 100,
+      width: 140,
       align: 'center'
     },
     {
@@ -95,7 +96,7 @@
     :page="store.params.page"
     :per-page="store.params.per_page"
     :total="store.totalItems"
-    storage-key="accountant-tax-four"
+    storage-key="accountant-tax-four-v2"
     @change-page="onChange"
   >
     <template #cell-worker="{ row }">
@@ -131,11 +132,13 @@
       </template>
     </template>
 
+    <!-- Holat: xodim HRM bazasida bormi (oylik hisobotdagi chip bilan bir xil). -->
     <template #cell-presence="{ row }">
-      <n-icon size="26" :class="[row.worker ? 'text-success' : 'text-danger']">
-        <CheckmarkCircle24Filled v-if="row.worker" />
-        <ErrorCircle24Filled v-else />
-      </n-icon>
+      <UIChip
+        :tone="row.worker ? 'green' : 'red'"
+        :icon="row.worker ? icons.figBadgeCheck : ErrorCircle12Filled"
+        :label="$t(row.worker ? 'monthReport.status.inBase' : 'monthReport.status.notInBase')"
+      />
     </template>
 
     <template #cell-month="{ row }">

@@ -116,7 +116,7 @@
             :percentage="percentOf(s)"
             :height="6"
             :border-radius="6"
-            color="#16a34a"
+            color="var(--fig-icon-green)"
             rail-color="rgba(148,163,184,0.25)"
             :show-indicator="false"
           />

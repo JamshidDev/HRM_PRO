@@ -31,6 +31,7 @@ const options = computed(() => {
     themeMenuItem.value,
     langMenuItem.value,
     { label: t('content.profile'), key: 'profile', icon: renderIcon(icons.userIcon) },
+    { label: t('profilePage.personal.title'), key: 'personalInfo', icon: renderIcon(icons.figIdCard) },
     {
       label: t('content.changeAccount'),
       key: 'changeAccount',
@@ -57,6 +58,8 @@ const ringScope = computed(() => {
 const changeOption = (v) => {
   if (v === 'profile') {
     router.push(AppPaths.Profile)
+  } else if (v === 'personalInfo') {
+    router.push(AppPaths.PersonalInfo)
   } else if (v === 'logout') {
     onLogOutEv()
   } else if (v === 'changeAccount') {

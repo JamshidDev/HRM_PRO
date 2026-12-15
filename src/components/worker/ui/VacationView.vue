@@ -21,7 +21,7 @@
         <div
           v-for="(item, idx) in store.workerPreview?.vacations"
           :key="idx"
-          class="bg-surface-ground rounded-3xl p-5"
+          class="info-box-ground rounded-3xl p-5"
         >
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <span class="font-semibold text-textColor0">

@@ -1022,6 +1022,45 @@
       "parent": "Yuqori tashkilot",
       "empty": "Korxona biriktirilmagan"
     },
+    "personal": {
+      "title": "Shaxsiy ma'lumotlar",
+      "lastName": "Familiyasi",
+      "firstName": "Ismi",
+      "middleName": "Otasining ismi",
+      "pin": "JShShIR",
+      "passport": "Pasport ma'lumotlari",
+      "passportNumber": "Pasport seriyasi va raqami",
+      "issuedAt": "Berilgan sana",
+      "expiresAt": "Amal qilish muddati",
+      "gender": "Jinsi",
+      "male": "Erkak",
+      "female": "Ayol",
+      "birthday": "Tug'ilgan sana",
+      "nationality": "Millati",
+      "birthPlace": "Tug'ilgan joyi",
+      "birthCountry": "Tug'ilgan mamlakati",
+      "citizenship": "Fuqaroligi",
+      "issuedBy": "Kim tomondan berilgan",
+      "addressTitle": "Manzil va ish joyi",
+      "address": "Yashash manzili",
+      "maritalStatus": "Oilaviy holati",
+      "position": "Lavozimi",
+      "department": "Bo'limi",
+      "education": "Ma'lumoti",
+      "university": "O'quv yurti",
+      "degree": "Ta'lim darajasi",
+      "specialty": "Mutaxassisligi",
+      "period": "O'qish davri",
+      "foreignPassport": "Xorijiy pasport",
+      "refresh": "Ma'lumotlarni yangilash",
+      "unavailable": "Pasport va boshqa shaxsiy ma'lumotlaringiz hozircha shu yerda ko'rsatilmaydi. Ular tez orada qo'shiladi.",
+      "startDate": "O'qishga kirgan sana",
+      "endDate": "Tamomlagan sana",
+      "saveConfirmTitle": "O'zgarishlarni saqlaysizmi?",
+      "saveConfirmText": "«{section}» bo'limidagi o'zgarishlar saqlanadi.",
+      "saved": "Ma'lumotlar saqlandi",
+      "addRelative": "Qarindosh qo'shish"
+    },
     "copy": "Nusxalash",
     "copied": "Nusxalandi",
     "roles": {
@@ -1037,9 +1076,7 @@
       "offerView": "Ko'rish"
     },
     "sidebar": {
-      "title": "Profil bo'limlari",
-      "cardGroup": "Shaxsiy kartochka",
-      "accountGroup": "Hisob va sozlamalar"
+      "title": "Profil bo'limlari"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",
@@ -6070,7 +6107,8 @@
       "total": "Jami",
       "code": "Shifr",
       "salaryType": "Mehnatga haq to'lash fondi, 1-T hisobotida aks etuvchi"
-    }
+    },
+    "openMonthReport": "Oylik hisobotda ochish"
   },
   "pensionPayment": {
     "name": "SHJPH (INPS) to'lov",
@@ -7018,7 +7056,25 @@
     }
   },
   "uploadSourceConfig": {
-    "name": "Yuklash manbasi"
+    "name": "Yuklash manbasi",
+    "title": "Yuklash manbasi cheklovi",
+    "searchOrg": "Korxona qidiring",
+    "source": "Manbasi",
+    "pickHint": "Chap daraxtdan korxona tanlang",
+    "selected": "Tanlangan",
+    "orgCount": "{n} ta korxona",
+    "sourceTitle": "Yuklash manbasi",
+    "both": "Ikkalasi",
+    "bothOption": "Ikkalasi (standart)",
+    "bothDesc": "Excel va 1C dan yuklash mumkin",
+    "excelOption": "Faqat Excel",
+    "excelDesc": "1C dan yuklash bloklangan",
+    "onecOption": "Faqat 1C",
+    "onecDesc": "Excel dan yuklash bloklangan",
+    "reset": "Standart",
+    "resetHint": "«Standart» bosilsa, cheklov olib tashlanadi va «Ikkalasi» holatiga qaytadi.",
+    "saved": "Saqlandi",
+    "resetDone": "Standart holatga qaytarildi"
   },
   "salaryHidden": {
     "name": "Yashirilgan oyliklar",

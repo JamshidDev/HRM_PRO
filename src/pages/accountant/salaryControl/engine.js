@@ -137,7 +137,7 @@ export function buildPeople(emps = []) {
   }
   const people = [...byPin.values(), ...solo]
   for (const p of people) {
-    p.lav = p.lavs.filter((l) => l && l !== '—').join(' / ') || '—'
+    p.lav = p.lavs.filter((l) => l && l !== '—').join(' / ')
     p.b004 = V(p, '004')
     p.b011 = V(p, '011')
     p.oth = num(p.tot) - p.b004 - p.b011
@@ -408,7 +408,7 @@ export function computeFindings(emps = [], { fmt } = {}) {
     //    holatlar (~3000) keskin kamaydi; faqat chindan shubhali lavozimlar qoladi.
     const v023 = V(e, '023')
     if (v023 > 0 && !isNightPosition(e.lav)) {
-      add('Past', 'Tungi ish haqi (023) — tungi bo‘lmagan lavozim', e, v023, `Tungi vaqt uchun (023) ${f(v023)} so‘m, lavozim: ${e.lav || '—'} (tungi smenali lavozimlar ro‘yxatida yo‘q).`, "Tungi smena grafigi va tabeldagi tungi soatlarni tekshiring.")
+      add('Past', 'Tungi ish haqi (023) — tungi bo‘lmagan lavozim', e, v023, `Tungi vaqt uchun (023) ${f(v023)} so‘m${e.lav ? `, lavozim: ${e.lav}` : ''} (tungi smenali lavozimlar ro‘yxatida yo‘q).`, "Tungi smena grafigi va tabeldagi tungi soatlarni tekshiring.")
     }
 
     // 7. Ishlayotgan xodimga ta'til kompensatsiyasi: 040 bor.

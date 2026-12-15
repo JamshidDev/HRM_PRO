@@ -118,7 +118,7 @@
       .map((e) => {
         const o = nonTaxDed(e)
         const tot = Number(e.tot) || 0
-        return { fio: e.fio || '—', o, tot, ded: e.ded || {}, r: tot ? o / tot : 0 }
+        return { fio: e.fio || '', o, tot, ded: e.ded || {}, r: tot ? o / tot : 0 }
       })
       .filter((e) => e.o > 0)
       .sort((a, b) => b.r - a.r)

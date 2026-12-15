@@ -406,11 +406,32 @@ const yearList = [
     id: 2027
   }
 ]
+// Oy nomi chaqirilgan paytda tarjima qilinadi (monthList.name import paytida
+// qotib qoladi, til almashtirilganda o'zgarmaydi).
+const MONTH_I18N_KEYS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december'
+]
+const monthNameByIndex = (n) => {
+  const key = MONTH_I18N_KEYS[n - 1]
+  return key ? t(`month.${key}`) : undefined
+}
 const getMonthNameById = (id) => {
-  return monthList.filter((v) => v.id === id)?.[0]?.name
+  return monthList.some((v) => v.id === id) ? monthNameByIndex(id) : undefined
 }
 const getMonthNameByKey = (key) => {
-  return monthList.filter((v) => v.key === key)?.[0]?.name
+  const item = monthList.find((v) => v.key === key)
+  return item ? monthNameByIndex(item.id) : undefined
 }
 
 const dayMonthYearLabel = (time) => {
