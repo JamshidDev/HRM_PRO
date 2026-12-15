@@ -5,6 +5,7 @@ import Utils from '@/utils/Utils.js'
 import { useAccountStore } from '@/store/modules/app/accountStore.js'
 import { computeDashboard } from '@/pages/accountant/salaryControl/engine-client.js'
 import { getOneMonthAgoYearMonth } from '@utils'
+import { onScopeReset } from '@/utils/scopeReset.js'
 
 const { t } = i18n.global
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -28,6 +29,13 @@ let dashReq = 0
 let derivedKey = null
 // Filtr/qidiruv debounce taymeri.
 let filterTimer = null
+// Hisob almashganda boshqa korxonaning oylik keshi qolmasin (bo'sh filtr kaliti ikki hisobda bir xil).
+onScopeReset(() => {
+  summaryCache.clear()
+  risksCache.clear()
+  dashCache.clear()
+  derivedKey = null
+})
 
 // Oylik nazorati (salary-control) — 1C oylik hisoboti asosidagi nazorat dashboardi.
 // «Umumiy» (summary) + «Xavflar» (risks) yengil endpointlardan; boy bo'limlar bitta

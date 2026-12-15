@@ -1768,6 +1768,7 @@
         "confirm": "Kelishuvchilar",
         "director_id": "Rahbar",
         "finance_id": "Buxgalter",
+        "accountantRequired": "Bu buyruq uchun buxgalter bilan kelishish shart — kelishuvchilar tarkibiga buxgalterni qo'shing",
         "day": "Kun",
         "from": "Ta'tilga chiqish sanasi",
         "period_from": "Ta'til davri (dan)",

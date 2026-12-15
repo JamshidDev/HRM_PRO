@@ -793,6 +793,8 @@ export const useComponentStore = defineStore('componentStore', {
             ...v.worker,
             worker_id: v.worker?.id ?? null,
             id: v.id,
+            kind: v.kind?.id ?? null,
+            kindName: v.kind?.name ?? null,
             fullName: Utils.combineFullName(v.worker)
           }))
         })
