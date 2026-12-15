@@ -13,7 +13,9 @@
     scope: { type: String, default: null },
     roleLabel: { type: String, default: null },
     organization: { type: Object, default: null },
-    value: { type: Object, default: null }
+    value: { type: Object, default: null },
+    // Boshqa endpoint orqali saqlash (masalan Admin): (bo'limlar maydonlari) => Promise.
+    saver: { type: Function, default: null }
   })
   const emits = defineEmits(['update:visible', 'saved'])
 
@@ -36,16 +38,13 @@
 
   const save = (transfer) => {
     saving.value = true
-    $ApiService.workerService
-      ._userRoleDepartments({
-        data: {
-          uuid: props.userUuid,
-          role: props.role,
-          organization_id: props.organization?.id,
-          ...departmentsPayload(props.scope, model.value),
-          transfer
-        }
-      })
+    const fields = { ...departmentsPayload(props.scope, model.value), transfer }
+    const request = props.saver
+      ? props.saver(fields)
+      : $ApiService.workerService._userRoleDepartments({
+          data: { uuid: props.userUuid, role: props.role, organization_id: props.organization?.id, ...fields }
+        })
+    request
       .then(() => {
         emits('saved')
         emits('update:visible', false)
