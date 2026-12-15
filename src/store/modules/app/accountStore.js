@@ -1,12 +1,22 @@
-import { defineStore } from 'pinia'
+import { defineStore, getActivePinia } from 'pinia'
 import i18n from '@/i18n/index.js'
 import router from '@/router/index.js'
 import { AppPaths, useAppSetting, appPermissions, setErrorReporterUser } from '@/utils/index.js'
 import Utils from '@/utils/Utils.js'
 import { useEimzoGateStore } from '@/features/eimzoGate/eimzoGateStore.js'
 import { useSocketStore } from '@/store/modules/app/socketStore.js'
+import { useDashboardStore } from '@/store/modules/hrm/dashboardStore.js'
+import { runScopeReset } from '@/utils/scopeReset.js'
 
 const { t } = i18n.global
+
+// Jonli ulanishli store'lar: rol almashganda reset qilinsa socket yopilmay qoladi va qayta ochiladi.
+const KEEP_ON_ROLE_CHANGE = new Set([
+  'useSocketStore',
+  'liveChatStore',
+  'liveCallStore',
+  'notificationStore'
+])
 
 /**
  * Joriy (rol + tashkilot) scope kaliti. Bitta foydalanuvchi bir nechta rol bilan
@@ -94,6 +104,8 @@ export const useAccountStore = defineStore('accountStore', {
     storageUpdate: 1,
     pn: appPermissions,
     skipReset: true,
+    // Hisob/rol almashganda oshadi — PageContent sahifani qayta mount qiladi.
+    scopeVersion: 0,
     districtList: [],
     districtLoading: false,
     orgLoading: false,
@@ -220,6 +232,9 @@ export const useAccountStore = defineStore('accountStore', {
       // Telegram log xabarlarida oldingi foydalanuvchi ko'rinib qolmasin.
       setErrorReporterUser(null)
       sessionStorage.removeItem(useAppSetting.appPermission)
+      // Dashboard skipReset'da — oldingi hisobning korxona filtri keyingisiga qolmasin.
+      useDashboardStore().$reset()
+      runScopeReset()
       // Keyingi foydalanuvchi/rol o'z scope'i aniqlanmaguncha eski kalitni
       // ishlatib yubormasin.
       localStorage.removeItem(useAppSetting.accountRoleScopeKey)
@@ -479,9 +494,17 @@ export const useAccountStore = defineStore('accountStore', {
         organization_id: item.id,
         role_id: item.role_id
       }
-      $ApiService.accountService._changeRole({ data }).then((res) => {
+      $ApiService.accountService._changeRole({ data }).then(async () => {
+        // Avval sahifadan chiqiladi — ochiq sahifa (kamera, taymer) o'zini yopib ulgursin.
+        await router.push(AppPaths.Home).catch(() => {})
+        // Hisob almashganda eski korxona/bo'lim ro'yxatlari (tree select, filtrlar) qayta yuklansin.
+        getActivePinia().storesToReset?.forEach((st) => {
+          if (!KEEP_ON_ROLE_CHANGE.has(st.$id)) st.$reset()
+        })
+        useDashboardStore().$reset()
+        runScopeReset()
+        this.scopeVersion++
         this._index()
-        router.push(AppPaths.Home)
       })
     },
     resetForm() {

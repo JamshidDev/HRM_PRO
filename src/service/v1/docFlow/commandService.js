@@ -58,6 +58,11 @@ const _agreementBase = async (payload) => {
   return await axios.get(`/v1/hr/commands/agreement-base`, { params: payload.params, silentError: true })
 }
 
+// Buyruq turi shablonida buxgalterga vazifa bo'lsa — kelishuvchilarda buxgalter shart.
+const _accountantRequired = async (payload) => {
+  return await axios.get(`/v1/hr/commands/accountant-required`, { params: payload.params, silentError: true })
+}
+
 // 80 formasi — xodimning FXSH shartnomasi raqami va sanasi (yo'q bo'lsa null).
 const _civilContract = async (payload) => {
   return await axios.get(`/v1/hr/commands/civil-contract`, { params: payload.params, silentError: true })
@@ -104,6 +109,7 @@ export default {
   _reinstatementCandidates,
   _civilContract,
   _agreementBase,
+  _accountantRequired,
   _form,
   _update,
   _signersPreview

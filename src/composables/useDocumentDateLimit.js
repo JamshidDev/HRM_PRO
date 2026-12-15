@@ -1,9 +1,14 @@
 import { ref } from 'vue'
 import { useDocumentSettingsStore } from '@/store/modules/index.js'
+import { onScopeReset } from '@/utils/scopeReset.js'
 
 // Korxona chegaralari (ochiq davr bilan) — sahifa davomida bitta so'rov.
 const limits = ref(null)
 let pending = null
+// Hisob almashganda yangi korxona chegaralari qayta olinsin.
+onScopeReset(() => {
+  limits.value = null
+})
 const loadLimits = () => {
   if (limits.value || pending) return
   pending = $ApiService.documentPeriodUnlockService

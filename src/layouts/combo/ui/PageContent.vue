@@ -1,9 +1,10 @@
 <script setup>
   import AppHeader from './AppHeader.vue'
   import EimzoNoticeBar from '@/components/general/EimzoNoticeBar.vue'
-  import { useAppStore } from '@/store/modules/index.js'
+  import { useAppStore, useAccountStore } from '@/store/modules/index.js'
 
   const appStore = useAppStore()
+  const accountStore = useAccountStore()
   const emits = defineEmits(['onOpen'])
 
   const onClick = () => {
@@ -25,7 +26,8 @@
     <div :class="mainContentClass" id="mainContent" class="flex-1 flex flex-col relative">
       <router-view v-slot="{ Component, route }">
         <transition name="slide-right" mode="out-in">
-          <component :is="Component" :key="route.path" />
+          <!-- scopeVersion: hisob almashganda joriy sahifa ham qayta mount bo'lib, yangi ma'lumot oladi -->
+          <component :is="Component" :key="`${route.path}|${accountStore.scopeVersion}`" />
         </transition>
       </router-view>
     </div>
