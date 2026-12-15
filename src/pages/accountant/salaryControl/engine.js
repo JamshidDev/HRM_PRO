@@ -394,6 +394,14 @@ export function computeFindings(emps = [], { fmt } = {}) {
       add('Yuqori', '025 nomuvofiq lavozim', e, v025, `025 to‘lov turi ${f(v025)} so‘m — lavozim «${e.lav || '—'}» haydovchi/mashinist emas (025 faqat haydovchi va mashinistlar uchun).`, "Lavozim va 1C to‘lov kodi taqsimotini tekshiring; 025 faqat haydovchi/mashinistlarga qo‘yilishi kerak.")
     }
 
+    // 5d. 047 НОК ro'yxatidan tashqari (aniqlanmagan xodim): 047 (FHSh) НОК taqdim
+    //     etgan ro'yxat / belgilangan xodimlar uchun. HRM bazasida aniqlanmagan
+    //     (worker_id yo'q) shaxsга hisoblangani — «Aniqlanmagan xodim» risk.
+    const v047 = V(e, '047')
+    if (v047 > 0 && !e.worker_id) {
+      add('Yuqori', 'НОК ro‘yxatidan tashqari (047)', e, v047, `047 to‘lov turi ${f(v047)} so‘m — HRM bazasida aniqlanmagan (НОК ro‘yxatidan tashqari) shaxs «${e.lav || '—'}».`, "Shaxsni НОК ro‘yxati va HRM xodimlari bilan solishtiring; 047 faqat belgilangan (ro‘yxatdagi) shaxslarga to‘lanishi kerak.")
+    }
+
     // 6. Tungi ish haqi tungi ishlamaydigan lavozimga: 023 bor, lekin lavozim tungi
     //    smenali emas. DAS-16733: tungi lavozimlar ro'yxati kengaytirildi (qorovul,
     //    navbatchi, elektromexanik/montyor, mashinist, dispetcher...) — soxta "Past"
@@ -625,6 +633,11 @@ export function computeRisks(emps = [], kpi = {}, { year, month, fmt } = {}) {
   const r025 = E.filter((e) => V(e, '025') > 0 && !isDriverOrMachinist(e.lav))
   const sum025 = r025.reduce((a, e) => a + V(e, '025'), 0)
 
+  // 17 — 047 НОК ro'yxatidan tashqari (aniqlanmagan xodim). 047 (FHSh) belgilangan
+  //      ro'yxat uchun; HRM bazasida aniqlanmagan (worker_id yo'q) shaxsга bo'lsa risk.
+  const r047 = E.filter((e) => V(e, '047') > 0 && !e.worker_id)
+  const sum047 = r047.reduce((a, e) => a + V(e, '047'), 0)
+
   const cards = [
     { b: "1-blok: To‘lov muddatlari va davriyligi", n: 1, t: "Ish haqining oyiga bir marta to‘lanishi", st: av ? 'ok' : 'na', f: av ? `Avans ushlanmasi (880) bor: ${mlnf(av)}.` : `Vedomostda avans (880) ko‘rinmaydi, ammo bank to‘lov ma’lumoti yo‘q — oyiga bir yoki ikki marta to‘langanini VEDOMOST bo‘yicha tasdiqlab bo‘lmaydi (DAS-16733).`, a: "MK 253-modda: ish haqi yarim oyda kamida bir marta. Bank to‘lov topshiriqnomalari (sanalar) ulangach aniq baholanadi." },
     { b: "1-blok: To‘lov muddatlari va davriyligi", n: 2, t: "To‘lovlarning kechiktirilishi", st: 'na', f: "Vedomostda to‘lov sanasi yo‘q — kechikishni aniqlab bo‘lmaydi.", a: "MK 333-modda: kechiktirilgan har bir kun uchun MB qayta moliyalash stavkasining 10% miqdorida kompensatsiya. Bank to‘lov sanalarini qo‘shish kerak." },
@@ -634,6 +647,7 @@ export function computeRisks(emps = [], kpi = {}, { year, month, fmt } = {}) {
     { b: "2-blok: Kamsitish va tariflarga nomuvofiqlik", n: 6, t: "Shtat jadvalidan kam to‘lanishi", st: r6.length ? 'chk' : 'ok', f: r6.length ? `${r6.length} xodim 160+ soat ishlagan, lekin vaqtbay haqi okladdan kam.` : "Topilmadi.", a: "Shtat jadvali bilan solishtiring; tabeldagi soatlarni tekshiring." },
     { b: "2-blok: Kamsitish va tariflarga nomuvofiqlik", n: 15, t: "Ishbay to‘lov vaqtbay toifaga (020/080)", st: rPiece.length ? 'bad' : 'ok', f: rPiece.length ? `${rPiece.length} ta vaqtbay (rahbar/ИЧХ) xodimga faqat ishbay xodimlar uchun mo‘ljallangan ishbay qo‘shimcha haq (020/080, 371/1) hisoblangan — jami ${mlnf(pieceSum)}.` : "Vaqtbay toifadagi rahbar/ИЧХ xodimlarda ishbay to‘lov (020/080) topilmadi.", a: "020 (akkord to‘lov) va 080 (tarif stavkasidan ortiqcha ishbay qo‘shimcha haq) faqat ishbay (sdelshik) xodimlar uchun. Vaqtbay (rahbar/ИЧХ) xodimda bu kodlar bo‘lsa — lavozim toifasi va 1C to‘lov kodi taqsimotini tekshiring." },
     { b: "2-blok: Kamsitish va tariflarga nomuvofiqlik", n: 16, t: "025 to‘lov turi nomuvofiq lavozimga", st: r025.length ? 'bad' : 'ok', f: r025.length ? `${r025.length} ta haydovchi/mashinist bo‘lmagan lavozimdagi xodimga 025 to‘lov turi hisoblangan — jami ${mlnf(sum025)}.` : "Haydovchi/mashinist bo‘lmagan lavozimlarda 025 to‘lov turi topilmadi.", a: "025 to‘lov turi faqat haydovchi va mashinistlar uchun mo‘ljallangan. Boshqa lavozimda bu kod bo‘lsa — lavozim va 1C to‘lov kodi taqsimotini tekshiring." },
+    { b: "2-blok: Kamsitish va tariflarga nomuvofiqlik", n: 17, t: "047 to‘lov aniqlanmagan xodimga (НОК ro‘yxatidan tashqari)", st: r047.length ? 'bad' : 'ok', f: r047.length ? `${r047.length} ta HRM bazasida aniqlanmagan (НОК ro‘yxatidan tashqari) shaxsга 047 (FHSh) to‘lov turi hisoblangan — jami ${mlnf(sum047)}.` : "НОК ro‘yxatidan tashqari shaxslarga 047 to‘lov topilmadi.", a: "047 faqat НОК taqdim etgan ro‘yxat va belgilangan xodimlarga. HRM bazasida aniqlanmagan shaxsga 047 bo‘lsa — НОК ro‘yxati bilan solishtiring." },
     { b: "3-blok: Bandlikning yashirin shakllari", n: 7, t: "Ish haqining yashirin to‘lanishi", st: avg >= CONST.SECTOR * 0.8 ? 'ok' : 'chk', f: `O‘rtacha hisoblangan ${mlnf(avg)} — “Transport va saqlash” tarmog‘ida o‘rtacha ${mlnf(CONST.SECTOR)} dan ${avg >= CONST.SECTOR ? 'yuqori' : 'past'}.`, a: "Soliq qo‘mitasi mezoni: o‘rtacha ish haqi tarmoqdan ancha past bo‘lmasligi. Oylar kesimida kuzating." },
     { b: "3-blok: Bandlikning yashirin shakllari", n: 8, t: "Mehnat shartnomasini FHSh bilan almashtirish", st: 'na', f: "NDFL-4 shartnoma turi va 047-tur to‘lovi kerak (hisobot ulangach aniqlanadi).", a: "Barcha shartnomalar Yagona milliy mehnat tizimida ro‘yxatdan o‘tganini tekshiring." },
     { b: "4-blok: Ish vaqti hisobi va ushlanmalar", n: 9, t: "Ish vaqtidan tashqari ish uchun oshirilgan haq", st: r9.length ? 'chk' : 'ok', f: r9.length ? `${r9.length} xodim me’yordan (${NORM} soat) ko‘p ishlagan, 072/073-turlar bo‘yicha to‘lov yo‘q.` : "Topilmadi.", a: "Jamlangan ish vaqti hisobi qo‘llanmagan bo‘lsa, ortiqcha soatlar ikki hissa to‘lanadi. Grafik va tabelni tekshiring." },
