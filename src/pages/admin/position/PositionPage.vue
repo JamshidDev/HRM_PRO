@@ -1,5 +1,5 @@
 <script setup>
-  import { History20Regular } from '@vicons/fluent'
+  import { History20Regular, ArrowDownload20Regular } from '@vicons/fluent'
   import { UIDrawer, UIPageContent, UIPageFilter } from '@/components/index.js'
   import Table from './ui/Table.vue'
   import { usePositionStore } from '@/store/modules/index.js'
@@ -51,6 +51,19 @@
       :show-filter-button="false"
     >
       <template #filterEnd>
+        <n-button
+          :title="$t('content.export')"
+          class="ui-page-action-button"
+          secondary
+          type="success"
+          :loading="store.downloadLoading"
+          @click="store._download()"
+        >
+          <template #icon>
+            <n-icon><ArrowDownload20Regular /></n-icon>
+          </template>
+          {{ $t('content.export') }}
+        </n-button>
         <n-button
         :title="$t('audit.historyBtn')"
         :aria-label="$t('audit.historyBtn')"
