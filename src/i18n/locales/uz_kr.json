@@ -8559,6 +8559,9 @@
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
   },
+  "documentBlanksPage": {
+    "name": "Бланкалар"
+  },
   "seasonalThemesPage": {
     "name": "Мавсумий безаклар",
     "table": {

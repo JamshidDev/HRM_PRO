@@ -8849,6 +8849,9 @@
     "empty": "No links created yet",
     "newLink": "New link created"
   },
+  "documentBlanksPage": {
+    "name": "Document blanks"
+  },
   "seasonalThemesPage": {
     "name": "Seasonal decorations",
     "table": {

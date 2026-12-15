@@ -8903,6 +8903,9 @@
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
   },
+  "documentBlanksPage": {
+    "name": "Blankalar"
+  },
   "seasonalThemesPage": {
     "name": "Máwsimlik bezewler",
     "table": {

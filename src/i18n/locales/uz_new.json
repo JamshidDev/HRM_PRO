@@ -9119,6 +9119,9 @@
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
   },
+  "documentBlanksPage": {
+    "name": "Blankalar"
+  },
   "seasonalThemesPage": {
     "name": "Mavsumiy bezaklar",
     "table": {
