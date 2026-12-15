@@ -102,6 +102,7 @@ export const useUploadReportStore = defineStore('uploadReport', {
     // Ko'p-oylik ZIP yuklab olish (bitta korxona, oy oralig'i).
     reportZipVisible: false,
     reportZipLoading: false,
+    reportExcelLoading: false,
     reportZip: { year: null, from_month: 1, to_month: 12 },
     // Tortish tarixi (pull-log) modal — barcha davrlar bo'yicha yuklamalar (server paginatsiyasi).
     pullHistoryVisible: false,
@@ -825,6 +826,49 @@ export const useUploadReportStore = defineStore('uploadReport', {
         })
         .finally(() => {
           this.reportZipLoading = false
+        })
+    },
+    // Bitta korxonaning yil + oy oralig'idagi oylik hisobotlarini oyma-oy BITTA
+    // Excel faylga jamlab yuklab olish (har oy — alohida varaq + Jamlanma).
+    _downloadReportsExcel() {
+      const orgId = this.params.organization_id
+      const { year, from_month, to_month } = this.reportZip
+      if (!orgId || !year || !from_month || !to_month) return
+      this.reportExcelLoading = true
+      const safeOrg = String(this.selectedOrgName || 'hisobotlar')
+        .replace(/[\\/:*?"<>|]+/g, '')
+        .trim()
+      const name = `${safeOrg}_${year}_${String(from_month).padStart(2, '0')}-${String(
+        to_month
+      ).padStart(2, '0')}.xlsx`
+      const XLSX_MIME =
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      $ApiService.accountantService
+        ._reportsCombined({
+          params: { organization_id: orgId, year, from_month, to_month }
+        })
+        .then(async (res) => {
+          // Biznes-xato HTTP 200 + JSON (Laravel parity) — blob JSON bo'lsa xato.
+          const blob = res?.data
+          if (blob && blob.type && blob.type.includes('application/json')) {
+            let msg = t('content.error')
+            try {
+              const parsed = JSON.parse(await blob.text())
+              if (typeof parsed?.message === 'string') msg = parsed.message
+            } catch {
+              // JSON emas — standart xato xabari qoladi.
+            }
+            $Alert.warning(msg)
+            return
+          }
+          Utils.blobFileDownload(blob, XLSX_MIME, name)
+          this.reportZipVisible = false
+        })
+        .catch(() => {
+          $Toast.error(t('content.error'))
+        })
+        .finally(() => {
+          this.reportExcelLoading = false
         })
     },
     // Hisobot holati modalini ochish + tanlangan oy uchun ma'lumotni yuklash.

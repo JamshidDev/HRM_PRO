@@ -926,6 +926,45 @@
       "parent": "Юқори ташкилот",
       "empty": "Корхона бириктирилмаган"
     },
+    "personal": {
+      "title": "Шахсий маълумотлар",
+      "lastName": "Фамилияси",
+      "firstName": "Исми",
+      "middleName": "Отасининг исми",
+      "pin": "ЖШШИР",
+      "passport": "Паспорт маълумотлари",
+      "passportNumber": "Паспорт серияси ва рақами",
+      "issuedAt": "Берилган сана",
+      "expiresAt": "Амал қилиш муддати",
+      "gender": "Жинси",
+      "male": "Эркак",
+      "female": "Аёл",
+      "birthday": "Туғилган сана",
+      "nationality": "Миллати",
+      "birthPlace": "Туғилган жойи",
+      "birthCountry": "Туғилган мамлакати",
+      "citizenship": "Фуқаролиги",
+      "issuedBy": "Ким томондан берилган",
+      "addressTitle": "Манзил ва иш жойи",
+      "address": "Яшаш манзили",
+      "maritalStatus": "Оилавий ҳолати",
+      "position": "Лавозими",
+      "department": "Бўлими",
+      "education": "Маълумоти",
+      "university": "Ўқув юрти",
+      "degree": "Таълим даражаси",
+      "specialty": "Мутахассислиги",
+      "period": "Ўқиш даври",
+      "foreignPassport": "Хорижий паспорт",
+      "refresh": "Маълумотларни янгилаш",
+      "unavailable": "Паспорт ва бошқа шахсий маълумотларингиз ҳозирча шу ерда кўрсатилмайди. Улар тез орада қўшилади.",
+      "startDate": "Ўқишга кирган сана",
+      "endDate": "Тамомлаган сана",
+      "saveConfirmTitle": "Ўзгаришларни сақлайсизми?",
+      "saveConfirmText": "«{section}» бўлимидаги ўзгаришлар сақланади.",
+      "saved": "Маълумотлар сақланди",
+      "addRelative": "Қариндош қўшиш"
+    },
     "copy": "Нусхалаш",
     "copied": "Нусхаланди",
     "roles": {
@@ -941,9 +980,7 @@
       "offerView": "Кўриш"
     },
     "sidebar": {
-      "title": "Профил бўлимлари",
-      "cardGroup": "Шахсий карточка",
-      "accountGroup": "Ҳисоб ва созламалар"
+      "title": "Профил бўлимлари"
     },
     "tabs": {
       "profileInfo": "Ҳисоб маълумотлар",
@@ -5760,7 +5797,8 @@
       "total": "Жами",
       "code": "Шифр",
       "salaryType": "Меҳнатга ҳақ тўлаш фонди, 1-Т ҳисоботида акс этувчи"
-    }
+    },
+    "openMonthReport": "Ойлик ҳисоботда очиш"
   },
   "pensionPayment": {
     "name": "ШЖПҲ (ИНПС) тўлов",
@@ -6694,7 +6732,25 @@
     }
   },
   "uploadSourceConfig": {
-    "name": "Юклаш манбаси"
+    "name": "Юклаш манбаси",
+    "title": "Юклаш манбаси чеклови",
+    "searchOrg": "Корхона қидиринг",
+    "source": "Манбаси",
+    "pickHint": "Чап дарахтдан корхона танланг",
+    "selected": "Танланган",
+    "orgCount": "{n} та корхона",
+    "sourceTitle": "Юклаш манбаси",
+    "both": "Иккаласи",
+    "bothOption": "Иккаласи (стандарт)",
+    "bothDesc": "Excel ва 1C дан юклаш мумкин",
+    "excelOption": "Фақат Excel",
+    "excelDesc": "1C дан юклаш блокланган",
+    "onecOption": "Фақат 1C",
+    "onecDesc": "Excel дан юклаш блокланган",
+    "reset": "Стандарт",
+    "resetHint": "«Стандарт» босилса, чеклов олиб ташланади ва «Иккаласи» ҳолатига қайтади.",
+    "saved": "Сақланди",
+    "resetDone": "Стандарт ҳолатга қайтарилди"
   },
   "salaryHidden": {
     "name": "Яширилган ойликлар",
@@ -8558,6 +8614,9 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "documentBlanksPage": {
+    "name": "Бланкалар"
   },
   "seasonalThemesPage": {
     "name": "Мавсумий безаклар",

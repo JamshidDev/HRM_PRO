@@ -20,10 +20,19 @@ const _filterIndex = async (payload) => {
   return await axios.get(`/v1/hr/get-positions`, { params: payload.params })
 }
 
+// Lavozimlarni Excelga eksport — lavozim id/nomi + tashkilot id/nomi.
+const _export = async (payload) => {
+  return await axios.get(`/v1/structure/positions/export`, {
+    params: payload?.params,
+    responseType: 'blob'
+  })
+}
+
 export default {
   _index,
   _create,
   _update,
   _delete,
-  _filterIndex
+  _filterIndex,
+  _export
 }

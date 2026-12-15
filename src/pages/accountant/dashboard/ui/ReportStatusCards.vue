@@ -75,7 +75,7 @@
             :percentage="filled ? percentOf(s.uploaded_orgs) : 0"
             :height="8"
             :border-radius="8"
-            color="#16a34a"
+            color="var(--fig-icon-green)"
             rail-color="rgba(148,163,184,0.25)"
             :show-indicator="false"
           />

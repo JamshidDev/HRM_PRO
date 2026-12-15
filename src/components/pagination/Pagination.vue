@@ -30,7 +30,7 @@
 <script setup>
   import i18n from '@/i18n/index.js'
   const { t } = i18n.global
-  import { ref, onMounted, watch } from 'vue'
+  import { ref, onMounted, watch, computed } from 'vue'
   const props = defineProps({
     total: {
       type: Number,
@@ -59,29 +59,27 @@
 
   const currentPage = ref(1)
   const pageSize = ref(15)
-  const pageSizes = [
-    {
-      label: t('content.paginationSize', { n: 15 }),
-      value: 15
-    },
-    {
-      label: t('content.paginationSize', { n: 20 }),
-      value: 20
-    },
-    {
-      label: t('content.paginationSize', { n: 30 }),
-      value: 30
-    },
-    {
-      label: t('content.paginationSize', { n: 50 }),
-      value: 50
-    },
-    {
-      label: t('content.paginationSize', { n: 100 }),
-      value: 100
+  const BASE_SIZES = [15, 20, 30, 50, 100]
+  // Jadval sahifa hajmini ekranga moslab o'zgartirsa (masalan 18), u ro'yxatda ham bo'lsin.
+  const pageSizes = computed(() => {
+    const list = BASE_SIZES.map((n) => ({ label: t('content.paginationSize', { n }), value: n }))
+    const cur = props.per_page
+    if (cur && !BASE_SIZES.includes(cur)) {
+      list.push({ label: t('content.paginationSize', { n: cur }), value: cur })
+      list.sort((x, y) => x.value - y.value)
     }
-  ]
+    return list
+  })
   const page_count = ref(0)
+
+  watch(
+    () => props.per_page,
+    (v) => {
+      if (!v) return
+      pageSize.value = v
+      page_count.value = Math.ceil(props.total / v)
+    }
+  )
 
   watch(
     () => props.page,
@@ -115,7 +113,6 @@
   onMounted(() => {
     currentPage.value = props.page
     pageSize.value = props.per_page
-    pageSizes.value = props.total
     page_count.value = Math.ceil(Math.ceil(props.total / pageSize.value))
   })
 </script>

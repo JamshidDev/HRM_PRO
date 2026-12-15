@@ -1007,6 +1007,45 @@
     }
   },
   "profilePage": {
+    "personal": {
+      "title": "Jeke maǵlıwmatlar",
+      "lastName": "Familiyası",
+      "firstName": "Atı",
+      "middleName": "Ákesiniń atı",
+      "pin": "JShShIR",
+      "passport": "Pasport maǵlıwmatları",
+      "passportNumber": "Pasport seriyası hám nomeri",
+      "issuedAt": "Berilgen sáne",
+      "expiresAt": "Ámel etiw múddeti",
+      "gender": "Jınısı",
+      "male": "Er adam",
+      "female": "Hayal",
+      "birthday": "Tuwılǵan sáne",
+      "nationality": "Milleti",
+      "birthPlace": "Tuwılǵan jeri",
+      "birthCountry": "Tuwılǵan mámleketi",
+      "citizenship": "Puqaralıǵı",
+      "issuedBy": "Kim tárepinen berilgen",
+      "addressTitle": "Mánzil hám jumıs ornı",
+      "address": "Jasaw mánzili",
+      "maritalStatus": "Shańaraq jaǵdayı",
+      "position": "Lawazımı",
+      "department": "Bólimi",
+      "education": "Bilimi",
+      "university": "Oqıw orını",
+      "degree": "Bilim dárejesi",
+      "specialty": "Qánigeligi",
+      "period": "Oqıw dáwiri",
+      "foreignPassport": "Shet el pasportı",
+      "refresh": "Maǵlıwmatlardı jańalaw",
+      "unavailable": "Pasport hám basqa jeke maǵlıwmatlarıńız házirshe bul jerde kórsetilmeydi. Olar jaqın arada qosıladı.",
+      "startDate": "Oqıwǵa kirgen sáne",
+      "endDate": "Tamamlaǵan sáne",
+      "saveConfirmTitle": "Ózgerislerdi saqlaysız ba?",
+      "saveConfirmText": "«{section}» bólimindegi ózgerisler saqlanadı.",
+      "saved": "Maǵlıwmatlar saqlandı",
+      "addRelative": "Tuwısqan qosıw"
+    },
     "copy": "Nusqalaw",
     "copied": "Nusqalandı",
     "roles": {
@@ -1022,9 +1061,7 @@
       "offerView": "Kóriw"
     },
     "sidebar": {
-      "title": "Profil bólimleri",
-      "cardGroup": "Jeke kartochka",
-      "accountGroup": "Esap hám sazlamalar"
+      "title": "Profil bólimleri"
     },
     "tabs": {
       "profileInfo": "Akkaunt maǵlıwmatları",
@@ -5937,7 +5974,8 @@
       "total": "Jámi",
       "code": "Shifr",
       "salaryType": "Miynetke haq tólew fondı, 1-T esabatında sáwlelenetuǵın"
-    }
+    },
+    "openMonthReport": "Aylıq esabatta ashıw"
   },
   "pensionPayment": {
     "name": "SHJPH (INPS) tólem",
@@ -6875,7 +6913,25 @@
     }
   },
   "uploadSourceConfig": {
-    "name": "Júklew deregi"
+    "name": "Júklew deregi",
+    "title": "Júklew deregi sheklewi",
+    "searchOrg": "Kárxananı izleń",
+    "source": "Deregi",
+    "pickHint": "Shep taraptaǵı daraqtan kárxana saylań",
+    "selected": "Saylanǵan",
+    "orgCount": "{n} kárxana",
+    "sourceTitle": "Júklew deregi",
+    "both": "Ekewi de",
+    "bothOption": "Ekewi de (standart)",
+    "bothDesc": "Excel hám 1C den júklewge boladı",
+    "excelOption": "Tek Excel",
+    "excelDesc": "1C den júklew bloklanǵan",
+    "onecOption": "Tek 1C",
+    "onecDesc": "Excel den júklew bloklanǵan",
+    "reset": "Standart",
+    "resetHint": "«Standart» basılsa, sheklew alıp taslanadı hám «Ekewi de» jaǵdayına qaytadı.",
+    "saved": "Saqlandı",
+    "resetDone": "Standart jaǵdayǵa qaytarıldı"
   },
   "salaryHidden": {
     "name": "Jasırılǵan aylıqlar",
@@ -8902,6 +8958,9 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "documentBlanksPage": {
+    "name": "Blankalar"
   },
   "seasonalThemesPage": {
     "name": "Máwsimlik bezewler",

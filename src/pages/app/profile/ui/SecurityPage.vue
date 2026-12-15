@@ -19,8 +19,7 @@
 
 <template>
   <div>
-    <!-- Yopishmaydi va oq fon yo'q: kabinetning o'z tablari allaqachon tepada yopishgan, sahifa foni kulrang -->
-    <div class="pb-3 mb-1">
+    <div class="sticky top-0 z-10 bg-app-bg pb-3 mb-1">
       <UISegmentTabs v-model="active" :tabs="tabs" variant="elevated" />
     </div>
 

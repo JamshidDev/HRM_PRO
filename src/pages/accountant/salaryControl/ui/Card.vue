@@ -29,7 +29,7 @@
 <style scoped>
   .sc-card {
     background: var(--fig-block-bg);
-    border: 0.8px solid var(--fig-blue-300);
+    box-shadow: var(--card-shadow);
     border-radius: 16px;
     padding: 14px 16px 16px;
     margin-bottom: 16px;

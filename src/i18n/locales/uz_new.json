@@ -1022,6 +1022,45 @@
       "parent": "Yuqori taşkilot",
       "empty": "Korxona biriktirilmagan"
     },
+    "personal": {
+      "title": "Şaxsiy ma'lumotlar",
+      "lastName": "Familiyasi",
+      "firstName": "Ismi",
+      "middleName": "Otasining ismi",
+      "pin": "JŞŞIR",
+      "passport": "Pasport ma'lumotlari",
+      "passportNumber": "Pasport seriyasi va raqami",
+      "issuedAt": "Berilgan sana",
+      "expiresAt": "Amal qiliş muddati",
+      "gender": "Jinsi",
+      "male": "Erkak",
+      "female": "Ayol",
+      "birthday": "Tuğilgan sana",
+      "nationality": "Millati",
+      "birthPlace": "Tuğilgan joyi",
+      "birthCountry": "Tuğilgan mamlakati",
+      "citizenship": "Fuqaroligi",
+      "issuedBy": "Kim tomondan berilgan",
+      "addressTitle": "Manzil va iş joyi",
+      "address": "Yaşaş manzili",
+      "maritalStatus": "Oilaviy holati",
+      "position": "Lavozimi",
+      "department": "Bölimi",
+      "education": "Ma'lumoti",
+      "university": "Öquv yurti",
+      "degree": "Ta'lim darajasi",
+      "specialty": "Mutaxassisligi",
+      "period": "Öqiş davri",
+      "foreignPassport": "Xorijiy pasport",
+      "refresh": "Ma'lumotlarni yangilaş",
+      "unavailable": "Pasport va boşqa şaxsiy ma'lumotlaringiz hozirça şu yerda körsatilmaydi. Ular tez orada qöşiladi.",
+      "startDate": "Öqişga kirgan sana",
+      "endDate": "Tamomlagan sana",
+      "saveConfirmTitle": "Özgarişlarni saqlaysizmi?",
+      "saveConfirmText": "«{section}» bölimidagi özgarişlar saqlanadi.",
+      "saved": "Ma'lumotlar saqlandi",
+      "addRelative": "Qarindoş qöşiş"
+    },
     "copy": "Nusxalaş",
     "copied": "Nusxalandi",
     "roles": {
@@ -1037,9 +1076,7 @@
       "offerView": "Köriş"
     },
     "sidebar": {
-      "title": "Profil bölimlari",
-      "cardGroup": "Şaxsiy kartoçka",
-      "accountGroup": "Hisob va sozlamalar"
+      "title": "Profil bölimlari"
     },
     "tabs": {
       "profileInfo": "Hisob ma'lumotlar",
@@ -1397,22 +1434,22 @@
   "workerProfile": {
     "card": {
       "title": "Karta (guvohnoma)",
-      "issue": "Karta berish",
+      "issue": "Karta beriş",
       "issueHint": "Guvohnomadagi karta raqamini kiriting yoki kartani reader'ga tekkizing.",
       "numberPlaceholder": "Karta raqami",
       "issuedAt": "Berilgan",
       "writtenAt": "Yozilgan",
-      "pendingHint": "Karta yozish qurilmasida yozilgach faol bo'ladi.",
-      "revoke": "Bekor qilish",
-      "revokeTitle": "Kartani bekor qilish",
-      "revokeHint": "Karta hamma tizimlarda ishlamay qoladi. Keyin xodimga yangi karta berish mumkin.",
+      "pendingHint": "Karta yoziş qurilmasida yozilgaç faol böladi.",
+      "revoke": "Bekor qiliş",
+      "revokeTitle": "Kartani bekor qiliş",
+      "revokeHint": "Karta hamma tizimlarda işlamay qoladi. Keyin xodimga yangi karta beriş mumkin.",
       "notePlaceholder": "Izoh (ixtiyoriy)",
       "empty": "Karta berilmagan",
       "history": "Oldingi kartalar ({n})",
       "reasons": {
-        "lost": "Yo'qolgan",
+        "lost": "Yöqolgan",
         "damaged": "Buzilgan",
-        "other": "Boshqa"
+        "other": "Boşqa"
       }
     },
     "fundedEducation": {
@@ -2027,7 +2064,7 @@
         "tooBig": "«{name}» {max} MB dan katta",
         "wrongType": "«{name}» — faqat PDF, PNG yoki JPG yuklaş mumkin",
         "deleteConfirm": "«{name}» faylini öçirasizmi?",
-        "empty": "Biriktirilgan hujjat yo'q",
+        "empty": "Biriktirilgan hujjat yöq",
         "attachApplication": "Ariza biriktiriş",
         "backToDocument": "Hujjatga qaytiş",
         "noApplications": "Boğlaş mumkin bölgan ariza topilmadi",
@@ -6143,7 +6180,8 @@
       "total": "Jami",
       "code": "Şifr",
       "salaryType": "Mehnatga haq tölaş fondi, 1-T hisobotida aks etuvçi"
-    }
+    },
+    "openMonthReport": "Oylik hisobotda oçiş"
   },
   "pensionPayment": {
     "name": "ŞJPH (INPS) tölov",
@@ -7091,7 +7129,25 @@
     }
   },
   "uploadSourceConfig": {
-    "name": "Yuklaş manbasi"
+    "name": "Yuklaş manbasi",
+    "title": "Yuklaş manbasi çeklovi",
+    "searchOrg": "Korxona qidiring",
+    "source": "Manbasi",
+    "pickHint": "Çap daraxtdan korxona tanlang",
+    "selected": "Tanlangan",
+    "orgCount": "{n} ta korxona",
+    "sourceTitle": "Yuklaş manbasi",
+    "both": "Ikkalasi",
+    "bothOption": "Ikkalasi (standart)",
+    "bothDesc": "Excel va 1C dan yuklaş mumkin",
+    "excelOption": "Faqat Excel",
+    "excelDesc": "1C dan yuklaş bloklangan",
+    "onecOption": "Faqat 1C",
+    "onecDesc": "Excel dan yuklaş bloklangan",
+    "reset": "Standart",
+    "resetHint": "«Standart» bosilsa, çeklov olib taşlanadi va «Ikkalasi» holatiga qaytadi.",
+    "saved": "Saqlandi",
+    "resetDone": "Standart holatga qaytarildi"
   },
   "salaryHidden": {
     "name": "Yaşirilgan oyliklar",
@@ -7802,7 +7858,7 @@
     }
   },
   "integrationPerm": {
-    "cards": "Xodim kartasi (o'qish — maxfiy ID, yozish — karta yozildi)",
+    "cards": "Xodim kartasi (öqiş — maxfiy ID, yoziş — karta yozildi)",
     "enums": "Ma'lumotnomalar",
     "dashboard": "Dashboard",
     "structure": "Tuzilma",
@@ -9118,6 +9174,9 @@
     },
     "empty": "Hali havola yaratilmagan",
     "newLink": "Yangi havola yaratildi"
+  },
+  "documentBlanksPage": {
+    "name": "Blankalar"
   },
   "seasonalThemesPage": {
     "name": "Mavsumiy bezaklar",

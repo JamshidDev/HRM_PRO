@@ -65,7 +65,7 @@
   /* Karta qobig'i — haqiqiy kartalar bilan bir xil (fig token, radius 16px). */
   .sk-card {
     background: var(--fig-block-bg);
-    border: 0.8px solid var(--fig-blue-300);
+    box-shadow: var(--card-shadow);
     border-radius: 16px;
     padding: 14px 16px 16px;
   }

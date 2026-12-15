@@ -25,6 +25,8 @@ export const AppPaths = {
   District: '/district',
   Nationality: '/nationality',
   Profile: '/profile',
+  // Shaxsiy ma'lumotlar (my.gov uslubida) — profil menyusidan
+  PersonalInfo: '/personal-info',
   // Ariza havolasi (tizimga kirishsiz)
   ApplicationLink: '/apply',
   Position: '/position',

@@ -1,14 +1,17 @@
 <script setup>
   import { computed, h, onMounted } from 'vue'
-  import { NTag, NIcon, NTooltip, NButton } from 'naive-ui'
-  import dayjs from 'dayjs'
-  import { UIModal, UIYearMonth } from '@/components/index.js'
+  import { NIcon, NTooltip, NButton } from 'naive-ui'
+  import { UIModal, UIYearMonth, UIChip } from '@/components/index.js'
   import { useUploadReportStore, useComponentStore } from '@/store/modules/index.js'
   import {
     Search24Regular,
     ArrowDownload20Regular,
-    Info16Regular
+    Info16Regular,
+    Timer16Regular,
+    ErrorCircle12Filled
   } from '@vicons/fluent'
+  import icons from '@/assets/icons'
+  import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
@@ -19,11 +22,8 @@
     if (!componentStore.uploadTypes?.length) componentStore._enumAccountant()
   })
 
-  const MONTHS = [
-    'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
-    'Iyul', 'Avgust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'
-  ]
-  const monthName = (m) => MONTHS[(Number(m) || 1) - 1] || m
+  // Oy nomi tanlangan tilda (avval o'zbekcha ro'yxat qattiq yozilgan edi).
+  const monthName = (m) => Utils.getMonthNameById(Number(m) || 1) || m
 
   // Shakl (tur) tanlagichi — «Hammasi» + 4 tur.
   const typeOptions = computed(() => [
@@ -50,14 +50,16 @@
   // done → holat badge (3=bajarildi/yashil, 2=jarayonda/sariq, 1=xato/qizil).
   const renderDone = (done) => {
     const map = {
-      3: { type: 'success', key: 'done' },
-      2: { type: 'warning', key: 'process' },
-      1: { type: 'error', key: 'error' }
+      3: { tone: 'green', key: 'done', icon: icons.figBadgeCheck },
+      2: { tone: 'amber', key: 'process', icon: Timer16Regular },
+      1: { tone: 'red', key: 'error', icon: ErrorCircle12Filled }
     }
     const m = map[done] ?? map[2]
-    return h(NTag, { size: 'small', round: true, type: m.type }, () =>
-      t(`uploadReport.pullHistory.status.${m.key}`)
-    )
+    return h(UIChip, {
+      tone: m.tone,
+      icon: m.icon,
+      label: t(`uploadReport.pullHistory.status.${m.key}`)
+    })
   }
 
   // 1C qayta tortish o'zgarish chiplari (faqat source=2 va sonlar bor bo'lsa).
@@ -65,13 +67,12 @@
     if (row.source !== 2 || row.added_count == null) {
       return null
     }
-    const chip = (val, type) =>
-      h(NTag, { size: 'tiny', round: true, type, bordered: false }, () => String(val ?? 0))
+    const chip = (val, tone) => h(UIChip, { tone, label: String(val ?? 0) })
     return h('div', { class: 'flex flex-wrap items-center gap-1' }, [
-      chip(row.added_count, 'success'),
-      chip(row.changed_count, 'warning'),
-      chip(row.removed_count, 'error'),
-      chip(row.unchanged_count, 'default')
+      chip(row.added_count, 'green'),
+      chip(row.changed_count, 'amber'),
+      chip(row.removed_count, 'red'),
+      chip(row.unchanged_count, 'neutral')
     ])
   }
 
@@ -88,7 +89,7 @@
       title: t('uploadReport.pullHistory.columns.date'),
       key: 'created_at',
       width: 150,
-      render: (row) => (row.created_at ? dayjs(row.created_at).format('YYYY-MM-DD HH:mm') : '')
+      render: (row) => (Utils.dateTimeShortLabel(row.created_at) ?? '')
     },
     {
       title: t('uploadReport.pullHistory.columns.organization'),
@@ -100,7 +101,7 @@
       title: t('uploadReport.pullHistory.columns.form'),
       key: 'type_name',
       width: 130,
-      render: (row) => h(NTag, { size: 'small', round: true, type: 'info' }, () => row.type_name)
+      render: (row) => h(UIChip, { tone: 'brand', label: row.type_name })
     },
     {
       title: t('uploadReport.pullHistory.columns.period'),
@@ -115,14 +116,13 @@
       width: 90,
       align: 'center',
       render: (row) =>
-        h(
-          NTag,
-          { size: 'small', round: true, type: row.source === 2 ? 'info' : 'default' },
-          () =>
+        h(UIChip, {
+          tone: row.source === 2 ? 'brand' : 'neutral',
+          label:
             row.source === 2
               ? t('uploadReport.pullHistory.source.ones')
               : t('uploadReport.pullHistory.source.excel')
-        )
+        })
     },
     {
       title: t('uploadReport.pullHistory.columns.status'),
@@ -192,7 +192,7 @@
       title: t('uploadReport.pullHistory.columns.date'),
       key: 'created_at',
       width: 150,
-      render: (row) => (row.created_at ? dayjs(row.created_at).format('YYYY-MM-DD HH:mm') : '')
+      render: (row) => (Utils.dateTimeShortLabel(row.created_at) ?? '')
     },
     {
       title: t('uploadReport.pullHistory.columns.organization'),
@@ -219,12 +219,11 @@
       minWidth: 240,
       render: (row) =>
         h('div', { class: 'flex flex-wrap items-center gap-1' }, [
-          h(NTag, { size: 'small', round: true, type: 'success', bordered: false }, () =>
-            t('uploadReport.pullHistory.filesCount', { n: row.file_count })
-          ),
-          ...(row.types || []).map((tp) =>
-            h(NTag, { size: 'small', round: true, type: 'info' }, () => tp.name)
-          )
+          h(UIChip, {
+            tone: 'green',
+            label: t('uploadReport.pullHistory.filesCount', { n: row.file_count })
+          }),
+          ...(row.types || []).map((tp) => h(UIChip, { tone: 'brand', label: tp.name }))
         ])
     }
   ])

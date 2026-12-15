@@ -47,7 +47,7 @@
       .map((p) => ({
         fio: p.fio || '',
         flagged: flagged.value.has(p.fio),
-        lav: p.lav || '—',
+        lav: p.lav || '',
         ok: p.ok || 0,
         t: p.t || 0,
         b004: p.b004 || 0,

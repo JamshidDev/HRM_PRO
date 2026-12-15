@@ -90,12 +90,13 @@
     :per-page="store.params.per_page"
     :total="store.totalItems"
     storage-key="accountant-staffing-approval"
+    fill-screen
     @change-page="changePage"
   >
     <template #cell-number="{ row }">
-      <!-- Raqam chipi bosilsa — hujjat ochiladi (⋮ menyu → «Ko'rish» ham bor). -->
-      <div @click="onOpen(row.id)" class="flex justify-center cursor-pointer">
-        <UIChip tone="primary" class="font-medium" compact>
+      <!-- Katakda bosiladigan narsa yo'q (qoida): hujjat ⋮ menyu → «Ko'rish» orqali ochiladi. -->
+      <div class="flex justify-center">
+        <UIChip tone="primary" class="font-medium">
           {{ row?.number }}
         </UIChip>
       </div>

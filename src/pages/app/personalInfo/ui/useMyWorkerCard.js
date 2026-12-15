@@ -37,7 +37,8 @@ export const useMyWorkerCard = () => {
         ready.value = false
         return
       }
-      await compStore._workerPreview(uuid)
+      // O'z ma'lumoti: JSHSHIR / pasport yashirilmagan holda so'raladi; ruxsat bo'lmasa oddiy (yashirilgan) holda
+      await compStore._workerPreview(uuid, true).catch(() => compStore._workerPreview(uuid))
       // Preview'da `worker.id` kelmaydi, Turniket bo'limi esa xodimni shu id bilan topadi (aks holda
       // `hr-check-worker` ruxsati kerak bo'ladi). Bu o'z xodimimiz: id ni profil'dan qo'yamiz.
       const previewWorker = compStore.workerPreview?.worker

@@ -406,6 +406,8 @@ export const MEANINGFUL = new Set([
   'department-location-write',
   'deploy-read',
   'deploy-write',
+  'document-blanks-read',
+  'document-blanks-write',
   'document-examples',
   'document-examples-read',
   'document-templates-read',
@@ -1319,6 +1321,14 @@ export const PERMISSION_GROUPS = [
         prefix: 'db-backup',
         label: 'dbBackup.name',
         actions: [{ slug: 'db-backup-read', label: "Ko'rish" }]
+      },
+      {
+        prefix: 'document-blanks',
+        label: 'documentBlanksPage.name',
+        actions: [
+          { slug: 'document-blanks-read', label: "Ko'rish" },
+          { slug: 'document-blanks-write', label: 'Yuklash va standartga qaytarish' }
+        ]
       },
       { prefix: 'holiday-greetings', label: 'holidayGreetingPage.name' },
       {
