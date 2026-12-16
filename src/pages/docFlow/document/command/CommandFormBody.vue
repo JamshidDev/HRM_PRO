@@ -294,7 +294,9 @@
   const submit = async () => {
     const res = await validateAll()
     if (!res.isValid) scrollToFirstError()
-    else if (showBasis.value && store.payload.basis != null) res.data = { ...res.data, basis: store.payload.basis.trim() }
+    else if (showBasis.value && store.payload.basis != null && !basisField.value?.isUntouched()) {
+      res.data = { ...res.data, basis: store.payload.basis.trim() }
+    }
     return res
   }
 
@@ -307,7 +309,6 @@
     const res = await $ApiService.commandService._basisDefault({ data: { ...data, basis: undefined } }).catch(() => null)
     const basis = res?.data?.data?.basis
     basisField.value?.rememberDefault(basis)
-    if (basis && store.payload.basis == null) store.payload.basis = basis
   }
   // Forma chala bo'lsa ham standart asos olinadi — xatolar ko'rsatilmaydi.
   const basisData = async () => {

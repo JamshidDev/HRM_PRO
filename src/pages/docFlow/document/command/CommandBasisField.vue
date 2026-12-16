@@ -118,7 +118,7 @@
       supported.value = body.supported !== false
       if (!body.basis) return
       // Foydalanuvchi o'zgartirmagan bo'lsa maydon yangi standart bilan yangilanadi.
-      const untouched = store.payload.basis == null || store.payload.basis === defaultText.value
+      const untouched = store.payload.basis == null || (Boolean(defaultText.value) && store.payload.basis === defaultText.value)
       defaultText.value = body.basis
       if (untouched && fill) store.payload.basis = body.basis
     } catch {
@@ -174,7 +174,9 @@
 
   // Ko'rishda tashqaridan olingan standart matn ham eslab qolinadi.
   const rememberDefault = (value) => {
-    if (value) defaultText.value = value
+    if (!value) return
+    if (isUntouched()) store.payload.basis = value
+    defaultText.value = value
   }
 
   // Tur o'zgarsa eski asos tozalanadi (tahrir formasi tiklanayotganda emas).
@@ -188,7 +190,10 @@
 
   onMounted(loadSaved)
 
-  defineExpose({ loadDefault, rememberDefault })
+  // Tegilmagan standart matn yuborilmaydi — hujjat shablon bo'yicha (turga xos maydonlar bilan) quriladi.
+  const isUntouched = () => state.value === 'auto' || state.value === 'default'
+
+  defineExpose({ loadDefault, rememberDefault, isUntouched })
 </script>
 
 <template>
