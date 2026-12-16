@@ -8,7 +8,7 @@
   import dayjs from 'dayjs'
   import { usePushDetail } from '@/composables/usePushDetail.js'
   import { useRouter } from 'vue-router'
-  import { notificationBanner, notificationKind, notificationTarget } from './notificationKind.js'
+  import { notificationKind, notificationTarget } from './notificationKind.js'
   import UIChip from '@/components/ui/UIChip.vue'
   import NotificationText from './NotificationText.vue'
 
@@ -54,8 +54,6 @@
     return k ? { '--toast-color': k.color } : null
   }
   const targetOf = (item) => (item.meta ? notificationTarget(item.meta) : null)
-  // Hammaga yuborilgan (rasmsiz) xabar — tur bo'yicha standart rasm, kichikroq tasma.
-  const bannerOf = (item) => (item.meta ? notificationBanner(item.meta) : null)
 
   // Toast meta'sidan modal uchun ma'lumot (rasm va tur ham uzatiladi).
   const toViewData = (item) => ({
@@ -142,7 +140,7 @@
         <article
           v-for="item in notifications"
           :key="item.id"
-          :class="['toast', `toast--${item.type}`, bannerOf(item) && !item.meta?.image_url && 'toast--hero']"
+          :class="['toast', `toast--${item.type}`]"
           :style="styleOf(item)"
           @click="onClickNotification(item)"
           @mouseenter="pause(item.id)"
@@ -206,14 +204,8 @@
             </button>
           </div>
 
-          <!-- Rasm — hammasining ostida, toast'ning TO'LIQ kengligida (ikonka ostini ham to'ldiradi).
-               Admin rasmi — o'z nisbatida; hammaga yuborilgan xabarning standart rasmi — «hero» tasma:
-               sekin yaqinlashadi va ustidan bir marta yorug'lik o'tadi. -->
-          <img v-if="item.meta?.image_url" :src="item.meta.image_url" alt="" class="toast__image" />
-          <span v-else-if="bannerOf(item)" class="toast__hero">
-            <img :src="bannerOf(item).light" alt="" class="nk-theme-light" />
-            <img :src="bannerOf(item).dark" alt="" class="nk-theme-dark" />
-          </span>
+          <!-- Rasm toast'da ko'rsatilmaydi (DAS-20807): toast katta bo'lib, matnni pastga surardi.
+               Rasm faqat ro'yxatda (kichik) va xabarni ochganda (katta) ko'rinadi. -->
 
           <button
             type="button"
@@ -417,101 +409,11 @@
     min-width: 0;
   }
 
-  .toast__image {
-    display: block;
-    flex-basis: 100%;
-    width: 100%;
-    height: auto;
-    max-height: 160px;
-    margin-top: 0;
-    border-radius: 10px;
-    object-fit: cover;
-    background: var(--surface-ground);
-  }
-
   /* Kompyuterda bir vaqtda ko'pi bilan 3 ta toast — rasmli toastlar baland, 4-si ekran pastidan
      chiqib ketardi. Yangi toast ro'yxat OXIRIGA qo'shiladi — eng yangi 3 tasi qoladi, eskisi
      baribir panelga tushgan. (Telefonda — 2 ta, pastdagi media qoidasi.) */
   .toast:nth-last-child(n + 4) {
     display: none;
-  }
-
-  /* ---- Hammaga yuborilgan xabar («hero» toast) ---- */
-  /* Fonda tur rangidan juda yengil nur (chap yuqoridan). */
-  .toast--hero {
-    background:
-      radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--toast-color) 10%, transparent), transparent 60%),
-      color-mix(in srgb, var(--surface-section) 92%, transparent);
-  }
-
-  .toast__hero {
-    position: relative;
-    display: block;
-    flex-basis: 100%;
-    height: 96px;
-    overflow: hidden;
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--toast-color) 8%, var(--surface-ground));
-  }
-
-  .toast__hero img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    /* Asosiy obyekt rasmning chap qismida. */
-    object-position: left center;
-    transform-origin: 15% 50%;
-    animation: toast-hero-zoom 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  /* Ustidan bir marta o'tadigan yorug'lik. */
-  .toast__hero::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      105deg,
-      transparent 30%,
-      rgb(255 255 255 / 45%) 48%,
-      transparent 66%
-    );
-    content: '';
-    transform: translateX(-120%);
-    animation: toast-hero-sheen 1.2s ease-out 0.45s both;
-    pointer-events: none;
-  }
-
-
-  [data-theme='dark'] .toast__hero::after {
-    background: linear-gradient(
-      105deg,
-      transparent 30%,
-      rgb(255 255 255 / 18%) 48%,
-      transparent 66%
-    );
-  }
-
-  .toast:hover .toast__hero img {
-    transform: scale(1.03);
-    transition: transform 0.6s ease;
-  }
-
-  @keyframes toast-hero-zoom {
-    from {
-      opacity: 0;
-      transform: scale(1.12);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes toast-hero-sheen {
-    to {
-      transform: translateX(120%);
-    }
   }
 
   /* Oldin faqat hover'da ko'rinardi va kartochkadan tashqariga chiqib turardi —
@@ -617,15 +519,6 @@
       -webkit-line-clamp: 4;
     }
 
-    .toast__hero {
-      height: 64px;
-    }
-
-    .toast__image {
-      max-height: 72px;
-      border-radius: 8px;
-    }
-
     .toast__action {
       margin-top: 6px;
     }
@@ -644,9 +537,7 @@
       transition: none;
     }
 
-    .toast__progress,
-    .toast__hero img,
-    .toast__hero::after {
+    .toast__progress {
       animation: none;
     }
   }

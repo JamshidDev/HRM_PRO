@@ -37,10 +37,9 @@ firebase.messaging().onBackgroundMessage(async ({ notification, data }) => {
 
   await self.registration.showNotification(pickLang(data?.title, notification?.title), {
     body: pickLang(data?.content, notification?.body),
-    image: data?.image_url || undefined,
-    // macOS native bildirishnomada `image` ko'rinmaydi — rasm `icon` sifatida
-    // banner o'ng tomonida kichik kvadrat bo'lib chiqadi.
-    icon: data?.image_url || '/favicon.ico',
+    // Rasm (`image_url`) push oynasida ko'rsatilmaydi (DAS-20807) — ikonka doim standart logo.
+    // Rasm ilova ichida: ro'yxatda va xabarni ochganda.
+    icon: '/icon-192.png',
     // Har xabar alohida teg — aks holda macOS eskisini JIMGINA almashtiradi
     // va ovoz chiqmaydi (native markaz `renotify` ni e'tiborsiz qoldiradi).
     tag: data?.id ? `hrm-${data.id}` : `hrm-${Date.now()}`,
