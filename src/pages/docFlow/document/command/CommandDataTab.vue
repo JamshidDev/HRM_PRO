@@ -115,7 +115,9 @@
 
   const onPreview = async () => {
     const res = await bodyRef.value?.submit()
-    if (res?.isValid) store._viewCommand(res.data)
+    if (!res?.isValid) return
+    store._viewCommand(res.data)
+    bodyRef.value?.fillDefaultBasis(res.data)
   }
 
   // Buyruq matniga ta'sir qiluvchi qism — kelishuvchilar ro'yxatisiz (imzolar eskirishini aniqlash uchun).

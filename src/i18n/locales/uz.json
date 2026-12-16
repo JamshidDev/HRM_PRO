@@ -2010,6 +2010,29 @@
           "empty": "Kelishuvchilar tanlanmagan",
           "done": "Tayyor"
         }
+      },
+      "basis": {
+        "label": "Asos",
+        "placeholder": "«Asos:» qatori matni",
+        "list": "Saqlanganlar",
+        "listTitle": "Asoslar",
+        "defaultTag": "Standart",
+        "saveCurrent": "Joriy matnni saqlash",
+        "alreadySaved": "Bu matn saqlangan",
+        "savedNotify": "Asos saqlandi",
+        "remove": "O'chirish",
+        "cancel": "Bekor qilish",
+        "removeConfirm": "Saqlangan asos o'chirilsinmi?",
+        "stateEmpty": "Bo'sh — hujjatda «Asos» qatori chiqmaydi",
+        "stateAuto": "Standart asos qo'yiladi — ko'rish yoki o'zgartirish uchun «Saqlanganlar» dan «Standart» ni tanlang",
+        "stateDefault": "Standart asos — kerak bo'lsa o'zgartiring",
+        "stateCustom": "O'zgartirilgan asos — hujjatga shu matn tushadi",
+        "chipAuto": "Standart",
+        "chipEmpty": "Hujjatda chiqmaydi",
+        "chipDefault": "Standart",
+        "chipCustom": "O'zgartirilgan",
+        "search": "Qidirish",
+        "notFound": "Topilmadi"
       }
     },
     "form": {

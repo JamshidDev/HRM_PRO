@@ -1994,6 +1994,29 @@
           "empty": "No approvers selected",
           "done": "Done"
         }
+      },
+      "basis": {
+        "label": "Basis",
+        "placeholder": "«Basis:» line text",
+        "list": "Saved",
+        "listTitle": "Bases",
+        "defaultTag": "Default",
+        "saveCurrent": "Save current text",
+        "alreadySaved": "This text is already saved",
+        "savedNotify": "Basis saved",
+        "remove": "Delete",
+        "cancel": "Cancel",
+        "removeConfirm": "Delete this saved basis?",
+        "stateEmpty": "Empty — the document will have no «Basis» line",
+        "stateAuto": "The default basis will be used — pick «Default» in «Saved» to see or edit it",
+        "stateDefault": "Default basis — edit if needed",
+        "stateCustom": "Custom basis — this text goes into the document",
+        "chipAuto": "Default",
+        "chipEmpty": "Not shown",
+        "chipDefault": "Default",
+        "chipCustom": "Custom",
+        "search": "Search",
+        "notFound": "Nothing found"
       }
     },
     "form": {
