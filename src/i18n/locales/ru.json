@@ -3607,6 +3607,14 @@
     },
     "today": {
       "title": "Сотрудники в отпуске сейчас",
+      "tabNow": "В отпуске",
+      "tabUnpaid": "Лимит б/с",
+      "unpaid": {
+        "subtitle": "{year} год · отпуск без сохранения з/п · лимит {limit} дн.",
+        "modalTitle": "{year} год · лимит отпуска б/с",
+        "times": "{n} раз",
+        "days": "дн."
+      },
       "atWorkTitle": "Сегодня на работе",
       "onVacationTitle": "В отпуске",
       "chronicLateTitle": "Хронические опоздания",

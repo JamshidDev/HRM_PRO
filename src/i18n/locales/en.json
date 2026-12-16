@@ -3599,6 +3599,14 @@
     },
     "today": {
       "title": "Employees currently on leave",
+      "tabNow": "On leave",
+      "tabUnpaid": "Unpaid limit",
+      "unpaid": {
+        "subtitle": "{year} · unpaid leave · limit {limit} days",
+        "modalTitle": "{year} · unpaid leave limit",
+        "times": "{n} times",
+        "days": "days"
+      },
       "atWorkTitle": "At work today",
       "onVacationTitle": "On vacation",
       "chronicLateTitle": "Chronic lateness",

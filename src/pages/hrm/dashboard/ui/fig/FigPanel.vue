@@ -81,7 +81,12 @@
           </span>
         </span>
 
+        <!-- Sarlavha o'rnida boshqaruv (masalan tablar) — `title` sloti berilsa matn chizilmaydi. -->
+        <div v-if="$slots.title" class="min-w-0 flex-1">
+          <slot name="title" />
+        </div>
         <p
+          v-else
           class="min-w-0 flex-1 truncate text-[14px] leading-[18px] font-medium"
           :class="muted ? 'text-fig-text-tertiary' : 'text-fig-text-secondary'"
         >

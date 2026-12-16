@@ -3487,6 +3487,14 @@
     },
     "today": {
       "title": "Házirgi waqıtta dem alıstaǵı xızmetkerler",
+      "tabNow": "Dem alıwdaǵılar",
+      "tabUnpaid": "IHS limiti",
+      "unpaid": {
+        "subtitle": "{year}-jıl · is haqı saqlanbaytuǵın dem alıw · limit {limit} kún",
+        "modalTitle": "{year}-jıl · IHS dem alıw limiti",
+        "times": "{n} ret",
+        "days": "kún"
+      },
       "atWorkTitle": "Búgin jumısta",
       "onVacationTitle": "Dem alısta",
       "chronicLateTitle": "Turaqlı keshigiw",

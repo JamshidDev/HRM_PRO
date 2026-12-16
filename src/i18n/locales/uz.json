@@ -3619,6 +3619,14 @@
     },
     "today": {
       "title": "Hozirda ta'tildagi xodimlar",
+      "tabNow": "Ta'tildagilar",
+      "tabUnpaid": "BS limiti",
+      "unpaid": {
+        "subtitle": "{year}-yil · ish haqi saqlanmaydigan ta'til · limit {limit} kun",
+        "modalTitle": "{year}-yil · BS ta'til limiti",
+        "times": "{n} marta",
+        "days": "kun"
+      },
       "atWorkTitle": "Bugun ishda",
       "onVacationTitle": "Ta'tilda",
       "chronicLateTitle": "Surunkali kechikish",

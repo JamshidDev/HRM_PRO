@@ -3349,6 +3349,14 @@
     },
     "today": {
       "title": "Ҳозирда таътилдаги ходимлар",
+      "tabNow": "Таътилдагилар",
+      "tabUnpaid": "БС лимити",
+      "unpaid": {
+        "subtitle": "{year} йил · иш ҳақи сақланмайдиган таътил · лимит {limit} кун",
+        "modalTitle": "{year} йил · БС таътил лимити",
+        "times": "{n} марта",
+        "days": "кун"
+      },
       "atWorkTitle": "Бугун ишда",
       "onVacationTitle": "Таътилда",
       "chronicLateTitle": "Сурункали кечикиш",
