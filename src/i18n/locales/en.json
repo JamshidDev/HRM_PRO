@@ -3604,6 +3604,9 @@
       "unpaid": {
         "subtitle": "{year} · unpaid leave · limit {limit} days",
         "modalTitle": "{year} · unpaid leave limit",
+        "total": "Total employees",
+        "over": "Over limit ({limit}+ days)",
+        "near": "Near limit ({from}–{to} days)",
         "times": "{n} times",
         "days": "days"
       },

@@ -3492,6 +3492,9 @@
       "unpaid": {
         "subtitle": "{year}-jıl · is haqı saqlanbaytuǵın dem alıw · limit {limit} kún",
         "modalTitle": "{year}-jıl · IHS dem alıw limiti",
+        "total": "Jámi xızmetkerler",
+        "over": "Limitten asqan ({limit}+ kún)",
+        "near": "Limitke jaqın ({from}–{to} kún)",
         "times": "{n} ret",
         "days": "kún"
       },

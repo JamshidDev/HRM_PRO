@@ -3698,6 +3698,9 @@
       "unpaid": {
         "subtitle": "{year}-yil · ish haqi saqlanmaydigan ta'til · limit {limit} kun",
         "modalTitle": "{year}-yil · BS ta'til limiti",
+        "total": "Jami xodimlar",
+        "over": "Limitdan oshgan ({limit}+ kun)",
+        "near": "Limitga yaqin ({from}–{to} kun)",
         "times": "{n} marta",
         "days": "kun"
       },

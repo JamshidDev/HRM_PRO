@@ -33,7 +33,7 @@
   <div class="flex min-h-px flex-1 flex-col gap-2 px-2 pb-2">
     <div class="flex items-center gap-2">
       <p class="min-w-0 flex-1 truncate text-[12px] leading-4 text-fig-text-tertiary">
-        {{ $t('dashboardPage.today.unpaid.subtitle', { year: data?.year ?? '', limit }) }}
+        {{ $t('dashboardPage.today.unpaid.subtitle', { year: data?.year ?? new Date().getFullYear(), limit }) }}
       </p>
       <!-- Boshqa kartalardagi «Batafsil ↗» havolasi bilan bir xil uslub. -->
       <button
@@ -49,7 +49,7 @@
       <template v-if="loading && !rows.length">
         <n-skeleton v-for="i in 4" :key="i" height="44px" class="!rounded-lg" />
       </template>
-      <div v-else-if="!rows.length" class="py-6 text-center text-[13px] text-fig-text-tertiary">
+      <div v-else-if="!rows.length" class="flex flex-1 items-center justify-center py-10 text-[13px] text-fig-text-tertiary">
         {{ $t('content.no-data') }}
       </div>
       <UnpaidLeaveRow v-for="r in rows" v-else :key="r.worker_id" :row="r" :limit="limit" :dimmed="loading" />

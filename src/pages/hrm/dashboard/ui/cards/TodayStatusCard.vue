@@ -42,7 +42,10 @@
     getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
   // 1-tab — hozirgi holat, 2-tab — BS ta'til limiti (ochilganda yuklanadi).
-  const tab = ref('now')
+  // Filtr o'zgarib karta qayta chizilsa ham tanlangan tab saqlanadi.
+  const TAB_KEY = 'hr-dashboard-today-tab'
+  const tab = ref(sessionStorage.getItem(TAB_KEY) || 'now')
+  watch(tab, (v) => sessionStorage.setItem(TAB_KEY, v))
   const tabs = computed(() => [
     { id: 'now', name: t('dashboardPage.today.tabNow') },
     { id: 'unpaid', name: t('dashboardPage.today.tabUnpaid') }
