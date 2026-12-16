@@ -3043,6 +3043,8 @@
     "years": "{n} yil",
     "months": "{n} oy",
     "days": "{n} kun",
+    "deadlineLeft": "Mehnat faoliyatini tahrirlaş {date} gaça ruxsat etilgan. Qolgan vaqt:",
+    "deadlineOver": "Mehnat faoliyatini tahrirlaş muddati tugadi",
     "continuousSince": "{date} dan",
     "edited": "Özgartirilgan",
     "command": "Asoslovçi buyruq",
@@ -5243,13 +5245,14 @@
       "badgeTooltip": "Bu korxona hisobot yuklamaydi (ota korxona yuklaydi) — «Hisobot holati»da körinmaydi"
     },
     "zip": {
-      "button": "ZIP yuklab oliş",
-      "title": "Hisobotlarni ZIP qilib yuklab oliş",
-      "hint": "«{org}» korxonasining tanlangan oy oraliğidagi hisobotlari va davr böyiça umumiy yiğma hisobot (ved'lar bilan) bitta ZIP faylga yuklanadi.",
+      "button": "Hisobotlarni yuklab oliş",
+      "title": "Hisobotlarni yuklab oliş",
+      "hint": "«{org}» korxonasining tanlangan oy oraliğidagi hisobotlarini bitta ZIP (har hisobot alohida fayl) yoki bitta Excel (oyma-oy varaqli, jamlanma summalar bilan) qilib yuklab oling.",
       "from": "Boşlanğiç oy",
       "to": "Oxirgi oy",
       "invalid": "Oy oraliği notöğri (boşlanğiç oy oxirgisidan katta bölmasin).",
-      "download": "Yuklab oliş"
+      "download": "ZIP yuklab oliş",
+      "downloadExcel": "Excelga yuklab oliş"
     }
   },
   "instructionPage": {
