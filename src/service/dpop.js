@@ -90,6 +90,9 @@ export const syncServerClock = (dateHeader) => {
   if (Number.isFinite(ms)) clockOffsetSec = Math.round((ms - Date.now()) / 1000)
 }
 
+/** Server vaqti (ms) — oxirgi javobning `Date` sarlavhasidan; kompyuter soati surilsa ham o'zgarmaydi. */
+export const serverNow = () => Date.now() + clockOffsetSec * 1000
+
 /** `DPoP` sarlavhasi qiymati yoki null (eski brauzer / http — server log rejimida o'tkazadi). */
 export const dpopProof = async (method, url, token) => {
   if (!token || !supported()) return null

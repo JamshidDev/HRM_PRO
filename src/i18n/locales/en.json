@@ -2945,6 +2945,8 @@
     "years": "{n} y",
     "months": "{n} mo",
     "days": "{n} d",
+    "deadlineLeft": "Editing work history is allowed until {date}. Time left:",
+    "deadlineOver": "The period for editing work history has ended",
     "continuousSince": "Continuous experience since {date}",
     "edited": "Edited",
     "command": "Basis order",

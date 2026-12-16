@@ -3043,6 +3043,8 @@
     "years": "{n} yil",
     "months": "{n} oy",
     "days": "{n} kun",
+    "deadlineLeft": "Mehnat faoliyatini tahrirlaş {date} gaça ruxsat etilgan. Qolgan vaqt:",
+    "deadlineOver": "Mehnat faoliyatini tahrirlaş muddati tugadi",
     "continuousSince": "{date} dan",
     "edited": "Özgartirilgan",
     "command": "Asoslovçi buyruq",
