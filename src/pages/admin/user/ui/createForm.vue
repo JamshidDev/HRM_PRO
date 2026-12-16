@@ -2,14 +2,8 @@
   import validationRules from '@/utils/validationRules.js'
   const formRef = ref(null)
   import { useUserStore, useComponentStore, useAccountStore } from '@/store/modules/index.js'
-  import { UIChip, UIMenuButton, UISelect, UISegmentTabs, UIUser } from '@/components/index.js'
-  import icons from '@/assets/icons'
-  import {
-    Globe16Regular,
-    Building16Regular,
-    ShieldKeyhole16Regular,
-    PeopleTeam16Regular
-  } from '@vicons/fluent'
+  import { UISelect, UISegmentTabs, UIUser } from '@/components/index.js'
+  import { Globe16Regular, PeopleTeam16Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
   import Utils from '@/utils/Utils.js'
   import {
@@ -17,13 +11,14 @@
     renderRoleTag,
     sortRolesByScope,
     emptyDepartments,
+    departmentsPayload,
     departmentsValid,
     SCOPE_ASSISTANT,
     SCOPE_TIMESHEET
   } from '@pages/hrm/worker/ui/roleDepartments.js'
   import RoleDepartmentsField from '@/pages/hrm/worker/ui/RoleDepartmentsField.vue'
   import RoleDepartmentsModal from '@/pages/hrm/worker/ui/RoleDepartmentsModal.vue'
-  import { departmentsCount, departmentsLabel } from '@pages/hrm/worker/ui/roleDepartments.js'
+  import AssignedRolesList from '@/pages/hrm/worker/ui/AssignedRolesList.vue'
   import { useRoleTitleStore } from '@/store/modules/index.js'
 
   const componentStore = useComponentStore()
@@ -32,11 +27,23 @@
   const roleTitles = useRoleTitleStore()
   roleTitles.ensure()
 
+  // Tanlangan korxonada (yoki global rejimda) foydalanuvchida allaqachon bor rollar — select'da belgilanadi.
+  const assignedIds = computed(() => {
+    const orgId = Number(store.payload.organization_id?.[0]?.id) || null
+    return new Set(
+      store.myRoleList
+        .filter((i) =>
+          store.payload.is_global ? i.is_global : !i.is_global && i.organization?.id === orgId
+        )
+        .map((i) => i.id)
+    )
+  })
   const roleOptions = computed(() =>
     sortRolesByScope(store.roleList.filter((r) => !r.is_default)).map((r) => ({
       ...r,
       key: r.key ?? r.name,
-      name: roleTitles.label(r)
+      name: roleTitles.label(r),
+      assigned: assignedIds.value.has(r.id)
     }))
   )
 
@@ -68,7 +75,9 @@
     () => [deptScope.value, dept.value],
     () =>
       (store.payload.departments =
-        deptScope.value && !store.payload.is_global ? dept.value.departments : null),
+        deptScope.value && !store.payload.is_global
+          ? departmentsPayload(deptScope.value, dept.value)
+          : null),
     { deep: true }
   )
   const deptValid = computed(
@@ -126,9 +135,21 @@
     }
   }
 
-  // Biriktirilgan bo'lim doirali rolning bo'limlari: qisqa yorliq va tahrirlash oynasi.
-  const deptShort = (v) =>
-    v?.whole ? t('workerRole.dept.whole') : t('workerRole.dept.count', { n: departmentsCount(v) })
+  // Biriktirilgan rollar — umumiy ro'yxat ko'rinishiga.
+  const roleItems = computed(() =>
+    store.myRoleList.map((item, idx) => ({
+      key: `${idx}-${item.id}-${item.organization?.id ?? 'g'}`,
+      name: roleTitles.label(item.name),
+      scope: item.department_scope,
+      orgName: item.organization?.name,
+      global: !!item.is_global,
+      active: !!item.is_active,
+      departments: item.departments,
+      data: item
+    }))
+  )
+
+  // Bo'lim doirali rolning bo'limlarini tahrirlash oynasi.
   const deptEdit = ref({ visible: false, item: null })
   const onEditDepartments = (item) => (deptEdit.value = { visible: true, item })
   // Admin «assign-role» mavjud rol + korxona uchun faqat bo'limlarni yangilaydi.
@@ -140,7 +161,8 @@
         organization_id: deptEdit.value.item.organization.id,
         is_global: false,
         ...fields
-      }
+      },
+      silentSuccess: true
     })
 
   const DEPT_ACTION = 'departments'
@@ -149,7 +171,7 @@
       label: t('workerRole.dept.editTitle'),
       key: DEPT_ACTION,
       icon: PeopleTeam16Regular,
-      visible: !!item.department_scope && !item.is_global
+      visible: !!item.scope && !item.global
     }
   ]
 
@@ -237,87 +259,13 @@
         {{ $t('userPage.globalHint') }}
       </div>
 
-      <div class="mb-2 mt-4 flex items-center gap-1.5">
-        <span class="text-[11px] font-medium uppercase text-textColor2">
-          {{ $t('userPage.assignedRoles') }}
-        </span>
-        <span
-          v-if="store.myRoleList.length"
-          class="rounded-full bg-surface-ground px-1.5 text-[11px] font-medium text-textColor1"
-        >
-          {{ store.myRoleList.length }}
-        </span>
-      </div>
-      <n-spin class="min-h-[120px] w-full" :show="store.myRoleLoading">
-        <div class="flex flex-col gap-2">
-          <div
-            v-for="(item, idx) in store.myRoleList"
-            :key="idx"
-            class="flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors"
-            :class="
-              item.is_active
-                ? 'border-success/40 bg-success/5'
-                : 'border-surface-line hover:bg-surface-ground'
-            "
-          >
-            <span
-              class="flex size-10 shrink-0 items-center justify-center rounded-lg"
-              :class="
-                item.is_active
-                  ? 'bg-fig-chip-green text-fig-chip-green-text'
-                  : item.is_global
-                    ? 'bg-fig-chip-brand text-fig-chip-brand-text'
-                    : 'bg-fig-chip-indigo text-fig-chip-indigo-text'
-              "
-            >
-              <n-icon size="20">
-                <Globe16Regular v-if="item.is_global" />
-                <ShieldKeyhole16Regular v-else />
-              </n-icon>
-            </span>
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <div class="flex min-w-0 items-center gap-2">
-                <span class="truncate text-sm font-semibold text-textColor0">{{
-                  roleTitles.label(item.name)
-                }}</span>
-                <UIChip v-if="item.is_active" tone="success" :icon="icons.figBadgeCheck" compact>
-                  {{ $t('content.active') }}
-                </UIChip>
-              </div>
-              <span v-if="item.is_global" class="text-xs font-medium text-fig-chip-brand-text">
-                {{ $t('userPage.globalBadge') }}
-              </span>
-              <span v-else class="flex min-w-0 items-center gap-1 text-xs text-textColor2">
-                <n-icon size="12" class="shrink-0"><Building16Regular /></n-icon>
-                <n-ellipsis>{{ item.organization.name }}</n-ellipsis>
-              </span>
-              <n-tooltip v-if="item.department_scope && item.departments" trigger="hover">
-                <template #trigger>
-                  <span
-                    class="self-start rounded-full bg-fig-chip-amber px-2 py-0.5 text-[11px] font-medium text-fig-chip-amber-text"
-                  >
-                    {{ deptShort(item.departments) }}
-                  </span>
-                </template>
-                {{ departmentsLabel(item.departments) }}
-              </n-tooltip>
-            </div>
-            <UIMenuButton
-              v-if="!item.locked"
-              :data="item"
-              :extra-options="roleMenuExtra(item)"
-              extra-first
-              @selectEv="onSelect"
-            />
-          </div>
-        </div>
-        <div
-          v-if="store.myRoleList.length === 0 && !store.myRoleLoading"
-          class="rounded-xl border border-dashed border-surface-line py-6 text-center text-xs text-textColor2"
-        >
-          {{ $t('userPage.no-roles') }}
-        </div>
-      </n-spin>
+      <AssignedRolesList
+        :items="roleItems"
+        :loading="store.myRoleLoading"
+        :menu-options="roleMenuExtra"
+        :has-actions="(item) => !item.data.locked"
+        @select="onSelect"
+      />
     </div>
 
     <div

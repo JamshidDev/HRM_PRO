@@ -115,7 +115,9 @@ const _attachUserRole = async (payload) => {
 
 // HR yordamchisi / tabelchi bo'limlarini rolni qayta bermasdan almashtirish.
 const _userRoleDepartments = async (payload) => {
-  return await axios.post(`/v1/extra/users/role-departments`, payload.data)
+  return await axios.post(`/v1/extra/users/role-departments`, payload.data, {
+    silentSuccess: payload.silentSuccess
+  })
 }
 
 // Korxona bo'limlarining joriy tabelchilari (band bo'lim ogohlantirishi).

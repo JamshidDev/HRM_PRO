@@ -1,5 +1,5 @@
 <script setup>
-  import { PasswordUpdateModal, UIBadge, UIDrawer, UIModal, UITable, UIUser } from '@components'
+  import { PasswordUpdateModal, UIBadge, UIChip, UIDrawer, UIModal, UITable, UIUser } from '@components'
   import { useAccountStore, useWorkerProfileStore } from '@stores'
   import Utils from '@utils/Utils.js'
   import UIHelper from '@/utils/UIHelper.js'
@@ -10,7 +10,6 @@
     RibbonStar24Filled
   } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
-  import RoleDepartmentsModal from '@pages/hrm/worker/ui/RoleDepartmentsModal.vue'
   import { departmentsCount, departmentsLabel } from '@pages/hrm/worker/ui/roleDepartments.js'
   import { useRoleTitleStore } from '@/store/modules/index.js'
   const roleTitles = useRoleTitleStore()
@@ -91,11 +90,10 @@
     store._createUser()
   }
 
-  // HR yordamchisi / tabelchi bo'limlari: qisqa yorliq va tahrirlash oynasi.
+  // HR yordamchisi / tabelchi bo'limlari: faqat ko'rsatadi (ustida — bo'lim nomlari).
+  // Tahrirlash — «Rolni biriktirish» oynasida, rol kartasining menyusida (Admin bilan bir xil).
   const deptShort = (v) =>
     v?.whole ? t('workerRole.dept.whole') : t('workerRole.dept.count', { n: departmentsCount(v) })
-  const edit = ref({ visible: false, row: null, role: null, org: null })
-  const onEditDepartments = (row, role, org) => (edit.value = { visible: true, row, role, org })
 
   const onAttachRole = (row) => {
     store.roleSelfWorkerUuid = row?.worker?.uuid ?? null
@@ -190,9 +188,9 @@
           <template v-for="org in role.organizations" :key="`${role.id}-${org.id}`">
             <n-tooltip v-if="org.departments" trigger="hover">
               <template #trigger>
-                <n-button size="tiny" secondary type="warning" round @click="onEditDepartments(row, role, org)">
-                  {{ deptShort(org.departments) }}
-                </n-button>
+                <span>
+                  <UIChip tone="amber" compact>{{ deptShort(org.departments) }}</UIChip>
+                </span>
               </template>
               {{ org.name }}: {{ departmentsLabel(org.departments) }}
             </n-tooltip>
@@ -269,19 +267,6 @@
     v-model:visible="store.passwordVisible"
     :loading="store.passwordLoading"
     @submit="onPasswordSubmit"
-  />
-
-
-  <RoleDepartmentsModal
-    v-model:visible="edit.visible"
-    :user-uuid="edit.row?.uuid"
-    :self-worker-uuid="edit.row?.worker?.uuid"
-    :role="edit.role?.key"
-    :scope="edit.role?.department_scope"
-    :role-label="roleTitles.label(edit.role)"
-    :organization="edit.org"
-    :value="edit.org?.departments"
-    @saved="store._userRole()"
   />
 </template>
 

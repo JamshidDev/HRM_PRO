@@ -1,25 +1,20 @@
 <script setup>
-  import { UIChip, UIMenuButton, UISelect, UIUser } from '@/components/index.js'
-  import { useAccountStore, useComponentStore, useWorkerProfileStore } from '@/store/modules/index.js'
-  import { useRoute } from 'vue-router'
+  import { UISelect, UIUser } from '@/components/index.js'
   import {
-    Building16Regular,
-    CalendarLtr16Regular,
-    CheckmarkCircle20Regular,
-    Edit20Regular,
-    PeopleTeam16Regular,
-    ShieldKeyhole16Regular
-  } from '@vicons/fluent'
-  import icons from '@/assets/icons'
+    useAccountStore,
+    useComponentStore,
+    useRoleTitleStore,
+    useWorkerProfileStore
+  } from '@/store/modules/index.js'
+  import { useRoute } from 'vue-router'
+  import { CheckmarkCircle20Regular, PeopleTeam16Regular } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import RoleDepartmentsField from '@/pages/hrm/worker/ui/RoleDepartmentsField.vue'
   import RoleDepartmentsModal from '@/pages/hrm/worker/ui/RoleDepartmentsModal.vue'
+  import AssignedRolesList from '@/pages/hrm/worker/ui/AssignedRolesList.vue'
   import {
-    SCOPE_ASSISTANT,
-    SCOPE_TIMESHEET,
     confirmTransfer,
-    departmentsCount,
     renderRoleLabel,
     renderRoleTag,
     sortRolesByScope,
@@ -36,6 +31,8 @@
   const store = useWorkerProfileStore()
   const componentStore = useComponentStore()
   const accStore = useAccountStore()
+  const roleTitles = useRoleTitleStore()
+  roleTitles.ensure()
 
   // «Foydalanuvchilar» qatori — user uuid bilan, aks holda profil (route'dagi xodim).
   const userMode = computed(() => !!store.roleWorkerPositionId)
@@ -58,9 +55,10 @@
       position: phone ? Utils.formatPhoneDisplay(phone) : null
     }
   })
-  // Xato faqat «Saqlash»da chiqadi (drawer ochilganda select fokus oladi, blur xato bermasin).
+  // Rol maydoni blur'da tekshirilmaydi — ro'yxatdagi tugmalar bosilganda bo'sh maydon qizarmasin (Admin bilan bir xil).
+  // Korxona — faqat «Saqlash»da.
   const rules = {
-    role: { required: true, message: t('rules.requiredField'), trigger: [] },
+    role: { required: true, message: t('rules.requiredField'), trigger: ['input', 'change'] },
     organization_id: { type: 'array', required: true, message: t('rules.requiredField'), trigger: [] }
   }
   // Rol tozalanganda (ochilish yoki saqlashdan keyin) qizil xato chiqmasin.
@@ -101,15 +99,33 @@
     )
   )
 
-  // Karta: bo'lim doirali rollar o'z ikonkasida, bo'limlar soni korxona nomidan keyin.
-  const iconOf = (item) =>
-    item.roleScope === SCOPE_ASSISTANT
-      ? PeopleTeam16Regular
-      : item.roleScope === SCOPE_TIMESHEET
-        ? CalendarLtr16Regular
-        : ShieldKeyhole16Regular
-  const deptShort = (v) =>
-    v?.whole ? t('workerRole.dept.whole') : t('workerRole.dept.count', { n: departmentsCount(v) })
+  // Tanlangan korxonada foydalanuvchida allaqachon bor rollar — select'da «Biriktirilgan» deb belgilanadi.
+  const assignedIds = computed(
+    () =>
+      new Set(
+        items.value.filter((i) => i.org.id === orgIdSelected.value).map((i) => Number(i.roleId))
+      )
+  )
+  const roleOptions = computed(() =>
+    sortRolesByScope(componentStore.roles.filter((r) => !r.locked)).map((r) => ({
+      ...r,
+      assigned: assignedIds.value.has(Number(r.role_id))
+    }))
+  )
+
+  // Biriktirilgan rollar — umumiy ro'yxat ko'rinishiga (Admin bilan bitta komponent).
+  const listItems = computed(() =>
+    items.value.map((i) => ({
+      key: i.key,
+      name: roleTitles.label({ key: i.roleKey, name: i.roleName }),
+      scope: i.roleScope,
+      orgName: i.org.name,
+      global: false,
+      active: i.active,
+      departments: i.departments,
+      data: i
+    }))
+  )
 
   const can = (perm) => accStore.checkPermission(perm)
   const canDetach = computed(() =>
@@ -134,9 +150,9 @@
       disabled: !canActive.value
     },
     {
-      label: t('content.edit'),
+      label: t('workerRole.dept.editTitle'),
       key: 'edit_departments',
-      icon: Edit20Regular,
+      icon: PeopleTeam16Regular,
       visible: !!item.departments,
       disabled: !canDept.value
     }
@@ -208,7 +224,7 @@
         <n-select
           v-model:value="store.rolePayload.role"
           filterable
-          :options="sortRolesByScope(componentStore.roles.filter((r) => !r.locked))"
+          :options="roleOptions"
           :render-label="renderRoleLabel"
           :render-tag="renderRoleTag"
           :menu-props="{ class: 'role-select-menu' }"
@@ -244,59 +260,13 @@
         @conflicts="(v) => (conflicts = v)"
       />
 
-      <div class="mb-2 mt-4 flex items-center gap-1.5">
-        <span class="text-[11px] font-medium uppercase text-textColor2">
-          {{ $t('userPage.assignedRoles') }}
-        </span>
-        <span
-          v-if="items.length"
-          class="rounded-full bg-surface-ground px-1.5 text-[11px] font-medium text-textColor1"
-        >
-          {{ items.length }}
-        </span>
-      </div>
-      <div class="flex flex-col gap-2">
-        <div
-          v-for="item in items"
-          :key="item.key"
-          class="flex items-center gap-3 rounded-xl border border-surface-line px-3 py-2.5 transition-colors hover:bg-surface-ground"
-        >
-          <span
-            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-fig-chip-indigo text-fig-chip-indigo-text"
-          >
-            <n-icon size="20"><component :is="iconOf(item)" /></n-icon>
-          </span>
-          <div class="flex min-w-0 flex-1 flex-col gap-1">
-            <div class="flex min-w-0 items-center gap-2">
-              <span class="truncate text-sm font-semibold text-textColor0">{{ item.roleName }}</span>
-              <UIChip v-if="item.active" tone="success" :icon="icons.figBadgeCheck" compact>
-                {{ $t('content.active') }}
-              </UIChip>
-            </div>
-            <span class="flex min-w-0 items-center gap-1 text-xs text-textColor2">
-              <n-icon size="12" class="shrink-0"><Building16Regular /></n-icon>
-              <n-ellipsis>{{ item.org.name }}</n-ellipsis>
-            </span>
-            <div v-if="item.departments">
-              <UIChip tone="indigo" compact>{{ deptShort(item.departments) }}</UIChip>
-            </div>
-          </div>
-          <UIMenuButton
-            v-if="hasActions(item)"
-            :data="item"
-            :show-delete="canDetachItem(item)"
-            :delete-warning="item.departments ? t('workerRole.dept.detachWarn') : null"
-            :extra-options="menuOptions(item)"
-            @selectEv="onMenu"
-          />
-        </div>
-      </div>
-      <div
-        v-if="!items.length"
-        class="rounded-xl border border-dashed border-surface-line py-6 text-center text-xs text-textColor2"
-      >
-        {{ $t('userPage.no-roles') }}
-      </div>
+      <AssignedRolesList
+        :items="listItems"
+        :menu-options="(li) => menuOptions(li.data)"
+        :can-delete="(li) => canDetachItem(li.data)"
+        :has-actions="(li) => hasActions(li.data)"
+        @select="onMenu"
+      />
     </div>
 
     <div

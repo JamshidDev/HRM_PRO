@@ -4,8 +4,11 @@ const _index = async (payload) => {
   return await axios.get(`/v1/admin/users`, { params: payload.params })
 }
 
+// `silentSuccess` — faqat bo'limlar yangilanganda (chaqiruvchi o'z xabarini ko'rsatadi).
 const _create = async (payload) => {
-  return await axios.post(`/v1/admin/assign-role`, payload.data)
+  return await axios.post(`/v1/admin/assign-role`, payload.data, {
+    silentSuccess: payload.silentSuccess
+  })
 }
 
 const _myRoles = async (payload) => {
