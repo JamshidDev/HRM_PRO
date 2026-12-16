@@ -8259,7 +8259,10 @@
       "reload": "Bettı jańalaw",
       "newVersion": "Jańa versiya shıqtı — bet jańalanbaqta…",
       "exporting": "Júklenbekte…",
-      "notSet": "Kórsetilmegen"
+      "notSet": "Kórsetilmegen",
+      "rangeMode": "Ay aralıǵı",
+      "rangeFrom": "Basısı",
+      "rangeTo": "Aqırı"
     },
     "findings": {
       "title": "Tekseriliwi kerek bolǵan jaǵdaylar",
@@ -8295,17 +8298,19 @@
     },
     "who": {
       "topAccrued": "Eń kóp esaplanǵan",
-      "topAccruedSub": "Jámi esaplanǵan summa, top 15",
+      "topAccruedSub": "Jámi esaplanǵan summa, eń joqarı xızmetkerler",
       "ytd": "Eń kóp dáramat — jıl basınan",
-      "ytdSub": "Jıl basınan jámi esaplanǵan, top 15",
+      "ytdSub": "Jıl basınan jámi esaplanǵan, eń joqarı xızmetkerler",
       "spike": "Keskin ósiw: ay hám jıllıq ortasha",
-      "spikeSub": "Aydaǵı summa jıllıq ortashaǵa salıstırǵanda neshe ese (top 15)",
+      "spikeSub": "Aydaǵı summa jıllıq ortashaǵa salıstırǵanda neshe ese",
       "okx": "Oklad hám jámi esaplanǵan",
       "okxSub": "Sızıqlar: jámi = 1×, 2× hám 3× oklad",
       "hist": "Aylıq bólistiriliwi",
       "histSub": "Jámi esaplanǵan summa boyınsha xızmetkerler sanı",
       "grp": "Lawazım toparları",
-      "grpSub": "Jámi esaplanǵan: min–max aralıq hám ortasha"
+      "grpSub": "Jámi esaplanǵan: min–max aralıq hám ortasha",
+      "show": "Kórsetiw",
+      "all": "Barlıǵı"
     },
     "vids": {
       "title": "Tólem túrleri (vidler) quramı",
