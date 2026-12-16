@@ -1038,6 +1038,7 @@
       "period": "Oqıw dáwiri",
       "foreignPassport": "Shet el pasportı",
       "refresh": "Maǵlıwmatlardı jańalaw",
+      "refreshed": "Maǵlıwmatlar jańalandı",
       "unavailable": "Pasport hám basqa jeke maǵlıwmatlarıńız házirshe bul jerde kórsetilmeydi. Olar jaqın arada qosıladı.",
       "startDate": "Oqıwǵa kirgen sáne",
       "endDate": "Tamamlaǵan sáne",
@@ -1046,6 +1047,8 @@
       "saved": "Maǵlıwmatlar saqlandı",
       "addRelative": "Tuwısqan qosıw"
     },
+    "show": "Kórsetiw",
+    "hide": "Jasırıw",
     "copy": "Nusqalaw",
     "copied": "Nusqalandı",
     "roles": {

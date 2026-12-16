@@ -3,17 +3,15 @@
   // ranglar loyihaniki: yuqorida o'raladigan tab tugmalari, ostida bitta kartada bo'limlar ketma-ket — sarlavha
   // (ikonka + nom, o'ngda amallar) va «nom | qiymat» qatorlari. Har bo'lim o'ng yuqori burchakdagi qalam bilan tahrirlanadi; «Saqlash» → tasdiqlash oynasi → saqlanadi.
   // Manba: yuqori karta — `accountStore.account.worker` (hamma uchun); bo'limlar — HR ko'rish oynasi ma'lumoti
-  // (`useMyWorkerCard` → `componentStore.workerPreview`), hozircha faqat `hr-workers-read` bor rollarda.
-  // BACKEND: `GET /v1/user/worker-card` (DAS-20619) chiqqach, bo'limlar hamma foydalanuvchida ko'rinadi.
+  // (`useMyWorkerCard` → `componentStore.workerPreview`), manba `GET /v1/user/worker-card` (DAS-20619).
   // BACKEND: o'z ma'lumotini saqlash endpointi yo'q — hozir saqlash faqat sahifadagi ma'lumotni o'zgartiradi
   // Shu sababli qalam hozircha ko'rinmaydi (`canEdit`).
-  import { Airplane20Filled, ArrowClockwise16Regular, Edit20Regular } from '@vicons/fluent'
+  import { Airplane20Filled, ArrowClockwise16Regular, Edit20Regular, Eye16Regular, EyeOff16Regular } from '@vicons/fluent'
   import { useAccountStore, useComponentStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import icons from '@/assets/icons'
   import UserIcon from '@/assets/icons/user.svg'
-  import CopyIcon from '@/assets/icons/copyIcon.svg'
   import LocationIcon from '@/assets/icons/locationIcon.svg'
   import { confirmDialog } from '@/components/notify/alertDialog.js'
   // HR «Ko'rish» oynasidagi bo'limlar — aynan o'sha komponentlar (`componentStore.workerPreview` ni o'qiydi)
@@ -35,6 +33,11 @@
 
   const accWorker = computed(() => accStore.account?.worker ?? null)
   const card = computed(() => (ready.value ? compStore.workerPreview : null))
+  // Yangilash: eski ma'lumot ustida spinner; tugagach xabar.
+  const refreshing = computed(() => loading.value && !!card.value)
+  const refresh = async () => {
+    if (await load()) $Toast.success(L('refreshed'))
+  }
   const w = computed(() => card.value?.worker ?? null)
   // BACKEND: o'z ma'lumotini saqlash API'si yo'q — chiqmaguncha qalam ko'rinmaydi
   const canEdit = computed(() => false)
@@ -60,20 +63,36 @@
       },
       { key: 'dep', icon: icons.departmentIcon, label: L('department'), value: card.value?.department?.name },
       { key: 'birthday', icon: icons.calendarIcon, label: L('birthday'), value: date(head.value.birthday) },
-      { key: 'pin', icon: icons.jshirIcon, label: L('pin'), value: pin.value, copy: !isMasked(pin.value), mono: true },
+      { key: 'pin', icon: icons.jshirIcon, label: L('pin'), value: pin.value, mono: true, secret: 'pin', sid: 'pin' },
       {
         key: 'phone',
         icon: icons.figPhone,
         label: t('workerView.general.phone'),
-        value: Utils.formatPhoneDisplay(head.value.phones?.[0]?.phone || accStore.account?.phone || '')
+        value: Utils.formatPhoneDisplay(head.value.phones?.[0]?.phone || accStore.account?.phone || ''),
+        secret: 'phone',
+        sid: 'phone'
       }
     ].filter((r) => r.value)
   )
 
   const isMasked = (v) => !v || String(v).includes('*')
 
-  // JSHSHIR birinchi raqami: toq (1, 3, 5) erkak, juft (2, 4, 6) ayol. Yashirilgan bo'lsa ko'rsatilmaydi.
+  // JSHSHIR, pasport va telefon doim yashirin ochiladi; ko'z tugmasi bilan ko'rsatiladi (`sid` — qaysi qiymat).
+  const revealed = reactive({})
+  const maskPhone = (v) => {
+    let n = 0
+    const total = String(v).replace(/\D/g, '').length
+    return String(v).replace(/\d/g, (d) => (++n <= 5 || n > total - 2 ? d : '*'))
+  }
+  const MASKS = { pin: Utils.maskPin, passport: Utils.maskPassport, phone: maskPhone }
+  const canToggle = (r, v) => !!r.secret && !!v && !isMasked(v)
+  const shown = (r, v) => (canToggle(r, v) && !revealed[r.sid] ? MASKS[r.secret](v) : v)
+  const toggle = (sid) => (revealed[sid] = !revealed[sid])
+
+  // Jins: kartochkadagi `sex` (true — erkak); bo'lmasa JSHSHIR birinchi raqami (toq — erkak, juft — ayol).
   const gender = computed(() => {
+    const sex = w.value?.sex
+    if (sex === true || sex === false) return sex ? t('profilePage.personal.male') : t('profilePage.personal.female')
     const p = String(pin.value)
     if (isMasked(p) || p.length !== 14) return ''
     const d = Number(p[0])
@@ -99,7 +118,7 @@
 
   /* Maydon: `path` — kartochkadagi joyi (tahrirlanadi), `type` text | date, `view` — ko'rinishdagi qiymat
      (bir nechta maydondan yig'ilgan bo'lsa), `viewOnly` — faqat ko'rinishda, `editOnly` — faqat tahrirda,
-     `readonly` — tahrirda o'chiq (kadrlar boshqaradi), `wide` — 2 ustun, `copy` — nusxalash. */
+     `readonly` — tahrirda o'chiq (kadrlar boshqaradi), `wide` — 2 ustun, `secret` — yashirin (ko'z tugmasi). */
   const L = (k) => t(`profilePage.personal.${k}`)
   const sections = computed(() => {
     const list = [
@@ -113,7 +132,7 @@
             { label: L('lastName'), path: 'worker.last_name' },
             { label: L('firstName'), path: 'worker.first_name' },
             { label: L('middleName'), path: 'worker.middle_name' },
-            { label: L('pin'), path: 'worker.pin', copy: true, mono: true }
+            { label: L('pin'), path: 'worker.pin', mono: true, secret: 'pin', sid: 'pin' }
           ]
         ]
       }
@@ -127,7 +146,7 @@
         icon: icons.figIdCard,
         groups: [
           [
-            { label: L('passportNumber'), path: 'worker.passports.0.serial_number', copy: true },
+            { label: L('passportNumber'), path: 'worker.passports.0.serial_number', secret: 'passport', sid: 'passport' },
             { label: L('gender'), view: () => gender.value, viewOnly: true },
             { label: L('issuedAt'), path: 'worker.passports.0.from_date', type: 'date' },
             { label: L('expiresAt'), path: 'worker.passports.0.to_date', type: 'date' },
@@ -189,7 +208,7 @@
         groups: foreign.map((_, i) => {
           const p = `worker.foreign_passports.${i}`
           return [
-            { label: L('passportNumber'), path: `${p}.serial_number`, copy: true },
+            { label: L('passportNumber'), path: `${p}.serial_number`, secret: 'passport', sid: `foreign${i}` },
             { label: L('issuedBy'), path: `${p}.given_place` },
             { label: L('issuedAt'), path: `${p}.from_date`, type: 'date' },
             { label: L('expiresAt'), path: `${p}.to_date`, type: 'date' }
@@ -302,6 +321,7 @@
   const activeExtra = computed(() => extraTabs.value.find((x) => x.id === activeNav.value) ?? null)
 
   // Tab almashganda ochiq tahrir bekor qilinadi (saqlanmagan o'zgarish boshqa tabda «osilib» qolmasin)
+  const navOptions = computed(() => navItems.value.map((x) => ({ label: x.label, value: x.id })))
   const goTo = (id) => {
     if (activeNav.value === id) return
     editing.value = null
@@ -313,7 +333,6 @@
     if (!items.some((i) => i.id === activeNav.value)) activeNav.value = items[0]?.id
   })
 
-  const copy = (v) => Utils.copyToClipboard(String(v), () => $Toast.success(t('profilePage.copied')))
 
   // Sahifa skroll qilmaydi — faqat kulrang quti (o'ng chetida skrollbar). Tablar va yon karta joyida turadi.
   // Yon karta kulrang quti bilan bir chiziqdan boshlanadi: tablar qatori balandligi (pb-4 bilan) pastga.
@@ -337,24 +356,35 @@
   // Tab almashganda quti tepadan boshlanadi
   watch(activeNav, () => scrollRef.value?.scrollTo({ top: 0, behavior: 'instant' }))
 
-  onMounted(() => load())
+  // Sahifa to'g'ridan-to'g'ri ochilsa akkaunt keyin yuklanadi — worker id kelishi bilan kartochka so'raladi.
+  watch(() => accWorker.value?.id, (id) => id && load(), { immediate: true })
 </script>
 
 <template>
   <div ref="pageRef" class="pi-page flex items-start gap-4 w-full h-full">
     <div class="flex-1 min-w-0 h-full flex flex-col">
       <!-- Tablar: o'raladigan tugmalar qatori (my.gov kabi) -->
-      <div ref="tabsRef" class="shrink-0 flex flex-wrap gap-2 pb-4">
-        <button
-          v-for="item in navItems"
-          :key="item.id"
-          type="button"
-          class="pi-tab"
-          :class="activeNav === item.id && 'pi-tab--active'"
-          @click="goTo(item.id)"
-        >
-          {{ item.label }}
-        </button>
+      <div ref="tabsRef" class="shrink-0 pb-4">
+        <div class="flex flex-wrap gap-2 max-md:hidden">
+          <button
+            v-for="item in navItems"
+            :key="item.id"
+            type="button"
+            class="pi-tab"
+            :class="activeNav === item.id && 'pi-tab--active'"
+            @click="goTo(item.id)"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+        <!-- Mobil: tablar o'rniga select -->
+        <n-select
+          class="md:hidden"
+          :value="activeNav"
+          :options="navOptions"
+          :consistent-menu-width="true"
+          @update:value="goTo"
+        />
       </div>
 
       <!-- HR «Ko'rish» oynasidagidek: kulrang fon (surface-ground) ustida oq bo'lim qutilari -->
@@ -366,7 +396,45 @@
             <component :is="activeExtra.comp" v-if="activeExtra" v-bind="activeExtra.props" />
 
             <!-- Har bo'lim alohida oq quti (oynadagi SectionHeader kartasi kabi) -->
-            <div v-else class="flex flex-col gap-3">
+            <n-spin v-else :show="refreshing" :delay="150" class="pi-refresh">
+            <div class="flex flex-col gap-3">
+              <!-- Kichik ekran: yon karta o'rniga qisqa profil (rasm, F.I.Sh., telefon va h.k.) -->
+              <section class="xl:hidden bg-surface-section rounded-3xl p-4 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <img
+                    class="w-14 h-14 rounded-2xl object-cover shrink-0"
+                    :src="photo || Utils.noAvailableImage"
+                    :alt="fullName"
+                    @error="(e) => (e.target.src = Utils.noAvailableImage)"
+                  />
+                  <div class="min-w-0">
+                    <div class="font-semibold text-base leading-5 text-fig-text-primary break-words">{{ fullName }}</div>
+                    <div v-if="card?.post_name" class="text-xs text-textColor3 line-clamp-2">{{ card.post_name }}</div>
+                  </div>
+                </div>
+                <div v-if="summaryRows.length" class="grid md:grid-cols-2 gap-0.5">
+                  <div v-for="r in summaryRows" :key="r.key" class="pi-aside-row info-box-ground">
+                    <div class="pi-aside-icon">
+                      <n-icon size="18"><component :is="r.icon" /></n-icon>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs text-textColor3">{{ r.label }}</div>
+                      <div class="text-sm font-semibold text-fig-text-primary break-words" :class="r.mono && 'tabular-nums'">
+                        {{ shown(r, r.value) }}
+                      </div>
+                    </div>
+                    <button
+                      v-if="canToggle(r, r.value)"
+                      type="button"
+                      class="pi-act"
+                      :title="revealed[r.sid] ? $t('profilePage.hide') : $t('profilePage.show')"
+                      @click="toggle(r.sid)"
+                    >
+                      <n-icon size="16"><component :is="revealed[r.sid] ? EyeOff16Regular : Eye16Regular" /></n-icon>
+                    </button>
+                  </div>
+                </div>
+              </section>
               <section
                 v-for="sec in activeSections"
                 :id="sec.id"
@@ -382,13 +450,15 @@
                     size="small"
                     secondary
                     type="primary"
-                    :loading="loading || undefined"
-                    @click="load"
+                    :loading="loading"
+                    :disabled="loading"
+                    :aria-label="L('refresh')"
+                    @click="refresh"
                   >
                     <template #icon>
                       <n-icon><ArrowClockwise16Regular /></n-icon>
                     </template>
-                    {{ L('refresh') }}
+                    <span class="max-md:hidden">{{ L('refresh') }}</span>
                   </n-button>
                   <n-tooltip v-if="canEdit && editing !== sec.key && !sec.empty" trigger="hover">
                     <template #trigger>
@@ -447,15 +517,17 @@
                           <div v-for="f in viewFields(group)" :key="f.label" class="pi-row info-box-ground">
                             <div class="pi-label">{{ f.label }}</div>
                             <div class="pi-value">
-                              <span :class="f.mono && 'tabular-nums'">{{ viewValue(f) }}</span>
+                              <span class="flex-1 min-w-0 break-words" :class="f.mono && 'tabular-nums'">
+                                {{ shown(f, viewValue(f)) }}
+                              </span>
                               <button
-                                v-if="f.copy && viewValue(f) && !isMasked(viewValue(f))"
+                                v-if="canToggle(f, viewValue(f))"
                                 type="button"
-                                class="pi-copy"
-                                :title="$t('profilePage.copy')"
-                                @click="copy(viewValue(f))"
+                                class="pi-act"
+                                :title="revealed[f.sid] ? $t('profilePage.hide') : $t('profilePage.show')"
+                                @click="toggle(f.sid)"
                               >
-                                <n-icon size="16"><CopyIcon /></n-icon>
+                                <n-icon size="16"><component :is="revealed[f.sid] ? EyeOff16Regular : Eye16Regular" /></n-icon>
                               </button>
                             </div>
                           </div>
@@ -473,10 +545,19 @@
                 </div>
               </section>
 
-              <n-skeleton v-if="loading && !card" height="180px" class="!rounded-2xl" />
-              <!-- To'liq kartochka olinmadi (ruxsat yo'q yoki topilmadi) -->
+              <!-- Birinchi yuklanish: bo'lim qutilariga o'xshash skeleton -->
+              <template v-if="loading && !card">
+                <section v-for="n in 2" :key="n" class="bg-surface-section rounded-3xl p-5 max-md:p-4 flex flex-col gap-3">
+                  <n-skeleton text width="35%" height="22px" />
+                  <div class="flex flex-col gap-0.5">
+                    <n-skeleton v-for="r in 5" :key="r" height="40px" class="!rounded-lg" />
+                  </div>
+                </section>
+              </template>
+              <!-- To'liq kartochka olinmadi (topilmadi) -->
               <div v-else-if="!card" class="text-sm text-textColor3">{{ L('unavailable') }}</div>
             </div>
+            </n-spin>
           </div>
         </Transition>
       </div>
@@ -489,15 +570,17 @@
     >
       <div class="bg-surface-section rounded-[20px] p-3 flex flex-col gap-4 min-h-0">
         <!-- Portret rasm (3:4 gacha); joy yetmasa faqat rasm pastroq bo'ladi (kamida 120px) -->
-        <img
-          class="pi-aside-photo block w-full rounded-2xl"
-          :src="photo || Utils.noAvailableImage"
-          :alt="fullName"
-          @error="(e) => (e.target.src = Utils.noAvailableImage)"
-        />
-        <div class="flex flex-col gap-1 px-1 shrink-0">
-          <div class="font-semibold text-lg leading-6 text-fig-text-primary break-words">{{ fullName }}</div>
-          <div v-if="card?.post_name" class="text-sm text-textColor3">{{ card.post_name }}</div>
+        <div class="pi-aside-head">
+          <img
+            class="pi-aside-photo block w-full rounded-2xl"
+            :src="photo || Utils.noAvailableImage"
+            :alt="fullName"
+            @error="(e) => (e.target.src = Utils.noAvailableImage)"
+          />
+          <div class="flex flex-col gap-1 px-1 min-w-0">
+            <div class="font-semibold text-lg leading-6 text-fig-text-primary break-words">{{ fullName }}</div>
+            <div v-if="card?.post_name" class="pi-aside-post text-sm text-textColor3">{{ card.post_name }}</div>
+          </div>
         </div>
 
         <div v-if="summaryRows.length" class="flex flex-col gap-0.5 shrink-0">
@@ -508,18 +591,18 @@
             <div class="min-w-0 flex-1">
               <div class="text-xs text-textColor3">{{ r.label }}</div>
               <div class="flex items-center gap-1 text-sm font-semibold text-fig-text-primary">
-                <span class="break-words min-w-0" :class="r.mono && 'tabular-nums'">{{ r.value }}</span>
-                <button
-                  v-if="r.copy"
-                  type="button"
-                  class="pi-copy"
-                  :title="$t('profilePage.copy')"
-                  @click="copy(r.value)"
-                >
-                  <n-icon size="16"><CopyIcon /></n-icon>
-                </button>
+                <span class="break-words min-w-0" :class="r.mono && 'tabular-nums'">{{ shown(r, r.value) }}</span>
               </div>
             </div>
+            <button
+              v-if="canToggle(r, r.value)"
+              type="button"
+              class="pi-act"
+              :title="revealed[r.sid] ? $t('profilePage.hide') : $t('profilePage.show')"
+              @click="toggle(r.sid)"
+            >
+              <n-icon size="16"><component :is="revealed[r.sid] ? EyeOff16Regular : Eye16Regular" /></n-icon>
+            </button>
           </div>
         </div>
       </div>
@@ -648,6 +731,34 @@
   .pi-scroll::-webkit-scrollbar-thumb:active {
     background-color: var(--primary-color);
   }
+  .pi-aside-head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    flex: 0 1 auto;
+  }
+  /* Past ekranda portret tasmaga aylanmasin: kichik rasm ism yonida. */
+  @media (max-height: 959px) {
+    .pi-aside-head {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      flex: none;
+    }
+    .pi-aside-head .pi-aside-photo {
+      width: 84px;
+      height: 112px;
+      min-height: 0;
+      flex: none;
+    }
+    .pi-aside-head .pi-aside-post {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
   .pi-aside-photo {
     /* 312px eni (360 − 2×24 ichki chekinish) × 4/3 = 416px; ustun sig'masa shu rasm qisqaradi */
     height: 416px;
@@ -674,13 +785,29 @@
     color: var(--primary-color);
     background: var(--surface-section);
   }
-  .pi-copy {
+  /* Ko'z tugmasi — qator o'ng chetida, kichik yumaloq tugma. */
+  /* Yangilash paytida kontent biroz xiralashadi, ustida spinner. */
+  .pi-refresh :deep(.n-spin-content--spinning) {
+    opacity: 0.45;
+  }
+  /* Spinner uzun kontent o'rtasida emas, yuqorida — ko'rinadigan joyda turadi. */
+  .pi-refresh :deep(.n-spin-body) {
+    top: 140px;
+  }
+  .pi-act {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    flex-shrink: 0;
+    border-radius: 8px;
     color: var(--primary-color);
     cursor: pointer;
-    flex-shrink: 0;
+    transition: background-color 0.15s;
   }
-  .pi-copy:hover {
-    opacity: 0.75;
+  .pi-act:hover {
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
   }
 </style>

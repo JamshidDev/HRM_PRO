@@ -1038,6 +1038,7 @@
       "period": "Study period",
       "foreignPassport": "Foreign passport",
       "refresh": "Refresh data",
+      "refreshed": "Data updated",
       "unavailable": "Your passport and other personal details are not shown here yet. They will be added soon.",
       "startDate": "Start date",
       "endDate": "Graduation date",
@@ -1046,6 +1047,8 @@
       "saved": "Data saved",
       "addRelative": "Add relative"
     },
+    "show": "Show",
+    "hide": "Hide",
     "copy": "Copy",
     "copied": "Copied",
     "roles": {

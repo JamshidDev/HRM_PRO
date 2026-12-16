@@ -1053,6 +1053,7 @@
       "period": "Öqiş davri",
       "foreignPassport": "Xorijiy pasport",
       "refresh": "Ma'lumotlarni yangilaş",
+      "refreshed": "Ma'lumotlar yangilandi",
       "unavailable": "Pasport va boşqa şaxsiy ma'lumotlaringiz hozirça şu yerda körsatilmaydi. Ular tez orada qöşiladi.",
       "startDate": "Öqişga kirgan sana",
       "endDate": "Tamomlagan sana",
@@ -1061,6 +1062,8 @@
       "saved": "Ma'lumotlar saqlandi",
       "addRelative": "Qarindoş qöşiş"
     },
+    "show": "Ko'rsatish",
+    "hide": "Yashirish",
     "copy": "Nusxalaş",
     "copied": "Nusxalandi",
     "roles": {
