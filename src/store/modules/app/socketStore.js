@@ -145,8 +145,8 @@ export const useSocketStore = defineStore('useSocketStore', {
               message: pickI18nText(data.message),
               alert: alertType
             },
-            // Rasmli xabar uzoqroq turadi — o'qishga ulgurish uchun.
-            duration: data.duration || (data.image_url ? 8000 : undefined),
+            // Toast'da rasm yo'q (DAS-20807) — oddiy vaqt.
+            duration: data.duration || undefined,
             persistent: false
           })
 

@@ -418,6 +418,8 @@
     "fontSample": "Aa Ğğ",
     "resetChanges": "Standartga qaytariş",
     "changeAccount": "Hisoblarim",
+    "changeAccountSearch": "Korxona, rol yoki lavozim böyiça qidiriş",
+    "changeAccountNotFound": "Heç narsa topilmadi",
     "logOutSystem": "Tizimdan çiqiş",
     "paginationSize": "{n} tadan körsatiş",
     "perPage": "Har bir sahifada",
@@ -821,7 +823,7 @@
       "mobileServices": "Mobil ilova xizmatlari (Turniketlar)",
       "hrResponsible": "Korxonaning mas'ul HR'i",
       "loginPassword": "Login va parol bilan kiriş (E-IMZOsiz)",
-      "name": "Role nomi",
+      "name": "Rol nomi",
       "permissions": "Permission",
       "moduleAccess": "Modul ruxsati",
       "type": "Rol turi",
@@ -937,7 +939,7 @@
     "assignToOrg": "Korxonaga beriş",
     "assignGlobal": "Global qiliş",
     "globalHint": "Barça korxonalarni köradi",
-    "globalBadge": "Global — barça korxonalar",
+    "globalBadge": "Global: barça korxonalar",
     "assignedRoles": "Biriktirilgan rollar",
     "passwordChangedAt": "Parol yangilangan",
     "eimzoSkip": "E-IMZO",
@@ -3043,6 +3045,8 @@
     "years": "{n} yil",
     "months": "{n} oy",
     "days": "{n} kun",
+    "deadlineLeft": "Mehnat faoliyatini tahrirlaş {date} gaça ruxsat etilgan. Qolgan vaqt:",
+    "deadlineOver": "Mehnat faoliyatini tahrirlaş muddati tugadi",
     "continuousSince": "{date} dan",
     "edited": "Özgartirilgan",
     "command": "Asoslovçi buyruq",
@@ -4920,6 +4924,10 @@
       "timekeeperHint": "Tabelçi faqat tanlangan bölimlar tabelini yuritadi.",
       "editTitle": "Bölimlarni tahrirlaş",
       "detachWarn": "Rol olinsa, unga biriktirilgan bölimlar ham avtomatik ajratiladi.",
+      "selected": "Tanlangan bölimlar",
+      "wholeHint": "Korxonaning barça bölimlari xodimlari bilan işlaydi.",
+      "saved": "Bölimlar yangilandi",
+      "alreadyAssigned": "Biriktirilgan",
       "transferTitle": "Bölim boşqa tabelçiga biriktirilgan",
       "transferHint": "Tasdiqlasangiz, bu bölimlar avvalgi tabelçidan olinib, şu xodimga biriktiriladi.",
       "transferConfirm": "Köçiriş va saqlaş"
@@ -5243,13 +5251,14 @@
       "badgeTooltip": "Bu korxona hisobot yuklamaydi (ota korxona yuklaydi) — «Hisobot holati»da körinmaydi"
     },
     "zip": {
-      "button": "ZIP yuklab oliş",
-      "title": "Hisobotlarni ZIP qilib yuklab oliş",
-      "hint": "«{org}» korxonasining tanlangan oy oraliğidagi hisobotlari va davr böyiça umumiy yiğma hisobot (ved'lar bilan) bitta ZIP faylga yuklanadi.",
+      "button": "Hisobotlarni yuklab oliş",
+      "title": "Hisobotlarni yuklab oliş",
+      "hint": "«{org}» korxonasining tanlangan oy oraliğidagi hisobotlarini bitta ZIP (har hisobot alohida fayl) yoki bitta Excel (oyma-oy varaqli, jamlanma summalar bilan) qilib yuklab oling.",
       "from": "Boşlanğiç oy",
       "to": "Oxirgi oy",
       "invalid": "Oy oraliği notöğri (boşlanğiç oy oxirgisidan katta bölmasin).",
-      "download": "Yuklab oliş"
+      "download": "ZIP yuklab oliş",
+      "downloadExcel": "Excelga yuklab oliş"
     }
   },
   "instructionPage": {
