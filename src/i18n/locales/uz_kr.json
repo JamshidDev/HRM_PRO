@@ -338,6 +338,8 @@
     "fontSample": "Аа Ққ",
     "resetChanges": "Стандартга қайтариш",
     "changeAccount": "Ҳисобларим",
+    "changeAccountSearch": "Корхона, рол ёки лавозим бўйича қидириш",
+    "changeAccountNotFound": "Ҳеч нарса топилмади",
     "logOutSystem": "Тизмдан чиқиш",
     "paginationSize": "{n} тадан кўрсатиш",
     "perPage": "Ҳар бир саҳифада",

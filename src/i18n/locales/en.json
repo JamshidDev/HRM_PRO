@@ -411,6 +411,8 @@
     "fontSample": "Aa Bb",
     "resetChanges": "Reset to default",
     "changeAccount": "My accounts",
+    "changeAccountSearch": "Search by organization, role or position",
+    "changeAccountNotFound": "Nothing found",
     "logOutSystem": "Log out",
     "paginationSize": "Show {n} items",
     "perPage": "Per page",

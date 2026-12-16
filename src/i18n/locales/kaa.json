@@ -414,6 +414,8 @@
     "fontSample": "Aa Ǵǵ",
     "resetChanges": "Standartqa qaytarıw",
     "changeAccount": "Akkauntlarım",
+    "changeAccountSearch": "Shólkem, rol yamasa lawazım boyınsha izlew",
+    "changeAccountNotFound": "Hesh nárse tabılmadı",
     "logOutSystem": "Sistemadan shıǵıw",
     "paginationSize": "{n} danadan kórsetiw",
     "perPage": "Hár bir bette",

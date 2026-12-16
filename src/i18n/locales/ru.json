@@ -415,6 +415,8 @@
     "fontSample": "Аа Бб",
     "resetChanges": "Вернуть по умолчанию",
     "changeAccount": "Мои аккаунты",
+    "changeAccountSearch": "Поиск по организации, роли или должности",
+    "changeAccountNotFound": "Ничего не найдено",
     "logOutSystem": "Выйти из системы",
     "paginationSize": "Показать {n}",
     "perPage": "На странице",

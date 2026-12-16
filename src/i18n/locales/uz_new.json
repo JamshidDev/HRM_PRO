@@ -418,6 +418,8 @@
     "fontSample": "Aa Ğğ",
     "resetChanges": "Standartga qaytariş",
     "changeAccount": "Hisoblarim",
+    "changeAccountSearch": "Korxona, rol yoki lavozim böyiça qidiriş",
+    "changeAccountNotFound": "Heç narsa topilmadi",
     "logOutSystem": "Tizimdan çiqiş",
     "paginationSize": "{n} tadan körsatiş",
     "perPage": "Har bir sahifada",
