@@ -14,12 +14,24 @@
   import i18n from '@/i18n/index.js'
   import PositionBlock from '../ui/blocks/PositionBlock.vue'
   import createForm from '@/pages/hrm/oldCareer/ui/createForm.vue'
+  import { useServerCountdown } from '@/composables/useServerCountdown.js'
+  import { CAREER_EDIT_DEADLINE } from '@/utils/careerEditDeadline.js'
 
   /** Figma "Ish faoliyati" bobi (node 2667:253173) */
   const { t } = i18n.global
   const route = useRoute()
   const store = useWorkerProfileStore()
   const careerStore = useOldCareerStore()
+
+  // Tahrirlash muddati (DAS-20909): taymer paneli butun ilova tepasida (CareerDeadlineBar);
+  // bu yerda muddat tugagach qo'shish / tahrirlash / o'chirish yashiriladi. Vaqt — server soati bo'yicha.
+  const { expired: deadlineOver } = useServerCountdown(CAREER_EDIT_DEADLINE)
+  const canEditCareer = computed(() => !deadlineOver.value)
+
+  // Muddat forma ochiq turganda tugasa — forma yopiladi.
+  watch(deadlineOver, (v) => {
+    if (v) careerStore.visible = false
+  })
 
   // FXSH (shartnoma turi 2) — lavozim kartasi ko'rsatilmaydi, unda shtat yo'q
   const positions = computed(() =>
@@ -150,14 +162,14 @@
       key: Utils.ActionTypes.edit,
       icon: UIHelper.renderIcon(Edit24Regular),
       action: onEdit,
-      visible: (row) => !row.locked
+      visible: (row) => !row.locked && canEditCareer.value
     },
     {
       label: t('content.delete'),
       key: Utils.ActionTypes.delete,
       icon: UIHelper.renderIcon(Delete24Regular),
       action: onDelete,
-      visible: (row) => !row.locked
+      visible: (row) => !row.locked && canEditCareer.value
     }
   ])
 
@@ -191,7 +203,7 @@
     </div>
     <PositionBlock v-for="item in positions" :key="item.id" :item="item" />
 
-    <UIProfileSection :title="$t('oldCareerPage.title')" @add="onAdd">
+    <UIProfileSection :title="$t('oldCareerPage.title')" :addable="canEditCareer" @add="onAdd">
       <UITable
         auto-height
         :columns="columns"

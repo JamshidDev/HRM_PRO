@@ -1,6 +1,7 @@
 <script setup>
   import AppHeader from './AppHeader.vue'
   import EimzoNoticeBar from '@/components/general/EimzoNoticeBar.vue'
+  import CareerDeadlineBar from '@/components/general/CareerDeadlineBar.vue'
   import { useAppStore, useAccountStore } from '@/store/modules/index.js'
 
   const appStore = useAppStore()
@@ -20,6 +21,8 @@
   <div class="page-content flex flex-col">
     <!-- «Faqat E-IMZO» ogohlantirishi + taymer — skroll qilinmaydi, tepada turadi -->
     <EimzoNoticeBar />
+    <!-- «Mehnat faoliyati» tahrirlash muddati (DAS-20909) — hammaga -->
+    <CareerDeadlineBar />
     <AppHeader @on-change="onClick" />
     <div id="layout-header-tab"></div>
 

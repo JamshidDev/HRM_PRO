@@ -568,29 +568,29 @@
       class="pi-aside max-xl:hidden w-[360px] shrink-0 flex flex-col bg-surface-ground rounded-3xl p-3"
       :style="{ marginTop: `${tabsOffset}px`, maxHeight: asideMaxHeight ? `${asideMaxHeight}px` : undefined }"
     >
-      <div class="bg-surface-section rounded-[20px] p-3 flex flex-col gap-4 min-h-0">
-        <!-- Portret rasm (3:4 gacha); joy yetmasa faqat rasm pastroq bo'ladi (kamida 120px) -->
+      <div class="bg-surface-section rounded-[20px] p-3 flex flex-col gap-3 min-h-0">
+        <!-- Portret rasm 3:4; joy yetmasa butunligicha kichrayadi (kamida 120px), past ekranda ism yonida -->
         <div class="pi-aside-head">
           <img
-            class="pi-aside-photo block w-full rounded-2xl"
+            class="pi-aside-photo block rounded-2xl"
             :src="photo || Utils.noAvailableImage"
             :alt="fullName"
             @error="(e) => (e.target.src = Utils.noAvailableImage)"
           />
           <div class="flex flex-col gap-1 px-1 min-w-0">
-            <div class="font-semibold text-lg leading-6 text-fig-text-primary break-words">{{ fullName }}</div>
-            <div v-if="card?.post_name" class="pi-aside-post text-sm text-textColor3">{{ card.post_name }}</div>
+            <div class="font-semibold text-base leading-5 text-fig-text-primary break-words">{{ fullName }}</div>
+            <div v-if="card?.post_name" class="pi-aside-post text-xs leading-4 text-textColor3">{{ card.post_name }}</div>
           </div>
         </div>
 
         <div v-if="summaryRows.length" class="flex flex-col gap-0.5 shrink-0">
           <div v-for="r in summaryRows" :key="r.key" class="pi-aside-row info-box-ground">
             <div class="pi-aside-icon">
-              <n-icon size="18"><component :is="r.icon" /></n-icon>
+              <n-icon size="16"><component :is="r.icon" /></n-icon>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-xs text-textColor3">{{ r.label }}</div>
-              <div class="flex items-center gap-1 text-sm font-semibold text-fig-text-primary">
+              <div class="text-[11px] leading-4 text-textColor3">{{ r.label }}</div>
+              <div class="flex items-center gap-1 text-[13px] leading-[18px] font-semibold text-fig-text-primary">
                 <span class="break-words min-w-0" :class="r.mono && 'tabular-nums'">{{ shown(r, r.value) }}</span>
               </div>
             </div>
@@ -734,7 +734,7 @@
   .pi-aside-head {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     min-height: 0;
     flex: 0 1 auto;
   }
@@ -760,9 +760,14 @@
     }
   }
   .pi-aside-photo {
-    /* 312px eni (360 − 2×24 ichki chekinish) × 4/3 = 416px; ustun sig'masa shu rasm qisqaradi */
+    /* 312px eni (360 − 2×24 ichki chekinish) × 4/3 = 416px; ustun sig'masa rasm 3:4 shaklida
+       kichrayadi (eni ham torayadi, markazda) — yuz/iyak kesilmaydi */
     height: 416px;
     min-height: 120px;
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 3 / 4;
+    align-self: center;
     flex: 0 1 auto;
     object-fit: cover;
     object-position: 50% 20%;
@@ -771,13 +776,13 @@
   .pi-aside-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
+    gap: 10px;
+    padding: 6px 10px;
     border-radius: 12px;
   }
   .pi-aside-icon {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     flex-shrink: 0;
     display: grid;
     place-items: center;
