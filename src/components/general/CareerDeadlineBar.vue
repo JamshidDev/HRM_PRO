@@ -45,12 +45,39 @@ const units = computed(() => {
 })
 
 const pad = (n) => String(n).padStart(2, '0')
+
+// Banner kontent (#mainContent) ustiga qancha tushishi `--career-bar-h` orqali beriladi — sarlavhalar uning ostiga suriladi.
+const barRef = ref(null)
+const setBarHeight = (h) => document.documentElement.style.setProperty('--career-bar-h', `${h}px`)
+const measure = () => {
+  const el = barRef.value
+  if (!el) return setBarHeight(0)
+  const mainTop = document.getElementById('mainContent')?.getBoundingClientRect().top ?? 0
+  setBarHeight(Math.max(0, Math.round(el.offsetHeight - mainTop)))
+}
+let ro = null
+watch(
+  barRef,
+  (el) => {
+    ro?.disconnect()
+    if (!el) return setBarHeight(0)
+    ro = new ResizeObserver(measure)
+    ro.observe(el)
+  },
+  { flush: 'post' }
+)
+window.addEventListener('resize', measure)
+onBeforeUnmount(() => {
+  ro?.disconnect()
+  window.removeEventListener('resize', measure)
+  setBarHeight(0)
+})
 </script>
 
 <template>
   <!-- EimzoNoticeBar bilan bir xil ko'rinish: balandligi 0 bo'lgan sticky qator, karta sahifa ustida suzadi. -->
   <div v-if="visible" class="sticky top-0 z-50 h-0 w-full" role="status">
-    <div class="flex justify-center px-3 pt-2 pointer-events-none">
+    <div ref="barRef" class="flex justify-center px-3 pt-2 pointer-events-none">
       <div
         class="pointer-events-auto max-w-full flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-3 py-1.5 rounded-xl border border-surface-line bg-surface-section shadow-md"
       >
