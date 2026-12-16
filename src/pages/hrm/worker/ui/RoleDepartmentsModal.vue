@@ -3,6 +3,9 @@
   import RoleDepartmentsField from './RoleDepartmentsField.vue'
   import { Building16Regular, CalendarLtr16Regular, PeopleTeam16Regular } from '@vicons/fluent'
   import { SCOPE_ASSISTANT, confirmTransfer, departmentsPayload, departmentsValid } from './roleDepartments.js'
+  import i18n from '@/i18n/index.js'
+
+  const { t } = i18n.global
 
   // Mavjud HR yordamchisi / tabelchi rolining bo'limlarini tahrirlash (rolni qayta bermasdan).
   const props = defineProps({
@@ -15,6 +18,7 @@
     organization: { type: Object, default: null },
     value: { type: Object, default: null },
     // Boshqa endpoint orqali saqlash (masalan Admin): (bo'limlar maydonlari) => Promise.
+    // Backend'ning «Rol biriktirildi» xabari chiqmasin — so'rov `silentSuccess` bilan yuborilsin.
     saver: { type: Function, default: null }
   })
   const emits = defineEmits(['update:visible', 'saved'])
@@ -28,7 +32,7 @@
     (v) => {
       if (!v) return
       model.value = {
-        whole: false,
+        whole: !!props.value?.whole,
         departments: (props.value?.departments ?? []).map((d) => d.id)
       }
     }
@@ -42,10 +46,12 @@
     const request = props.saver
       ? props.saver(fields)
       : $ApiService.workerService._userRoleDepartments({
-          data: { uuid: props.userUuid, role: props.role, organization_id: props.organization?.id, ...fields }
+          data: { uuid: props.userUuid, role: props.role, organization_id: props.organization?.id, ...fields },
+          silentSuccess: true
         })
     request
       .then(() => {
+        $Toast.success(t('workerRole.dept.saved'))
         emits('saved')
         emits('update:visible', false)
       })

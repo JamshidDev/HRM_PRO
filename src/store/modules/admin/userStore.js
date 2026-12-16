@@ -218,7 +218,8 @@ export const useUserStore = defineStore('user', {
         role_id: this.payload.role_id,
         is_global: isGlobal,
         organization_id: isGlobal ? undefined : this.payload.organization_id[0].id,
-        ...(this.payload.departments?.length ? { whole: false, departments: this.payload.departments } : {})
+        // Bo'lim doirali rol: { whole, departments } (forma `departmentsPayload` bilan tayyorlaydi).
+        ...(this.payload.departments ?? {})
       }
       $ApiService.userService
         ._create({ data })
