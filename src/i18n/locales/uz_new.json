@@ -8521,7 +8521,10 @@
       "reload": "Sahifani yangilaş",
       "newVersion": "Yangi versiya çiqdi — sahifa yangilanmoqda…",
       "exporting": "Yuklanmoqda…",
-      "notSet": "Körsatilmagan"
+      "notSet": "Körsatilmagan",
+      "rangeMode": "Oy oralig'i",
+      "rangeFrom": "Boşi",
+      "rangeTo": "Oxiri"
     },
     "findings": {
       "title": "Tekşirilişi kerak bölgan holatlar",
@@ -8557,17 +8560,19 @@
     },
     "who": {
       "topAccrued": "Eng köp hisoblangan",
-      "topAccruedSub": "Jami hisoblangan summa, top 15",
+      "topAccruedSub": "Jami hisoblangan summa, eng yuqori xodimlar",
       "ytd": "Eng köp daromad — yil boşidan",
-      "ytdSub": "Yil boşidan jami hisoblangan, top 15",
+      "ytdSub": "Yil boşidan jami hisoblangan, eng yuqori xodimlar",
       "spike": "Keskin ösiş: oy va yillik örtaça",
-      "spikeSub": "Oydagi summa yillik örtaçaga nisbatan neça barobar (top 15)",
+      "spikeSub": "Oydagi summa yillik örtaçaga nisbatan neça barobar",
       "okx": "Oklad va jami hisoblangan",
       "okxSub": "Çiziqlar: jami = 1×, 2× va 3× oklad",
       "hist": "Oylik taqsimoti",
       "histSub": "Jami hisoblangan summa böyiça xodimlar soni",
       "grp": "Lavozim guruhlari",
-      "grpSub": "Jami hisoblangan: min–max oraliq va örtaça"
+      "grpSub": "Jami hisoblangan: min–max oraliq va örtaça",
+      "show": "Körsatiş",
+      "all": "Barçasi"
     },
     "vids": {
       "title": "Tölov turlari (vidlar) tarkibi",

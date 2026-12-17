@@ -8447,7 +8447,10 @@
       "reload": "Sahifani yangilash",
       "newVersion": "Yangi versiya chiqdi — sahifa yangilanmoqda…",
       "exporting": "Yuklanmoqda…",
-      "notSet": "Ko‘rsatilmagan"
+      "notSet": "Ko‘rsatilmagan",
+      "rangeMode": "Oy oralig'i",
+      "rangeFrom": "Boshi",
+      "rangeTo": "Oxiri"
     },
     "findings": {
       "title": "Tekshirilishi kerak bo'lgan holatlar",
@@ -8483,17 +8486,19 @@
     },
     "who": {
       "topAccrued": "Eng ko'p hisoblangan",
-      "topAccruedSub": "Jami hisoblangan summa, top 15",
+      "topAccruedSub": "Jami hisoblangan summa, eng yuqori xodimlar",
       "ytd": "Eng ko'p daromad — yil boshidan",
-      "ytdSub": "Yil boshidan jami hisoblangan, top 15",
+      "ytdSub": "Yil boshidan jami hisoblangan, eng yuqori xodimlar",
       "spike": "Keskin o'sish: oy va yillik o'rtacha",
-      "spikeSub": "Oydagi summa yillik o'rtachaga nisbatan necha barobar (top 15)",
+      "spikeSub": "Oydagi summa yillik o'rtachaga nisbatan necha barobar",
       "okx": "Oklad va jami hisoblangan",
       "okxSub": "Chiziqlar: jami = 1×, 2× va 3× oklad",
       "hist": "Oylik taqsimoti",
       "histSub": "Jami hisoblangan summa bo'yicha xodimlar soni",
       "grp": "Lavozim guruhlari",
-      "grpSub": "Jami hisoblangan: min–max oraliq va o'rtacha"
+      "grpSub": "Jami hisoblangan: min–max oraliq va o'rtacha",
+      "show": "Ko'rsatish",
+      "all": "Barchasi"
     },
     "vids": {
       "title": "To'lov turlari (vidlar) tarkibi",
