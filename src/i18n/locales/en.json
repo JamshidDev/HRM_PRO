@@ -4781,9 +4781,12 @@
     }
   },
   "vacationSchedule": {
+    "tabs": {"list": "List", "work": "Work", "docs": "Documents"},
+    "list": {"byMonth": "Distribution by month", "stateOld": "Has unused past periods", "workers": "Employees", "planned": "Planned", "noMonth": "No month", "withOld": "With past remainder", "days": "Days", "oldFrom": "{n} days from {period}"},
+    "work": {"workers": "Employees", "worker": "Employee", "period": "Vacation period", "empty": "Empty", "searchPh": "Name or table number", "oldRest": "past remainder", "title": "Vacation details", "next": "Next employee", "pickWorker": "Select an employee on the left", "pickPeriod": "Select a vacation period", "addPeriod": "Add period", "periodCol": "Period (working year)", "docCol": "Document", "entitled": "Entitled", "left": "Remaining", "oldLabel": "past", "newLabel": "new", "hidden": "{n} fully used periods hidden", "details": "Vacation details", "unused": "Unused days", "wasPlanned": "was planned for {date}", "min21": "at least 21", "additional": "Additional", "typeDays": "enter days", "social": "Social leave (for children, at least {n} days)", "socialHint": "added to annual leave", "minDays": "at least {n} days", "hired": "Hire date", "contract": "Contract type", "days": "Days", "legal": "Statutory days (excl. sector agreement)", "overCap": "Exceeds 56 days by {n} — cannot be saved", "totalRight": "Total entitlement", "used": "Used (approved orders)", "compensation": "Cash compensation", "compWorking": "While employed, on request", "compDismissed": "On dismissal", "docApproved": "Approved", "docDraft": "Not sent", "hintPayable": "can be paid out", "hintDonor": "not part of annual leave", "hintSocial": "this year only · not payable", "hintThisYear": "this year only", "lockedOld": "This period has approved orders and cannot be changed", "kindOld": "Past period (unused)", "kindNew": "New period", "plannedMonth": "Originally planned month", "noPeriods": "No periods available"},
     "name": "Vacation schedule",
     "empty": "No vacation schedules yet",
-    "emptyHint": "Create a new schedule with the «Add» button",
+    "emptyHint": "The vacation schedule for the selected year has not been formed yet",
     "deleteConfirm": "Delete the {year} vacation schedule ({organization})? All employee rows in it will be deleted too.",
     "grid": {
       "title": "{year} vacation schedule",

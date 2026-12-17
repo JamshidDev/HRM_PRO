@@ -5,18 +5,10 @@
     useComponentStore,
     useVacationScheduleStore
   } from '@/store/modules/index.js'
-  import { People32Filled } from '@vicons/fluent'
 
   const store = useVacationScheduleStore()
   const accStore = useAccountStore()
   const componentStore = useComponentStore()
-
-  const onAdd = () => {
-    if (!accStore.checkAction(accStore.pn.hrVacationScheduleWrite)) return
-    store.visibleType = true
-    store.resetForm()
-    store.visible = true
-  }
 
   const onChangeStructure = (v) => {
     store.params.organizations = v
@@ -56,25 +48,26 @@
 
 <template>
   <UIPageFilter
-    :add-permission="accStore.pn.hrVacationScheduleWrite"
+    :show-add-button="false"
+    :auto-focus-input="false"
     v-model:search="store.params.search"
     :search-loading="store.loading"
     :filter-count="filterCount"
-    @onAdd="onAdd"
     @onSearch="onSearch"
     @show="beforeShow"
     @onClear="resetFilter"
   >
+    <template #filterSearch><slot name="bar" /></template>
     <template #filterContent>
       <label class="mt-3 text-xs text-gray-500 mb-1 font-medium">{{
         $t('actionLog.table.structure')
       }}</label>
       <UISelect
         :options="componentStore.structureList"
-        :modelV="store.params.organizations"
+        :model-v="store.params.organizations"
         @defaultValue="(v) => (store.params.organizations = v)"
         @updateModel="onChangeStructure"
-        :checkedVal="store.structureCheck2"
+        :checked-val="store.structureCheck2"
         @updateCheck="(v) => (store.structureCheck2 = v)"
         v-model:search="componentStore.structureParams.search"
         @onSearch="componentStore._structures"

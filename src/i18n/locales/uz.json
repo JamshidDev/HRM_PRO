@@ -4803,9 +4803,12 @@
     }
   },
   "vacationSchedule": {
+    "tabs": {"list": "Ro'yxat", "work": "Ishlash", "docs": "Hujjatlar"},
+    "list": {"byMonth": "Oylar bo'yicha taqsimot", "stateOld": "Eski davr qoldig'i bor", "workers": "Xodimlar", "planned": "Rejalashtirilgan", "noMonth": "Oy tanlanmagan", "withOld": "Eski davr qoldig'i bor", "days": "Kun", "oldFrom": "{period} dan {n} kun"},
+    "work": {"workers": "Xodimlar", "worker": "Xodim", "period": "Ta'til davri", "empty": "Bo'sh", "searchPh": "F.I.Sh. yoki tabel", "oldRest": "eski qoldiq", "title": "Ta'til ma'lumotlari", "next": "Keyingi xodim", "pickWorker": "Chapdagi ro'yxatdan xodimni tanlang", "pickPeriod": "Ta'til davrini tanlang", "addPeriod": "Ta'til davri qo'shish", "periodCol": "Davr (ish yili)", "docCol": "Hujjat", "entitled": "Hisoblangan", "left": "Qolgan", "oldLabel": "eski", "newLabel": "yangi", "hidden": "{n} ta to'liq foydalanilgan davr yashirildi", "details": "Ta'til ma'lumotlari", "unused": "Foydalanilmay qolgan kun", "wasPlanned": "{date} ga rejalashtirilgan edi", "min21": "kamida 21", "additional": "Qo'shimchalar", "typeDays": "kunini yozing", "social": "Ijtimoiy ta'til (farzandlar uchun, kamida {n} kun)", "socialHint": "yillik ta'tilga qo'shib beriladi", "minDays": "kamida {n} kun", "hired": "Ishga kirgan sana", "contract": "Shartnoma turi", "days": "Kunlar", "legal": "Qonuniy kunlar (tarmoq kelishuvisiz)", "overCap": "56 kundan {n} kun oshdi — saqlanmaydi", "totalRight": "Jami huquq", "used": "Foydalanilgan (tasdiqlangan buyruqlar)", "compensation": "Pulli kompensatsiya", "compWorking": "Ishlayotganda, ariza bilan", "compDismissed": "Bo'shatilganda", "docApproved": "Tasdiqlangan", "docDraft": "Yuborilmagan", "hintPayable": "pulga mumkin", "hintDonor": "yillik ta'tilga kirmaydi", "hintSocial": "faqat shu yili · pulga yo'q", "hintThisYear": "faqat shu yili", "lockedOld": "Bu davr bo'yicha tasdiqlangan buyruqlar bor — o'zgartirib bo'lmaydi", "kindOld": "Eski davr (qolib ketgan)", "kindNew": "Yangi davr", "plannedMonth": "Qaysi oyga rejalashtirilgan edi", "noPeriods": "Qo'shish mumkin bo'lgan davr yo'q"},
     "name": "Ta'tillar grafigi",
     "empty": "Ta'tillar grafigi hali yo'q",
-    "emptyHint": "Yangi grafikni «Qo'shish» tugmasi bilan yarating",
+    "emptyHint": "Tanlangan yil uchun ta'tillar grafigi hali shakllanmagan",
     "deleteConfirm": "{year} yilgi ta'tillar grafigi ({organization}) o'chirilsinmi? Ichidagi barcha xodimlar qatorlari ham o'chadi.",
     "grid": {
       "title": "{year}-yil ta'tillar grafigi",

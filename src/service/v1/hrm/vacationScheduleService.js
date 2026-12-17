@@ -45,7 +45,32 @@ const _rows = async (payload) => {
 }
 
 const _summary = async (payload) => {
-  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/summary`)
+  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/summary`, {
+    params: payload.params
+  })
+}
+
+// Ishlash tabi: xodim kartasi (davrlar, kunlar, tasdiqlangan buyruqlar).
+const _workerCard = async (payload) => {
+  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/workers/${payload.workerId}`)
+}
+
+const _savePeriod = async (payload) => {
+  return await axios.put(
+    `/v1/hr/vacation-schedule/${payload.id}/periods/${payload.rowId}`,
+    payload.data
+  )
+}
+
+const _addPeriod = async (payload) => {
+  return await axios.post(
+    `/v1/hr/vacation-schedule/${payload.id}/workers/${payload.workerId}/periods`,
+    payload.data
+  )
+}
+
+const _removePeriod = async (payload) => {
+  return await axios.delete(`/v1/hr/vacation-schedule/${payload.id}/periods/${payload.rowId}`)
 }
 
 // Barcha o'zgargan qatorlar bitta so'rovda (bitta tranzaksiya).
@@ -85,5 +110,9 @@ export default {
   _summary,
   _saveRows,
   _sync,
-  _export
+  _export,
+  _workerCard,
+  _savePeriod,
+  _addPeriod,
+  _removePeriod
 }

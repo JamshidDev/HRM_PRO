@@ -36,6 +36,22 @@ const initialGrid = () => ({
   }
 })
 
+const initialWork = () => ({
+  department_id: null,
+  summary: null,
+  workers: [],
+  total: 0,
+  loading: false,
+  params: { page: 1, per_page: 10, search: null, state: 'all' },
+  workerId: null,
+  card: null,
+  cardLoading: false,
+  periodId: null,
+  // Tanlangan davr formasi: { month, main_day, additional: { [id]: kun }, rest_day }.
+  form: null,
+  saving: false
+})
+
 export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
   state: () => ({
     list: [],
@@ -70,8 +86,15 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         search: null
       }
     },
-    // Grafik ichi (to'liq ekranli drawer).
-    grid: initialGrid()
+    // Sahifa tablari: list — Ro'yxat, work — Ishlash, docs — Hujjatlar.
+    tab: 'docs',
+    // Tanlangan grafik (yil); tablar shu grafik bo'yicha ishlaydi.
+    activeId: null,
+    years: [],
+    yearsLoading: false,
+    // Ro'yxat tabi (grafik qatorlari).
+    grid: initialGrid(),
+    work: initialWork()
   }),
   actions: {
     _fetchCreator(infinity = false) {
@@ -132,7 +155,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           this.visible = false
           this._index()
           const id = res.data?.data?.id
-          if (id) this.openGrid(id)
+          this._years(id)
         })
         .finally(() => {
           this.saveLoading = false
@@ -170,22 +193,151 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       this.payload = initialPayload()
     },
 
-    // ---- Grafik ichi ----
-    openGrid(id) {
+    // ---- Tanlangan grafik ----
+    // Korxona grafiklari (yil tanlovi uchun); berilgan yoki eng oxirgi yil tanlanadi.
+    _years(selectId = null) {
+      this.yearsLoading = true
+      return $ApiService.vacationScheduleService
+        ._index({ params: { page: 1, per_page: 50 } })
+        .then((res) => {
+          this.years = [...res.data.data.data].sort((a, b) => b.year - a.year)
+          const keep = this.years.find((v) => v.id === (selectId ?? this.activeId))
+          const id = keep?.id ?? this.years[0]?.id ?? null
+          if (id !== this.activeId || selectId) this.selectYear(id)
+        })
+        .finally(() => {
+          this.yearsLoading = false
+        })
+    },
+    selectYear(id) {
+      this.activeId = id
       this.grid = initialGrid()
       this.grid.id = id
-      this.grid.visible = true
+      this.work = initialWork()
+      if (!id) return
       this._gridSummary()
       this._gridRows()
     },
-    closeGrid() {
-      this.grid.visible = false
-      this._index()
+    openGrid(id) {
+      this.tab = 'list'
+      this._years(id)
     },
     _gridSummary() {
       return $ApiService.vacationScheduleService._summary({ id: this.grid.id }).then((res) => {
         this.grid.summary = res.data.data
       })
+    },
+
+    // ---- Ishlash tabi ----
+    setWorkDepartment(id) {
+      this.work.department_id = id
+      this.work.params.page = 1
+      this.work.workerId = null
+      this.work.card = null
+      this._workSummary()
+      return this._workWorkers()
+    },
+    _workSummary() {
+      if (!this.activeId) return
+      const params = this.work.department_id ? { department_id: this.work.department_id } : {}
+      return $ApiService.vacationScheduleService
+        ._summary({ id: this.activeId, params })
+        .then((res) => {
+          this.work.summary = res.data.data
+        })
+    },
+    _workWorkers() {
+      if (!this.activeId) return
+      this.work.loading = true
+      const params = Object.fromEntries(
+        Object.entries({ ...this.work.params, department_id: this.work.department_id }).filter(
+          ([, v]) => v !== null && v !== '' && v !== 'all'
+        )
+      )
+      return $ApiService.vacationScheduleService
+        ._rows({ id: this.activeId, params })
+        .then((res) => {
+          this.work.workers = res.data.data.data
+          this.work.total = res.data.data.total
+          if (!this.work.workerId && this.work.workers.length) {
+            this.openWorker(this.work.workers[0].worker.id)
+          }
+        })
+        .finally(() => {
+          this.work.loading = false
+        })
+    },
+    openWorker(workerId, periodId = null) {
+      this.work.workerId = workerId
+      return this._workCard(periodId)
+    },
+    _workCard(periodId = null) {
+      this.work.cardLoading = true
+      return $ApiService.vacationScheduleService
+        ._workerCard({ id: this.activeId, workerId: this.work.workerId })
+        .then((res) => {
+          this.work.card = res.data.data
+          const periods = this.work.card.periods
+          const pick =
+            periods.find((p) => p.id === periodId) ||
+            periods.find((p) => p.kind === 1) ||
+            periods[0]
+          this.pickPeriod(pick)
+        })
+        .finally(() => {
+          this.work.cardLoading = false
+        })
+    },
+    pickPeriod(p) {
+      this.work.periodId = p?.id ?? null
+      this.work.form = p
+        ? {
+            month: p.month || null,
+            main_day: p.main_day,
+            rest_day: p.rest_day,
+            additional: Object.fromEntries((p.additional || []).map((a) => [String(a.id), a.value]))
+          }
+        : null
+    },
+    _savePeriod() {
+      const f = this.work.form
+      const p = this.work.card?.periods.find((x) => x.id === this.work.periodId)
+      if (!f || !p) return
+      const data = { month: f.month ?? null }
+      if (p.kind === 2) data.rest_day = Number(f.rest_day) || 1
+      else {
+        data.main_day = Number(f.main_day) || 0
+        data.additional = Object.entries(f.additional)
+          .filter(([, v]) => Number(v) > 0)
+          .map(([id, v]) => ({ id: id === 'second_day' ? id : Number(id), value: Number(v) }))
+      }
+      this.work.saving = true
+      return $ApiService.vacationScheduleService
+        ._savePeriod({ id: this.activeId, rowId: p.id, data })
+        .then(() => {
+          this._workCard(p.id)
+          this._workSummary()
+          this._workWorkers()
+        })
+        .finally(() => {
+          this.work.saving = false
+        })
+    },
+    _addPeriod(data) {
+      return $ApiService.vacationScheduleService
+        ._addPeriod({ id: this.activeId, workerId: this.work.workerId, data })
+        .then((res) => {
+          this._workCard(res.data.data.id)
+          this._workWorkers()
+        })
+    },
+    _removePeriod(rowId) {
+      return $ApiService.vacationScheduleService
+        ._removePeriod({ id: this.activeId, rowId })
+        .then(() => {
+          this._workCard()
+          this._workWorkers()
+        })
     },
     // Qidiruv: raqam — JSHSHIR/tabel, matn — F.I.Sh. bo'yicha aniq moslik.
     _gridRows() {
