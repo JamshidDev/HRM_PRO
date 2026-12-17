@@ -1,5 +1,6 @@
 import Utils from '@/utils/Utils.js'
 import { AppLayouts, AppPaths } from '@/utils/index.js'
+import { isSalary1cEnabled } from '@/utils/featureFlags.js'
 
 export const accountantRoutes = [
   {
@@ -80,13 +81,18 @@ export const accountantRoutes = [
       layout: AppLayouts.main
     }
   },
-  {
-    path: Utils.routeAccountantPathMaker(AppPaths.Salary1c),
-    component: () => import('@/pages/accountant/salary1c/page.vue'),
-    meta: {
-      layout: AppLayouts.main
-    }
-  },
+  // Oylik hisobot (1C) — vaqtincha yashirin (DAS-20979), flag: utils/featureFlags.js
+  ...(isSalary1cEnabled
+    ? [
+        {
+          path: Utils.routeAccountantPathMaker(AppPaths.Salary1c),
+          component: () => import('@/pages/accountant/salary1c/page.vue'),
+          meta: {
+            layout: AppLayouts.main
+          }
+        }
+      ]
+    : []),
   {
     path: Utils.routeAccountantPathMaker(AppPaths.Report),
     component: () => import('@/pages/hrm/report/ReportPage.vue'),
