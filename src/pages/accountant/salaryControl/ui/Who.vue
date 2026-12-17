@@ -145,16 +145,19 @@
   })
 
   // —— 3) Keskin o'sish: oy vs yillik o'rtacha (ratio = tot/(ytd/8)) ————————
-  const spikeOption = computed(() => {
-    appStore.isDark
-    const th = chartTheme()
+  const spikeRows = computed(() => {
     const elapsed = elapsedMonths(store.params.month)
-    const rows = store.people
+    return store.people
       .filter((p) => (p.ytd || 0) > 0 && (p.tot || 0) > 0)
       .map((p) => ({ ...p, avg: p.ytd / elapsed, r: p.tot / (p.ytd / elapsed) }))
       .filter((p) => p.r < 7.5)
       .sort((a, b) => b.r - a.r)
       .slice(0, 15)
+  })
+  const spikeOption = computed(() => {
+    appStore.isDark
+    const th = chartTheme()
+    const rows = spikeRows.value
     return {
       grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
       tooltip: {
@@ -227,10 +230,14 @@
       )}<br>${t('salaryControl.common.total')}: ${money(p.tot)} (${(p.tot / p.ok).toFixed(2)}×)`
     }
     return {
-      grid: { top: 12, left: 4, right: 16, bottom: 28, containLabel: true },
+      // DAS-20992: legenda pastda edi — X nomi unga tushardi (`containLabel` o'q NOMINI hisobga olmaydi;
+      // ikkala seriya o'chirilganda o'q raqamlari yo'qolib, o'q yana pastga siljirdi). Endi legenda
+      // tepada o'ngda (Y nomi chapda), pastdagi joy esa raqamlar bo'lmasa ham X nomiga yetadi.
+      grid: { top: 44, left: 4, right: 16, bottom: 44, containLabel: true },
       legend: {
         show: true,
-        bottom: 0,
+        top: 0,
+        right: 8,
         textStyle: { color: th.text },
         data: ["Me'yorda", 'Tekshirilishi kerak']
       },
@@ -307,6 +314,13 @@
 
   // Scatter bo'sh bo'lsa (oklad hamma xodimda 0 — 1C oklad bermagan) — o'qlar
   // o'rniga tushunarli «Ma'lumot yo'q» holatini ko'rsatamiz.
+  // DAS-20992: bo'sh ma'lumotda HAR grafik bir xil «Ma'lumot topilmadi» ko'rsatadi
+  // (ilgari faqat okx / hist; qolganlari bo'sh o'qlar chizardi).
+  const topEmpty = computed(() => !store.people.some((p) => (p.tot || 0) > 0))
+  const ytdEmpty = computed(() => !store.people.some((p) => (p.ytd || 0) > 0))
+  const spikeEmpty = computed(() => spikeRows.value.length === 0)
+  const grpEmpty = computed(() => grpRows.value.length === 0)
+
   const okxEmpty = computed(
     () => store.people.filter((p) => (p.ok || 0) > 0 && (p.tot || 0) > 0).length === 0
   )
@@ -467,16 +481,19 @@
     <template v-else>
       <div class="sc-grid2">
         <Card :title="$t('salaryControl.who.topAccrued')" :sub="$t('salaryControl.who.topAccruedSub')" :info="topInfo">
-          <EChart v-if="defer(1)" :option="topOption" height="340px" />
+          <EmptyState v-if="topEmpty" :text="$t('salaryControl.common.empty')" />
+          <EChart v-else-if="defer(1)" :option="topOption" height="340px" />
         </Card>
         <Card :title="$t('salaryControl.who.ytd')" :sub="$t('salaryControl.who.ytdSub')" :info="ytdInfo">
-          <EChart v-if="defer(2)" :option="ytdOption" height="340px" />
+          <EmptyState v-if="ytdEmpty" :text="$t('salaryControl.common.empty')" />
+          <EChart v-else-if="defer(2)" :option="ytdOption" height="340px" />
         </Card>
       </div>
 
       <div class="sc-grid2">
         <Card :title="$t('salaryControl.who.spike')" :sub="$t('salaryControl.who.spikeSub')" :info="spikeInfo">
-          <EChart v-if="defer(3)" :option="spikeOption" height="340px" />
+          <EmptyState v-if="spikeEmpty" :text="$t('salaryControl.common.empty')" />
+          <EChart v-else-if="defer(3)" :option="spikeOption" height="340px" />
         </Card>
         <Card :title="$t('salaryControl.who.okx')" :sub="$t('salaryControl.who.okxSub')" :info="CHART.okx.sub">
           <EmptyState v-if="okxEmpty" :text="$t('salaryControl.common.empty')" />
@@ -490,7 +507,8 @@
           <EChart v-else-if="defer(5)" :option="histOption" height="340px" />
         </Card>
         <Card :title="$t('salaryControl.who.grp')" :sub="$t('salaryControl.who.grpSub')" :info="grpInfo">
-          <EChart v-if="defer(6)" :option="grpOption" height="340px" />
+          <EmptyState v-if="grpEmpty" :text="$t('salaryControl.common.empty')" />
+          <EChart v-else-if="defer(6)" :option="grpOption" height="340px" />
         </Card>
       </div>
     </template>
