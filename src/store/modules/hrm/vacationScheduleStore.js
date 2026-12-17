@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import i18n from '@/i18n/index.js'
 import { Utils } from '@utils'
+import { useAccountStore } from '@/store/modules/app/accountStore.js'
 
 const { t } = i18n.global
 
@@ -42,7 +43,7 @@ const initialWork = () => ({
   workers: [],
   total: 0,
   loading: false,
-  params: { page: 1, per_page: 10, search: null, state: 'all' },
+  params: { page: 1, per_page: 30, search: null, state: 'all' },
   workerId: null,
   card: null,
   cardLoading: false,
@@ -96,6 +97,12 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     grid: initialGrid(),
     work: initialWork()
   }),
+  getters: {
+    // Yil tanlovi takrorlanmasin: qiymat — yil, grafik id esa selectYearValue'da aniqlanadi.
+    yearOptions: (state) =>
+      [...new Set(state.years.map((v) => v.year))].map((y) => ({ label: `${y}`, value: y })),
+    activeYear: (state) => state.years.find((v) => v.id === state.activeId)?.year ?? null
+  },
   actions: {
     _fetchCreator(infinity = false) {
       this.creator.loading = true
@@ -202,18 +209,29 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         .then((res) => {
           this.years = [...res.data.data.data].sort((a, b) => b.year - a.year)
           const keep = this.years.find((v) => v.id === (selectId ?? this.activeId))
-          const id = keep?.id ?? this.years[0]?.id ?? null
+          const id = keep?.id ?? this.pickGrafik(this.years[0]?.year) ?? null
           if (id !== this.activeId || selectId) this.selectYear(id)
         })
         .finally(() => {
           this.yearsLoading = false
         })
     },
+    // Yil bo'yicha grafik: avval foydalanuvchi korxonasiniki, bo'lmasa shu yilning birinchisi.
+    pickGrafik(year) {
+      const list = this.years.filter((v) => v.year === year)
+      const orgId = useAccountStore().account?.organization?.id
+      return (list.find((v) => v.organization?.id === orgId) ?? list[0])?.id ?? null
+    },
+    selectYearValue(year) {
+      if (year === this.activeYear) return
+      this.selectYear(this.pickGrafik(year))
+    },
     selectYear(id) {
       this.activeId = id
       this.grid = initialGrid()
       this.grid.id = id
-      this.work = initialWork()
+      // Yil almashganda Ishlash ro'yxati darhol yuklanish holatida (bo'sh «Ma'lumot yo'q» chaqnamasin).
+      this.work = { ...initialWork(), loading: Boolean(id) }
       if (!id) return
       this._gridSummary()
       this._gridRows()
@@ -240,9 +258,11 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     _workSummary() {
       if (!this.activeId) return
       const params = this.work.department_id ? { department_id: this.work.department_id } : {}
+      const yid = this.activeId
       return $ApiService.vacationScheduleService
-        ._summary({ id: this.activeId, params })
+        ._summary({ id: yid, params })
         .then((res) => {
+          if (yid !== this.activeId) return
           this.work.summary = res.data.data
         })
     },
@@ -254,9 +274,12 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           ([, v]) => v !== null && v !== '' && v !== 'all'
         )
       )
+      const yid = this.activeId
       return $ApiService.vacationScheduleService
-        ._rows({ id: this.activeId, params })
+        ._rows({ id: yid, params })
         .then((res) => {
+          // Eski yil javobi kech kelsa — tashlanadi.
+          if (yid !== this.activeId) return
           this.work.workers = res.data.data.data
           this.work.total = res.data.data.total
           if (!this.work.workerId && this.work.workers.length) {
@@ -264,7 +287,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           }
         })
         .finally(() => {
-          this.work.loading = false
+          if (yid === this.activeId) this.work.loading = false
         })
     },
     openWorker(workerId, periodId = null) {
@@ -273,9 +296,12 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
     _workCard(periodId = null) {
       this.work.cardLoading = true
+      const yid = this.activeId
+      const wid = this.work.workerId
       return $ApiService.vacationScheduleService
-        ._workerCard({ id: this.activeId, workerId: this.work.workerId })
+        ._workerCard({ id: yid, workerId: wid })
         .then((res) => {
+          if (yid !== this.activeId || wid !== this.work.workerId) return
           this.work.card = res.data.data
           const periods = this.work.card.periods
           const pick =
@@ -285,7 +311,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           this.pickPeriod(pick)
         })
         .finally(() => {
-          this.work.cardLoading = false
+          if (yid === this.activeId && wid === this.work.workerId) this.work.cardLoading = false
         })
     },
     pickPeriod(p) {

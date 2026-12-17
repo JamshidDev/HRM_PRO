@@ -65,28 +65,28 @@
       label: t('vacationSchedule.list.workers'),
       value: summary.value?.total,
       icon: People20Regular,
-      tint: 'bg-fig-blue-100 text-fig-text-brand'
+      tint: 'blue'
     },
     {
       key: 'filled',
       label: t('vacationSchedule.list.planned'),
       value: summary.value?.filled,
       icon: CalendarCheckmark20Regular,
-      tint: 'bg-fig-green-100 text-fig-chip-green-text'
+      tint: 'green'
     },
     {
       key: 'unfilled',
       label: t('vacationSchedule.list.noMonth'),
       value: summary.value ? summary.value.total - summary.value.filled : null,
       icon: CalendarError20Regular,
-      tint: 'bg-fig-amber-100 text-fig-chip-amber-text'
+      tint: 'amber'
     },
     {
       key: 'old',
       label: t('vacationSchedule.list.withOld'),
       value: summary.value?.with_old,
       icon: History20Regular,
-      tint: 'bg-fig-red-100 text-fig-text-red'
+      tint: 'red'
     }
   ])
   // Eng ko'p yuklangan oylar ajratib ko'rsatiladi (o'rtachadan 30% ortiq).
@@ -121,7 +121,6 @@
       @onSearch="reload"
       @onClear="resetFilters"
     >
-      <template #filterSearch><ScheduleSwitch /></template>
       <template #filterAction>
         <div class="w-full md:w-[260px]">
           <UIDepartmentSelect
@@ -141,6 +140,7 @@
           <template #icon><ArrowCircleDown32Regular /></template>
           {{ $t('content.download') }}
         </n-button>
+        <ScheduleSwitch />
       </template>
       <template #filterContent>
         <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
@@ -166,27 +166,20 @@
       </template>
     </UIPageFilter>
 
-    <!-- Ko'rsatkichlar: dashboard KPI kartalari uslubida -->
+    <!-- Ko'rsatkichlar: jadval kartasi uslubidagi panellar -->
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div
+      <SchedulePanel
         v-for="s in stats"
         :key="s.key"
-        class="flex flex-col gap-2 rounded-2xl bg-fig-block px-1 pt-1.5 pb-1 shadow-card"
+        :title="s.label"
+        :icon="s.icon"
+        :tint="s.tint"
+        inner-class="px-3 py-2"
       >
-        <div class="flex items-center gap-1 px-2">
-          <span class="shrink-0 rounded-lg p-1" :class="s.tint">
-            <n-icon :size="20" class="flex"><component :is="s.icon" /></n-icon>
-          </span>
-          <p class="min-w-0 flex-1 truncate text-sm leading-[18px] font-medium text-fig-text-tertiary">
-            {{ s.label }}
-          </p>
-        </div>
-        <div class="rounded-xl bg-fig-bg-secondary px-3 py-2">
-          <span class="text-xl leading-7 font-semibold text-fig-text-primary tabular-nums">
-            {{ s.value ?? '—' }}
-          </span>
-        </div>
-      </div>
+        <span class="text-xl leading-7 font-semibold text-fig-text-primary tabular-nums">
+          {{ s.value ?? '—' }}
+        </span>
+      </SchedulePanel>
     </div>
 
     <!-- Oylar bo'yicha taqsimot: bosilsa shu oy bo'yicha filtr -->

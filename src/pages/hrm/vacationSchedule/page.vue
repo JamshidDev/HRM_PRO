@@ -30,7 +30,7 @@
         :show-add-button="false"
         :show-filter-button="false"
       >
-        <template #filterBefore><ScheduleSwitch /></template>
+        <template #filterAction><ScheduleSwitch /></template>
       </UIPageFilter>
       <NoDataPicture
         :title="$t('vacationSchedule.empty')"
