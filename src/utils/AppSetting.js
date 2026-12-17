@@ -1,6 +1,16 @@
+// Til tanlovidan olib tashlangan tillar: «Ўзб» (kirill, `uz_kr`) va eski lotin «O'zb» (`uz`).
+// Ularni tanlagan foydalanuvchi yangi alifboga (`uz_new`) o'tkaziladi. Shu fayl tilni o'qiydigan
+// har bir moduldan oldin yuklanadi, shuning uchun almashtirish shu yerda (DAS-21013).
+// `uz.json` manba bo'lib qoladi: `uz_new` undan yasaladi.
+const REMOVED_LANGS = ['uz', 'uz_kr']
+const LANGUAGE_KEY = 'app-language'
+if (REMOVED_LANGS.includes(localStorage.getItem(LANGUAGE_KEY))) {
+  localStorage.setItem(LANGUAGE_KEY, 'uz_new')
+}
+
 export const useAppSetting = {
-  defaultLanguage: 'uz',
-  languageKey: 'app-language',
+  defaultLanguage: 'uz_new',
+  languageKey: LANGUAGE_KEY,
   themeKey: 'app-theme',
   defaultThemeKey: 'light',
   tokenKey: 'app-token',

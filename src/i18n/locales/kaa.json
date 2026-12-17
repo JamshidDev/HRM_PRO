@@ -3500,7 +3500,7 @@
       "attendance": "Qatnasıq hám dem alıs"
     },
     "vacation": {
-      "statusTitle": "Dem alıs jaǵdayı — túrleri kesiminde"
+      "statusTitle": "Dem alıs jaǵdayı: túrleri kesiminde"
     },
     "trend": {
       "vsLastYear": "ótken jılǵa",
@@ -3509,7 +3509,7 @@
       "pp": "p.p."
     },
     "headcount": {
-      "title": "Xızmetkerler sanı trendi — 24 ay",
+      "title": "Xızmetkerler sanı trendi: 24 ay",
       "hiredAt": "Qabıl etilgen sáne"
     },
     "today": {
@@ -3523,7 +3523,12 @@
         "over": "Limitten asqan ({limit}+ kún)",
         "near": "Limitke jaqın ({from}–{to} kún)",
         "times": "{n} ret",
-        "days": "kún"
+        "days": "kún",
+        "colCount": "Dem alıslar sanı",
+        "colDays": "Kúnler / limit",
+        "totalShort": "Jámi",
+        "overShort": "Asqan",
+        "nearShort": "Jaqın"
       },
       "atWorkTitle": "Búgin jumısta",
       "onVacationTitle": "Dem alısta",
@@ -3580,7 +3585,7 @@
       "overTen": "10+ jıl"
     },
     "hiring": {
-      "title": "Jumısqa qabıl etiw — shártnama túrleri",
+      "title": "Jumısqa qabıl etiw: shártnama túrleri",
       "column": "Shártnama túri",
       "hiredAt": "Qabıl etilgen sáne",
       "types": {
@@ -3592,7 +3597,7 @@
       }
     },
     "dismissal": {
-      "title": "Jumıstan bosatıw — tiykarları",
+      "title": "Jumıstan bosatıw: tiykarları",
       "column": "Bosatıw tiykarı",
       "firedAt": "Bosatılǵan sáne",
       "reasons": {
@@ -3604,14 +3609,14 @@
       }
     },
     "staffFact": {
-      "title": "Shtat hám fakt — bólim kesiminde",
-      "hint": "Reńli bar — fakt, qara sızıq — shtat reje",
+      "title": "Shtat hám fakt: bólim kesiminde",
+      "hint": "Reńli bar: fakt, qara sızıq: shtat reje",
       "plan": "Shtat reje",
       "actual": "Fakt",
       "vacant": "Vakant"
     },
     "vacancy": {
-      "openTitle": "Ashıq bos orınlar — lawazımlar",
+      "openTitle": "Ashıq bos orınlar: lawazımlar",
       "ageTitle": "Bos orın jası",
       "others": "Qalǵan {count} lawazım",
       "count": "Bos orın",
@@ -3644,7 +3649,7 @@
       }
     },
     "retention": {
-      "title": "Kogorta — qabıl etilgen jılı boyınsha saqlanıp qalıw",
+      "title": "Kogorta: qabıl etilgen jılı boyınsha saqlanıp qalıw",
       "cohort": "Qabıl etilgen jılı",
       "month": "{count} ay",
       "people": "{count} adam",
@@ -3661,7 +3666,7 @@
       "accrued": "Jıynalıp qalǵan"
     },
     "monthly": {
-      "title": "Xoshametlew hám tártip jazası — ayma-ay",
+      "title": "Xoshametlew hám tártip jazası: ayma-ay",
       "incentives": "Xoshametlew",
       "disciplinary": "Tártip jazaları",
       "column": "Túri",
@@ -3792,7 +3797,7 @@
         },
         "documents": {
           "title": "Hújjet kiritiw",
-          "hint": "100 xızmetkerge {v} hújjet (tolıq ball — {t})"
+          "hint": "100 xızmetkerge {v} hújjet (tolıq ball: {t})"
         },
         "approval": {
           "title": "Hújjettiń tastıyıqlanıwı",
@@ -8304,7 +8309,10 @@
       "reload": "Bettı jańalaw",
       "newVersion": "Jańa versiya shıqtı — bet jańalanbaqta…",
       "exporting": "Júklenbekte…",
-      "notSet": "Kórsetilmegen"
+      "notSet": "Kórsetilmegen",
+      "rangeMode": "Ay aralıǵı",
+      "rangeFrom": "Basısı",
+      "rangeTo": "Aqırı"
     },
     "findings": {
       "title": "Tekseriliwi kerek bolǵan jaǵdaylar",
@@ -8340,17 +8348,21 @@
     },
     "who": {
       "topAccrued": "Eń kóp esaplanǵan",
-      "topAccruedSub": "Jámi esaplanǵan summa, top 15",
+      "topAccruedSub": "Jámi esaplanǵan summa, eń joqarı xızmetkerler",
       "ytd": "Eń kóp dáramat — jıl basınan",
-      "ytdSub": "Jıl basınan jámi esaplanǵan, top 15",
+      "ytdSub": "Jıl basınan jámi esaplanǵan, eń joqarı xızmetkerler",
       "spike": "Keskin ósiw: ay hám jıllıq ortasha",
-      "spikeSub": "Aydaǵı summa jıllıq ortashaǵa salıstırǵanda neshe ese (top 15)",
+      "spikeSub": "Aydaǵı summa jıllıq ortashaǵa salıstırǵanda neshe ese",
       "okx": "Oklad hám jámi esaplanǵan",
       "okxSub": "Sızıqlar: jámi = 1×, 2× hám 3× oklad",
       "hist": "Aylıq bólistiriliwi",
       "histSub": "Jámi esaplanǵan summa boyınsha xızmetkerler sanı",
       "grp": "Lawazım toparları",
-      "grpSub": "Jámi esaplanǵan: min–max aralıq hám ortasha"
+      "grpSub": "Jámi esaplanǵan: min–max aralıq hám ortasha",
+      "legendNormal": "Normada",
+      "legendFlagged": "Tekseriliwi kerek",
+      "show": "Kórsetiw",
+      "all": "Barlıǵı"
     },
     "vids": {
       "title": "Tólem túrleri (vidler) quramı",

@@ -71,7 +71,7 @@
           </template>
           <span class="hidden sm:inline">{{ $t('monthReport.compare.button') }}</span>
         </n-button>
-        <n-button v-else size="small" secondary @click="store.closeCompare()">
+        <n-button v-else size="small" @click="store.closeCompare()">
           <template #icon>
             <n-icon><Dismiss20Filled /></n-icon>
           </template>

@@ -3632,7 +3632,7 @@
       "attendance": "Davomat va ta'til"
     },
     "vacation": {
-      "statusTitle": "Ta'til holati — turlari kesimida"
+      "statusTitle": "Ta'til holati: turlari kesimida"
     },
     "trend": {
       "vsLastYear": "o'tgan yilga",
@@ -3641,7 +3641,7 @@
       "pp": "p.p."
     },
     "headcount": {
-      "title": "Xodimlar soni trendi — 24 oy",
+      "title": "Xodimlar soni trendi: 24 oy",
       "hiredAt": "Qabul sanasi"
     },
     "today": {
@@ -3655,7 +3655,12 @@
         "over": "Limitdan oshgan ({limit}+ kun)",
         "near": "Limitga yaqin ({from}–{to} kun)",
         "times": "{n} marta",
-        "days": "kun"
+        "days": "kun",
+        "colCount": "Ta'tillar soni",
+        "colDays": "Kunlar / limit",
+        "totalShort": "Jami",
+        "overShort": "Oshgan",
+        "nearShort": "Yaqin"
       },
       "atWorkTitle": "Bugun ishda",
       "onVacationTitle": "Ta'tilda",
@@ -3730,7 +3735,7 @@
       "overTen": "10+ yil"
     },
     "hiring": {
-      "title": "Ishga qabul — shartnoma turlari",
+      "title": "Ishga qabul: shartnoma turlari",
       "column": "Shartnoma turi",
       "hiredAt": "Qabul sanasi",
       "types": {
@@ -3742,7 +3747,7 @@
       }
     },
     "dismissal": {
-      "title": "Ishdan bo'shatish — asoslari",
+      "title": "Ishdan bo'shatish: asoslari",
       "column": "Bo'shatish asosi",
       "firedAt": "Bo'shatilgan sana",
       "reasons": {
@@ -3754,14 +3759,14 @@
       }
     },
     "staffFact": {
-      "title": "Shtat va fakt — bo'linma kesimida",
-      "hint": "Rangli bar — fakt, to'q chiziq — shtat reja",
+      "title": "Shtat va fakt: bo'linma kesimida",
+      "hint": "Rangli bar: fakt, to'q chiziq: shtat reja",
       "plan": "Shtat reja",
       "actual": "Fakt",
       "vacant": "Vakant"
     },
     "vacancy": {
-      "openTitle": "Ochiq vakansiyalar — lavozimlar",
+      "openTitle": "Ochiq vakansiyalar: lavozimlar",
       "ageTitle": "Vakansiya yoshi",
       "others": "Qolgan {count} lavozim",
       "count": "Vakansiya",
@@ -3794,7 +3799,7 @@
       }
     },
     "retention": {
-      "title": "Kohorta — qabul yiliga ko'ra saqlanib qolish",
+      "title": "Kohorta: qabul yiliga ko'ra saqlanib qolish",
       "cohort": "Qabul yili",
       "month": "{count} oy",
       "people": "{count} kishi",
@@ -3811,7 +3816,7 @@
       "accrued": "Yig'ilib qolgan"
     },
     "monthly": {
-      "title": "Rag'batlantirish va intizomiy jazo — oyma-oy",
+      "title": "Rag'batlantirish va intizomiy jazo: oyma-oy",
       "incentives": "Rag'batlantirish",
       "disciplinary": "Intizomiy jazolar",
       "column": "Turi",
@@ -3942,7 +3947,7 @@
         },
         "documents": {
           "title": "Hujjat kiritish",
-          "hint": "100 xodimga {v} ta hujjat (to'liq ball — {t} ta)"
+          "hint": "100 xodimga {v} ta hujjat (to'liq ball: {t} ta)"
         },
         "approval": {
           "title": "Hujjat tasdiqlanishi",
@@ -8473,7 +8478,10 @@
       "reload": "Sahifani yangilash",
       "newVersion": "Yangi versiya chiqdi — sahifa yangilanmoqda…",
       "exporting": "Yuklanmoqda…",
-      "notSet": "Ko‘rsatilmagan"
+      "notSet": "Ko‘rsatilmagan",
+      "rangeMode": "Oy oralig'i",
+      "rangeFrom": "Boshi",
+      "rangeTo": "Oxiri"
     },
     "findings": {
       "title": "Tekshirilishi kerak bo'lgan holatlar",
@@ -8509,17 +8517,21 @@
     },
     "who": {
       "topAccrued": "Eng ko'p hisoblangan",
-      "topAccruedSub": "Jami hisoblangan summa, top 15",
+      "topAccruedSub": "Jami hisoblangan summa, eng yuqori xodimlar",
       "ytd": "Eng ko'p daromad — yil boshidan",
-      "ytdSub": "Yil boshidan jami hisoblangan, top 15",
+      "ytdSub": "Yil boshidan jami hisoblangan, eng yuqori xodimlar",
       "spike": "Keskin o'sish: oy va yillik o'rtacha",
-      "spikeSub": "Oydagi summa yillik o'rtachaga nisbatan necha barobar (top 15)",
+      "spikeSub": "Oydagi summa yillik o'rtachaga nisbatan necha barobar",
       "okx": "Oklad va jami hisoblangan",
       "okxSub": "Chiziqlar: jami = 1×, 2× va 3× oklad",
       "hist": "Oylik taqsimoti",
       "histSub": "Jami hisoblangan summa bo'yicha xodimlar soni",
       "grp": "Lavozim guruhlari",
-      "grpSub": "Jami hisoblangan: min–max oraliq va o'rtacha"
+      "grpSub": "Jami hisoblangan: min–max oraliq va o'rtacha",
+      "legendNormal": "Me'yorda",
+      "legendFlagged": "Tekshirilishi kerak",
+      "show": "Ko'rsatish",
+      "all": "Barchasi"
     },
     "vids": {
       "title": "To'lov turlari (vidlar) tarkibi",

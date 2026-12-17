@@ -2,9 +2,9 @@
   // «Kimga ko'p to'lanyapti» bo'limi — top hisoblangan/YTD, keskin o'sish, oklad↔jami
   // scatter, taqsimot histogrammasi va lavozim guruhlari oralig'i.
   // Manba: store.people, store.findings. Maket: oylik_nazorat_dashboard_5.html (267–360).
-  import { computed, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import i18n from '@/i18n/index.js'
-  import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
+  import { useSalaryControlStore, useAppStore, useAccountStore } from '@/store/modules/index.js'
   import { money, mln, positionGroup, chartTheme, tokenColor, normText } from '../helpers.js'
   import { elapsedMonths } from '../engine.js'
   import { useChartDefer } from '../useChartDefer.js'
@@ -17,6 +17,32 @@
   const { t } = i18n.global
   const store = useSalaryControlStore()
   const appStore = useAppStore()
+  const accStore = useAccountStore()
+
+  // Reyting hajmi (top N) — qat'iy 15 o'rniga sozlanadigan. 'all' = barcha xodimlar.
+  const topN = ref(15)
+  const topOptions = computed(() => [
+    { label: '10', value: 10 },
+    { label: '15', value: 15 },
+    { label: '20', value: 20 },
+    { label: '50', value: 50 },
+    { label: '100', value: 100 },
+    { label: t('salaryControl.who.all'), value: 'all' }
+  ])
+  // Grafik/eksport uchun amaldagi chegara ('all' → butun ro'yxat).
+  const topLimit = computed(() =>
+    topN.value === 'all' ? store.people.length : Number(topN.value)
+  )
+
+  // Excel eksport — joriy filtr + tanlangan top N (ko'rsatkich: jami hisoblangan).
+  const canExport = computed(() =>
+    accStore.checkPermission(accStore.pn.economistSalaryControlExport)
+  )
+  const exportWho = () =>
+    store._export('who', {
+      top: topN.value === 'all' ? undefined : Number(topN.value),
+      metric: 'tot'
+    })
 
   // DAS-16729 perf: 6 ta grafikni ketma-ket (progressive) render qilamiz — tab darhol
   // ochiladi, grafiklar birin-ketin paydo bo'ladi (6 grafik bir vaqtda = ~2.6s qotish).
@@ -41,14 +67,18 @@
   // FIO'ni y-o'q uchun qisqartirish (dastlabki 2 so'z).
   const shortFio = (fio) => (fio || '').split(' ').slice(0, 2).join(' ')
 
+  // Y-o'qqa normText(fio) keladi, rang esa xom fio bo'yicha — ⚠ ham normallashgan nom bo'yicha
+  // tekshiriladi, aks holda qizil ustunda ⚠ chiqmay qolardi (DAS-20993).
+  const flaggedNorm = computed(() => new Set([...flagged.value].map((f) => normText(f))))
+
   // Gorizontal bar uchun umumiy yAxisLabel formatteri (⚠ + qisqa FIO).
-  const yLabel = (fio) => (flagged.value.has(fio) ? '⚠ ' : '') + shortFio(fio)
+  const yLabel = (fio) => (flaggedNorm.value.has(fio) ? '⚠ ' : '') + shortFio(fio)
 
   // —— 1) Eng ko'p hisoblangan (tot, top 15) ————————————————————————————
   const topOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
-    const rows = [...store.people].sort((a, b) => (b.tot || 0) - (a.tot || 0)).slice(0, 15)
+    const rows = [...store.people].sort((a, b) => (b.tot || 0) - (a.tot || 0)).slice(0, topLimit.value)
     return {
       grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
       tooltip: {
@@ -98,7 +128,7 @@
   const ytdOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
-    const rows = [...store.people].sort((a, b) => (b.ytd || 0) - (a.ytd || 0)).slice(0, 15)
+    const rows = [...store.people].sort((a, b) => (b.ytd || 0) - (a.ytd || 0)).slice(0, topLimit.value)
     return {
       grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
       tooltip: {
@@ -145,16 +175,19 @@
   })
 
   // —— 3) Keskin o'sish: oy vs yillik o'rtacha (ratio = tot/(ytd/8)) ————————
-  const spikeOption = computed(() => {
-    appStore.isDark
-    const th = chartTheme()
+  const spikeRows = computed(() => {
     const elapsed = elapsedMonths(store.params.month)
-    const rows = store.people
+    return store.people
       .filter((p) => (p.ytd || 0) > 0 && (p.tot || 0) > 0)
       .map((p) => ({ ...p, avg: p.ytd / elapsed, r: p.tot / (p.ytd / elapsed) }))
       .filter((p) => p.r < 7.5)
       .sort((a, b) => b.r - a.r)
-      .slice(0, 15)
+      .slice(0, topLimit.value)
+  })
+  const spikeOption = computed(() => {
+    appStore.isDark
+    const th = chartTheme()
+    const rows = spikeRows.value
     return {
       grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
       tooltip: {
@@ -227,10 +260,14 @@
       )}<br>${t('salaryControl.common.total')}: ${money(p.tot)} (${(p.tot / p.ok).toFixed(2)}×)`
     }
     return {
-      grid: { top: 12, left: 4, right: 16, bottom: 28, containLabel: true },
+      // DAS-20992: legenda pastda edi — X nomi unga tushardi (`containLabel` o'q NOMINI hisobga olmaydi;
+      // ikkala seriya o'chirilganda o'q raqamlari yo'qolib, o'q yana pastga siljirdi). Endi legenda
+      // tepada o'ngda (Y nomi chapda), pastdagi joy esa raqamlar bo'lmasa ham X nomiga yetadi.
+      grid: { top: 44, left: 4, right: 16, bottom: 44, containLabel: true },
       legend: {
         show: true,
-        bottom: 0,
+        top: 0,
+        right: 8,
         textStyle: { color: th.text },
         data: ["Me'yorda", 'Tekshirilishi kerak']
       },
@@ -307,6 +344,13 @@
 
   // Scatter bo'sh bo'lsa (oklad hamma xodimda 0 — 1C oklad bermagan) — o'qlar
   // o'rniga tushunarli «Ma'lumot yo'q» holatini ko'rsatamiz.
+  // DAS-20992: bo'sh ma'lumotda HAR grafik bir xil «Ma'lumot topilmadi» ko'rsatadi
+  // (ilgari faqat okx / hist; qolganlari bo'sh o'qlar chizardi).
+  const topEmpty = computed(() => !store.people.some((p) => (p.tot || 0) > 0))
+  const ytdEmpty = computed(() => !store.people.some((p) => (p.ytd || 0) > 0))
+  const spikeEmpty = computed(() => spikeRows.value.length === 0)
+  const grpEmpty = computed(() => grpRows.value.length === 0)
+
   const okxEmpty = computed(
     () => store.people.filter((p) => (p.ok || 0) > 0 && (p.tot || 0) > 0).length === 0
   )
@@ -465,18 +509,56 @@
     </template>
 
     <template v-else>
+      <div class="who-toolbar">
+        <div class="who-top">
+          <span class="who-top-label">{{ $t('salaryControl.who.show') }}</span>
+          <n-select
+            v-model:value="topN"
+            size="small"
+            :options="topOptions"
+            class="who-top-select"
+          />
+        </div>
+        <button
+          v-if="canExport"
+          class="sc-export"
+          :disabled="store.exporting === 'who'"
+          @click="exportWho"
+        >
+          {{ store.exporting === 'who' ? $t('salaryControl.common.exporting') : $t('salaryControl.common.export') }}
+        </button>
+      </div>
+
       <div class="sc-grid2">
         <Card :title="$t('salaryControl.who.topAccrued')" :sub="$t('salaryControl.who.topAccruedSub')" :info="topInfo">
-          <EChart v-if="defer(1)" :option="topOption" height="340px" />
+          <EmptyState v-if="topEmpty" :text="$t('salaryControl.common.empty')" />
+          <EChart v-else-if="defer(1)" :option="topOption" height="340px" />
+          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
+          <div v-if="!topEmpty" class="sc-legend">
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+          </div>
         </Card>
         <Card :title="$t('salaryControl.who.ytd')" :sub="$t('salaryControl.who.ytdSub')" :info="ytdInfo">
-          <EChart v-if="defer(2)" :option="ytdOption" height="340px" />
+          <EmptyState v-if="ytdEmpty" :text="$t('salaryControl.common.empty')" />
+          <EChart v-else-if="defer(2)" :option="ytdOption" height="340px" />
+          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
+          <div v-if="!ytdEmpty" class="sc-legend">
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+          </div>
         </Card>
       </div>
 
       <div class="sc-grid2">
         <Card :title="$t('salaryControl.who.spike')" :sub="$t('salaryControl.who.spikeSub')" :info="spikeInfo">
-          <EChart v-if="defer(3)" :option="spikeOption" height="340px" />
+          <EmptyState v-if="spikeEmpty" :text="$t('salaryControl.common.empty')" />
+          <EChart v-else-if="defer(3)" :option="spikeOption" height="340px" />
+          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
+          <div v-if="!spikeEmpty" class="sc-legend">
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+          </div>
         </Card>
         <Card :title="$t('salaryControl.who.okx')" :sub="$t('salaryControl.who.okxSub')" :info="CHART.okx.sub">
           <EmptyState v-if="okxEmpty" :text="$t('salaryControl.common.empty')" />
@@ -490,7 +572,8 @@
           <EChart v-else-if="defer(5)" :option="histOption" height="340px" />
         </Card>
         <Card :title="$t('salaryControl.who.grp')" :sub="$t('salaryControl.who.grpSub')" :info="grpInfo">
-          <EChart v-if="defer(6)" :option="grpOption" height="340px" />
+          <EmptyState v-if="grpEmpty" :text="$t('salaryControl.common.empty')" />
+          <EChart v-else-if="defer(6)" :option="grpOption" height="340px" />
         </Card>
       </div>
     </template>
@@ -498,10 +581,66 @@
 </template>
 
 <style scoped>
+  .who-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .who-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .who-top-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fig-text-secondary, #6b7280);
+  }
+  .who-top-select {
+    width: 110px;
+  }
+  .sc-export {
+    border: 0;
+    background: var(--fig-icon-brand);
+    color: #fff;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sc-export:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
   .sc-grid2 {
     display: grid;
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz). */
     grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
     gap: 16px;
+  }
+  /* DAS-20993: Overview.vue dagi .sc-legend bilan bir xil ko'rinish */
+  .sc-legend {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--fig-text-secondary);
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .sc-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sw {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
   }
 </style>

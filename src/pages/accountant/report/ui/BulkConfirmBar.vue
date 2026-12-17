@@ -119,7 +119,7 @@
         </n-button>
       </template>
 
-      <n-button text size="small" @click="store.clearConfirmSelected()">
+      <n-button size="small" @click="store.clearConfirmSelected()">
         {{ $t('content.clear') }}
       </n-button>
     </div>

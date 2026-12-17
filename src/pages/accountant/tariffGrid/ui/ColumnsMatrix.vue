@@ -144,7 +144,7 @@
         <n-select v-model:value="copySourceId" :options="copyOptions" size="small" filterable clearable
           class="w-64" :placeholder="$t('tariffGrid.form.copyFrom')" @update:value="onCopyFrom" />
       </div>
-      <n-button size="small" :type="showFormula ? 'primary' : 'default'" :tertiary="!showFormula"
+      <n-button size="small" :type="showFormula ? 'primary' : 'default'"
         @click="showFormula = !showFormula">
         <template #icon><n-icon><Calculator24Regular /></n-icon></template>
         {{ $t('tariffGrid.formula.title') }}

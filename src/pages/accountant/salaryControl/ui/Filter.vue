@@ -11,6 +11,7 @@
     useComponentStore,
     useSalaryControlStore
   } from '@/store/modules/index.js'
+  import Utils from '@/utils/Utils.js'
 
   const store = useSalaryControlStore()
   const componentStore = useComponentStore()
@@ -19,6 +20,32 @@
   const filterEvent = () => {
     if (!accStore.checkAction(accStore.pn.economistSalaryControlRead)) return
     store._filter()
+  }
+
+  // —— Oy oralig'i (from–to) — bitta yil ichida. Yoqilsa kumulyativ bilan birga ishlamaydi.
+  const rangeMode = ref(Boolean(store.params.month_from && store.params.month_to))
+  const monthOptions = computed(() =>
+    Utils.monthList.map((m) => ({ label: m.name, value: m.id }))
+  )
+
+  const onToggleRange = (v) => {
+    rangeMode.value = v
+    if (v) {
+      store.params.cumulative = false // oraliq va kumulyativ o'zaro istisno
+      if (!store.params.month_from) store.params.month_from = 1
+      if (!store.params.month_to) store.params.month_to = store.params.month || 12
+    } else {
+      store.params.month_from = null
+      store.params.month_to = null
+    }
+    filterEvent()
+  }
+
+  // to < from bo'lsa — to'g'rilaymiz (tugash boshidan oldin bo'lmasin).
+  const onChangeRange = () => {
+    const { month_from: f, month_to: t } = store.params
+    if (f && t && t < f) store.params.month_to = f
+    filterEvent()
   }
 
   // Ko'p korxona tanlash (select-all daraxt) — accountant/dashboard filtri bilan bir xil.
@@ -45,7 +72,8 @@
       Number(Boolean(store.params.organizations.length)) +
       Number(Boolean(store.params.ones_code)) +
       Number(Boolean(store.params.departments.length)) +
-      Number(Boolean(store.params.cumulative))
+      Number(Boolean(store.params.cumulative)) +
+      Number(rangeMode.value)
   )
 
   const resetFilter = () => {
@@ -53,6 +81,9 @@
     store.params.ones_code = null
     store.params.departments = []
     store.params.cumulative = false
+    store.params.month_from = null
+    store.params.month_to = null
+    rangeMode.value = false
     store.structureCheck2 = []
     filterEvent()
   }
@@ -130,7 +161,32 @@
         <n-switch
           size="small"
           :value="store.params.cumulative"
+          :disabled="rangeMode"
           @update:value="onToggleCumulative"
+        />
+      </div>
+
+      <div class="mt-4 flex items-center justify-between gap-3">
+        <label class="text-xs text-textColor3 font-medium !mb-0">
+          {{ $t('salaryControl.common.rangeMode') }}
+        </label>
+        <n-switch size="small" :value="rangeMode" @update:value="onToggleRange" />
+      </div>
+      <div v-if="rangeMode" class="mt-2 flex items-center gap-2">
+        <n-select
+          size="small"
+          :value="store.params.month_from"
+          :options="monthOptions"
+          :placeholder="$t('salaryControl.common.rangeFrom')"
+          @update:value="(v) => { store.params.month_from = v; onChangeRange() }"
+        />
+        <span class="text-xs text-textColor3">—</span>
+        <n-select
+          size="small"
+          :value="store.params.month_to"
+          :options="monthOptions"
+          :placeholder="$t('salaryControl.common.rangeTo')"
+          @update:value="(v) => { store.params.month_to = v; onChangeRange() }"
         />
       </div>
     </template>

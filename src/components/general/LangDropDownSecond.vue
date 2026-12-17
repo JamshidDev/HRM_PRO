@@ -11,21 +11,21 @@
 
   const { t } = i18n.global
 
-  const FLAGS = { uz: uzFlag, ru: ruFlag, en: enFlag, uz_kr: uzFlag, uz_new: uzFlag, kaa: kaaFlag }
+  const FLAGS = { ru: ruFlag, en: enFlag, uz_new: uzFlag, kaa: kaaFlag }
 
   const renderFlagIcon = (src) => () =>
     h(NAvatar, { round: true, class: 'w-[18px]! h-[18px]!', src })
 
   export function useLangMenu() {
-    const currentLang = computed(() => localStorage.getItem(useAppSetting.languageKey) || 'uz')
+    const currentLang = computed(
+      () => localStorage.getItem(useAppSetting.languageKey) || useAppSetting.defaultLanguage
+    )
 
     const langMenuItem = computed(() => ({
       label: t('content.language'),
       key: 'lang-parent',
       icon: renderFlagIcon(FLAGS[currentLang.value]),
       children: [
-        { label: t('content.langUz'), key: 'lang:uz', icon: renderFlagIcon(uzFlag) },
-        { label: t('content.langUzKr'), key: 'lang:uz_kr', icon: renderFlagIcon(uzFlag) },
         {
           // Takomillashtirilayotgan lotin alifbosi — nom yonida «Yangi» va «Beta» chiplari
           label: () =>
