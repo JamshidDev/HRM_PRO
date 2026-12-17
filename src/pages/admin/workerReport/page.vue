@@ -494,7 +494,11 @@
           <label class="text-xs text-textColor3 mb-1 block">
             {{ $t('workerReport.organizations') }}
           </label>
+          <!-- DAS-21050: modal o'rtada turgani uchun ro'yxat tepaga ag'darilib, modal sarlavhasi va
+               orqadagi kartalar ustiga chiqardi. Doim pastga ochiladi, daraxt pastdagi joyga sig'adi. -->
           <UISelect
+            :flip="false"
+            body-height="min(300px, 35vh)"
             :options="componentStore.structureList"
             :modelV="d1.orgs"
             :checkedVal="d1.orgChecked"
@@ -579,7 +583,11 @@
           <label class="text-xs text-textColor3 mb-1 block">
             {{ $t('workerReport.organizations') }}
           </label>
+          <!-- DAS-21050: modal o'rtada turgani uchun ro'yxat tepaga ag'darilib, modal sarlavhasi va
+               orqadagi kartalar ustiga chiqardi. Doim pastga ochiladi, daraxt pastdagi joyga sig'adi. -->
           <UISelect
+            :flip="false"
+            body-height="min(300px, 35vh)"
             :options="componentStore.structureList"
             :modelV="d2.orgs"
             :checkedVal="d2.orgChecked"
@@ -654,7 +662,11 @@
           <label class="text-xs text-textColor3 mb-1 block">
             {{ $t('workerReport.organizations') }}
           </label>
+          <!-- DAS-21050: modal o'rtada turgani uchun ro'yxat tepaga ag'darilib, modal sarlavhasi va
+               orqadagi kartalar ustiga chiqardi. Doim pastga ochiladi, daraxt pastdagi joyga sig'adi. -->
           <UISelect
+            :flip="false"
+            body-height="min(300px, 35vh)"
             :options="componentStore.structureList"
             :modelV="d8.orgs"
             :checkedVal="d8.orgChecked"
