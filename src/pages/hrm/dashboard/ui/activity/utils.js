@@ -67,7 +67,7 @@ export const parseDbDate = (value) => (value ? new Date(String(value).replace(' 
 
 /** «Bugun, 11:05» / «Kecha, 16:12» / «23.09.2026» */
 export const formatLastActivity = (iso) => {
-  if (!iso) return '—'
+  if (!iso) return ''
   const date = parseDbDate(iso)
   const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
   const today = new Date()

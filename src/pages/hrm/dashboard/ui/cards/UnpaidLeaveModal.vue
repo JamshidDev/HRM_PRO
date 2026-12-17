@@ -1,10 +1,12 @@
 <script setup>
-  // «Ko'rish» — BS ta'til limitining to'liq ro'yxati: qidiruv va sahifalash bilan.
-  import { UIModal } from '@/components/index.js'
+  // «Ko'rish» — BS ta'til limitining to'liq ro'yxati (DAS-21175): dashboarddagi boshqa Detail oynalari
+  // kabi UITable + UIUser. Yuqoridagi 3 karta = zona filtri (Jami / Limitdan oshgan / Limitga yaqin).
+  import { UIModal, UITable, UIUser } from '@/components/index.js'
   import ApiService from '@/service/ApiService.js'
   import { useDashboardStore } from '@/store/modules/index.js'
   import { Search16Regular } from '@vicons/fluent'
-  import UnpaidLeaveRow from './UnpaidLeaveRow.vue'
+  import UnpaidDaysCell from './UnpaidDaysCell.vue'
+  import { NEAR_FROM, splitFullName } from './unpaidLeave.js'
   import { toCount } from '../../format.js'
   import i18n from '@/i18n/index.js'
 
@@ -12,33 +14,71 @@
 
   const visible = defineModel('visible', { type: Boolean, default: false })
   const store = useDashboardStore()
-  const PER_PAGE = 20
   const DEBOUNCE_MS = 400
 
   const loading = ref(false)
-  const data = ref(null)
+  const data = ref(null) // oxirgi javob (year, limit, summary)
+  const items = ref([])
+  const total = ref(0)
   const overall = ref(null) // qidiruvsiz umumiy ko'rsatkichlar (qidiruvda o'zgarmaydi)
   const page = ref(1)
+  const perPage = ref(20)
   const search = ref('')
   const query = ref('') // serverga yuborilgan qidiruv matni
-  const listRef = ref(null)
+  const zone = ref('all') // all | over | near
+
+  const api = (params) =>
+    ApiService.dashboardService
+      ._unpaidLeaveUsage({ params: store.appendParams(params) })
+      .then((res) => res.data?.data ?? null)
+
+  // Zona filtri backendda yo'q. Ro'yxat doim kunlar bo'yicha kamayib keladi, shuning uchun zona =
+  // ro'yxatning bir bo'lagi: «oshgan» = 1..over, «yaqin» = over+1..over+near. Kerakli bo'lak 1–2 ta
+  // API sahifasidan olinib kesiladi.
+  // BACKEND: `zone=over|near` filtri qo'shilsa, shu bo'lak hisobi o'rniga parametr yuboriladi.
+  const loadZone = async () => {
+    const sm = overall.value || {}
+    const from = zone.value === 'over' ? 0 : sm.over || 0
+    const size = zone.value === 'over' ? sm.over || 0 : sm.near || 0
+    const start = from + (page.value - 1) * perPage.value
+    const end = Math.min(start + perPage.value, from + size)
+    if (end <= start) return { list: [], total: size, res: data.value }
+    const per = perPage.value
+    const p1 = Math.floor(start / per) + 1
+    const p2 = Math.floor((end - 1) / per) + 1
+    const pages = await Promise.all(
+      [...new Set([p1, p2])].map((p) => api({ page: p, per_page: per }))
+    )
+    const all = pages.flatMap((r) => r?.items || [])
+    const offset = start - (p1 - 1) * per
+    return { list: all.slice(offset, offset + (end - start)), total: size, res: pages[0] }
+  }
 
   // Ketma-ket so'rovlarda faqat oxirgisining javobi qabul qilinadi.
   let seq = 0
-  const load = () => {
+  const load = async () => {
     const id = ++seq
     loading.value = true
-    const params = store.appendParams({ page: page.value, per_page: PER_PAGE, search: query.value || undefined })
-    ApiService.dashboardService
-      ._unpaidLeaveUsage({ params })
-      .then((res) => {
-        if (id !== seq) return
-        data.value = res.data?.data ?? null
-        if (!query.value) overall.value = data.value?.summary ?? null
-        listRef.value?.scrollTo({ top: 0 })
-      })
-      .catch(() => id === seq && (data.value = null))
-      .finally(() => id === seq && (loading.value = false))
+    try {
+      let out
+      if (zone.value === 'all' || !overall.value) {
+        const res = await api({ page: page.value, per_page: perPage.value, search: query.value || undefined })
+        out = { list: res?.items || [], total: res?.pagination?.total ?? 0, res }
+      } else {
+        out = await loadZone()
+      }
+      if (id !== seq) return
+      data.value = out.res ?? data.value
+      if (!query.value && out.res?.summary) overall.value = out.res.summary
+      items.value = out.list
+      total.value = out.total
+    } catch {
+      if (id !== seq) return
+      items.value = []
+      total.value = 0
+    } finally {
+      if (id === seq) loading.value = false
+    }
   }
 
   let timer = null
@@ -47,6 +87,19 @@
     const q = search.value.trim()
     if (q === query.value) return
     query.value = q
+    // Qidiruv butun ro'yxat bo'yicha ishlaydi — zona filtri olib tashlanadi.
+    if (q) zone.value = 'all'
+    page.value = 1
+    load()
+  }
+
+  // Zona kartasi bosilganda: qidiruv tozalanadi, ro'yxat shu zona bo'yicha.
+  const pickZone = (key) => {
+    if (zone.value === key && !query.value) return
+    clearTimeout(timer)
+    zone.value = key
+    search.value = ''
+    query.value = ''
     page.value = 1
     load()
   }
@@ -57,8 +110,11 @@
     clearTimeout(timer)
     search.value = ''
     query.value = ''
+    zone.value = 'all'
     page.value = 1
     data.value = null
+    items.value = []
+    total.value = 0
     load()
   })
   watch(search, () => {
@@ -67,54 +123,66 @@
   })
   onBeforeUnmount(() => clearTimeout(timer))
 
-  // Tor ekranda soddalashtirilgan sahifalash va qisqa qator.
-  const mq = window.matchMedia('(max-width: 639px)')
-  const isMobile = ref(mq.matches)
-  const onMq = (e) => (isMobile.value = e.matches)
-  mq.addEventListener('change', onMq)
-  onBeforeUnmount(() => mq.removeEventListener('change', onMq))
+  const changePage = (v) => {
+    page.value = v.page
+    perPage.value = v.per_page
+    load()
+  }
 
-  const firstLoad = computed(() => loading.value && !data.value)
+  const year = computed(() => data.value?.year ?? new Date().getFullYear())
   const limit = computed(() => data.value?.limit ?? 90)
-  const total = computed(() => data.value?.pagination?.total ?? 0)
-  const items = computed(() => data.value?.items || [])
   const summary = computed(() => {
     const sm = overall.value || {}
     return [
-      { key: 'total', label: t('dashboardPage.today.unpaid.total'), value: toCount(sm.total ?? 0), bar: 'ulm-blue', cls: 'text-fig-text-primary' },
-      { key: 'over', label: t('dashboardPage.today.unpaid.over', { limit: limit.value }), value: toCount(sm.over ?? 0), bar: 'ulm-red', cls: 'text-fig-text-red' },
-      { key: 'near', label: t('dashboardPage.today.unpaid.near', { from: 61, to: limit.value - 1 }), value: toCount(sm.near ?? 0), bar: 'ulm-orange', cls: 'ulm-orange-text' }
+      { key: 'all', label: t('dashboardPage.today.unpaid.total'), short: t('dashboardPage.today.unpaid.totalShort'), value: sm.total, bar: 'ulm-blue', cls: 'text-fig-text-primary' },
+      { key: 'over', label: t('dashboardPage.today.unpaid.over', { limit: limit.value }), short: t('dashboardPage.today.unpaid.overShort'), value: sm.over, bar: 'ulm-red', cls: 'text-fig-text-red' },
+      { key: 'near', label: t('dashboardPage.today.unpaid.near', { from: NEAR_FROM, to: limit.value - 1 }), short: t('dashboardPage.today.unpaid.nearShort'), value: sm.near, bar: 'ulm-orange', cls: 'ulm-orange-text' }
     ]
   })
-  // «1–20 / 7 280» ko'rinishidagi oraliq.
-  const rangeText = computed(() => {
-    const from = (page.value - 1) * PER_PAGE + 1
-    const to = Math.min(page.value * PER_PAGE, total.value)
-    return `${from}–${to} / ${toCount(total.value)}`
-  })
-  const onPage = (p) => {
-    page.value = p
-    load()
-  }
+
+  const rows = computed(() =>
+    items.value.map((r) => ({ ...r, id: r.worker_id, user: { photo: r.photo, ...splitFullName(r.full_name) } }))
+  )
+
+  const columns = computed(() => [
+    { key: 'worker', title: t('content.worker'), minWidth: 240 },
+    { key: 'organization', title: t('content.organization'), width: 180 },
+    { key: 'department', title: t('content.department'), width: 160 },
+    { key: 'count', title: t('dashboardPage.today.unpaid.colCount'), width: 100, align: 'center' },
+    { key: 'days', title: t('dashboardPage.today.unpaid.colDays'), width: 150 }
+  ])
 </script>
 
 <template>
   <UIModal
     v-model:visible="visible"
-    :width="880"
-    :title="$t('dashboardPage.today.unpaid.modalTitle', { year: data?.year ?? new Date().getFullYear() })"
+    :width="1100"
+    height="min(85vh, 760px)"
+    :title="$t('dashboardPage.today.unpaid.modalTitle', { year })"
   >
-    <div class="flex flex-col gap-3">
-      <!-- Umumiy ko'rsatkichlar: jami, limitdan oshganlar, limitga yaqinlar. -->
+    <div class="flex h-full min-h-0 flex-col gap-3">
+      <!-- Umumiy ko'rsatkichlar = zona filtri. Tor ekranda qisqa nom (2 qatorga sinmasin). -->
       <div class="grid grid-cols-3 gap-2">
-        <div v-for="s in summary" :key="s.key" class="flex items-center gap-2 rounded-xl bg-fig-bg-secondary px-2 py-2 sm:gap-2.5 sm:px-3">
+        <button
+          v-for="s in summary"
+          :key="s.key"
+          type="button"
+          class="ulm-stat flex cursor-pointer items-center gap-2 rounded-xl bg-fig-bg-secondary px-2 py-2 text-left sm:gap-2.5 sm:px-3"
+          :class="zone === s.key && !query && 'ulm-stat--on'"
+          :aria-pressed="zone === s.key && !query"
+          :disabled="!overall"
+          @click="pickZone(s.key)"
+        >
           <span class="h-8 w-1 shrink-0 self-stretch rounded-full" :class="s.bar"></span>
-          <div class="flex min-w-0 flex-col">
-            <span class="line-clamp-2 text-[11px] leading-4 text-fig-text-tertiary">{{ s.label }}</span>
+          <span class="flex min-w-0 flex-col">
+            <span class="truncate text-[12px] leading-4 text-fig-text-tertiary" :title="s.label">
+              <span class="sm:hidden">{{ s.short }}</span>
+              <span class="hidden sm:inline">{{ s.label }}</span>
+            </span>
             <n-skeleton v-if="!overall" height="20px" width="56px" round class="my-0.5" />
-            <span v-else class="text-[18px] leading-6 font-bold tabular-nums" :class="s.cls">{{ s.value }}</span>
-          </div>
-        </div>
+            <span v-else class="text-[18px] leading-6 font-bold tabular-nums" :class="s.cls">{{ toCount(s.value ?? 0) }}</span>
+          </span>
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
@@ -129,63 +197,36 @@
           <template #prefix>
             <n-icon :component="Search16Regular" />
           </template>
-          <template #suffix>
-            <n-spin v-if="loading && query" :size="12" />
-          </template>
         </n-input>
         <span class="text-[12px] text-fig-text-tertiary sm:ml-auto">
-          {{ $t('dashboardPage.today.unpaid.subtitle', { year: data?.year ?? new Date().getFullYear(), limit }) }}
+          {{ $t('dashboardPage.today.unpaid.subtitle', { year, limit }) }}
         </span>
       </div>
 
-      <!-- Ro'yxat oyna ichida skroll bo'ladi; qayta yuklashda eski ro'yxat xira turadi, ustida spinner. -->
-      <div class="relative">
-        <div ref="listRef" class="ulm-list flex flex-col gap-1 overflow-y-auto pr-1">
-          <template v-if="firstLoad">
-            <div v-for="i in 8" :key="i" class="flex items-center gap-2.5 rounded-lg bg-fig-bg-secondary px-2.5 py-2">
-              <n-skeleton circle :width="28" :height="28" />
-              <div class="flex flex-1 flex-col gap-1.5">
-                <n-skeleton height="10px" :width="`${40 + ((i * 7) % 25)}%`" round />
-                <n-skeleton height="4px" round />
-              </div>
-              <n-skeleton height="16px" width="48px" round />
-            </div>
-          </template>
-          <div v-else-if="!items.length" class="flex flex-col items-center gap-1 py-12 text-center">
-            <n-icon :component="Search16Regular" size="28" class="text-fig-text-tertiary opacity-60" />
-            <span class="text-[13px] text-fig-text-secondary">{{ $t('content.no-data') }}</span>
-            <span v-if="query" class="text-[12px] text-fig-text-tertiary">«{{ query }}»</span>
-          </div>
-          <UnpaidLeaveRow
-            v-for="(r, i) in items"
-            v-else
-            :key="r.worker_id"
-            :row="r"
-            :limit="limit"
-            :index="(page - 1) * PER_PAGE + i + 1"
-            :dimmed="loading"
-            :show-org="!isMobile"
-          />
-        </div>
-        <div v-if="loading && !firstLoad && items.length" class="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <n-spin :size="24" />
-        </div>
-      </div>
-
-      <!-- Pastki qator doim joyida — oyna balandligi kontentga qarab o'zgarmaydi. -->
-      <div class="ulm-footer flex items-center gap-3 border-t border-fig-bg-tertiary pt-3">
-        <span v-if="total" class="text-[12px] whitespace-nowrap text-fig-text-tertiary tabular-nums">{{ rangeText }}</span>
-        <n-pagination
-          v-if="total > PER_PAGE"
-          class="ml-auto"
+      <div class="min-h-0 flex-1">
+        <UITable
+          :columns="columns"
+          :data="rows"
+          row-key="id"
+          :loading="loading"
           :page="page"
-          :page-size="PER_PAGE"
-          :item-count="total"
-          :page-slot="isMobile ? 5 : 7"
-          :simple="isMobile"
-          :disabled="loading"
-          @update:page="onPage"
-        />
+          :per-page="perPage"
+          :total="total"
+          :bottom-gap="0"
+          storage-key="dashboard-unpaid-leave-v3"
+          @change-page="changePage"
+        >
+          <template #cell-worker="{ row }">
+            <UIUser :short="false" :data="row.user" :highlight="query">
+              <template #position>
+                <span class="w-full truncate text-xs text-textColor3">{{ row.position }}</span>
+              </template>
+            </UIUser>
+          </template>
+          <template #cell-days="{ row }">
+            <UnpaidDaysCell :days="row.days" :limit="limit" />
+          </template>
+        </UITable>
       </div>
     </div>
   </UIModal>
@@ -202,10 +243,18 @@
     background: var(--fig-icon-orange);
   }
   .ulm-orange-text {
-    color: color-mix(in srgb, var(--fig-icon-orange) 75%, #000);
+    color: var(--fig-chip-amber-text);
   }
-  .ulm-list {
-    height: min(56vh, 520px);
+  /* Tanlangan zona: ingichka brand chegarasi (hajm o'zgarmasin — chegara doim bor, rangi almashadi). */
+  .ulm-stat {
+    border: 1px solid transparent;
+    transition: border-color 0.15s ease;
+  }
+  .ulm-stat:not(:disabled):hover {
+    border-color: var(--surface-line);
+  }
+  .ulm-stat.ulm-stat--on {
+    border-color: var(--primary-color);
   }
   .ulm-search {
     width: 300px;
@@ -215,8 +264,5 @@
     .ulm-search {
       width: 100%;
     }
-  }
-  .ulm-footer {
-    min-height: 41px;
   }
 </style>

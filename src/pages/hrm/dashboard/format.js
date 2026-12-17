@@ -11,10 +11,10 @@ import Utils from '@/utils/Utils.js'
 
 const MINUS = '−'
 
-/** Bo'sh qiymatda maketda `—` turadi. */
+/** Bo'sh qiymat — bo'sh satr (qoida: «—» ko'rsatilmaydi, DAS-21175). */
 export const toCount = (value) =>
   value === null || value === undefined
-    ? '—'
+    ? ''
     : Utils.formatNumberToMoney(value) || String(value)
 
 /** `32.75` → `32,8` — ishora tashlanadi. */
@@ -25,11 +25,11 @@ export const toDecimal = (value, digits = 1) =>
 
 /** `32.75` → `32,8 %` */
 export const toPercent = (value, digits = 1) =>
-  value === null || value === undefined ? '—' : `${toDecimal(value, digits)} %`
+  value === null || value === undefined ? '' : `${toDecimal(value, digits)} %`
 
 /** Butun foiz — maketda ba'zi qatorlarda kasrsiz: `87 %` */
 export const toRoundPercent = (value) =>
-  value === null || value === undefined ? '—' : `${Math.round(Number(value))} %`
+  value === null || value === undefined ? '' : `${Math.round(Number(value))} %`
 
 const sign = (value) => (value > 0 ? '+' : value < 0 ? MINUS : '')
 

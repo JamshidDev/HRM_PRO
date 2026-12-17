@@ -76,17 +76,17 @@
     {
       key: 'commands',
       label: 'dashboardPage.activity.commandsCreated',
-      badge: 'bg-[#f6dafc] text-[#9e2fb8]'
+      badge: 'bg-fig-purple/15 text-fig-purple'
     },
     {
       key: 'approved_documents',
       label: 'dashboardPage.activity.approvedDocuments',
-      badge: 'bg-fig-green-100 text-[#067647]'
+      badge: 'bg-fig-chip-green text-fig-chip-green-text'
     },
     {
       key: 'applications',
       label: 'dashboardPage.activity.applications',
-      badge: 'bg-fig-amber-100 text-[#b54708]'
+      badge: 'bg-fig-chip-amber text-fig-chip-amber-text'
     }
   ]
 
