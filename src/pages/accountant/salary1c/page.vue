@@ -381,7 +381,7 @@
           <template #icon><n-icon><CloudArrowUp24Regular /></n-icon></template>
           {{ $t('salary1c.uploadToReport') }}
         </n-button>
-        <n-button size="small" tertiary @click="store._openPullLog()">
+        <n-button size="small" @click="store._openPullLog()">
           <template #icon><n-icon><History24Regular /></n-icon></template>
           {{ $t('salary1c.pullLog') }}
         </n-button>
@@ -525,7 +525,7 @@
             <n-input v-model:value="store.vedParams.search" size="small" clearable class="skip-format"
               :style="{ width: '240px', flex: '0 0 auto' }"
               :placeholder="$t('salary1c.veds.searchPh')" @keyup.enter="store.onVedsSearch()" />
-            <n-button size="small" secondary @click="store.onVedsSearch()">{{ $t('content.search') }}</n-button>
+            <n-button size="small" @click="store.onVedsSearch()">{{ $t('content.search') }}</n-button>
             <n-button type="primary" size="small" :disabled="!store.selectedVedCodes.length"
               @click="store.openVedMatrix()">
               <template #icon><n-icon><Calculator24Regular /></n-icon></template>
@@ -757,7 +757,7 @@
         <div class="flex items-center gap-2 mb-2">
           <n-input v-model:value="store.vedWorkersParams.search" size="small" clearable class="skip-format max-w-[260px]"
             :placeholder="$t('salary1c.searchPh')" @keyup.enter="store.onVedWorkersSearch()" />
-          <n-button size="small" secondary @click="store.onVedWorkersSearch()">{{ $t('content.search') }}</n-button>
+          <n-button size="small" @click="store.onVedWorkersSearch()">{{ $t('content.search') }}</n-button>
           <span v-if="store.vedWorkers" class="text-xs text-textColor3 ml-auto">
             {{ $t('salary1c.veds.total') }}: <b class="text-primary">{{ fmt(store.vedWorkers.total_summa) }}</b>
             ({{ store.vedWorkers.total }})
@@ -818,7 +818,7 @@
                 {{ store.payslip.position }} · PINFL {{ store.payslip.pinfl }} · {{ $t('salary1c.tabNo') }} {{ store.payslip.tab_nomer }} · {{ store.payslip.year }}/{{ store.payslip.month }}
               </p>
             </div>
-            <n-button size="small" secondary @click="store._pullOne(store.payslip)"
+            <n-button size="small" type="primary" secondary @click="store._pullOne(store.payslip)"
               :loading="store.repullLineId === store.payslip.id" :disabled="!!store.repullLineId">
               <template #icon><n-icon><ArrowSync24Regular /></n-icon></template>
               {{ $t('salary1c.repull') }}
@@ -1127,7 +1127,7 @@
           </span>
           <span v-else></span>
           <div class="flex gap-2">
-            <n-button @click="store.pullModalVisible = false">{{ $t('content.close') }}</n-button>
+            <n-button type="error" ghost @click="store.pullModalVisible = false">{{ $t('content.close') }}</n-button>
             <n-button v-if="pullEnded && pullErrCount" :loading="store.pullLogExporting"
               @click="store._exportPullLog(store.pullJob?.year, store.pullJob?.month, 'error')">
               <template #icon><n-icon><ArrowDownload24Regular /></n-icon></template>
@@ -1255,7 +1255,7 @@
   .s1-stats-toggle {
     align-self: flex-start;
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border: 0; border-radius: 8px;
+    padding: 4px 10px; border: 1px solid var(--surface-line); border-radius: 8px;
     background: transparent; color: var(--textColor2);
     font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease;

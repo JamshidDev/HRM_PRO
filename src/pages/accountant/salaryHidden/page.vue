@@ -111,6 +111,8 @@
                 {{ $t('content.save') }}
               </n-button>
               <n-button
+                type="error"
+                ghost
                 @click="store.showForm = false; store.form.line_id = null; store.form.pinfl = ''; store.form.note = ''"
               >
                 {{ $t('content.cancel') }}

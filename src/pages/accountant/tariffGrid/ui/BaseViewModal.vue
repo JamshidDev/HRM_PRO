@@ -48,7 +48,7 @@
           </n-button>
         </template>
         <template v-else>
-          <n-button size="small" quaternary @click="store.cancelValueEdit()">{{ $t('content.cancel') }}</n-button>
+          <n-button size="small" type="error" ghost @click="store.cancelValueEdit()">{{ $t('content.cancel') }}</n-button>
           <n-button size="small" type="primary" :loading="store.versionSaveLoading" @click="store._storeVersion()">
             {{ $t('content.save') }}
           </n-button>
@@ -102,7 +102,7 @@
       <div v-if="store.viewMode === 'history' && !store.detailEditing && store.versions.length" class="mb-2">
         <div class="flex items-center gap-2 mb-1.5">
           <p class="text-xs font-semibold text-surface-600">{{ $t('tariffGrid.versions') }}</p>
-          <n-button v-if="store.viewVersion" size="tiny" quaternary @click="store._show(store.elementId)">
+          <n-button v-if="store.viewVersion" size="tiny" type="primary" secondary @click="store._show(store.elementId)">
             ← {{ $t('tariffGrid.action.backToActive') }}
           </n-button>
         </div>

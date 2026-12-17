@@ -53,13 +53,16 @@
       </p>
     </div>
 
-    <button
+    <!-- Tugma matndan ajralib tursin: och ko'k fon (secondary primary) -->
+    <n-button
       v-if="actionText"
-      type="button"
-      class="shrink-0 cursor-pointer whitespace-nowrap px-2 text-[12px] leading-4 text-fig-text-brand"
+      size="tiny"
+      type="primary"
+      secondary
+      class="shrink-0"
       @click="$emit('action')"
     >
       {{ actionText }} ↗
-    </button>
+    </n-button>
   </div>
 </template>

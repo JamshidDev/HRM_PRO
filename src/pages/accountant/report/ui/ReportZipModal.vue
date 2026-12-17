@@ -65,7 +65,7 @@
       </p>
 
       <div class="flex justify-end gap-2 pt-2">
-        <n-button @click="store.reportZipVisible = false">
+        <n-button type="error" ghost @click="store.reportZipVisible = false">
           {{ $t('content.cancel') }}
         </n-button>
         <n-button

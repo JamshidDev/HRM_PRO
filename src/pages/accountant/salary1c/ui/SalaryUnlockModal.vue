@@ -121,7 +121,7 @@
               </template>
             </span>
             <n-button
-              text
+              secondary
               type="primary"
               size="tiny"
               :disabled="!canResend"
