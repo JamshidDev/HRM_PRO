@@ -3952,7 +3952,8 @@
       "process": "In progress",
       "rejected": "Rejected",
       "problem": "Problematic",
-      "overdue": "Overdue"
+      "overdue": "Overdue",
+      "dueSoon": "Due soon"
     },
     "review": {"title": "Application review deadline", "subtitle": "Must be approved or rejected within {n} days of being sent to HR", "open": "Open applications", "onTime": "On time", "dueSoon": "Due soon", "whereTitle": "Who has it (overdue / total)", "whereHint": "Time returned to the employee is not counted", "last30": "Resolved in the last 30 days", "onTimeRate": "On time", "avgDays": "Average time", "daysValue": "{n} days", "resolved": "Resolved", "late": "Late", "overdue": "Overdue", "stages": {"hr": "HR review", "agreement": "Approvers", "director": "Manager", "worker": "Returned to employee"}}
   },

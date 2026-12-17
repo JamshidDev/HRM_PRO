@@ -3972,7 +3972,8 @@
       "process": "Jarayonda",
       "rejected": "Rad etilgan",
       "problem": "Muammoli",
-      "overdue": "Muddati o'tgan"
+      "overdue": "Muddati o'tgan",
+      "dueSoon": "Muddati yaqin"
     },
     "review": {"title": "Arizalar muddati", "subtitle": "HR'ga yuborilgandan {n} kun ichida tasdiqlanishi yoki rad etilishi kerak", "open": "Ochiq arizalar", "onTime": "Muddatida", "dueSoon": "Muddati yaqin", "whereTitle": "Kimda turibdi (muddati o'tgan / jami)", "whereHint": "Xodimga qaytarilgan vaqt muddatga kirmaydi", "last30": "Oxirgi 30 kunda hal qilingan", "onTimeRate": "O'z vaqtida", "avgDays": "O'rtacha muddat", "daysValue": "{n} kun", "resolved": "Hal qilingan", "late": "Kechikkan", "overdue": "Muddati o'tgan", "stages": {"hr": "HR tekshiruvida", "agreement": "Kelishuvchilarda", "director": "Rahbarda", "worker": "Xodimga qaytarilgan"}}
   },
