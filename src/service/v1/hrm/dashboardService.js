@@ -86,6 +86,11 @@ const _unpaidLeaveUsage = async (payload) => {
   return await axios.get(`/v1/hr/dashboard/unpaid-leave-usage`, { params: payload?.params })
 }
 
+// Ochiq kasallik varaqalari: status=open|expiring|overdue, search, page.
+const _sickLeaves = async (payload) => {
+  return await axios.get(`/v1/hr/dashboard/sick-leaves`, { params: payload?.params })
+}
+
 const _orgRating = async (payload) => {
   return await axios.get(`/v1/hr/dashboard/org-rating`, { params: payload?.params })
 }
@@ -146,5 +151,6 @@ export default {
   _indexTwo,
   _indexThree,
   _workerDisabilityDetail,
-  _relativeDisabilityDetail
+  _relativeDisabilityDetail,
+  _sickLeaves
 }

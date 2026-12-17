@@ -3654,6 +3654,24 @@
       },
       "awayTitle": "Away"
     },
+    "sickLeave": {
+      "open": "Open sick leaves",
+      "expiring": "Expiring soon",
+      "overdue": "Overdue",
+      "closedYear": "Closed in {year}",
+      "unexcusedYear": "Closed without document",
+      "dayOf": "Day {n}",
+      "left": "{n} days left",
+      "lateBy": "{n} days over",
+      "fromDate": "Opened on",
+      "duration": "Duration ({max} days)",
+      "modalTitle": "Employees on open sick leave",
+      "all": "All",
+      "empty": "No employees on open sick leave right now",
+      "showAll": "Show all ({n})",
+      "overdueAlert": "{n} sick leaves exceed {max} days and are still open",
+      "hint": "A sick leave can stay open for up to {max} days; with {n} days or fewer left it is marked «Expiring soon»."
+    },
     "eduLevel": {
       "vocational_college": "Vocational college",
       "bachelor": "Bachelor",

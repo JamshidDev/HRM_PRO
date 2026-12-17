@@ -3674,6 +3674,24 @@
       },
       "awayTitle": "Ishda emas"
     },
+    "sickLeave": {
+      "open": "Ochiq varaqalar",
+      "expiring": "Muddati tugayapti",
+      "overdue": "Muddati o'tgan",
+      "closedYear": "{year}-yil yopilgan",
+      "unexcusedYear": "Sababsiz yopilgan",
+      "dayOf": "{n}-kun",
+      "left": "{n} kun qoldi",
+      "lateBy": "{n} kun o'tdi",
+      "fromDate": "Ochilgan sana",
+      "duration": "Davomiyligi ({max} kun)",
+      "modalTitle": "Kasallik varaqasi ochiq xodimlar",
+      "all": "Barchasi",
+      "empty": "Hozir kasallik varaqasi ochiq xodim yo'q",
+      "showAll": "Barchasini ko'rish ({n})",
+      "overdueAlert": "{n} ta varaqa {max} kundan oshgan, hali yopilmagan",
+      "hint": "Varaqa ko'pi bilan {max} kun ochiq turadi; tugashiga {n} kun yoki kamroq qolganlar «Muddati tugayapti» hisoblanadi."
+    },
     "eduLevel": {
       "vocational_college": "Kasb-hunar kolleji",
       "bachelor": "Bakalavr",
