@@ -25,7 +25,7 @@
   const appStore = useAppStore()
   const { t } = i18n.global
 
-  // Har ta'til turi (VacationTypeEnum 1..8) va xizmat safari — alohida rang.
+  // Har ta'til turi (VacationTypeEnum 1..8), kasallik varaqasi va xizmat safari — alohida rang.
   const TOKENS = {
     vacation_1: '--fig-icon-green',
     vacation_2: '--fig-icon-pink',
@@ -35,6 +35,7 @@
     vacation_6: '--fig-icon-amber',
     vacation_7: '--fig-icon-orange',
     vacation_8: '--fig-icon-yellow',
+    sick_leave: '--fig-icon-red',
     business_trip: '--fig-icon-indigo'
   }
 

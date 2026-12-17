@@ -40,6 +40,7 @@
   // Ariza holati 6 = Qoralama; UIStatus'da 6 «Active» (yashil) — neytral ko'rinishga almashtiramiz.
   const emits = defineEmits(['openOffice'])
 
+  let editReturned = false
   const editResponse = (v) => {
     // Tavsifli tur maydonlari (bo'lmasa — eski ariza).
     store.payload.data = v.data && typeof v.data === 'object' ? { ...v.data } : {}
@@ -56,7 +57,10 @@
     store.payload.to_time = Utils.timePickerFormatter(v.to_time)
     store.payload.contract_to_date = Utils.datePickerFormatter(v.contract_to_date)
     store.payload.univer_date = Utils.datePickerFormatter(v.univer_date)
-    store.payload.application_date = Utils.datePickerFormatter(v.application_date)
+    // HR qaytargan (yuborilgan) arizada birinchi yuborilgan sana qoladi, aks holda bugun.
+    store.payload.application_date = editReturned
+      ? Utils.datePickerFormatter(v.application_date)
+      : new Date().getTime()
     store.payload.reason = v.reason
     // Select qiymati son — backend JSON'idan "0.5" satr kelishi mumkin.
     store.payload.rate = v.rate != null && v.rate !== '' ? Number(v.rate) : 1
@@ -86,6 +90,7 @@
   }
 
   const onEdit = (row) => {
+    editReturned = !!row?.worker_application?.returned
     store.visibleType = false
     store.elementId = row.worker_application?.id
     store.visible = true

@@ -11,6 +11,7 @@
   import ApiService from '@/service/ApiService.js'
   import { useDashboardStore } from '@/store/modules/index.js'
   import ActivityDocuments from './ActivityDocuments.vue'
+  import ActivityApplicationReview from './ActivityApplicationReview.vue'
   import ActivityTopOrganizations from './ActivityTopOrganizations.vue'
   import ActivityOrganizationModal from './ActivityOrganizationModal.vue'
   import { dayMonth, formatCount } from './utils.js'
@@ -95,6 +96,9 @@
   <div class="flex flex-col gap-4 pb-4">
     <!-- Hujjatlar holati -->
     <ActivityDocuments />
+
+    <!-- Arizalar 15 kunlik muddati -->
+    <ActivityApplicationReview />
 
     <n-spin :show="loading" class="activity-body">
       <!-- KPI -->

@@ -250,19 +250,18 @@ export const tabCards = {
   [DashboardTab.ATTENDANCE]: [
     {
       component: markRaw(VacationStatusCard),
-      span: '12 l:8',
+      span: '12 l:6',
       title: 'dashboardPage.vacation.statusTitle',
       detail: markRaw(MockDetail),
       filters: [],
       mockKey: 'vacation_by_department'
     },
     {
+      // Ma'lumot va «Batafsil» oynasi karta ichida (/hr/dashboard/sick-leaves).
       component: markRaw(SickLeaveCard),
-      span: '12 l:4',
+      span: '12 l:6',
       title: 'dashboardPage.disability.sickLeaveTitle',
-      detail: markRaw(MockDetail),
-      filters: [],
-      mockKey: 'sick_leaves'
+      filters: []
     },
     {
       component: markRaw(IncentiveVsDisciplineCard),
