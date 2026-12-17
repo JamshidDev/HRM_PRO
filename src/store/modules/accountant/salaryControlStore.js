@@ -51,6 +51,10 @@ export const useSalaryControlStore = defineStore('salaryControl', {
       departments: [], // bo'lim id'lari (ichki bo'limlari bilan)
       year: null,
       month: null,
+      // Oy oralig'i (from–to) — shu yil ichida `month_from`..`month_to` oylari jamlanadi
+      // (xodim bir marta — jami). Berilsa `cumulative`/bitta oydan ustun. null — o'chiq.
+      month_from: null,
+      month_to: null,
       // Yil boshidan joriy oygacha (kumulyativ): butun dashboard shu yil 1-oydan
       // `month`gacha jamlanadi. false — faqat tanlangan oy.
       cumulative: false
@@ -101,7 +105,8 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         .sort()
         .join(',')
       const deps = [...this.params.departments].sort().join(',')
-      return `${this.params.year}|${this.params.month}|${orgs}|${this.params.ones_code || ''}|${deps}|${this.params.cumulative ? 'cum' : ''}`
+      const range = `${this.params.month_from || ''}-${this.params.month_to || ''}`
+      return `${this.params.year}|${this.params.month}|${range}|${orgs}|${this.params.ones_code || ''}|${deps}|${this.params.cumulative ? 'cum' : ''}`
     },
     // API query paramlari (CSV id).
     _params() {
@@ -111,6 +116,8 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         departments: this.params.departments.join(',') || undefined,
         year: this.params.year || undefined,
         month: this.params.month || undefined,
+        month_from: this.params.month_from || undefined,
+        month_to: this.params.month_to || undefined,
         cumulative: this.params.cumulative ? 1 : undefined
       }
     },
@@ -331,20 +338,34 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         })
     },
 
-    // Reestr eksporti (.xlsx) — type: rules | findings | employees | all.
-    _export(type = 'all') {
+    // Reestr eksporti (.xlsx) — type: rules | findings | employees | who | all.
+    // opts (ixtiyoriy) — `who` reytingi uchun: { top, metric } (eng yuqori N + ko'rsatkich).
+    _export(type = 'all', opts = {}) {
       const accStore = useAccountStore()
       if (!accStore.checkPermission(accStore.pn.economistSalaryControlExport)) return
       this.exporting = type
-      const { year, month } = this.params
+      const { year, month, month_from, month_to } = this.params
+      const pad = (m) => String(m).padStart(2, '0')
+      // Davr qismi — oraliq bo'lsa `MM_MM`, aks holda tanlangan oy (yoki oraliq tugashi).
+      const to = month_to || month
+      const periodPart =
+        month_from && to && month_from !== to ? `-${pad(month_from)}_${pad(to)}` : to ? `-${pad(to)}` : ''
       const orgPart = this.params.organizations.length
         ? `-org${this.params.organizations.map((v) => v.id).join('_')}`
         : ''
+      const topPart = opts.top ? `-top${opts.top}` : ''
       const name = year
-        ? `oylik-nazorati-${type}-${year}-${String(month).padStart(2, '0')}${orgPart}.xlsx`
+        ? `oylik-nazorati-${type}-${year}${periodPart}${orgPart}${topPart}.xlsx`
         : `oylik-nazorati-${type}.xlsx`
       $ApiService.salaryControlService
-        ._salaryControlExport({ params: { ...this._params(), type } })
+        ._salaryControlExport({
+          params: {
+            ...this._params(),
+            type,
+            top: opts.top || undefined,
+            metric: opts.metric || undefined
+          }
+        })
         .then((res) => {
           Utils.blobFileDownload(res.data, XLSX_MIME, name)
         })

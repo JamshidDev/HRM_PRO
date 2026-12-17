@@ -2,9 +2,9 @@
   // «Kimga ko'p to'lanyapti» bo'limi — top hisoblangan/YTD, keskin o'sish, oklad↔jami
   // scatter, taqsimot histogrammasi va lavozim guruhlari oralig'i.
   // Manba: store.people, store.findings. Maket: oylik_nazorat_dashboard_5.html (267–360).
-  import { computed, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import i18n from '@/i18n/index.js'
-  import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
+  import { useSalaryControlStore, useAppStore, useAccountStore } from '@/store/modules/index.js'
   import { money, mln, positionGroup, chartTheme, tokenColor, normText } from '../helpers.js'
   import { elapsedMonths } from '../engine.js'
   import { useChartDefer } from '../useChartDefer.js'
@@ -17,6 +17,32 @@
   const { t } = i18n.global
   const store = useSalaryControlStore()
   const appStore = useAppStore()
+  const accStore = useAccountStore()
+
+  // Reyting hajmi (top N) — qat'iy 15 o'rniga sozlanadigan. 'all' = barcha xodimlar.
+  const topN = ref(15)
+  const topOptions = computed(() => [
+    { label: '10', value: 10 },
+    { label: '15', value: 15 },
+    { label: '20', value: 20 },
+    { label: '50', value: 50 },
+    { label: '100', value: 100 },
+    { label: t('salaryControl.who.all'), value: 'all' }
+  ])
+  // Grafik/eksport uchun amaldagi chegara ('all' → butun ro'yxat).
+  const topLimit = computed(() =>
+    topN.value === 'all' ? store.people.length : Number(topN.value)
+  )
+
+  // Excel eksport — joriy filtr + tanlangan top N (ko'rsatkich: jami hisoblangan).
+  const canExport = computed(() =>
+    accStore.checkPermission(accStore.pn.economistSalaryControlExport)
+  )
+  const exportWho = () =>
+    store._export('who', {
+      top: topN.value === 'all' ? undefined : Number(topN.value),
+      metric: 'tot'
+    })
 
   // DAS-16729 perf: 6 ta grafikni ketma-ket (progressive) render qilamiz — tab darhol
   // ochiladi, grafiklar birin-ketin paydo bo'ladi (6 grafik bir vaqtda = ~2.6s qotish).
@@ -52,7 +78,7 @@
   const topOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
-    const rows = [...store.people].sort((a, b) => (b.tot || 0) - (a.tot || 0)).slice(0, 15)
+    const rows = [...store.people].sort((a, b) => (b.tot || 0) - (a.tot || 0)).slice(0, topLimit.value)
     return {
       grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
       tooltip: {
@@ -102,7 +128,7 @@
   const ytdOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
-    const rows = [...store.people].sort((a, b) => (b.ytd || 0) - (a.ytd || 0)).slice(0, 15)
+    const rows = [...store.people].sort((a, b) => (b.ytd || 0) - (a.ytd || 0)).slice(0, topLimit.value)
     return {
       grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
       tooltip: {
@@ -156,7 +182,7 @@
       .map((p) => ({ ...p, avg: p.ytd / elapsed, r: p.tot / (p.ytd / elapsed) }))
       .filter((p) => p.r < 7.5)
       .sort((a, b) => b.r - a.r)
-      .slice(0, 15)
+      .slice(0, topLimit.value)
   })
   const spikeOption = computed(() => {
     appStore.isDark
@@ -483,6 +509,26 @@
     </template>
 
     <template v-else>
+      <div class="who-toolbar">
+        <div class="who-top">
+          <span class="who-top-label">{{ $t('salaryControl.who.show') }}</span>
+          <n-select
+            v-model:value="topN"
+            size="small"
+            :options="topOptions"
+            class="who-top-select"
+          />
+        </div>
+        <button
+          v-if="canExport"
+          class="sc-export"
+          :disabled="store.exporting === 'who'"
+          @click="exportWho"
+        >
+          {{ store.exporting === 'who' ? $t('salaryControl.common.exporting') : $t('salaryControl.common.export') }}
+        </button>
+      </div>
+
       <div class="sc-grid2">
         <Card :title="$t('salaryControl.who.topAccrued')" :sub="$t('salaryControl.who.topAccruedSub')" :info="topInfo">
           <EmptyState v-if="topEmpty" :text="$t('salaryControl.common.empty')" />
@@ -535,6 +581,42 @@
 </template>
 
 <style scoped>
+  .who-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .who-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .who-top-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fig-text-secondary, #6b7280);
+  }
+  .who-top-select {
+    width: 110px;
+  }
+  .sc-export {
+    border: 0;
+    background: var(--fig-icon-brand);
+    color: #fff;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sc-export:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
   .sc-grid2 {
     display: grid;
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz). */

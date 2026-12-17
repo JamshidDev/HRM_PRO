@@ -1040,6 +1040,7 @@
       "period": "Study period",
       "foreignPassport": "Foreign passport",
       "refresh": "Refresh data",
+      "refreshed": "Data updated",
       "unavailable": "Your passport and other personal details are not shown here yet. They will be added soon.",
       "startDate": "Start date",
       "endDate": "Graduation date",
@@ -1048,6 +1049,8 @@
       "saved": "Data saved",
       "addRelative": "Add relative"
     },
+    "show": "Show",
+    "hide": "Hide",
     "copy": "Copy",
     "copied": "Copied",
     "roles": {
@@ -1993,6 +1996,29 @@
           "empty": "No approvers selected",
           "done": "Done"
         }
+      },
+      "basis": {
+        "label": "Basis",
+        "placeholder": "«Basis:» line text",
+        "list": "Saved",
+        "listTitle": "Bases",
+        "defaultTag": "Default",
+        "saveCurrent": "Save current text",
+        "alreadySaved": "This text is already saved",
+        "savedNotify": "Basis saved",
+        "remove": "Delete",
+        "cancel": "Cancel",
+        "removeConfirm": "Delete this saved basis?",
+        "stateEmpty": "Empty — the document will have no «Basis» line",
+        "stateAuto": "The default basis will be used — pick «Default» in «Saved» to see or edit it",
+        "stateDefault": "Default basis — edit if needed",
+        "stateCustom": "Custom basis — this text goes into the document",
+        "chipAuto": "Default",
+        "chipEmpty": "Not shown",
+        "chipDefault": "Default",
+        "chipCustom": "Custom",
+        "search": "Search",
+        "notFound": "Nothing found"
       }
     },
     "form": {
@@ -3600,6 +3626,17 @@
     },
     "today": {
       "title": "Employees currently on leave",
+      "tabNow": "On leave",
+      "tabUnpaid": "Unpaid limit",
+      "unpaid": {
+        "subtitle": "{year} · unpaid leave · limit {limit} days",
+        "modalTitle": "{year} · unpaid leave limit",
+        "total": "Total employees",
+        "over": "Over limit ({limit}+ days)",
+        "near": "Near limit ({from}–{to} days)",
+        "times": "{n} times",
+        "days": "days"
+      },
       "atWorkTitle": "At work today",
       "onVacationTitle": "On vacation",
       "chronicLateTitle": "Chronic lateness",

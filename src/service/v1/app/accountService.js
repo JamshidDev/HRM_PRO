@@ -81,6 +81,11 @@ const _revokeOtherSessions = async () => {
   return await axios.post(`/v1/user/sessions/revoke-others`)
 }
 
+// Kabinet: o'z xodim kartochkasi (HR ko'rish oynasi shakli, PII yashirilmagan) — DAS-20619.
+const _workerCard = async () => {
+  return await axios.get(`/v1/user/worker-card`, { silentError: true })
+}
+
 export default {
   _myOrganization,
   _index,
@@ -99,5 +104,6 @@ export default {
   _telegramLink,
   _sessions,
   _revokeSession,
-  _revokeOtherSessions
+  _revokeOtherSessions,
+  _workerCard
 }

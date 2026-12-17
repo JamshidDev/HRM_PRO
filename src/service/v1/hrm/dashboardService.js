@@ -81,6 +81,11 @@ const _auditExport = async (payload) => {
 }
 
 // Korxonalar faolligi reytingi: period=7|30|all, all=1 — barcha korxonalar.
+// «Hozirda ta'tildagi xodimlar» 2-tabi: joriy yil BS ta'til kunlari, eng ko'pi tepada.
+const _unpaidLeaveUsage = async (payload) => {
+  return await axios.get(`/v1/hr/dashboard/unpaid-leave-usage`, { params: payload?.params })
+}
+
 const _orgRating = async (payload) => {
   return await axios.get(`/v1/hr/dashboard/org-rating`, { params: payload?.params })
 }
@@ -112,6 +117,7 @@ const _activityOrganization = async (payload) => {
 
 export default {
   _overview,
+  _unpaidLeaveUsage,
   _orgRating,
   _activity,
   _documents,

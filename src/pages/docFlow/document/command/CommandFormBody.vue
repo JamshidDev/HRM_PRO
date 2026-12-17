@@ -43,6 +43,7 @@
   import CommandForm_5 from './ui/CommandForm_5.vue'
   import CommandForm_8 from './ui/CommandForm_8.vue'
   import CommandSigners from './CommandSigners.vue'
+  import CommandBasisField from './CommandBasisField.vue'
   import CommandSignersSummary from './CommandSignersSummary.vue'
   import { Checkmark16Regular } from '@vicons/fluent'
 
@@ -293,7 +294,29 @@
   const submit = async () => {
     const res = await validateAll()
     if (!res.isValid) scrollToFirstError()
+    else if (showBasis.value && store.payload.basis != null && !basisField.value?.isUntouched()) {
+      res.data = { ...res.data, basis: store.payload.basis.trim() }
+    }
     return res
+  }
+
+  // «Asos» faqat erkin buyruqdan (90) boshqa turlarda; standart matn uchun forma ma'lumoti.
+  const showBasis = computed(() => Boolean(store.payload.command_type) && !isFreeCommand.value)
+  // Ko'rishda «Asos» bo'sh bo'lsa — shablondagi standart matn bilan to'ldiriladi.
+  const basisField = ref(null)
+  const fillDefaultBasis = async (data) => {
+    if (!showBasis.value) return
+    const res = await $ApiService.commandService._basisDefault({ data: { ...data, basis: undefined } }).catch(() => null)
+    const basis = res?.data?.data?.basis
+    basisField.value?.rememberDefault(basis)
+  }
+  // Forma chala bo'lsa ham standart asos olinadi — xatolar ko'rsatilmaydi.
+  const basisData = async () => {
+    const res = await validateAll()
+    if (res.isValid) return res.data
+    formRef.value?.restoreValidation()
+    const p = store.payload
+    return { ...p, workers: p.worker ? [p.worker] : p.workers, worker_position_id: p.worker || undefined }
   }
 
   // Forma + turga xos blok validatsiyasi; natija — backendga yuboriladigan data.
@@ -868,7 +891,7 @@
     if (isEdit.value) loadLists()
   })
 
-  defineExpose({ submit })
+  defineExpose({ submit, fillDefaultBasis })
 </script>
 
 <template>
@@ -1159,6 +1182,12 @@
           <template v-else>
             <EmptyForm />
           </template>
+          <div
+            v-if="showBasis"
+            class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground mt-4"
+          >
+            <CommandBasisField ref="basisField" :get-data="basisData" />
+          </div>
         </div>
       </div>
       <!-- Imzolovchilar. To'liq ekranda — o'ng ustun, skrollda yopishib turadi. -->
