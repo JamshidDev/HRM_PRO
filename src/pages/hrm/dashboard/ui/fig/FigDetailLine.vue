@@ -21,7 +21,7 @@
 
   const formatted = computed(() =>
     props.value === null || props.value === undefined
-      ? '—'
+      ? ''
       : Utils.formatNumberToMoney(props.value) || String(props.value)
   )
 </script>

@@ -83,7 +83,7 @@
       title: 'dashboardPage.activity.mostActiveDay',
       value: summary.value.peak_day
         ? dayMonth(year.value, month.value, summary.value.peak_day.day)
-        : '—',
+        : '',
       tint: 'bg-fig-amber-100',
       icon: ChipFireFlame,
       mark: WmFireFlame

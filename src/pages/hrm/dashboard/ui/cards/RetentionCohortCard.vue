@@ -76,7 +76,7 @@
             class="min-w-px flex-1 rounded-lg py-2 text-center text-[12px] leading-4 font-semibold"
             :class="cellClass(cell)"
           >
-            {{ cell === null ? '—' : toRoundPercent(cell) }}
+            {{ cell === null ? '' : toRoundPercent(cell) }}
           </p>
         </div>
       </div>
