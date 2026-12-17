@@ -8530,7 +8530,9 @@
       "hist": "Oylik taqsimoti",
       "histSub": "Jami hisoblangan summa böyiça xodimlar soni",
       "grp": "Lavozim guruhlari",
-      "grpSub": "Jami hisoblangan: min–max oraliq va örtaça"
+      "grpSub": "Jami hisoblangan: min–max oraliq va örtaça",
+      "legendNormal": "Me'yorda",
+      "legendFlagged": "Tekşirilişi kerak"
     },
     "vids": {
       "title": "Tölov turlari (vidlar) tarkibi",

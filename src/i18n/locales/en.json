@@ -8333,6 +8333,10 @@
       "searchPlaceholder": "Search by name or position",
       "noMatch": "Nothing found"
     },
+    "who": {
+      "legendNormal": "Normal",
+      "legendFlagged": "Needs review"
+    },
     "comingSoon": "Coming soon"
   },
   "ssoLogins": {

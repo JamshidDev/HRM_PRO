@@ -8313,7 +8313,9 @@
       "hist": "Aylıq bólistiriliwi",
       "histSub": "Jámi esaplanǵan summa boyınsha xızmetkerler sanı",
       "grp": "Lawazım toparları",
-      "grpSub": "Jámi esaplanǵan: min–max aralıq hám ortasha"
+      "grpSub": "Jámi esaplanǵan: min–max aralıq hám ortasha",
+      "legendNormal": "Normada",
+      "legendFlagged": "Tekseriliwi kerek"
     },
     "vids": {
       "title": "Tólem túrleri (vidler) quramı",

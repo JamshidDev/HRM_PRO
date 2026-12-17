@@ -41,8 +41,12 @@
   // FIO'ni y-o'q uchun qisqartirish (dastlabki 2 so'z).
   const shortFio = (fio) => (fio || '').split(' ').slice(0, 2).join(' ')
 
+  // Y-o'qqa normText(fio) keladi, rang esa xom fio bo'yicha — ⚠ ham normallashgan nom bo'yicha
+  // tekshiriladi, aks holda qizil ustunda ⚠ chiqmay qolardi (DAS-20993).
+  const flaggedNorm = computed(() => new Set([...flagged.value].map((f) => normText(f))))
+
   // Gorizontal bar uchun umumiy yAxisLabel formatteri (⚠ + qisqa FIO).
-  const yLabel = (fio) => (flagged.value.has(fio) ? '⚠ ' : '') + shortFio(fio)
+  const yLabel = (fio) => (flaggedNorm.value.has(fio) ? '⚠ ' : '') + shortFio(fio)
 
   // —— 1) Eng ko'p hisoblangan (tot, top 15) ————————————————————————————
   const topOption = computed(() => {
@@ -483,10 +487,20 @@
         <Card :title="$t('salaryControl.who.topAccrued')" :sub="$t('salaryControl.who.topAccruedSub')" :info="topInfo">
           <EmptyState v-if="topEmpty" :text="$t('salaryControl.common.empty')" />
           <EChart v-else-if="defer(1)" :option="topOption" height="340px" />
+          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
+          <div v-if="!topEmpty" class="sc-legend">
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+          </div>
         </Card>
         <Card :title="$t('salaryControl.who.ytd')" :sub="$t('salaryControl.who.ytdSub')" :info="ytdInfo">
           <EmptyState v-if="ytdEmpty" :text="$t('salaryControl.common.empty')" />
           <EChart v-else-if="defer(2)" :option="ytdOption" height="340px" />
+          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
+          <div v-if="!ytdEmpty" class="sc-legend">
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+          </div>
         </Card>
       </div>
 
@@ -494,6 +508,11 @@
         <Card :title="$t('salaryControl.who.spike')" :sub="$t('salaryControl.who.spikeSub')" :info="spikeInfo">
           <EmptyState v-if="spikeEmpty" :text="$t('salaryControl.common.empty')" />
           <EChart v-else-if="defer(3)" :option="spikeOption" height="340px" />
+          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
+          <div v-if="!spikeEmpty" class="sc-legend">
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+          </div>
         </Card>
         <Card :title="$t('salaryControl.who.okx')" :sub="$t('salaryControl.who.okxSub')" :info="CHART.okx.sub">
           <EmptyState v-if="okxEmpty" :text="$t('salaryControl.common.empty')" />
@@ -521,5 +540,25 @@
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz). */
     grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
     gap: 16px;
+  }
+  /* DAS-20993: Overview.vue dagi .sc-legend bilan bir xil ko'rinish */
+  .sc-legend {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--fig-text-secondary);
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .sc-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sw {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
   }
 </style>

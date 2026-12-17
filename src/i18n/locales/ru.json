@@ -8344,6 +8344,10 @@
       "searchPlaceholder": "Поиск по Ф.И.О. или должности",
       "noMatch": "Ничего не найдено"
     },
+    "who": {
+      "legendNormal": "В норме",
+      "legendFlagged": "Требует проверки"
+    },
     "comingSoon": "Скоро"
   },
   "ssoLogins": {

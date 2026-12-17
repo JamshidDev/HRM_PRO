@@ -8456,7 +8456,9 @@
       "hist": "Oylik taqsimoti",
       "histSub": "Jami hisoblangan summa bo'yicha xodimlar soni",
       "grp": "Lavozim guruhlari",
-      "grpSub": "Jami hisoblangan: min–max oraliq va o'rtacha"
+      "grpSub": "Jami hisoblangan: min–max oraliq va o'rtacha",
+      "legendNormal": "Me'yorda",
+      "legendFlagged": "Tekshirilishi kerak"
     },
     "vids": {
       "title": "To'lov turlari (vidlar) tarkibi",
