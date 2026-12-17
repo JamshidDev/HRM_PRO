@@ -77,6 +77,17 @@
     }
   ]
 
+  // Arizada «Muammoli» yo'q — o'rniga 15 kunlik muddati o'tganlar.
+  const overdueStatus = {
+    key: 'overdue',
+    review: 'overdue',
+    label: 'dashboardPage.documents.overdue',
+    tile: 'bg-fig-red-50',
+    value: 'text-fig-text-red'
+  }
+  const statusesOf = (card) =>
+    card.key === 'worker_applications' ? [...statuses.slice(0, 2), overdueStatus] : statuses
+
   const load = () => {
     const id = ++requestId
     loading.value = true
@@ -103,7 +114,7 @@
     if (loading.value || countOf(card, status) === 0) return
     router.push({
       path: Utils.routeHrmPathMaker(card.path),
-      query: status ? { confirmation: status.id } : undefined
+      query: status?.review ? { review: status.review } : status ? { confirmation: status.id } : undefined
     })
   }
 </script>
@@ -144,7 +155,7 @@
         <!-- Holatlar: rangli plitkalar, son 0 bo'lsa bosilmaydi. -->
         <div class="grid grid-cols-3 gap-2">
           <button
-            v-for="status in statuses"
+            v-for="status in statusesOf(card)"
             :key="status.key"
             type="button"
             :disabled="loading || countOf(card, status) === 0"

@@ -96,6 +96,11 @@ const _activity = async (payload) => {
 }
 
 // Hujjatlar holati: organizations filtri.
+// Arizalar 15 kunlik muddati nazorati.
+const _applicationReview = async (payload) => {
+  return await axios.get(`/v1/hr/dashboard/applications/review`, { params: payload?.params })
+}
+
 const _documents = async (payload) => {
   return await axios.get(`/v1/hr/dashboard/documents`, { params: payload?.params })
 }
@@ -121,6 +126,7 @@ export default {
   _orgRating,
   _activity,
   _documents,
+  _applicationReview,
   _activityOrganizations,
   _activityOrganizationsExport,
   _activityOrganization,
