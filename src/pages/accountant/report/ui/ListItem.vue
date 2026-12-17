@@ -66,9 +66,8 @@
             <n-button
               v-if="canConfirm"
               size="small"
-              :type="item.status ? 'default' : 'primary'"
-              :secondary="!item.status"
-              :quaternary="item.status"
+              :type="item.status ? 'warning' : 'primary'"
+              secondary
               :loading="store.confirmLoading"
               @click="askConfirm(item)"
             >

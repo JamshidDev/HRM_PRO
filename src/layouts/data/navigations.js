@@ -1,5 +1,6 @@
 import { AppPaths } from '@/utils/index.js'
 import Utils from '@/utils/Utils.js'
+import { isSalary1cEnabled } from '@/utils/featureFlags.js'
 import icons from '@assets/icons'
 import HrSidebarIcon from '@assets/icons/HrManagement.svg'
 import DocFlowSidebarIcon from '@assets/icons/DocumentFlow.svg'
@@ -905,13 +906,18 @@ export const navigations = withRawIcons([
         color: 'bg-dark',
         permission: appPermissions.tariffGridAccess
       },
-      {
-        label: 'salary1c.name', // Oylik hisobot (1C)
-        path: Utils.routeAccountantPathMaker(AppPaths.Salary1c),
-        icon: Calculator24Regular,
-        color: 'bg-primary',
-        permission: appPermissions.salary1cAccess
-      },
+      // Oylik hisobot (1C) — vaqtincha yashirin (DAS-20979), flag: utils/featureFlags.js
+      ...(isSalary1cEnabled
+        ? [
+            {
+              label: 'salary1c.name',
+              path: Utils.routeAccountantPathMaker(AppPaths.Salary1c),
+              icon: Calculator24Regular,
+              color: 'bg-primary',
+              permission: appPermissions.salary1cAccess
+            }
+          ]
+        : []),
       {
         label: 'report.name', // Plan va Fakt
         path: Utils.routeAccountantPathMaker(AppPaths.Report),

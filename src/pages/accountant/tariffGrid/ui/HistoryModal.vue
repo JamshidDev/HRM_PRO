@@ -116,11 +116,11 @@
       <n-spin :show="store.versionsLoading">
         <div v-if="store.viewVersion" class="min-h-[160px]">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <n-button size="small" quaternary @click="store.backToVersionList()">
+            <n-button size="small" @click="store.backToVersionList()">
               <template #icon><n-icon><ArrowLeft16Regular /></n-icon></template>
               {{ $t('content.back') }}
             </n-button>
-            <n-button size="small" tertiary @click="showCoef = !showCoef">
+            <n-button size="small" @click="showCoef = !showCoef">
               <template #icon><n-icon><component :is="showCoef ? EyeOff16Regular : Eye16Regular" /></n-icon></template>
               {{ showCoef ? $t('tariffGrid.action.hideCoef') : $t('tariffGrid.action.showCoef') }}
             </n-button>

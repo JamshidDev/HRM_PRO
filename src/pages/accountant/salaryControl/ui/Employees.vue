@@ -167,23 +167,24 @@
   <ScSkeleton v-if="store.dashboardLoading" variant="table" />
   <Card v-else :title="$t('salaryControl.employees.title')" :sub="$t('salaryControl.employees.sub')" :info="SECTION.employees.info">
     <template #head>
-      <button
-        class="sc-export"
-        :disabled="store.exporting === 'employees'"
-        @click="store._export('employees')"
-      >
-        {{ store.exporting === 'employees' ? '…' : $t('salaryControl.common.export') }}
-      </button>
+      <!-- DAS-20992: qidiruv sarlavha qatorida, Excel tugmasi yonida -->
+      <div class="sc-head-tools">
+        <n-input
+          v-model:value="q"
+          size="small"
+          clearable
+          :placeholder="$t('salaryControl.common.search')"
+          class="sc-search"
+        />
+        <button
+          class="sc-export"
+          :disabled="store.exporting === 'employees'"
+          @click="store._export('employees')"
+        >
+          {{ store.exporting === 'employees' ? '…' : $t('salaryControl.common.export') }}
+        </button>
+      </div>
     </template>
-    <div class="sc-toolbar">
-      <n-input
-        v-model:value="q"
-        size="small"
-        clearable
-        :placeholder="$t('salaryControl.common.search')"
-        class="sc-search"
-      />
-    </div>
     <n-data-table
       :columns="columns"
       :data="rows"
@@ -212,10 +213,10 @@
     opacity: 0.6;
     cursor: default;
   }
-  .sc-toolbar {
+  .sc-head-tools {
     display: flex;
-    justify-content: flex-end;
-    margin-bottom: 12px;
+    align-items: center;
+    gap: 8px;
   }
   .sc-search {
     width: 240px;

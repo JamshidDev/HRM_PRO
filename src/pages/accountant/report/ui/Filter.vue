@@ -52,14 +52,14 @@
 
       <div v-if="canRead" class="hidden md:block w-px h-6 bg-surface-line mx-1"></div>
 
-      <n-button v-if="canRead" secondary class="w-full! md:w-auto!" @click="onReportStatus">
+      <n-button v-if="canRead" secondary class="ui-page-action-button w-full! md:w-auto!" @click="onReportStatus">
         {{ $t('uploadReport.reportStatus.button') }}
         <template #icon>
           <ClipboardTaskListLtr20Regular />
         </template>
       </n-button>
 
-      <n-button v-if="canRead" secondary class="w-full! md:w-auto!" @click="onPullHistory">
+      <n-button v-if="canRead" secondary class="ui-page-action-button w-full! md:w-auto!" @click="onPullHistory">
         {{ $t('uploadReport.pullHistory.button') }}
         <template #icon>
           <History24Regular />

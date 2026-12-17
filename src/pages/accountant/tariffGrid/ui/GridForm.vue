@@ -86,7 +86,7 @@
     </div>
 
     <div class="tg-footer">
-      <n-button @click="store.gridVisible = false" quaternary>{{ $t('content.cancel') }}</n-button>
+      <n-button type="error" ghost @click="store.gridVisible = false">{{ $t('content.cancel') }}</n-button>
       <n-button @click="onSubmit" :loading="store.gridSaveLoading" type="primary">{{ $t('content.save') }}</n-button>
     </div>
   </n-form>

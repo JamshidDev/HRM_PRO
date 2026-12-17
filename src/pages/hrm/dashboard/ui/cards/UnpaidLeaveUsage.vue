@@ -45,14 +45,28 @@
       </button>
     </div>
 
-    <div class="ul-list flex flex-col gap-1 overflow-y-auto pr-1">
-      <template v-if="loading && !rows.length">
-        <n-skeleton v-for="i in 4" :key="i" height="44px" class="!rounded-lg" />
-      </template>
-      <div v-else-if="!rows.length" class="flex flex-1 items-center justify-center py-10 text-[13px] text-fig-text-tertiary">
-        {{ $t('content.no-data') }}
+    <!-- DAS-21175: ro'yxat karta balandligini o'zi belgilamaydi (absolute skroll) — karta qo'shni
+         karta bilan teng turadi, ro'yxat ichida skroll; juda past kartada ham kamida ~3 qator ko'rinadi. -->
+    <div class="ul-list-box relative flex-1">
+      <div class="absolute inset-0 flex flex-col gap-1.5 overflow-y-auto pr-1">
+        <template v-if="loading && !rows.length">
+          <div v-for="i in 4" :key="i" class="@container flex items-center gap-3 rounded-xl bg-fig-bg-secondary px-3 py-2">
+            <n-skeleton circle :width="40" :height="40" />
+            <div class="flex flex-1 flex-col gap-1.5">
+              <n-skeleton height="12px" :width="`${45 + ((i * 7) % 25)}%`" round />
+              <n-skeleton height="10px" :width="`${30 + ((i * 11) % 20)}%`" round />
+            </div>
+            <div class="flex w-[84px] flex-col items-end gap-1.5 @[400px]:w-[150px]">
+              <n-skeleton height="16px" width="56px" round />
+              <n-skeleton height="6px" round />
+            </div>
+          </div>
+        </template>
+        <div v-else-if="!rows.length" class="flex flex-1 items-center justify-center py-10 text-[13px] text-fig-text-tertiary">
+          {{ $t('content.no-data') }}
+        </div>
+        <UnpaidLeaveRow v-for="r in rows" v-else :key="r.worker_id" :row="r" :limit="limit" :dimmed="loading" />
       </div>
-      <UnpaidLeaveRow v-for="r in rows" v-else :key="r.worker_id" :row="r" :limit="limit" :dimmed="loading" />
     </div>
 
     <UnpaidLeaveModal v-model:visible="modalVisible" />
@@ -60,8 +74,7 @@
 </template>
 
 <style scoped>
-  /* Karta balandligi qo'shni kartaga teng qolsin — ro'yxat ichida skroll. */
-  .ul-list {
-    max-height: 204px;
+  .ul-list-box {
+    min-height: 196px;
   }
 </style>

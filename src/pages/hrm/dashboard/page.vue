@@ -130,7 +130,12 @@
   <div>
     <!-- Tab qatori va filtr bitta satrda: boblar faqat tanlovni boshqaradi,
          kontent ulardan tashqarida, to'liq kenglikda chiziladi. -->
-    <div ref="topBarRef" class="flex items-center justify-between gap-3 flex-wrap pl-4 pr-7 py-3">
+    <!-- «Mehnat faoliyati» muddat banneri (--career-bar-h) ko'rinsa qator uning ostiga suriladi —
+         aks holda banner tablar va filtrni yopib qo'yardi (DAS-21175, ProfilePage bilan bir xil). -->
+    <div
+      ref="topBarRef"
+      class="dash-top-bar flex items-center justify-between gap-3 flex-wrap pl-4 pr-7 pb-3"
+    >
       <UISegmentTabs
         :tabs="tabList"
         :model-value="store.activeTab"
@@ -255,5 +260,9 @@
   .dash-card-wrap {
     position: relative;
     height: 100%;
+  }
+
+  .dash-top-bar {
+    padding-top: calc(12px + var(--career-bar-h, 0px));
   }
 </style>

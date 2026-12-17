@@ -19,70 +19,8 @@
     pill: { type: Boolean, default: false }
   })
 
-  const currentLang = ref('uz')
+  const currentLang = ref(useAppSetting.defaultLanguage)
   const options = [
-    {
-      key: 'header1',
-      type: 'render',
-      render: () => {
-        return h(
-          'div',
-          {
-            class: 'hover:bg-surface-200 p-1 m-1 rounded-sm',
-            style: 'display: flex; align-items: center; cursor:pointer'
-          },
-          [
-            h(NAvatar, {
-              round: true,
-              size: 'small',
-              class: 'w-[24px]! h-[24px]! mr-2',
-              src: uzFlag
-            }),
-            h(
-              'div',
-              {
-                class: 'text-[14px] font-medium'
-              },
-              [h(NText, { depth: 3 }, { default: () => t('content.langUz') })]
-            )
-          ]
-        )
-      },
-      props: {
-        onClick: () => {
-          changeLang('uz')
-        }
-      }
-    },
-    {
-      key: 'header4',
-      type: 'render',
-      render: () => {
-        return h(
-          'div',
-          {
-            class: 'hover:bg-surface-200 p-1 m-1 rounded-sm',
-            style: 'display: flex; align-items: center; cursor:pointer'
-          },
-          [
-            h(NAvatar, {
-              round: true,
-              size: 'small',
-              class: 'w-[24px]! h-[24px]! mr-2',
-              src: uzFlag
-            }),
-            h('div', { class: 'text-[14px] font-medium' }, [
-              h(NText, { depth: 3 }, { default: () => t('content.langUzKr') })
-            ])
-          ]
-        )
-      },
-      props: {
-        onClick: () => {
-          changeLang('uz_kr')
-        }
-      }
-    },
     {
       // Takomillashtirilayotgan lotin alifbosi (Ö Ğ Ş Ç) — nom yonida «Yangi» va «Beta» chiplari
       key: 'header5',
@@ -214,14 +152,13 @@
   const dropdown = computed(() => {
     if (currentLang.value === 'en') return { icon: enFlag, text: 'content.langEn' }
     else if (currentLang.value === 'ru') return { icon: ruFlag, text: 'content.langRu' }
-    else if (currentLang.value === 'uz_kr') return { icon: uzFlag, text: 'content.langUzKr' }
-    else if (currentLang.value === 'uz_new') return { icon: uzFlag, text: 'content.langUzNew' }
     else if (currentLang.value === 'kaa') return { icon: kaaFlag, text: 'content.langKaa' }
-    else return { icon: uzFlag, text: 'content.langUz' }
+    else return { icon: uzFlag, text: 'content.langUzNew' }
   })
 
   onMounted(() => {
-    currentLang.value = localStorage.getItem(useAppSetting.languageKey)
+    currentLang.value =
+      localStorage.getItem(useAppSetting.languageKey) || useAppSetting.defaultLanguage
   })
 </script>
 

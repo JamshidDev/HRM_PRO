@@ -163,7 +163,7 @@
         </n-form-item>
 
         <div class="flex justify-end gap-2 pt-2">
-          <n-button quaternary @click="store.applyVisible = false">{{ $t('content.cancel') }}</n-button>
+          <n-button type="error" ghost @click="store.applyVisible = false">{{ $t('content.cancel') }}</n-button>
           <n-button type="primary" :disabled="!canSubmit" :loading="store.applySubmitLoading"
             @click="store._applyToPositions()">
             {{ $t('tariffGrid.apply.submit') }} ({{ effectiveRows.length }})

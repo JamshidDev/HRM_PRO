@@ -31,7 +31,7 @@
 
   const lastActivity = computed(() => {
     const v = props.item?.last_activity
-    return v ? `${Utils.timeOnlyDate(v)} ${Utils.timeOnlyHour(v)}` : '—'
+    return v ? `${Utils.timeOnlyDate(v)} ${Utils.timeOnlyHour(v)}` : ''
   })
 
   const pct = (b) => (b.max ? Math.min(100, Math.round((b.points / b.max) * 100)) : 0)

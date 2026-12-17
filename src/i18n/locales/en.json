@@ -3612,7 +3612,7 @@
       "attendance": "Attendance & leave"
     },
     "vacation": {
-      "statusTitle": "Leave status — by type"
+      "statusTitle": "Leave status: by type"
     },
     "trend": {
       "vsLastYear": "vs last year",
@@ -3621,7 +3621,7 @@
       "pp": "p.p."
     },
     "headcount": {
-      "title": "Headcount trend — 24 months",
+      "title": "Headcount trend: 24 months",
       "hiredAt": "Hire date"
     },
     "today": {
@@ -3635,7 +3635,12 @@
         "over": "Over limit ({limit}+ days)",
         "near": "Near limit ({from}–{to} days)",
         "times": "{n} times",
-        "days": "days"
+        "days": "days",
+        "colCount": "Leaves",
+        "colDays": "Days / limit",
+        "totalShort": "Total",
+        "overShort": "Over",
+        "nearShort": "Near"
       },
       "atWorkTitle": "At work today",
       "onVacationTitle": "On vacation",
@@ -3692,7 +3697,7 @@
       "overTen": "10+ years"
     },
     "hiring": {
-      "title": "Hiring — contract types",
+      "title": "Hiring: contract types",
       "column": "Contract type",
       "hiredAt": "Hire date",
       "types": {
@@ -3704,7 +3709,7 @@
       }
     },
     "dismissal": {
-      "title": "Dismissals — reasons",
+      "title": "Dismissals: reasons",
       "column": "Dismissal reason",
       "firedAt": "Dismissal date",
       "reasons": {
@@ -3716,14 +3721,14 @@
       }
     },
     "staffFact": {
-      "title": "Plan vs actual — by unit",
-      "hint": "Colored bar — actual, dark line — staffing plan",
+      "title": "Plan vs actual: by unit",
+      "hint": "Colored bar: actual, dark line: staffing plan",
       "plan": "Staffing plan",
       "actual": "Actual",
       "vacant": "Vacant"
     },
     "vacancy": {
-      "openTitle": "Open vacancies — positions",
+      "openTitle": "Open vacancies: positions",
       "ageTitle": "Vacancy age",
       "others": "Other {count} positions",
       "count": "Vacancies",
@@ -3756,7 +3761,7 @@
       }
     },
     "retention": {
-      "title": "Cohorts — retention by hire year",
+      "title": "Cohorts: retention by hire year",
       "cohort": "Hire year",
       "month": "{count} mo",
       "people": "{count} people",
@@ -3773,7 +3778,7 @@
       "accrued": "Accrued"
     },
     "monthly": {
-      "title": "Incentives and penalties — monthly",
+      "title": "Incentives and penalties: monthly",
       "incentives": "Incentives",
       "disciplinary": "Disciplinary actions",
       "column": "Type",
@@ -3904,7 +3909,7 @@
         },
         "documents": {
           "title": "Document entry",
-          "hint": "{v} docs per 100 employees (full score — {t})"
+          "hint": "{v} docs per 100 employees (full score: {t})"
         },
         "approval": {
           "title": "Document approval",
@@ -8369,6 +8374,10 @@
       "listTotal": "{count} employees",
       "searchPlaceholder": "Search by name or position",
       "noMatch": "Nothing found"
+    },
+    "who": {
+      "legendNormal": "Normal",
+      "legendFlagged": "Needs review"
     },
     "comingSoon": "Coming soon"
   },

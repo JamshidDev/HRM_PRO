@@ -26,7 +26,7 @@
 
   const LOG_TYPES = {
     edit: { icon: LogPencil, bg: 'bg-fig-bg-brand-surface' },
-    create: { icon: LogFilePlus, bg: 'bg-[#f6dafc]' },
+    create: { icon: LogFilePlus, bg: 'bg-fig-purple/15' },
     add: { icon: LogCirclePlus, bg: 'bg-fig-green-100' },
     delete: { icon: LogTrash, bg: 'bg-fig-red-100' }
   }
@@ -91,7 +91,7 @@
 
   // Ma'lumot yuklangan vaqt — «10:42»
   const updated = computed(() =>
-    loadedAt.value ? `${pad(loadedAt.value.getHours())}:${pad(loadedAt.value.getMinutes())}` : '—'
+    loadedAt.value ? `${pad(loadedAt.value.getHours())}:${pad(loadedAt.value.getMinutes())}` : ''
   )
 
   // ── Grafik geometriyasi (maket: 214px, nol chizig'i 188px, yuqori 28px) ──
@@ -141,7 +141,7 @@
   }
   const labelClass = (d, idx) => {
     if (idx === peakIndex.value) return 'font-semibold text-fig-bg-brand'
-    return d.off ? 'text-fig-neutral-300' : 'text-[#98a2b3]'
+    return d.off ? 'text-fig-neutral-300' : 'text-fig-text-tertiary'
   }
 </script>
 
@@ -190,7 +190,7 @@
               </p>
               <p class="text-[13px] leading-5 text-fig-text-tertiary">{{ range }}</p>
             </div>
-            <p class="text-[12px] leading-4 whitespace-nowrap text-[#98a2b3]">
+            <p class="text-[12px] leading-4 whitespace-nowrap text-fig-text-tertiary">
               {{ $t('dashboardPage.activity.user.updated', { time: updated }) }}
             </p>
           </div>
@@ -220,7 +220,7 @@
                   </span>
                 </div>
                 <div class="flex items-center gap-1 rounded-xl bg-fig-block px-2 py-1.5">
-                  <span class="size-2 shrink-0 rounded-full bg-[#98a2b3]"></span>
+                  <span class="size-2 shrink-0 rounded-full bg-fig-neutral-300"></span>
                   <span class="text-[12px] leading-4 whitespace-nowrap text-fig-text-tertiary">
                     {{ $t('dashboardPage.activity.user.legendOff') }}
                   </span>
@@ -236,11 +236,11 @@
                 <template v-for="tick in ticks" :key="tick">
                   <div
                     class="absolute right-0 h-px"
-                    :class="tick === 0 ? 'bg-[#e4e9f2]' : 'bg-fig-bg-disable'"
+                    :class="tick === 0 ? 'bg-fig-bg-tertiary' : 'bg-fig-bg-disable'"
                     :style="{ left: `${AXIS_LEFT}px`, top: `${tickTop(tick)}px` }"
                   ></div>
                   <p
-                    class="absolute w-5 text-right text-[10.5px] leading-[14px] text-[#98a2b3]"
+                    class="absolute w-5 text-right text-[10.5px] leading-[14px] text-fig-text-tertiary"
                     :style="{ left: 0, top: `${tickTop(tick) - 7}px` }"
                   >
                     {{ tick }}
@@ -368,7 +368,7 @@
                     {{ log.detail }}
                   </p>
                 </div>
-                <p class="shrink-0 text-[12px] leading-4 whitespace-nowrap text-[#98a2b3]">
+                <p class="shrink-0 text-[12px] leading-4 whitespace-nowrap text-fig-text-tertiary">
                   {{ formatDateTime(log.at) }}
                 </p>
               </div>
