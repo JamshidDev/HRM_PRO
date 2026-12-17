@@ -185,7 +185,9 @@ const commandStoreOptions = {
       director_id: null,
       finance_id: null,
       // 75 — bekor qilinayotgan buyruq; Korxona bilan bir qatorda, tashqi forma validatsiyasida.
-      cancel_command_id: null
+      cancel_command_id: null,
+      // «Asos:» qatori: null — shablon matni, '' — qator olib tashlanadi.
+      basis: null
     },
     form_32: initialPayload32(),
     form_34: initialPayload34(),
@@ -1136,6 +1138,7 @@ const commandStoreOptions = {
       this.recipientType = 'worker'
     },
     resetPayload() {
+      this.payload.basis = null
       this.payload.workers = []
       this.payload.worker = null
       this.payload.cancel_command_id = null

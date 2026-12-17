@@ -1040,6 +1040,7 @@
       "period": "Oqıw dáwiri",
       "foreignPassport": "Shet el pasportı",
       "refresh": "Maǵlıwmatlardı jańalaw",
+      "refreshed": "Maǵlıwmatlar jańalandı",
       "unavailable": "Pasport hám basqa jeke maǵlıwmatlarıńız házirshe bul jerde kórsetilmeydi. Olar jaqın arada qosıladı.",
       "startDate": "Oqıwǵa kirgen sáne",
       "endDate": "Tamamlaǵan sáne",
@@ -1048,6 +1049,8 @@
       "saved": "Maǵlıwmatlar saqlandı",
       "addRelative": "Tuwısqan qosıw"
     },
+    "show": "Kórsetiw",
+    "hide": "Jasırıw",
     "copy": "Nusqalaw",
     "copied": "Nusqalandı",
     "roles": {
@@ -1980,6 +1983,29 @@
           "empty": "Kelisiwshiler tańlanbaǵan",
           "done": "Tayın"
         }
+      },
+      "basis": {
+        "label": "Asos",
+        "placeholder": "«Asos:» qatori matni",
+        "list": "Saqlanganlar",
+        "listTitle": "Asoslar",
+        "defaultTag": "Standart",
+        "saveCurrent": "Joriy matnni saqlash",
+        "alreadySaved": "Bu matn saqlangan",
+        "savedNotify": "Asos saqlandi",
+        "remove": "O'chirish",
+        "cancel": "Bekor qilish",
+        "removeConfirm": "Saqlangan asos o'chirilsinmi?",
+        "stateEmpty": "Bo'sh — hujjatda «Asos» qatori chiqmaydi",
+        "stateAuto": "Standart asos qo'yiladi — ko'rish yoki o'zgartirish uchun «Saqlanganlar» dan «Standart» ni tanlang",
+        "stateDefault": "Standart asos — kerak bo'lsa o'zgartiring",
+        "stateCustom": "O'zgartirilgan asos — hujjatga shu matn tushadi",
+        "chipAuto": "Standart",
+        "chipEmpty": "Hujjatda chiqmaydi",
+        "chipDefault": "Standart",
+        "chipCustom": "O'zgartirilgan",
+        "search": "Qidirish",
+        "notFound": "Topilmadi"
       }
     },
     "form": {
@@ -3488,6 +3514,17 @@
     },
     "today": {
       "title": "Házirgi waqıtta dem alıstaǵı xızmetkerler",
+      "tabNow": "Dem alıwdaǵılar",
+      "tabUnpaid": "IHS limiti",
+      "unpaid": {
+        "subtitle": "{year}-jıl · is haqı saqlanbaytuǵın dem alıw · limit {limit} kún",
+        "modalTitle": "{year}-jıl · IHS dem alıw limiti",
+        "total": "Jámi xızmetkerler",
+        "over": "Limitten asqan ({limit}+ kún)",
+        "near": "Limitke jaqın ({from}–{to} kún)",
+        "times": "{n} ret",
+        "days": "kún"
+      },
       "atWorkTitle": "Búgin jumısta",
       "onVacationTitle": "Dem alısta",
       "chronicLateTitle": "Turaqlı keshigiw",

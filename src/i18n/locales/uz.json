@@ -1055,6 +1055,7 @@
       "period": "O'qish davri",
       "foreignPassport": "Xorijiy pasport",
       "refresh": "Ma'lumotlarni yangilash",
+      "refreshed": "Ma'lumotlar yangilandi",
       "unavailable": "Pasport va boshqa shaxsiy ma'lumotlaringiz hozircha shu yerda ko'rsatilmaydi. Ular tez orada qo'shiladi.",
       "startDate": "O'qishga kirgan sana",
       "endDate": "Tamomlagan sana",
@@ -1063,6 +1064,8 @@
       "saved": "Ma'lumotlar saqlandi",
       "addRelative": "Qarindosh qo'shish"
     },
+    "show": "Ko'rsatish",
+    "hide": "Yashirish",
     "copy": "Nusxalash",
     "copied": "Nusxalandi",
     "roles": {
@@ -2009,6 +2012,29 @@
           "empty": "Kelishuvchilar tanlanmagan",
           "done": "Tayyor"
         }
+      },
+      "basis": {
+        "label": "Asos",
+        "placeholder": "«Asos:» qatori matni",
+        "list": "Saqlanganlar",
+        "listTitle": "Asoslar",
+        "defaultTag": "Standart",
+        "saveCurrent": "Joriy matnni saqlash",
+        "alreadySaved": "Bu matn saqlangan",
+        "savedNotify": "Asos saqlandi",
+        "remove": "O'chirish",
+        "cancel": "Bekor qilish",
+        "removeConfirm": "Saqlangan asos o'chirilsinmi?",
+        "stateEmpty": "Bo'sh — hujjatda «Asos» qatori chiqmaydi",
+        "stateAuto": "Standart asos qo'yiladi — ko'rish yoki o'zgartirish uchun «Saqlanganlar» dan «Standart» ni tanlang",
+        "stateDefault": "Standart asos — kerak bo'lsa o'zgartiring",
+        "stateCustom": "O'zgartirilgan asos — hujjatga shu matn tushadi",
+        "chipAuto": "Standart",
+        "chipEmpty": "Hujjatda chiqmaydi",
+        "chipDefault": "Standart",
+        "chipCustom": "O'zgartirilgan",
+        "search": "Qidirish",
+        "notFound": "Topilmadi"
       }
     },
     "form": {
@@ -3620,6 +3646,17 @@
     },
     "today": {
       "title": "Hozirda ta'tildagi xodimlar",
+      "tabNow": "Ta'tildagilar",
+      "tabUnpaid": "BS limiti",
+      "unpaid": {
+        "subtitle": "{year}-yil · ish haqi saqlanmaydigan ta'til · limit {limit} kun",
+        "modalTitle": "{year}-yil · BS ta'til limiti",
+        "total": "Jami xodimlar",
+        "over": "Limitdan oshgan ({limit}+ kun)",
+        "near": "Limitga yaqin ({from}–{to} kun)",
+        "times": "{n} marta",
+        "days": "kun"
+      },
       "atWorkTitle": "Bugun ishda",
       "onVacationTitle": "Ta'tilda",
       "chronicLateTitle": "Surunkali kechikish",

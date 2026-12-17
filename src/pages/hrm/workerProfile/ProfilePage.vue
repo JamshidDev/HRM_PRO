@@ -34,6 +34,18 @@
 
   const goBack = () => router.back()
 
+  // Sarlavhada tablar sig'masa (tor ekran yoki ochiq menyu) ular select'ga aylanadi.
+  const TABS_MIN_WIDTH = 1000
+  const headerRef = ref(null)
+  const isMobile = ref(false)
+  let headerRo = null
+  onMounted(() => {
+    headerRo = new ResizeObserver(([e]) => (isMobile.value = e.contentRect.width < TABS_MIN_WIDTH))
+    headerRo.observe(headerRef.value)
+  })
+  onBeforeUnmount(() => headerRo?.disconnect())
+  const tabOptions = computed(() => tabList.value.map((x) => ({ label: x.name, value: x.id })))
+
   // [↺ Tarix] — AYNAN shu xodim bo'yicha o'zgarishlar tarixi: shaxsiy ma'lumot,
   // pasport, telefon, rasm, qarindoshlar, parol va rollar — hammasi bitta
   // lentada (backendda barcha jadvallarda `trigger_id` = xodim id).
@@ -68,22 +80,35 @@
 <template>
   <div class="profile-page flex flex-col gap-5">
     <!-- Orqaga va boblar bitta qatorda; skroll paytida tepada yopishib turadi -->
-    <div class="profile-header">
-      <button type="button" class="profile-back" @click="goBack">
+    <div ref="headerRef" class="profile-header">
+      <button type="button" class="profile-back" :aria-label="$t('content.back')" @click="goBack">
         <n-icon :size="18" class="shrink-0">
           <component :is="icons.figArrowLeft" />
         </n-icon>
-        {{ $t('content.back') }}
+        <span class="max-md:hidden">{{ $t('content.back') }}</span>
       </button>
 
-      <UISegmentTabs :tabs="tabList" v-model="store.activeTab" variant="elevated" />
+      <n-select
+        v-if="isMobile"
+        v-model:value="store.activeTab"
+        :options="tabOptions"
+        :consistent-menu-width="false"
+        class="profile-tab-select"
+      />
+      <UISegmentTabs v-else v-model="store.activeTab" :tabs="tabList" class="profile-tabs" />
 
       <n-button
+        secondary
+        class="profile-history"
         :title="$t('audit.historyBtn')"
-        :aria-label="$t('audit.historyBtn')" secondary class="ui-history-btn profile-history" :disabled="!store.workerId" @click="onHistory">
+        :aria-label="$t('audit.historyBtn')"
+        :disabled="!store.workerId"
+        @click="onHistory"
+      >
         <template #icon>
           <n-icon><History20Regular /></n-icon>
         </template>
+        <span class="max-md:hidden">{{ $t('audit.historyBtn') }}</span>
       </n-button>
     </div>
 
@@ -110,22 +135,47 @@
 
   // Manfiy margin sahifa gorizontal paddingini qoplaydi, shunda yopishgan panel
   // ostidan skroll qilinayotgan kartalarning chetlari ko'rinib qolmaydi.
+  // Banner (--career-bar-h) ko'rinsa sarlavha uning ostiga suriladi; o'ngda AI-bot tugmasi uchun joy.
   .profile-header {
     position: sticky;
     top: 0;
     z-index: 20;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     margin: 0 -16px;
-    padding: 16px;
+    padding: calc(12px + var(--career-bar-h, 0px)) 96px 12px 16px;
     background: var(--app-bg);
+    transition: padding-top 0.2s ease;
   }
 
-  // Tarix tugmasi qator oxirida (boblardan keyin) turadi; balandligi tab yo'lagi bilan bir xil.
+  .profile-tabs {
+    min-width: 0;
+  }
+
+  .profile-tab-select {
+    flex: 1;
+    min-width: 0;
+    max-width: 320px;
+  }
+
+  // Tarix tugmasi qator oxirida; balandligi tab yo'lagi bilan bir xil.
   .profile-history {
     margin-left: auto;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 767px) {
+    .profile-header {
+      padding-right: 84px;
+      gap: 8px;
+    }
+
+    .profile-back {
+      width: 36px;
+      padding: 0;
+    }
   }
 
   .profile-back {
