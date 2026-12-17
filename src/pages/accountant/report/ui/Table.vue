@@ -189,7 +189,7 @@
 
       <!-- Oldingi yuklamalar (tarix) — yig'iladigan -->
       <div v-if="older.length" class="mt-3">
-        <n-button text size="small" class="mb-2" @click="showHistory = !showHistory">
+        <n-button size="small" class="mb-2" @click="showHistory = !showHistory">
           <template #icon>
             <n-icon
               class="transition-transform"

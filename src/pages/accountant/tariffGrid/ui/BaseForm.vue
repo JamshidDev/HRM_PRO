@@ -55,7 +55,7 @@
     </div>
 
     <div class="tb-footer">
-      <n-button @click="store.formVisible = false" quaternary>{{ $t('content.cancel') }}</n-button>
+      <n-button type="error" ghost @click="store.formVisible = false">{{ $t('content.cancel') }}</n-button>
       <n-button @click="onSubmit" :loading="store.saveLoading" type="primary">{{ $t('content.save') }}</n-button>
     </div>
   </n-form>

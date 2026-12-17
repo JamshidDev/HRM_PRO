@@ -8571,6 +8571,8 @@
       "histSub": "Jami hisoblangan summa böyiça xodimlar soni",
       "grp": "Lavozim guruhlari",
       "grpSub": "Jami hisoblangan: min–max oraliq va örtaça",
+      "legendNormal": "Me'yorda",
+      "legendFlagged": "Tekşirilişi kerak",
       "show": "Körsatiş",
       "all": "Barçasi"
     },

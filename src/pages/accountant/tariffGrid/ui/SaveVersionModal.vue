@@ -39,7 +39,7 @@
       </n-form-item>
 
       <div class="flex justify-end gap-2 pt-2 border-t border-surface-line mt-2">
-        <n-button quaternary @click="store.saveVersionVisible = false">{{ $t('content.cancel') }}</n-button>
+        <n-button type="error" ghost @click="store.saveVersionVisible = false">{{ $t('content.cancel') }}</n-button>
         <n-button type="primary" :loading="store.versionSaveLoading" @click="store._storeVersion()">
           {{ $t('content.save') }}
         </n-button>

@@ -8036,6 +8036,10 @@
       "searchPlaceholder": "Исм ёки лавозим бўйича қидириш",
       "noMatch": "Қидирув бўйича ҳеч нарса топилмади"
     },
+    "who": {
+      "legendNormal": "Меъёрда",
+      "legendFlagged": "Текширилиши керак"
+    },
     "comingSoon": "Тез орада"
   },
   "ssoLogins": {

@@ -32,11 +32,11 @@
       <!-- Amallar -->
       <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
         <template v-if="!store.detailEditing">
-          <n-button size="small" tertiary @click="showCoef = !showCoef">
+          <n-button size="small" @click="showCoef = !showCoef">
             <template #icon><n-icon><component :is="showCoef ? EyeOff16Regular : Eye16Regular" /></n-icon></template>
             {{ showCoef ? $t('tariffGrid.action.hideCoef') : $t('tariffGrid.action.showCoef') }}
           </n-button>
-          <n-button size="small" tertiary type="info" @click="store._excel(store.elementId)">
+          <n-button size="small" secondary type="info" @click="store._excel(store.elementId)">
             <template #icon><n-icon><ArrowDownload16Filled /></n-icon></template>
             {{ $t('tariffGrid.action.excel') }}
           </n-button>
@@ -46,7 +46,7 @@
           </n-button>
         </template>
         <template v-else>
-          <n-button size="small" quaternary @click="store.cancelCoefEdit()">{{ $t('content.cancel') }}</n-button>
+          <n-button size="small" type="error" ghost @click="store.cancelCoefEdit()">{{ $t('content.cancel') }}</n-button>
           <n-button size="small" type="primary" @click="store.openSaveVersion()">{{ $t('content.save') }}</n-button>
         </template>
       </div>

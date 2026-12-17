@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import Utils from '@/utils/Utils.js'
-import { useAppSetting } from '@/utils/index.js'
+import { useAppSetting, backendLanguage } from '@/utils/index.js'
 
 // Arxiv — shu korxonada ishlab bo'shab ketgan xodimlar (GET /hr/archive).
 export const useArchiveStore = defineStore('archiveStore', {
@@ -62,7 +62,9 @@ export const useArchiveStore = defineStore('archiveStore', {
     // Rezyume DOCX — arxivning alohida endpointi (`hr-archive-resume`).
     _resume(row) {
       this.resumeLoading = row.uuid
-      const lang = localStorage.getItem(useAppSetting.languageKey) || useAppSetting.defaultLanguage
+      const lang = backendLanguage(
+        localStorage.getItem(useAppSetting.languageKey) || useAppSetting.defaultLanguage
+      )
       const fileName = Utils.combineFullName(row.worker) || 'resume'
       $ApiService.archiveService
         ._resume({ uuid: row.uuid, params: { lang } })

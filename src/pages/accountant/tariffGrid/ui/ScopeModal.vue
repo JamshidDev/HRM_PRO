@@ -122,7 +122,7 @@
     </div>
 
     <div class="ts-footer">
-      <n-button quaternary @click="store.scopeVisible = false">{{ $t('content.cancel') }}</n-button>
+      <n-button type="error" ghost @click="store.scopeVisible = false">{{ $t('content.cancel') }}</n-button>
       <n-button type="primary" :loading="store.scopeSaving" @click="store._saveScope">
         {{ $t('content.save') }}
       </n-button>
