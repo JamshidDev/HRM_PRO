@@ -50,7 +50,7 @@
     <UIDrawer
       :visible="store.visible"
       @update:visible="(v) => (store.visible = v)"
-      :title="store.visibleType ? $t('userPage.createTitle') : $t('userPage.updateTitle')"
+      :title="store.visibleType ? $t('workerRole.attachRole') : $t('userPage.updateTitle')"
     >
       <template #content>
         <createForm />

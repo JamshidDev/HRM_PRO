@@ -418,6 +418,8 @@
     "fontSample": "Aa Ğğ",
     "resetChanges": "Standartga qaytariş",
     "changeAccount": "Hisoblarim",
+    "changeAccountSearch": "Korxona, rol yoki lavozim böyiça qidiriş",
+    "changeAccountNotFound": "Heç narsa topilmadi",
     "logOutSystem": "Tizimdan çiqiş",
     "paginationSize": "{n} tadan körsatiş",
     "perPage": "Har bir sahifada",
@@ -821,7 +823,7 @@
       "mobileServices": "Mobil ilova xizmatlari (Turniketlar)",
       "hrResponsible": "Korxonaning mas'ul HR'i",
       "loginPassword": "Login va parol bilan kiriş (E-IMZOsiz)",
-      "name": "Role nomi",
+      "name": "Rol nomi",
       "permissions": "Permission",
       "moduleAccess": "Modul ruxsati",
       "type": "Rol turi",
@@ -937,7 +939,7 @@
     "assignToOrg": "Korxonaga beriş",
     "assignGlobal": "Global qiliş",
     "globalHint": "Barça korxonalarni köradi",
-    "globalBadge": "Global — barça korxonalar",
+    "globalBadge": "Global: barça korxonalar",
     "assignedRoles": "Biriktirilgan rollar",
     "passwordChangedAt": "Parol yangilangan",
     "eimzoSkip": "E-IMZO",
@@ -1053,6 +1055,7 @@
       "period": "Öqiş davri",
       "foreignPassport": "Xorijiy pasport",
       "refresh": "Ma'lumotlarni yangilaş",
+      "refreshed": "Ma'lumotlar yangilandi",
       "unavailable": "Pasport va boşqa şaxsiy ma'lumotlaringiz hozirça şu yerda körsatilmaydi. Ular tez orada qöşiladi.",
       "startDate": "Öqişga kirgan sana",
       "endDate": "Tamomlagan sana",
@@ -1061,6 +1064,8 @@
       "saved": "Ma'lumotlar saqlandi",
       "addRelative": "Qarindoş qöşiş"
     },
+    "show": "Ko'rsatish",
+    "hide": "Yashirish",
     "copy": "Nusxalaş",
     "copied": "Nusxalandi",
     "roles": {
@@ -2017,6 +2022,29 @@
           "empty": "Kelişuvçilar tanlanmagan",
           "done": "Tayyor"
         }
+      },
+      "basis": {
+        "label": "Asos",
+        "placeholder": "«Asos:» qatori matni",
+        "list": "Saqlanganlar",
+        "listTitle": "Asoslar",
+        "defaultTag": "Standart",
+        "saveCurrent": "Joriy matnni saqlash",
+        "alreadySaved": "Bu matn saqlangan",
+        "savedNotify": "Asos saqlandi",
+        "remove": "O'chirish",
+        "cancel": "Bekor qilish",
+        "removeConfirm": "Saqlangan asos o'chirilsinmi?",
+        "stateEmpty": "Bo'sh — hujjatda «Asos» qatori chiqmaydi",
+        "stateAuto": "Standart asos qo'yiladi — ko'rish yoki o'zgartirish uchun «Saqlanganlar» dan «Standart» ni tanlang",
+        "stateDefault": "Standart asos — kerak bo'lsa o'zgartiring",
+        "stateCustom": "O'zgartirilgan asos — hujjatga shu matn tushadi",
+        "chipAuto": "Standart",
+        "chipEmpty": "Hujjatda chiqmaydi",
+        "chipDefault": "Standart",
+        "chipCustom": "O'zgartirilgan",
+        "search": "Qidirish",
+        "notFound": "Topilmadi"
       }
     },
     "form": {
@@ -3692,6 +3720,17 @@
     },
     "today": {
       "title": "Hozirda ta'tildagi xodimlar",
+      "tabNow": "Ta'tildagilar",
+      "tabUnpaid": "BS limiti",
+      "unpaid": {
+        "subtitle": "{year}-yil · ish haqi saqlanmaydigan ta'til · limit {limit} kun",
+        "modalTitle": "{year}-yil · BS ta'til limiti",
+        "total": "Jami xodimlar",
+        "over": "Limitdan oshgan ({limit}+ kun)",
+        "near": "Limitga yaqin ({from}–{to} kun)",
+        "times": "{n} marta",
+        "days": "kun"
+      },
       "atWorkTitle": "Bugun işda",
       "onVacationTitle": "Ta'tilda",
       "chronicLateTitle": "Surunkali keçikiş",
@@ -4922,6 +4961,10 @@
       "timekeeperHint": "Tabelçi faqat tanlangan bölimlar tabelini yuritadi.",
       "editTitle": "Bölimlarni tahrirlaş",
       "detachWarn": "Rol olinsa, unga biriktirilgan bölimlar ham avtomatik ajratiladi.",
+      "selected": "Tanlangan bölimlar",
+      "wholeHint": "Korxonaning barça bölimlari xodimlari bilan işlaydi.",
+      "saved": "Bölimlar yangilandi",
+      "alreadyAssigned": "Biriktirilgan",
       "transferTitle": "Bölim boşqa tabelçiga biriktirilgan",
       "transferHint": "Tasdiqlasangiz, bu bölimlar avvalgi tabelçidan olinib, şu xodimga biriktiriladi.",
       "transferConfirm": "Köçiriş va saqlaş"
@@ -8478,7 +8521,10 @@
       "reload": "Sahifani yangilaş",
       "newVersion": "Yangi versiya çiqdi — sahifa yangilanmoqda…",
       "exporting": "Yuklanmoqda…",
-      "notSet": "Körsatilmagan"
+      "notSet": "Körsatilmagan",
+      "rangeMode": "Oy oralig'i",
+      "rangeFrom": "Boşi",
+      "rangeTo": "Oxiri"
     },
     "findings": {
       "title": "Tekşirilişi kerak bölgan holatlar",
@@ -8514,17 +8560,19 @@
     },
     "who": {
       "topAccrued": "Eng köp hisoblangan",
-      "topAccruedSub": "Jami hisoblangan summa, top 15",
+      "topAccruedSub": "Jami hisoblangan summa, eng yuqori xodimlar",
       "ytd": "Eng köp daromad — yil boşidan",
-      "ytdSub": "Yil boşidan jami hisoblangan, top 15",
+      "ytdSub": "Yil boşidan jami hisoblangan, eng yuqori xodimlar",
       "spike": "Keskin ösiş: oy va yillik örtaça",
-      "spikeSub": "Oydagi summa yillik örtaçaga nisbatan neça barobar (top 15)",
+      "spikeSub": "Oydagi summa yillik örtaçaga nisbatan neça barobar",
       "okx": "Oklad va jami hisoblangan",
       "okxSub": "Çiziqlar: jami = 1×, 2× va 3× oklad",
       "hist": "Oylik taqsimoti",
       "histSub": "Jami hisoblangan summa böyiça xodimlar soni",
       "grp": "Lavozim guruhlari",
-      "grpSub": "Jami hisoblangan: min–max oraliq va örtaça"
+      "grpSub": "Jami hisoblangan: min–max oraliq va örtaça",
+      "show": "Körsatiş",
+      "all": "Barçasi"
     },
     "vids": {
       "title": "Tölov turlari (vidlar) tarkibi",

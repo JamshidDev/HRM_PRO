@@ -52,6 +52,7 @@
     if (!res?.isValid) return
     if (status) {
       store._viewCommand(res.data)
+      bodyRef.value?.fillDefaultBasis(res.data)
     } else {
       store._create({ ...res.data, form_state: store.snapshotFormState() })
     }

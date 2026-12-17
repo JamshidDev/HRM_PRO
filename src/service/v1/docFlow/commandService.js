@@ -93,6 +93,24 @@ const _orgTransferAvailability = async (payload) => {
   return await axios.get(`/v1/hr/commands/org-transfer/availability`, { params: payload.params })
 }
 
+// «Asos» — shablondagi standart matn (to'liq forma ma'lumoti bilan).
+const _basisDefault = async (payload) => {
+  return await axios.post(`/v1/hr/commands/basis-default`, payload.data, { silentError: true })
+}
+
+// «Asos» — foydalanuvchining shu tur uchun saqlagan matnlari.
+const _bases = async (payload) => {
+  return await axios.get(`/v1/hr/commands/bases`, { params: payload.params })
+}
+
+const _basisCreate = async (payload) => {
+  return await axios.post(`/v1/hr/commands/bases`, payload.data)
+}
+
+const _basisRemove = async (payload) => {
+  return await axios.delete(`/v1/hr/commands/bases/${payload.id}`)
+}
+
 export default {
   _orgTransferAvailability,
   _index,
@@ -112,5 +130,9 @@ export default {
   _accountantRequired,
   _form,
   _update,
-  _signersPreview
+  _signersPreview,
+  _basisDefault,
+  _bases,
+  _basisCreate,
+  _basisRemove
 }

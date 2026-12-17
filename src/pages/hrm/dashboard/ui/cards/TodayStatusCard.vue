@@ -13,6 +13,8 @@
   import { CanvasRenderer } from 'echarts/renderers'
   import HeadMortarboard from '@/assets/icons/hrmDashboard/head-mortarboard.svg'
   import FigPanel from '../fig/FigPanel.vue'
+  import UnpaidLeaveUsage from './UnpaidLeaveUsage.vue'
+  import { UISegmentTabs } from '@/components/index.js'
   import { useDashboardStore, useAppStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
   import { toCount } from '../../format.js'
@@ -38,6 +40,16 @@
 
   const tokenColor = (name) =>
     getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
+  // 1-tab — hozirgi holat, 2-tab — BS ta'til limiti (ochilganda yuklanadi).
+  // Filtr o'zgarib karta qayta chizilsa ham tanlangan tab saqlanadi.
+  const TAB_KEY = 'hr-dashboard-today-tab'
+  const tab = ref(sessionStorage.getItem(TAB_KEY) || 'now')
+  watch(tab, (v) => sessionStorage.setItem(TAB_KEY, v))
+  const tabs = computed(() => [
+    { id: 'now', name: t('dashboardPage.today.tabNow') },
+    { id: 'unpaid', name: t('dashboardPage.today.tabUnpaid') }
+  ])
 
   const card = computed(() => store.overview.today_status || {})
   const isMock = computed(() => store.isMock('overview', 'today_status'))
@@ -105,7 +117,12 @@
     :mock="isMock"
     :inner="false"
   >
-    <div class="flex flex-wrap items-center gap-4 px-2 pb-2">
+    <template #title>
+      <UISegmentTabs v-model="tab" :tabs="tabs" variant="surface" size="sm" />
+    </template>
+
+    <UnpaidLeaveUsage v-if="tab === 'unpaid'" />
+    <div v-else class="flex flex-wrap items-center gap-4 px-2 pb-2">
       <div class="relative h-[150px] w-[150px] shrink-0">
         <v-chart autoresize :option="option" class="h-full w-full" />
         <div
