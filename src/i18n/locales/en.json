@@ -4037,6 +4037,7 @@
       "univer_number": "Letter number",
       "univer_date": "Letter date",
       "contract_to_date": "Contract end date",
+      "application_date_hint": "The date is set to the day you send the application to HR.",
       "application_date": "Application date",
       "from_date": "From",
       "temporarily_option": "Replacing employee on leave",

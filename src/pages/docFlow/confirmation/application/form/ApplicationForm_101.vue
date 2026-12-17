@@ -120,12 +120,17 @@
     <!-- Sana doim bir joyda (tur tanlanganda siljimaydi). -->
     <div class="col-span-12">
       <n-form-item :label="$t(store.noticeMode ? 'noticesPage.date' : `applicationPage.form.application_date`)" path="application_date">
+        <!-- Ariza sanasi o'zgartirilmaydi — server HR'ga yuborilgan kunni qo'yadi. -->
         <UIDayPicker
           class="w-full"
           v-model:value="store.payload.application_date"
           mode="day"
+          disabled
         />
       </n-form-item>
+      <div v-if="!store.noticeMode" class="-mt-2 mb-3 text-xs text-textColor3">
+        {{ $t('applicationPage.form.application_date_hint') }}
+      </div>
     </div>
     <!-- 1/2: korxona sanadan keyin, alohida qatorda. -->
     <div class="col-span-12" v-if="!isPosition">

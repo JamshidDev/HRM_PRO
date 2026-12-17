@@ -4045,6 +4045,7 @@
       "univer_number": "Номер письма",
       "univer_date": "Дата письма",
       "contract_to_date": "Дата окончания договора",
+      "application_date_hint": "Дата проставляется по дню отправки заявления в отдел кадров.",
       "application_date": "Дата заявления",
       "from_date": "С",
       "temporarily_option": "Вместо сотрудника в отпуске",
