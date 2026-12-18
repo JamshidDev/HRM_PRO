@@ -3659,6 +3659,24 @@
       },
       "awayTitle": "Away"
     },
+    "sickLeave": {
+      "open": "Open sick leaves",
+      "expiring": "Expiring soon",
+      "overdue": "Overdue",
+      "closedYear": "Closed in {year}",
+      "unexcusedYear": "Closed without document",
+      "dayOf": "Day {n}",
+      "left": "{n} days left",
+      "lateBy": "{n} days over",
+      "fromDate": "Opened on",
+      "duration": "Duration ({max} days)",
+      "modalTitle": "Employees on open sick leave",
+      "all": "All",
+      "empty": "No employees on open sick leave right now",
+      "showAll": "Show all ({n})",
+      "overdueAlert": "{n} sick leaves exceed {max} days and are still open",
+      "hint": "A sick leave can stay open for up to {max} days; with {n} days or fewer left it is marked «Expiring soon»."
+    },
     "eduLevel": {
       "vocational_college": "Vocational college",
       "bachelor": "Bachelor",
@@ -3956,10 +3974,14 @@
       "worker_applications": "Applications",
       "process": "In progress",
       "rejected": "Rejected",
-      "problem": "Problematic"
-    }
+      "problem": "Problematic",
+      "overdue": "Overdue",
+      "dueSoon": "Due soon"
+    },
+    "review": {"title": "Application review deadline", "subtitle": "Must be approved or rejected within {n} days of being sent to HR", "open": "Open applications", "onTime": "On time", "dueSoon": "Due soon", "whereTitle": "Who has it (overdue / total)", "whereHint": "Time returned to the employee is not counted", "last30": "Resolved in the last 30 days", "onTimeRate": "On time", "avgDays": "Average time", "daysValue": "{n} days", "resolved": "Resolved", "late": "Late", "overdue": "Overdue", "stages": {"hr": "HR review", "agreement": "Approvers", "director": "Manager", "worker": "Returned to employee"}}
   },
   "applicationPage": {
+    "review": {"left": "{n} days left", "late": "{n} days overdue", "filter": {"overdue": "Overdue applications", "due_soon": "Applications due soon"}},
     "statuses": {
       "draft": "Draft",
       "returned": "Returned",
@@ -4042,6 +4064,7 @@
       "univer_number": "Letter number",
       "univer_date": "Letter date",
       "contract_to_date": "Contract end date",
+      "application_date_hint": "The date is set to the day you send the application to HR.",
       "application_date": "Application date",
       "from_date": "From",
       "temporarily_option": "Replacing employee on leave",
@@ -4763,9 +4786,12 @@
     }
   },
   "vacationSchedule": {
+    "tabs": {"list": "List", "work": "Work", "docs": "Documents"},
+    "list": {"byMonth": "Distribution by month", "stateOld": "Has unused past periods", "workers": "Employees", "planned": "Planned", "noMonth": "No month", "withOld": "With past remainder", "days": "Days", "oldFrom": "{n} days from {period}"},
+    "work": {"workers": "Employees", "worker": "Employee", "period": "Vacation period", "empty": "Empty", "searchPh": "Name or table number", "oldRest": "past remainder", "title": "Vacation details", "next": "Next employee", "pickWorker": "Select an employee on the left", "pickPeriod": "Select a vacation period", "addPeriod": "Add period", "periodCol": "Period (working year)", "docCol": "Document", "entitled": "Entitled", "left": "Remaining", "oldLabel": "past", "newLabel": "new", "hidden": "{n} fully used periods hidden", "details": "Vacation details", "unused": "Unused days", "wasPlanned": "was planned for {date}", "min21": "at least 21", "additional": "Additional", "typeDays": "enter days", "social": "Social leave (for children, at least {n} days)", "socialHint": "added to annual leave", "minDays": "at least {n} days", "hired": "Hire date", "contract": "Contract type", "days": "Days", "legal": "Statutory days (excl. sector agreement)", "overCap": "Exceeds 56 days by {n} — cannot be saved", "totalRight": "Total entitlement", "used": "Used (approved orders)", "compensation": "Cash compensation", "compWorking": "While employed, on request", "compDismissed": "On dismissal", "docApproved": "Approved", "docDraft": "Not sent", "hintPayable": "can be paid out", "hintDonor": "not part of annual leave", "hintSocial": "this year only · not payable", "hintThisYear": "this year only", "lockedOld": "This period has approved orders and cannot be changed", "kindOld": "Past period (unused)", "kindNew": "New period", "plannedMonth": "Originally planned month", "noPeriods": "No periods available"},
     "name": "Vacation schedule",
     "empty": "No vacation schedules yet",
-    "emptyHint": "Create a new schedule with the «Add» button",
+    "emptyHint": "The vacation schedule for the selected year has not been formed yet",
     "deleteConfirm": "Delete the {year} vacation schedule ({organization})? All employee rows in it will be deleted too.",
     "grid": {
       "title": "{year} vacation schedule",

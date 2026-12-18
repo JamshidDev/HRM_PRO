@@ -68,6 +68,11 @@
     store.params.page = 1
     store._index()
   }
+  const clearReview = () => {
+    store.params.review = null
+    store.params.page = 1
+    store._index()
+  }
 
   onMounted(() => {
     store.params.kind = props.notice ? 'notice' : null
@@ -77,6 +82,8 @@
     if (route.query.confirmation) {
       store.params.confirmation = Number(route.query.confirmation)
     }
+    // Dashboard «Muddati o'tgan / yaqin» — faqat havola bilan ochilganda.
+    store.params.review = ['due_soon', 'overdue'].includes(route.query.review) ? route.query.review : null
     store._index()
   })
 
@@ -99,6 +106,11 @@
         </div>
       </template>
     </Filter>
+    <div v-if="store.params.review" class="mb-2">
+      <n-tag closable round :type="store.params.review === 'overdue' ? 'error' : 'warning'" @close="clearReview">
+        {{ $t(`applicationPage.review.filter.${store.params.review}`) }}
+      </n-tag>
+    </div>
     <Table
       @openOffice="openApplication"
       @openCommand="openCommand"

@@ -18,6 +18,19 @@
   const { t } = i18n.global
 
   const store = useApplicationStore()
+
+  // 15 kunlik muddat belgisi: ochiq arizada qolgan/kechikkan kun.
+  const reviewTag = (row) => {
+    const r = row?.review
+    if (!r || r.days_left == null || !['on_time', 'due_soon', 'overdue'].includes(r.state)) return null
+    if (r.state === 'overdue') {
+      return { text: t('applicationPage.review.late', { n: Math.max(1, -r.days_left) }), cls: 'bg-fig-red-50 text-fig-text-red' }
+    }
+    return {
+      text: t('applicationPage.review.left', { n: Math.max(0, r.days_left) }),
+      cls: r.state === 'due_soon' ? 'bg-fig-chip-amber text-fig-chip-amber-text' : 'bg-fig-bg-secondary text-fig-text-secondary'
+    }
+  }
   const accStore = useAccountStore()
   const { open: openTurnstileDownload } = useTurnstileDownload()
 
@@ -168,7 +181,16 @@
     </template>
 
     <template #cell-status="{ row }">
-      <UIStatus :status="applicationStatus(row)" />
+      <div class="flex flex-col items-start gap-1">
+        <UIStatus :status="applicationStatus(row)" />
+        <span
+          v-if="reviewTag(row)"
+          class="rounded-md px-1.5 py-0.5 text-[11px] leading-4 font-medium whitespace-nowrap"
+          :class="reviewTag(row).cls"
+        >
+          {{ reviewTag(row).text }}
+        </span>
+      </div>
     </template>
 
     <template #cell-command="{ row }">
