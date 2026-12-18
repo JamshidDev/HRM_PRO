@@ -83,8 +83,8 @@
     nextTick(() => previewPanelRef.value?.scrollTo({ top: 0 }))
   }
 
-  const onDownload = () => {
-    store._workerResume(Utils.combineFullName(store.workerPreview?.worker))
+  const onDownload = (fullDates = false) => {
+    store._workerResume(Utils.combineFullName(store.workerPreview?.worker), fullDates)
   }
 
   const onDownloadT2 = () => {

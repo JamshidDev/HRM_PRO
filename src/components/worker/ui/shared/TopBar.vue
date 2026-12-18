@@ -32,13 +32,15 @@
 
   const downloadOptions = computed(() => [
     { label: t('content.downloadCV'), key: 'cv', icon: renderDownloadIcon },
+    { label: t('content.downloadCVFull'), key: 'cv-full', icon: renderDownloadIcon },
     { label: t('content.downloadT2'), key: 't2', icon: renderDownloadIcon }
   ])
 
   const downloading = computed(() => props.resumeLoading || props.t2Loading)
 
   const onDownloadSelect = (key) => {
-    emits(key === 't2' ? 'download-t2' : 'download')
+    if (key === 't2') emits('download-t2')
+    else emits('download', key === 'cv-full')
   }
 </script>
 

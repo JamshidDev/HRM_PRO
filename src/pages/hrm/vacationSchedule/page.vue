@@ -1,8 +1,8 @@
 <script setup>
-  // Ta'tillar grafigi: tanlangan yil bo'yicha «Ro'yxat», «Ishlash» va «Hujjatlar» tablari.
+  // Ta'tillar grafigi: tanlangan yil bo'yicha «Hujjatlar», «Ro'yxat» va «Xodim» tablari.
   import { NoDataPicture, UIPageContent, UIPageFilter } from '@components'
   import { useAccountStore, useVacationScheduleStore } from '@stores'
-  import { Filter, ListTab, ScheduleSwitch, Table, WorkTab } from './ui'
+  import { DocsTab, ListTab, ScheduleSwitch, WorkTab } from './ui'
 
   const store = useVacationScheduleStore()
   const accStore = useAccountStore()
@@ -12,32 +12,55 @@
     // Menyudan kirilganda doim «Hujjatlar» tabi ochiladi.
     store.tab = 'docs'
     store._years()
-    store._index()
   })
 </script>
 
 <template>
   <UIPageContent>
-    <template v-if="store.tab === 'docs'">
-      <Filter>
-        <template #bar><ScheduleSwitch /></template>
-      </Filter>
-      <Table />
-    </template>
-    <template v-else-if="!store.yearsLoading && !store.activeId">
-      <UIPageFilter
-        :show-search-input="false"
-        :show-add-button="false"
-        :show-filter-button="false"
-      >
-        <template #filterBefore><ScheduleSwitch /></template>
-      </UIPageFilter>
-      <NoDataPicture
-        :title="$t('vacationSchedule.empty')"
-        :hint="$t('vacationSchedule.emptyHint')"
-      />
-    </template>
-    <ListTab v-else-if="store.tab === 'list'" />
-    <WorkTab v-else-if="store.tab === 'work'" />
+    <!-- Tablar almashganda silliq o'tish (fade) -->
+    <Transition name="vs-fade" mode="out-in">
+      <div v-if="store.tab === 'docs'" key="docs" class="vs-tab">
+        <DocsTab />
+      </div>
+      <div v-else-if="store.tab === 'work' && !store.yearsLoading && !store.activeId" key="empty" class="vs-tab">
+        <UIPageFilter
+          :show-search-input="false"
+          :show-add-button="false"
+          :show-filter-button="false"
+        >
+          <template #filterAction><ScheduleSwitch /></template>
+        </UIPageFilter>
+        <NoDataPicture
+          :title="$t('vacationSchedule.empty')"
+          :hint="$t('vacationSchedule.emptyHint')"
+        />
+      </div>
+      <div v-else-if="store.tab === 'list'" key="list" class="vs-tab">
+        <ListTab />
+      </div>
+      <div v-else-if="store.tab === 'work'" key="work" class="vs-tab">
+        <WorkTab />
+      </div>
+    </Transition>
   </UIPageContent>
 </template>
+
+<style scoped>
+  .vs-tab {
+    display: flex;
+    flex: 1 1 0%;
+    min-height: 0;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .vs-fade-enter-active,
+  .vs-fade-leave-active {
+    transition: opacity 0.15s ease;
+  }
+
+  .vs-fade-enter-from,
+  .vs-fade-leave-to {
+    opacity: 0;
+  }
+</style>

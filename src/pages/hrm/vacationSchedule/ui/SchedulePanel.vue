@@ -1,5 +1,5 @@
 <script setup>
-  // Dashboard FigPanel uslubidagi karta: ikonka chipi + sarlavha, ichida bg-secondary qatlam.
+  // Jadval kartasi (UITable) uslubidagi panel: 1px chegara, 20px radius, ichida bg-secondary qatlam.
   defineProps({
     title: { type: String, default: '' },
     icon: { type: [Object, Function], default: null },
@@ -17,19 +17,41 @@
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col rounded-2xl bg-fig-block px-1 pb-1 shadow-card">
-    <div class="flex min-h-[44px] w-full items-center gap-2 py-2 pr-2 pl-2">
-      <span v-if="icon" class="shrink-0 rounded-lg p-1" :class="tints[tint]">
-        <n-icon :size="20" class="flex"><component :is="icon" /></n-icon>
+  <div class="schedule-panel flex min-w-0 flex-col bg-surface-section p-1">
+    <div class="flex min-h-[40px] w-full items-center gap-2 px-2 py-1.5">
+      <!-- Chip aniq 28x28: n-icon inline-block bo'lgani uchun span qator balandligini olmasin -->
+      <span
+        v-if="icon"
+        class="flex size-7 shrink-0 items-center justify-center rounded-lg leading-none"
+        :class="tints[tint]"
+      >
+        <n-icon :size="18"><component :is="icon" /></n-icon>
       </span>
-      <p class="min-w-0 flex-1 truncate text-sm leading-[18px] font-medium text-fig-text-secondary">
+      <p class="min-w-0 flex-1 truncate text-sm leading-[18px] font-semibold text-fig-text-primary">
         {{ title }}
       </p>
       <slot name="header-extra" />
     </div>
-    <div v-if="inner" class="flex flex-col rounded-xl bg-fig-bg-secondary" :class="innerClass">
+    <div v-if="inner" class="flex flex-col rounded-2xl bg-fig-bg-secondary" :class="innerClass">
       <slot />
     </div>
     <slot v-else />
   </div>
 </template>
+
+<style>
+  /* Global: tungi va Minimal uslub selektorlari html atributiga bog'liq */
+  .schedule-panel {
+    border: 1px solid var(--table-border);
+    border-radius: 20px;
+  }
+
+  :root[data-theme='dark'] .schedule-panel {
+    border-color: var(--surface-line);
+  }
+
+  :root:not([data-theme='dark'])[data-ui-style='minimal'] .schedule-panel {
+    border-color: var(--surface-line);
+    border-radius: 12px;
+  }
+</style>

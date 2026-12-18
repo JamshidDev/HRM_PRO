@@ -978,7 +978,7 @@ export const useComponentStore = defineStore('componentStore', {
           this.previewLoading = false
         })
     },
-    _workerResume(fileName) {
+    _workerResume(fileName, fullDates = false) {
       this.resumeLoading = true
       const id = this.resumeId
       const lang = backendLanguage(
@@ -986,7 +986,8 @@ export const useComponentStore = defineStore('componentStore', {
       )
       const photo = this.workerPreview.worker?.photos.filter((v) => v.current === 1)?.[0]?.id
       $ApiService.workerService
-        ._resume({ id, params: { lang, photo } })
+        // full_dates — mehnat faoliyati to'liq sanalar bilan.
+        ._resume({ id, params: { lang, photo, ...(fullDates ? { full_dates: 1 } : {}) } })
         .then((res) => {
           const type = res.headers['content-type']
           Utils.blobFileDownload(res.data, type, fileName)
