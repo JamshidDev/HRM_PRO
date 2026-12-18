@@ -8377,7 +8377,8 @@
     },
     "who": {
       "legendNormal": "Normal",
-      "legendFlagged": "Needs review"
+      "legendFlagged": "Needs review",
+      "monthAvg": "Monthly average (year to date)"
     },
     "comingSoon": "Coming soon"
   },

@@ -6,6 +6,7 @@
   import { money } from '../helpers.js'
   import { mhtfFot } from '../engine.js'
   import { SECTION } from '../explain.js'
+  import { DocumentTable20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
   import ScSkeleton from './ScSkeleton.vue'
 
@@ -65,7 +66,7 @@
 
 <template>
   <ScSkeleton v-if="store.dashboardLoading" variant="table" />
-  <Card v-else :title="$t('salaryControl.reports.title')" :sub="$t('salaryControl.reports.sub')" :info="SECTION.reports.info">
+  <Card v-else :title="$t('salaryControl.reports.title')" :sub="$t('salaryControl.reports.sub')" :info="SECTION.reports.info" :icon="DocumentTable20Regular">
     <p v-if="!hasReportSide" class="sc-note">
       {{ $t('salaryControl.reports.noExternal') }}
     </p>
@@ -80,7 +81,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(r, i) in rows" :key="i">
+          <!-- DAS-21161: farqli qator qizil fon bilan ajralib turadi; farq ▲ (vedomost ko'p) / ▼ (kam) -->
+          <tr v-for="(r, i) in rows" :key="i" :class="{ 'sc-row--bad': r.bad }">
             <td>
               <b>{{ r.label }}</b>
               <div class="sc-muted">{{ r.src }}</div>
@@ -91,7 +93,8 @@
               class="num"
               :class="hasReportSide ? (r.bad ? 'sc-diff--bad' : 'sc-diff--ok') : 'sc-muted'"
             >
-              <template v-if="hasReportSide">{{ r.bad ? '⚠ ' : '✓ ' }}{{ money(r.diff) }}</template>
+              <template v-if="hasReportSide && r.bad">{{ r.diff > 0 ? '▲' : '▼' }} {{ money(Math.abs(r.diff)) }}</template>
+              <template v-else-if="hasReportSide">✓ {{ money(r.diff) }}</template>
             </td>
           </tr>
         </tbody>
@@ -149,6 +152,12 @@
     color: var(--fig-text-tertiary);
     font-size: 12px;
     margin-top: 3px;
+  }
+  .sc-row--bad td {
+    background: color-mix(in srgb, var(--fig-icon-red) 7%, transparent);
+  }
+  .sc-row--bad td:first-child {
+    box-shadow: inset 3px 0 0 var(--fig-icon-red);
   }
   .sc-diff--bad {
     color: var(--fig-text-red);

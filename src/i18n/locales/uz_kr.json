@@ -8043,7 +8043,8 @@
     },
     "who": {
       "legendNormal": "Меъёрда",
-      "legendFlagged": "Текширилиши керак"
+      "legendFlagged": "Текширилиши керак",
+      "monthAvg": "Ойлик ўртача (йил бошидан)"
     },
     "comingSoon": "Тез орада"
   },
