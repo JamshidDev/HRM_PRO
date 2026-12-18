@@ -247,8 +247,12 @@
       }))
   )
   const ymd = (ts) => dayjs(ts).format('YYYY-MM-DD')
+  const hireDate = computed(() => card.value?.worker?.hire_date?.slice(0, 10) ?? null)
+  const beforeHire = computed(() => Boolean(hireDate.value && newFrom.value && newFrom.value < hireDate.value))
+  // Ishga kirgan sanadan oldin va band davr ichida boshlanmaydi.
   const fromDisabled = (ts) => {
     const d = ymd(ts)
+    if (hireDate.value && d < hireDate.value) return true
     return taken.value.some((r) => d >= r.from && d < r.to)
   }
   // Boshlanish tanlansa — oxiri +1 yil; foydalanuvchi uzaytira oladi (MK 225).
@@ -267,7 +271,9 @@
       taken.value.some((r) => r.from < newTo.value && newFrom.value < r.to)
   )
   const canAdd = computed(
-    () => Boolean(newFrom.value && newTo.value && newTo.value >= addYears(newFrom.value, 1)) && !overlaps.value
+    () => Boolean(newFrom.value && newTo.value && newTo.value >= addYears(newFrom.value, 1)) &&
+      !overlaps.value &&
+      !beforeHire.value
   )
   const onAdd = async () => {
     if (!canAdd.value) return
@@ -357,6 +363,13 @@
                 </n-button>
               </div>
             </div>
+            <span
+              v-if="custom && hireDate"
+              class="text-xs"
+              :class="beforeHire ? 'text-fig-text-red' : 'text-fig-text-tertiary'"
+            >
+              {{ $t('vacationSchedule.work.hireHint', { date: dmy(hireDate) }) }}
+            </span>
             <span v-if="custom && overlaps" class="text-xs text-fig-text-red">
               {{ $t('vacationSchedule.work.overlap') }}
             </span>
@@ -574,7 +587,15 @@
               variant="plain"
               :label="$t('vacationSchedule.form.table_number')"
               :value="card.worker?.table_number"
-            />
+            >
+              <template v-if="!card.worker?.table_number" #value>
+                <UIBadge
+                  :show-icon="false"
+                  :type="Utils.colorTypes.secondary"
+                  :label="$t('vacationSchedule.work.notEntered')"
+                />
+              </template>
+            </UIFigField>
             <UIFigField
               variant="plain"
               :label="$t('vacationSchedule.work.hired')"
@@ -588,7 +609,7 @@
           </SchedulePanel>
 
           <SchedulePanel
-            v-if="period && form"
+            v-if="!custom && period && form"
             :title="$t('vacationSchedule.work.days')"
             :icon="CalendarLtr20Regular"
             tint="green"
@@ -638,7 +659,7 @@
           </SchedulePanel>
 
           <SchedulePanel
-            v-if="period && form"
+            v-if="!custom && period && form"
             :title="$t('vacationSchedule.work.compensation')"
             :icon="Money20Regular"
             tint="amber"
