@@ -70,9 +70,8 @@
     return [...own, ...hist].sort((a, b) => (a.period_from < b.period_from ? 1 : -1))
   })
 
-  const docApproved = (r) => r.history || r.doc_status === 'approved'
 
-  // Oylar: grafik yili; joriy/yangi davrda — faqat davr ichidagi oylar, birinchi ish yilida 6 oydan keyin.
+  // Oylar: grafik yili; joriy/yangi davrda — faqat davr ichidagi oylar; birinchi ish yilida 6 oygacha — faqat tavsiya (MK 227).
   const monthOptions = computed(() => {
     const y = card.value?.year
     const p = period.value
@@ -86,10 +85,15 @@
       return {
         label: `${t(`month.${k}`)} ${y}`,
         value: m,
-        disabled: Boolean(out || (six && end < six))
+        disabled: Boolean(out),
+        early: Boolean(six && end < six)
       }
     })
   })
+  // Tanlangan oy 6 oy to'lmasdan — rahbar hal qiladi, faqat ogohlantiramiz.
+  const monthEarly = computed(
+    () => monthOptions.value.find((o) => o.value === form.value?.month)?.early ?? false
+  )
   function addMonths(d, n) {
     const dt = new Date(`${d.slice(0, 10)}T00:00:00Z`)
     dt.setUTCMonth(dt.getUTCMonth() + n)
@@ -184,24 +188,19 @@
   // Davr select'i: grafik davrlari, buyruqlar bo'yicha o'tganlar (o'chirilgan) va «Boshqa davr».
   const CUSTOM = '__custom'
   const custom = ref(false)
+  const histSel = ref(null)
   const newFrom = ref(null)
   const newTo = ref(null)
   const adding = ref(false)
   const periodOptions = computed(() => [
+    // «Boshqa davr» — birinchi.
+    { value: CUSTOM, label: t('vacationSchedule.work.customPeriod'), disabled: card.value?.locked || !canWrite.value },
     ...rows.value.map((r) => ({
       value: r.id,
       label: periodText(r.period_from, r.period_to),
-      disabled: r.history,
       row: r
-    })),
-    { value: CUSTOM, label: t('vacationSchedule.work.customPeriod'), disabled: card.value?.locked || !canWrite.value }
+    }))
   ])
-  const kindBadge = (r) =>
-    r.kind === 2
-      ? h(UIBadge, { showIcon: false, type: Utils.colorTypes.warning, label: t('vacationSchedule.work.oldLabel') })
-      : r.kind === 3
-        ? h(UIBadge, { showIcon: false, label: t('vacationSchedule.work.newLabel') })
-        : null
   const renderPeriod = (o) =>
     o.value === CUSTOM
       ? h('span', { class: 'flex items-center gap-1.5 text-primary' }, [
@@ -209,21 +208,14 @@
           o.label
         ])
       : h('span', { class: 'flex w-full items-center gap-2 whitespace-nowrap' }, [
-          h('span', { class: 'font-semibold tabular-nums' }, o.label),
-          kindBadge(o.row),
-          docApproved(o.row)
-            ? h(UIBadge, { type: Utils.colorTypes.success, label: t('vacationSchedule.work.docApproved') })
-            : h(UIBadge, { showIcon: false, type: Utils.colorTypes.secondary, label: t('vacationSchedule.work.docDraft') }),
-          // O'ngda: hisoblangan / qolgan kun.
-          h('span', { class: 'vs-opt-extra ml-auto flex shrink-0 items-center gap-3 pl-6 text-xs tabular-nums' }, [
-            h('span', { class: 'text-fig-text-tertiary' }, `${t('vacationSchedule.work.entitled')}: ${o.row.entitled}`),
-            h(
-              'span',
-              { class: 'font-semibold text-fig-text-primary' },
-              `${t('vacationSchedule.work.left')}: ${o.row.left} ${t('vacationSchedule.grid.dayUnit')}`
-            )
-          ])
+          h('span', { class: 'tabular-nums' }, o.label),
+          h(
+            'span',
+            { class: 'ml-auto pl-4 text-xs text-fig-text-tertiary tabular-nums' },
+            `${o.row.left} ${t('vacationSchedule.grid.dayUnit')}`
+          )
         ])
+  const docApproved = (r) => r.history || r.doc_status === 'approved'
   const removable = computed(
     () => period.value && period.value.kind !== 1 && !period.value.locked && canWrite.value
   )
@@ -235,18 +227,48 @@
       return
     }
     custom.value = false
-    store.pickPeriod(rows.value.find((r) => r.id === v))
+    const row = rows.value.find((r) => r.id === v)
+    // Buyruqlar bo'yicha o'tgan davr — faqat ko'rish uchun.
+    if (row?.history) {
+      histSel.value = row
+      store.pickPeriod(null)
+      return
+    }
+    histSel.value = null
+    store.pickPeriod(row)
   }
-  // Boshlanish tanlansa — oxiri avtomatik +1 yil (o'zgartirish mumkin).
+  // Band davrlar (grafik + buyruqlar bo'yicha o'tganlar): yangi davr ular bilan kesishmasin.
+  const taken = computed(() =>
+    [...(card.value?.periods ?? []), ...(card.value?.history ?? [])]
+      .filter((p) => p.period_from)
+      .map((p) => ({
+        from: p.period_from.slice(0, 10),
+        to: (p.period_to ?? addYears(p.period_from, 1)).slice(0, 10)
+      }))
+  )
+  const ymd = (ts) => dayjs(ts).format('YYYY-MM-DD')
+  const fromDisabled = (ts) => {
+    const d = ymd(ts)
+    return taken.value.some((r) => d >= r.from && d < r.to)
+  }
+  // Boshlanish tanlansa — oxiri +1 yil; foydalanuvchi uzaytira oladi (MK 225).
   const onFromChange = (v) => {
     newTo.value = v ? addYears(v, 1) : null
   }
   const toDisabled = (ts) => {
     if (!newFrom.value) return false
-    const d = dayjs(ts).format('YYYY-MM-DD')
-    return d <= newFrom.value || d > addYears(newFrom.value, 1)
+    const d = ymd(ts)
+    if (d < addYears(newFrom.value, 1)) return true
+    return taken.value.some((r) => r.from < d && newFrom.value < r.to)
   }
-  const canAdd = computed(() => Boolean(newFrom.value && newTo.value && newTo.value > newFrom.value))
+  const overlaps = computed(
+    () =>
+      Boolean(newFrom.value && newTo.value) &&
+      taken.value.some((r) => r.from < newTo.value && newFrom.value < r.to)
+  )
+  const canAdd = computed(
+    () => Boolean(newFrom.value && newTo.value && newTo.value >= addYears(newFrom.value, 1)) && !overlaps.value
+  )
   const onAdd = async () => {
     if (!canAdd.value) return
     adding.value = true
@@ -262,6 +284,7 @@
     () => work.value.workerId,
     () => {
       custom.value = false
+      histSel.value = null
     }
   )
 </script>
@@ -287,9 +310,8 @@
             <template #header-extra>
               <div class="flex items-center gap-1">
                 <n-select
-                  class="w-[360px]! max-w-full"
-                  :consistent-menu-width="false"
-                  :value="custom ? CUSTOM : work.periodId"
+                  class="w-[320px]! max-w-full"
+                  :value="custom ? CUSTOM : (histSel?.id ?? work.periodId)"
                   :options="periodOptions"
                   :render-label="renderPeriod"
                   @update:value="onPickPeriod"
@@ -307,17 +329,18 @@
             </template>
 
             <div v-if="custom" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-              <UIFigField :label="$t('vacationSchedule.work.periodFrom')" editing>
+              <UIFigField :label="$t('vacationSchedule.work.periodFrom')" editing required>
                 <n-date-picker
                   v-model:formatted-value="newFrom"
                   class="w-full"
                   type="date"
                   value-format="yyyy-MM-dd"
                   format="dd.MM.yyyy"
+                  :is-date-disabled="fromDisabled"
                   @update:formatted-value="onFromChange"
                 />
               </UIFigField>
-              <UIFigField :label="$t('vacationSchedule.work.periodTo')" editing>
+              <UIFigField :label="$t('vacationSchedule.work.periodTo')" editing required>
                 <n-date-picker
                   v-model:formatted-value="newTo"
                   class="w-full"
@@ -334,7 +357,59 @@
                 </n-button>
               </div>
             </div>
+            <span v-if="custom && overlaps" class="text-xs text-fig-text-red">
+              {{ $t('vacationSchedule.work.overlap') }}
+            </span>
 
+
+            <!-- Buyruqlar bo'yicha o'tgan davr: faqat ko'rish -->
+            <div v-if="!custom && histSel" class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <UIBadge :type="Utils.colorTypes.success" :label="$t('vacationSchedule.work.docApproved')" />
+                <UIBadge
+                  :show-icon="false"
+                  :type="Utils.colorTypes.secondary"
+                  :label="`${$t('vacationSchedule.work.usedDays')}: ${histSel.entitled} ${$t('vacationSchedule.grid.dayUnit')}`"
+                />
+              </div>
+              <span class="text-sm text-fig-text-secondary">{{ $t('vacationSchedule.work.historyHint') }}</span>
+            </div>
+
+            <!-- Tanlangan davr haqida: turi, hujjat holati, kunlar -->
+            <div v-if="!custom && period" class="flex flex-wrap items-center gap-2">
+              <UIBadge
+                v-if="period.kind === 2"
+                :show-icon="false"
+                :type="Utils.colorTypes.warning"
+                :label="$t('vacationSchedule.work.kindOld')"
+              />
+              <UIBadge
+                v-else-if="period.kind === 3"
+                :show-icon="false"
+                :label="$t('vacationSchedule.work.kindNew')"
+              />
+              <UIBadge
+                v-if="docApproved(period)"
+                :type="Utils.colorTypes.success"
+                :label="$t('vacationSchedule.work.docApproved')"
+              />
+              <UIBadge
+                v-else
+                :show-icon="false"
+                :type="Utils.colorTypes.secondary"
+                :label="$t('vacationSchedule.work.docDraft')"
+              />
+              <UIBadge
+                :show-icon="false"
+                :type="Utils.colorTypes.secondary"
+                :label="`${$t('vacationSchedule.work.entitled')}: ${period.entitled} ${$t('vacationSchedule.grid.dayUnit')}`"
+              />
+              <UIBadge
+                :show-icon="false"
+                :type="Utils.colorTypes.info"
+                :label="`${$t('vacationSchedule.work.left')}: ${period.left} ${$t('vacationSchedule.grid.dayUnit')}`"
+              />
+            </div>
 
             <template v-if="!custom && period && form">
               <!-- Asosiy maydonlar: yorliq tepada, maydon to'liq kenglikda (UIFigField) -->
@@ -347,6 +422,9 @@
                     :options="monthOptions"
                     :placeholder="$t('vacationSchedule.grid.month')"
                   />
+                  <span v-if="monthEarly" class="pl-1 text-xs text-fig-chip-amber-text">
+                    {{ $t('vacationSchedule.work.firstYearHint') }}
+                  </span>
                 </UIFigField>
 
                 <UIFigField v-if="isOld" :label="$t('vacationSchedule.work.unused')" editing>
@@ -584,10 +662,3 @@
     </n-spin>
   </div>
 </template>
-
-<style>
-  /* Davr select: hisoblangan/qolgan faqat ochilgan ro'yxatda */
-  .n-base-selection .vs-opt-extra {
-    display: none;
-  }
-</style>
