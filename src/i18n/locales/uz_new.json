@@ -4079,7 +4079,7 @@
       "open": "Oçiq arizalar",
       "onTime": "Muddatida",
       "dueSoon": "Muddati yaqin",
-      "whereTitle": "Kimda turibdi (muddati ötgan / jami)",
+      "whereTitle": "Kimda turibdi", "openShort": "oçiq", "overdueShort": "{n} ta ötgan", "noOpen": "Oçiq ariza yöq — hammasi muddatida hal qilingan", "resolvedInfo": "Oxirgi 30 kunda tasdiqlangan yoki rad etilgan arizalar soni. Muddat ariza HR'ga yuborilgan kundan hal qilingan kungaça hisoblanadi.", "lateInfo": "Hal qilinganlardan HR'ga yuborilganidan keyin {n} kundan köp vaqt ötib tasdiqlangan yoki rad etilganlari.", "last30Info": "Söngi 30 kunda tasdiqlangan yoki rad etilgan arizalar natijasi. «Öz vaqtida» — şulardan {n} kun içida hal qilinganlar uluşi. «Örtaça muddat» — HR'ga yuborilgandan hal qilingunça örtaça neça kun ketgani.", "info": {"on_time": "Muddat tugaşiga {soon} kundan köp qolgan: HR'ga yuborilganiga {from} kundan oşmagan.", "due_soon": "Muddat tugaşiga {soon} kun yoki kamroq qolgan: HR'ga yuborilganiga {from}–{n} kun bölgan. Tezroq hal qiliş kerak.", "overdue": "HR'ga yuborilganiga {n} kundan oşgan, lekin hali tasdiqlanmagan yoki rad etilmagan."},
       "whereHint": "Xodimga qaytarilgan vaqt muddatga kirmaydi",
       "last30": "Oxirgi 30 kunda hal qilingan",
       "onTimeRate": "Öz vaqtida",
