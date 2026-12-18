@@ -4,14 +4,12 @@
   import { UIBadge, UIDepartmentSelect, UIPageFilter, UITable, UIUser } from '@components'
   import {
     ArrowCircleDown32Regular,
-    CalendarLtr20Regular,
     CalendarCheckmark20Regular,
     CalendarError20Regular,
     History20Regular,
     People20Regular
   } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
-  import SchedulePanel from './SchedulePanel.vue'
   import ScheduleSwitch from './ScheduleSwitch.vue'
   import i18n from '@/i18n/index.js'
   import { MONTH_KEYS } from './vacationScheduleUtils.js'
@@ -32,7 +30,7 @@
   // Ishlash tabidan qaytilganda o'zgarishlar ko'rinsin.
   onMounted(() => {
     if (!grid.value.rows.length) return
-    store._gridSummary()
+    if (store.activeId) store._gridSummary()
     store._gridRows()
   })
   const reload = () => {
@@ -51,19 +49,27 @@
   const filterCount = computed(
     () =>
       Number(grid.value.params.state && grid.value.params.state !== 'all') +
-      Number(Boolean(grid.value.params.month))
+      Number(Boolean(grid.value.params.month)) +
+      Number(Boolean(grid.value.params.department_id))
   )
   const resetFilters = () => {
     grid.value.params.state = 'all'
     grid.value.params.month = null
+    grid.value.params.department_id = null
     reload()
   }
 
+  const tints = {
+    blue: 'bg-fig-blue-100 text-fig-text-brand',
+    green: 'bg-fig-green-100 text-fig-chip-green-text',
+    amber: 'bg-fig-amber-100 text-fig-chip-amber-text',
+    red: 'bg-fig-red-100 text-fig-text-red'
+  }
   const stats = computed(() => [
     {
       key: 'total',
       label: t('vacationSchedule.list.workers'),
-      value: summary.value?.total,
+      value: summary.value?.total ?? (store.activeId ? null : grid.value.total),
       icon: People20Regular,
       tint: 'blue'
     },
@@ -99,19 +105,25 @@
   const columns = computed(() => [
     { key: 'worker', title: t('content.worker'), minWidth: 220 },
     { key: 'department', title: t('content.department'), minWidth: 220 },
+    { key: 'work_year', title: t('vacationSchedule.list.workYear'), width: 110 },
     { key: 'period', title: t('vacationSchedule.grid.period'), width: 260 },
     { key: 'all_days', title: t('vacationSchedule.list.days'), width: 110 },
+    { key: 'used', title: t('vacationSchedule.list.used'), width: 130 },
+    { key: 'left', title: t('vacationSchedule.list.left'), width: 110 },
     { key: 'month', title: t('vacationSchedule.grid.month'), width: 130 }
   ])
   // «2025-03-01» → «2025–26».
   const workYear = (d) => `${d.slice(0, 4)}–${String(Number(d.slice(0, 4)) + 1).slice(2)}`
   const oldDays = (row) => (row.extra || []).filter((x) => x.kind === 2)
+  // period_from store'da timestamp bo'lib keladi.
+  const yearOf = (v) => new Date(v).getFullYear()
   const dayLabel = (n) => `${n} ${t('vacationSchedule.grid.dayUnit')}`
   const totalDays = (row) => row.all_days + (row.extra || []).reduce((s, x) => s + x.days, 0)
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <!-- Jadval qolgan balandlikni to'liq egallaydi -->
+  <div class="flex min-h-0 flex-1 flex-col gap-4">
     <UIPageFilter
       v-model:search="grid.params.search"
       :show-add-button="false"
@@ -122,16 +134,8 @@
       @onClear="resetFilters"
     >
       <template #filterAction>
-        <div class="w-full md:w-[260px]">
-          <UIDepartmentSelect
-            v-model="grid.params.department_id"
-            :organization="summary?.organization_id"
-            own
-            :placeholder="$t('vacationSchedule.grid.allDepartments')"
-            @update:model-value="reload"
-          />
-        </div>
         <n-button
+          v-if="store.activeId"
           v-fly-upload
           class="schedule-download-button w-full! md:w-auto!"
           :loading="grid.exporting"
@@ -144,6 +148,26 @@
       </template>
       <template #filterContent>
         <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
+          <div class="col-span-12">
+            <label>{{ $t('content.year') }}</label>
+            <n-select
+              :value="store.activeYear"
+              :options="store.yearOptions"
+              :loading="store.yearsLoading"
+              :placeholder="$t('content.year')"
+              @update:value="store.selectYearValue"
+            />
+          </div>
+          <div class="col-span-12">
+            <label>{{ $t('content.department') }}</label>
+            <UIDepartmentSelect
+              v-model="grid.params.department_id"
+              :organization="summary?.organization_id"
+              own
+              :placeholder="$t('vacationSchedule.grid.allDepartments')"
+              @update:model-value="reload"
+            />
+          </div>
           <div class="col-span-12">
             <label>{{ $t('content.status') }}</label>
             <n-select
@@ -166,97 +190,117 @@
       </template>
     </UIPageFilter>
 
-    <!-- Ko'rsatkichlar: jadval kartasi uslubidagi panellar -->
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <SchedulePanel
-        v-for="s in stats"
-        :key="s.key"
-        :title="s.label"
-        :icon="s.icon"
-        :tint="s.tint"
-        inner-class="px-3 py-2"
-      >
-        <span class="text-xl leading-7 font-semibold text-fig-text-primary tabular-nums">
-          {{ s.value ?? '—' }}
-        </span>
-      </SchedulePanel>
+    <!-- Ko'rsatkichlar va oylar taqsimoti — bitta ixcham blok; oy bosilsa shu oy bo'yicha filtr -->
+    <div class="schedule-panel bg-surface-section p-1">
+      <div class="flex flex-col rounded-2xl bg-fig-bg-secondary">
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 lg:grid-cols-4">
+          <div
+            v-for="s in stats"
+            :key="s.key"
+            class="flex items-center gap-2.5 rounded-xl border border-surface-line bg-surface-section px-3 py-2"
+          >
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-lg leading-none" :class="tints[s.tint]">
+              <n-icon :size="18"><component :is="s.icon" /></n-icon>
+            </span>
+            <div class="flex min-w-0 flex-col">
+              <span class="truncate text-xs text-fig-text-secondary">{{ s.label }}</span>
+              <span class="text-base leading-5 font-semibold text-fig-text-primary tabular-nums">
+                {{ s.value ?? '—' }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="h-px bg-fig-br-disable"></div>
+        <div class="grid grid-cols-6 gap-1 p-1.5 lg:grid-cols-12">
+          <button
+            v-for="(k, i) in MONTH_KEYS"
+            :key="k"
+            type="button"
+            class="flex items-center justify-between gap-1 rounded-lg px-2 py-1 text-xs transition-colors"
+            :class="[
+              grid.params.month === i + 1
+                ? 'bg-fig-bg-brand-surface text-fig-text-brand'
+                : busy[i]
+                  ? 'bg-fig-chip-amber text-fig-chip-amber-text'
+                  : 'bg-fig-block text-fig-text-secondary hover:bg-fig-bg-tertiary'
+            ]"
+            @click="onMonthCard(i + 1)"
+          >
+            <span class="truncate">{{ $t(`month.${k}`) }}</span>
+            <span class="font-semibold text-fig-text-primary tabular-nums">{{ summary?.months?.[i] ?? 0 }}</span>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <!-- Oylar bo'yicha taqsimot: bosilsa shu oy bo'yicha filtr -->
-    <SchedulePanel :title="$t('vacationSchedule.list.byMonth')" :icon="CalendarLtr20Regular" inner-class="p-1">
-      <div class="grid grid-cols-6 gap-1 lg:grid-cols-12">
-        <button
-          v-for="(k, i) in MONTH_KEYS"
-          :key="k"
-          type="button"
-          class="rounded-lg px-1 py-1.5 text-center transition-colors"
-          :class="[
-            grid.params.month === i + 1
-              ? 'bg-fig-bg-brand-surface text-fig-text-brand'
-              : busy[i]
-                ? 'bg-fig-chip-amber text-fig-chip-amber-text'
-                : 'bg-fig-block text-fig-text-primary hover:bg-fig-bg-tertiary'
-          ]"
-          @click="onMonthCard(i + 1)"
-        >
-          <div class="text-[11px] leading-4 opacity-80">{{ $t(`month.${k}`).slice(0, 3) }}</div>
-          <div class="text-sm leading-5 font-semibold tabular-nums">{{ summary?.months?.[i] ?? 0 }}</div>
-        </button>
-      </div>
-    </SchedulePanel>
-
-    <UITable
-      :columns="columns"
-      :data="grid.rows"
-      :loading="grid.loading"
-      :page="grid.params.page"
-      :per-page="grid.params.per_page"
-      :total="grid.total"
-      storage-key="hrm-vacation-schedule-list"
-      @change-page="onChangePage"
-    >
-      <template #cell-worker="{ row }">
-        <UIUser
-          :short="false"
-          :data="{
-            photo: row.worker?.photo,
-            firstName: row.worker?.first_name ?? '',
-            middleName: row.worker?.middle_name ?? '',
-            lastName: row.worker?.last_name ?? '',
-            position: row.position
-          }"
-        />
-      </template>
-      <template #cell-department="{ row }">
-        <span class="line-clamp-2 text-xs text-fig-text-secondary">{{ row.department?.name }}</span>
-      </template>
-      <template #cell-period="{ row }">
-        <div class="flex flex-col items-start gap-1">
-          <div class="flex gap-1.5">
-            <UIBadge :show-icon="false" :label="Utils.timeOnlyDate(row.period_from)" />
-            <UIBadge :show-icon="false" :label="Utils.timeOnlyDate(row.period_to)" />
-          </div>
-          <UIBadge
-            v-for="o in oldDays(row)"
-            :key="o.period_from"
-            :show-icon="false"
-            :type="Utils.colorTypes.warning"
-            :label="'+ ' + $t('vacationSchedule.list.oldFrom', { period: workYear(o.period_from), n: o.days })"
+    <div class="min-h-0 flex-1">
+      <UITable
+        :columns="columns"
+        :data="grid.rows"
+        :loading="grid.loading"
+        :page="grid.params.page"
+        :per-page="grid.params.per_page"
+        :total="grid.total"
+        storage-key="hrm-vacation-schedule-list"
+        @change-page="onChangePage"
+      >
+        <template #cell-worker="{ row }">
+          <UIUser
+            :short="false"
+            :data="{
+              photo: row.worker?.photo,
+              firstName: row.worker?.first_name ?? '',
+              middleName: row.worker?.middle_name ?? '',
+              lastName: row.worker?.last_name ?? '',
+              position: row.position
+            }"
           />
-        </div>
-      </template>
-      <template #cell-all_days="{ row }">
-        <UIBadge :show-icon="false" :type="Utils.colorTypes.success" :label="dayLabel(totalDays(row))" />
-      </template>
-      <template #cell-month="{ row }">
-        <UIBadge
-          v-if="row.month"
-          :show-icon="false"
-          :label="$t(`month.${MONTH_KEYS[row.month - 1]}`)"
-        />
-        <UIBadge v-else :show-icon="false" :type="Utils.colorTypes.secondary" :label="$t('vacationSchedule.work.empty')" />
-      </template>
-    </UITable>
+        </template>
+        <template #cell-department="{ row }">
+          <span class="line-clamp-2 text-sm text-fig-text-primary">{{ row.department?.name }}</span>
+        </template>
+        <template #cell-period="{ row }">
+          <div class="flex flex-col items-start gap-1">
+            <span v-if="row.period_from" class="text-sm text-fig-text-primary tabular-nums">
+              {{ Utils.timeOnlyDate(row.period_from) }} – {{ Utils.timeOnlyDate(row.period_to) }}
+            </span>
+            <UIBadge
+              v-for="o in oldDays(row)"
+              :key="o.period_from"
+              :show-icon="false"
+              :type="Utils.colorTypes.warning"
+              :label="'+ ' + $t('vacationSchedule.list.oldFrom', { period: workYear(o.period_from), n: o.days })"
+            />
+          </div>
+        </template>
+        <template #cell-work_year="{ row }">
+          <span v-if="row.period_from" class="text-sm text-fig-text-primary tabular-nums">
+            {{ yearOf(row.period_from) }}–{{ yearOf(row.period_to ?? row.period_from) }}
+          </span>
+        </template>
+        <template #cell-used="{ row }">
+          <span v-if="row.period_from" class="text-sm tabular-nums" :class="row.used ? 'text-fig-text-primary' : 'text-fig-text-tertiary'">
+            {{ dayLabel(row.used ?? 0) }}
+          </span>
+        </template>
+        <template #cell-left="{ row }">
+          <span v-if="row.period_from" class="text-sm text-fig-text-primary tabular-nums">{{ dayLabel(row.left ?? totalDays(row)) }}</span>
+        </template>
+        <template #cell-all_days="{ row }">
+          <UIBadge
+            v-if="row.period_from"
+            :show-icon="false"
+            :type="Utils.colorTypes.success"
+            :label="dayLabel(totalDays(row))"
+          />
+        </template>
+        <template #cell-month="{ row }">
+          <span v-if="row.month" class="text-sm text-fig-text-primary">
+            {{ $t(`month.${MONTH_KEYS[row.month - 1]}`) }}
+          </span>
+        </template>
+      </UITable>
+    </div>
   </div>
 </template>
 

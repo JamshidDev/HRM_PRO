@@ -1,5 +1,5 @@
 <script setup>
-  // Filtr qatoridagi tablar va yil tanlovi (faqat Ro'yxat).
+  // Filtr qatoridagi tablar va yil tanlovi.
   import { UISegmentTabs } from '@components'
   import { useVacationScheduleStore } from '@stores'
   import i18n from '@/i18n/index.js'
@@ -16,9 +16,9 @@
 
 <template>
   <div class="flex min-w-0 items-center gap-2">
-    <!-- Yil faqat Ro'yxat tabida -->
+    <!-- Yil: Xodim tabida grafik yo'q bo'lsa (Ro'yxat va Hujjatlarda — filtr ichida) -->
     <n-select
-      v-if="store.tab === 'list'"
+      v-if="store.tab === 'work' && !store.activeId"
       class="w-[96px]! shrink-0"
       :value="store.activeYear"
       :options="store.yearOptions"

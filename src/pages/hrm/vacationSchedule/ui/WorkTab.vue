@@ -41,11 +41,11 @@
     reload()
   }
   const filterCount = computed(
-    () => Number(Boolean(work.value.department_id)) + Number(work.value.params.state === 'unfilled')
+    () => Number(work.value.params.state === 'unfilled')
   )
   const resetFilters = () => {
     work.value.params.state = 'all'
-    store.setWorkDepartment(null)
+    reload()
   }
   const onPage = (p) => {
     work.value.params.page = p
@@ -71,16 +71,6 @@
       <template #filterContent>
         <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
           <div class="col-span-12">
-            <label>{{ $t('content.department') }}</label>
-            <UIDepartmentSelect
-              :model-value="work.department_id"
-              :organization="orgId"
-              own
-              :placeholder="$t('vacationSchedule.grid.allDepartments')"
-              @update:model-value="(v) => store.setWorkDepartment(v)"
-            />
-          </div>
-          <div class="col-span-12">
             <label>{{ $t('content.status') }}</label>
             <UISegmentTabs :model-value="work.params.state" :tabs="states" @update:model-value="onState" />
           </div>
@@ -104,7 +94,7 @@
             {{ summary.filled }} / {{ summary.total }}
           </span>
         </template>
-        <!-- Qidiruv va yil bir qatorda -->
+        <!-- Qidiruv va yil bir qatorda, ostida bo'lim -->
         <div class="flex items-center gap-2">
           <n-input
             v-model:value="work.params.search"
@@ -125,6 +115,14 @@
             @update:value="store.selectYearValue"
           />
         </div>
+
+        <UIDepartmentSelect
+          :model-value="work.department_id"
+          :organization="orgId"
+          own
+          :placeholder="$t('vacationSchedule.grid.allDepartments')"
+          @update:model-value="(v) => store.setWorkDepartment(v)"
+        />
 
         <n-spin :show="work.loading" class="nk-scroll -mr-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-1">
           <div class="flex min-h-[200px] flex-col gap-1">

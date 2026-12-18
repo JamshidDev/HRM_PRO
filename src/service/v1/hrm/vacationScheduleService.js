@@ -44,6 +44,11 @@ const _rows = async (payload) => {
   return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/rows`, { params: payload.params })
 }
 
+// Grafigi yo'q yil: korxona shtat xodimlari (ta'til ma'lumotlari bo'sh).
+const _staff = async (payload) => {
+  return await axios.get('/v1/hr/vacation-schedule/staff', { params: payload.params })
+}
+
 const _summary = async (payload) => {
   return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/summary`, {
     params: payload.params
@@ -96,7 +101,37 @@ const _sync = async (payload) => {
   })
 }
 
+// Bo'linma hujjatlari (ta'tillar jadvali): ro'yxat, tayyorlik, yaratish, o'chirish.
+const _documents = async (payload) => {
+  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents`)
+}
+
+const _documentReadiness = async (payload) => {
+  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents/readiness`, {
+    params: { department_ids: payload.department_ids.join(',') }
+  })
+}
+
+const _documentRows = async (payload) => {
+  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents/rows`, {
+    params: { ...payload.params, department_ids: payload.department_ids.join(',') }
+  })
+}
+
+const _createDocument = async (payload) => {
+  return await axios.post(`/v1/hr/vacation-schedule/${payload.id}/documents`, payload.data)
+}
+
+const _deleteDocument = async (payload) => {
+  return await axios.delete(`/v1/hr/vacation-schedule/${payload.id}/documents/${payload.docId}`)
+}
+
 export default {
+  _documents,
+  _documentReadiness,
+  _documentRows,
+  _createDocument,
+  _deleteDocument,
   _index,
   _create,
   _update,
@@ -107,6 +142,7 @@ export default {
   _createSchedule,
   _updateHeader,
   _rows,
+  _staff,
   _summary,
   _saveRows,
   _sync,

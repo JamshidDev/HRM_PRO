@@ -150,6 +150,19 @@
           PAYABLE.reduce((s, id) => s + val(id), 0)
         )
   )
+  // Ta'til oyi majburiy; xato «Saqlash» bosilgandan keyin ko'rsatiladi.
+  const tried = ref(false)
+  const monthMissing = computed(() => !form.value?.month)
+  const onSave = () => {
+    tried.value = true
+    if (monthMissing.value) return
+    tried.value = false
+    store._savePeriod()
+  }
+  watch(
+    () => work.value.periodId,
+    () => (tried.value = false)
+  )
   const invalid = computed(
     () =>
       legal.value > LEGAL_CAP ||
@@ -159,6 +172,7 @@
 
   const lockMsg = computed(() => {
     if (!period.value?.locked) return null
+    if (card.value?.doc_status === 'signing') return t('vacationSchedule.docs.lockedSigning')
     return card.value?.locked
       ? t('vacationSchedule.grid.locked')
       : t('vacationSchedule.work.lockedOld')
@@ -407,6 +421,12 @@
                 :label="$t('vacationSchedule.work.docApproved')"
               />
               <UIBadge
+                v-else-if="period.doc_status === 'signing'"
+                :show-icon="false"
+                :type="Utils.colorTypes.warning"
+                :label="$t('vacationSchedule.docs.docSigning')"
+              />
+              <UIBadge
                 v-else
                 :show-icon="false"
                 :type="Utils.colorTypes.secondary"
@@ -427,14 +447,18 @@
             <template v-if="!custom && period && form">
               <!-- Asosiy maydonlar: yorliq tepada, maydon to'liq kenglikda (UIFigField) -->
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <UIFigField :label="$t('vacationSchedule.grid.vacationMonth')" editing>
+                <UIFigField :label="$t('vacationSchedule.grid.vacationMonth')" editing required>
                   <n-select
                     v-model:value="form.month"
                     clearable
                     :disabled="locked"
+                    :status="tried && monthMissing ? 'error' : undefined"
                     :options="monthOptions"
                     :placeholder="$t('vacationSchedule.grid.month')"
                   />
+                  <span v-if="tried && monthMissing" class="pl-1 text-xs text-fig-text-red">
+                    {{ $t('vacationSchedule.work.monthRequired') }}
+                  </span>
                   <span v-if="monthEarly" class="pl-1 text-xs text-fig-chip-amber-text">
                     {{ $t('vacationSchedule.work.firstYearHint') }}
                   </span>
@@ -570,7 +594,7 @@
                 type="primary"
                 :disabled="locked || invalid"
                 :loading="work.saving"
-                @click="store._savePeriod()"
+                @click="onSave"
               >
                 {{ $t('content.save') }}
               </n-button>

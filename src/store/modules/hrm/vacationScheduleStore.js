@@ -53,6 +53,30 @@ const initialWork = () => ({
   saving: false
 })
 
+// Bo'linma hujjati formasi.
+const initialDocForm = () => ({
+  department_ids: [],
+  document_date: new Date().getTime(),
+  number: null,
+  director_id: null,
+  confirmations: []
+})
+
+const initialDocs = () => ({
+  list: [],
+  loading: false,
+  visible: false,
+  saving: false,
+  form: initialDocForm(),
+  // Kelishuvchilar tartibi (UISignerList) va ketma-ket/parallel rejim.
+  signers: [],
+  oneByOne: false,
+  readiness: null,
+  readinessLoading: false,
+  // Tanlangan bo'limlar xodimlari (hujjat jadvali ko'rinishi).
+  rows: { list: [], total: 0, loading: false, page: 1, per_page: 20, missing: false }
+})
+
 export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
   state: () => ({
     list: [],
@@ -91,17 +115,23 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     tab: 'docs',
     // Tanlangan grafik (yil); tablar shu grafik bo'yicha ishlaydi.
     activeId: null,
+    // Tanlangan yil (grafigi bo'lmasa ham saqlanadi).
+    year: null,
     years: [],
     yearsLoading: false,
     // Ro'yxat tabi (grafik qatorlari).
     grid: initialGrid(),
-    work: initialWork()
+    work: initialWork(),
+    // Hujjatlar tabi: tanlangan grafikning bo'linma hujjatlari.
+    docs: initialDocs()
   }),
   getters: {
-    // Yil tanlovi takrorlanmasin: qiymat — yil, grafik id esa selectYearValue'da aniqlanadi.
+    // Yillar umumiy ro'yxatdan (Utils.yearList) + mavjud grafik yillari; grafik id selectYearValue'da aniqlanadi.
     yearOptions: (state) =>
-      [...new Set(state.years.map((v) => v.year))].map((y) => ({ label: `${y}`, value: y })),
-    activeYear: (state) => state.years.find((v) => v.id === state.activeId)?.year ?? null
+      [...new Set([...Utils.yearList.map((y) => y.id), ...state.years.map((v) => v.year)])]
+        .sort((a, b) => b - a)
+        .map((y) => ({ label: `${y}`, value: y })),
+    activeYear: (state) => state.year ?? state.years.find((v) => v.id === state.activeId)?.year ?? null
   },
   actions: {
     _fetchCreator(infinity = false) {
@@ -224,17 +254,105 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
     selectYearValue(year) {
       if (year === this.activeYear) return
+      this.year = year
       this.selectYear(this.pickGrafik(year))
     },
     selectYear(id) {
       this.activeId = id
+      this.docs = initialDocs()
+      if (id) this._docs()
+      if (id) this.year = this.years.find((v) => v.id === id)?.year ?? this.year
       this.grid = initialGrid()
       this.grid.id = id
       // Yil almashganda Ishlash ro'yxati darhol yuklanish holatida (bo'sh «Ma'lumot yo'q» chaqnamasin).
       this.work = { ...initialWork(), loading: Boolean(id) }
-      if (!id) return
+      if (!id) return this._gridRows()
       this._gridSummary()
       this._gridRows()
+    },
+    // ---- Hujjatlar tabi ----
+    _docs() {
+      const id = this.activeId
+      if (!id) return
+      this.docs.loading = true
+      return $ApiService.vacationScheduleService
+        ._documents({ id })
+        .then((res) => {
+          if (id === this.activeId) this.docs.list = res.data.data
+        })
+        .finally(() => {
+          this.docs.loading = false
+        })
+    },
+    openDocForm() {
+      this.docs.form = initialDocForm()
+      this.docs.signers = []
+      this.docs.oneByOne = false
+      this.docs.readiness = null
+      this.docs.visible = true
+    },
+    _docReadiness() {
+      const ids = this.docs.form.department_ids
+      this.docs.rows.page = 1
+      this._docRows()
+      if (!ids.length) {
+        this.docs.readiness = null
+        return
+      }
+      this.docs.readinessLoading = true
+      return $ApiService.vacationScheduleService
+        ._documentReadiness({ id: this.activeId, department_ids: ids })
+        .then((res) => {
+          // Javob kechiksa — tanlov o'zgargan bo'lishi mumkin.
+          if (ids === this.docs.form.department_ids) this.docs.readiness = res.data.data
+        })
+        .finally(() => {
+          this.docs.readinessLoading = false
+        })
+    },
+    _docRows() {
+      const ids = this.docs.form.department_ids
+      const rows = this.docs.rows
+      if (!ids.length) {
+        rows.list = []
+        rows.total = 0
+        return
+      }
+      rows.loading = true
+      const params = { page: rows.page, per_page: rows.per_page, missing: rows.missing || undefined }
+      return $ApiService.vacationScheduleService
+        ._documentRows({ id: this.activeId, department_ids: ids, params })
+        .then((res) => {
+          if (ids !== this.docs.form.department_ids) return
+          rows.list = res.data.data.data
+          rows.total = res.data.data.total
+        })
+        .finally(() => {
+          rows.loading = false
+        })
+    },
+    _createDoc() {
+      const f = this.docs.form
+      const data = {
+        department_ids: f.department_ids,
+        document_date: Utils.timeToZone(f.document_date),
+        number: f.number?.trim() || undefined,
+        director_id: f.director_id,
+        confirmations: this.docs.signers.map((v, idx) => ({ id: v.id, order: this.docs.oneByOne ? idx + 1 : 1 }))
+      }
+      this.docs.saving = true
+      return $ApiService.vacationScheduleService
+        ._createDocument({ id: this.activeId, data })
+        .then(() => {
+          this.docs.visible = false
+          this._docs()
+        })
+        .finally(() => {
+          this.docs.saving = false
+        })
+    },
+    _deleteDoc(docId) {
+      return $ApiService.vacationScheduleService._deleteDocument({ id: this.activeId, docId }).then(() => this._docs())
     },
     openGrid(id) {
       this.tab = 'list'
@@ -371,9 +489,12 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       const params = Object.fromEntries(
         Object.entries(this.grid.params).filter(([, v]) => v !== null && v !== '' && v !== 'all')
       )
-      return $ApiService.vacationScheduleService
-        ._rows({ id: this.grid.id, params })
+      // Grafik yo'q bo'lsa — korxona xodimlari, ma'lumotlari bo'sh.
+      const svc = $ApiService.vacationScheduleService
+      const id = this.grid.id
+      return (id ? svc._rows({ id, params }) : svc._staff({ params }))
         .then((res) => {
+          if (id !== this.grid.id) return
           // Boshqa sahifada qilingan, hali saqlanmagan o'zgarishlar ham ko'rinadi.
           this.grid.rows = res.data.data.data.map((v) =>
             this.viewRow({ ...v, ...(this.grid.dirty[v.id] || {}) })
@@ -396,7 +517,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         period_to: Utils.datePickerFormatter(v.period_to),
         table_number: v.table_number ?? '',
         month: v.month || null,
-        all_days: Math.max(
+        all_days: v.period_from == null ? null : Math.max(
           0,
           (Number(v.main_day) || 0) +
             (Number(v.rest_day) || 0) +
