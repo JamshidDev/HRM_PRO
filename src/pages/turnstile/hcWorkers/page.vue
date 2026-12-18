@@ -19,7 +19,7 @@
   onMounted(() => {
     if (!accStore.checkAction(accStore.pn.turnstileHikCentralWorkersRead)) return
     store.params.page = 1
-    store.params.per_page = 10
+    store.params.per_page = 20
     store.params.search = null
     store._index()
   })

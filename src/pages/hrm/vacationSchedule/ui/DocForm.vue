@@ -13,7 +13,11 @@
   import { useComponentStore, useVacationScheduleStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
-  import { CheckmarkCircle16Filled, ErrorCircle16Filled, People20Regular, Warning16Filled } from '@vicons/fluent'
+  import {
+    ErrorCircle16Filled,
+    Info16Regular,
+    People20Regular
+  } from '@vicons/fluent'
   import { MONTH_KEYS } from './vacationScheduleUtils.js'
 
   const { t } = i18n.global
@@ -26,7 +30,12 @@
     () => store.years.find((v) => v.id === store.activeId)?.organization?.id ?? store.grid.summary?.organization_id ?? null
   )
 
-  const onDepartments = (ids) => {
+  // Yil almashsa — tayyorlik va xodimlar shu yil grafigi bo'yicha qayta tekshiriladi.
+  const onYear = (y) => {
+    form.value.year = y
+    store._docReadiness()
+  }
+    const onDepartments = (ids) => {
     form.value.department_ids = ids ?? []
     store._docReadiness()
   }
@@ -91,8 +100,29 @@
 
   // Yuborish faqat tayyor bo'limlar, sana va rahbar bilan.
   const canSend = computed(
-    () => Boolean(r.value?.ready) && !store.docs.readinessLoading && Boolean(form.value.document_date && form.value.director_id)
+    () =>
+      Boolean(r.value?.ready) &&
+      !store.docs.readinessLoading &&
+      Boolean(form.value.year && form.value.document_date && form.value.director_id)
   )
+  // Ketma-ket tartib ro'yxati footerda joy oladi — jadval qisqaradi.
+  const bodyHeight = computed(() =>
+    store.docs.oneByOne && store.docs.signers.length > 1 ? 'h-[calc(100vh-380px)]' : 'h-[calc(100vh-270px)]'
+  )
+  // Yuborish tugmasi o'chiq bo'lsa — sababi footerda.
+  const blockReason = computed(() => {
+    if (!form.value.year) return t('vacationSchedule.docs.needYear')
+    if (!form.value.department_ids.length) return t('vacationSchedule.docs.pickDepartments')
+    if (store.docs.readinessLoading || !r.value) return ''
+    if (!r.value.workers) return t('vacationSchedule.docs.noWorkers')
+    if (r.value.not_in_schedule) return t('vacationSchedule.docs.needSync', { n: r.value.not_in_schedule })
+    if (r.value.over_limit) return t('vacationSchedule.docs.overLimit', { max: r.value.limit, n: r.value.workers })
+    if (r.value.busy_departments?.length) return t('vacationSchedule.docs.needFree')
+    if (r.value.missing) return t('vacationSchedule.docs.needPlanned', { n: r.value.missing })
+    if (!form.value.document_date) return t('vacationSchedule.docs.needDate')
+    if (!form.value.director_id) return t('vacationSchedule.docs.needDirector')
+    return ''
+  })
   // O'ng panel: tanlangan bo'limlar xodimlari, hujjat jadvali ustunlari bilan.
   const rows = computed(() => store.docs.rows)
   const monthName = (m) => (m ? t(`month.${MONTH_KEYS[m - 1]}`) : null)
@@ -109,18 +139,6 @@
     { key: 'all_days', title: t('vacationSchedule.docs.colDays'), width: 90, align: 'center' },
     { key: 'month', title: t('vacationSchedule.docs.colMonth'), width: 140 }
   ])
-  const rowFilter = computed({
-    get: () => (rows.value.missing ? 'missing' : 'all'),
-    set: (v) => {
-      rows.value.missing = v === 'missing'
-      rows.value.page = 1
-      store._docRows()
-    }
-  })
-  const rowTabs = computed(() => [
-    { id: 'all', name: t('vacationSchedule.docs.allRows') },
-    { id: 'missing', name: t('vacationSchedule.docs.missingRows') }
-  ])
 
   onMounted(() => {
     if (componentStore.confirmationList.length === 0) componentStore._confirmations()
@@ -134,140 +152,78 @@
     width="min(1320px, calc(100vw - 32px))"
     fullscreen-on-mobile
   >
-    <div class="grid h-[calc(100vh-190px)] min-h-[460px] grid-cols-1 gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
-      <!-- Chap: forma -->
-      <div class="flex min-h-0 flex-col gap-4 overflow-y-auto pr-1">
-        <!-- 1. Bo'limlar va tayyorlik -->
-        <div class="flex flex-col gap-2">
-          <div class="text-sm font-medium text-textColor1">{{ $t('vacationSchedule.docs.departments') }}</div>
+    <div class="flex min-h-[380px] flex-col gap-3" :class="bodyHeight">
+      <!-- Sarlavha: raqam, sana, bo'limlar -->
+      <div class="grid grid-cols-12 gap-x-4 gap-y-2 rounded-md border border-dashed border-surface-line bg-surface-ground p-2">
+        <div class="col-span-12 flex flex-col gap-1 sm:col-span-6 md:col-span-2">
+          <div class="text-sm text-textColor1">{{ $t('vacationSchedule.docs.number') }}</div>
+          <n-input v-model:value="form.number" :maxlength="50" clearable />
+        </div>
+        <div class="col-span-12 flex flex-col gap-1 sm:col-span-6 md:col-span-2">
+          <div class="text-sm text-textColor1">{{ $t('vacationSchedule.docs.date') }} <span class="text-fig-text-red">*</span></div>
+          <UIDayPicker v-model:value="form.document_date" mode="day" />
+        </div>
+        <div class="col-span-12 flex flex-col gap-1 sm:col-span-6 md:col-span-2">
+          <div class="text-sm text-textColor1">{{ $t('content.year') }} <span class="text-fig-text-red">*</span></div>
+          <n-select
+            :value="form.year"
+            :options="store.docYearOptions"
+            :placeholder="$t('content.year')"
+            @update:value="onYear"
+          />
+        </div>
+        <div class="col-span-12 flex flex-col gap-1 md:col-span-6">
+          <div class="text-sm text-textColor1">{{ $t('vacationSchedule.docs.departments') }} <span class="text-fig-text-red">*</span></div>
           <UIDepartmentSelect
             :model-value="form.department_ids"
             :organization="orgId"
             own
             multiple
             :close-on-select="false"
+            :max-tag-count="3"
             :placeholder="$t('vacationSchedule.docs.departmentsHint')"
             @update:model-value="onDepartments"
           />
-          <n-spin v-if="store.docs.readinessLoading" size="small" class="self-start" />
-          <template v-else-if="r">
-            <div
-              v-if="r.ready"
-              class="flex items-center gap-2 rounded-lg bg-fig-chip-green px-3 py-2 text-sm text-fig-chip-green-text"
-            >
-              <n-icon size="16"><CheckmarkCircle16Filled /></n-icon>
-              {{ $t('vacationSchedule.docs.ready', { n: r.workers }) }}
-            </div>
-            <div
-              v-if="!r.workers"
-              class="flex items-center gap-2 rounded-lg bg-surface-ground px-3 py-2 text-sm text-fig-text-secondary"
-            >
-              <n-icon size="16"><Warning16Filled /></n-icon>
-              {{ $t('vacationSchedule.docs.noWorkers') }}
-            </div>
-            <div
-              v-if="r.busy_departments?.length"
-              class="flex items-start gap-2 rounded-lg bg-fig-red-50 px-3 py-2 text-sm text-fig-text-red"
-            >
-              <n-icon size="16" class="mt-0.5 shrink-0"><ErrorCircle16Filled /></n-icon>
-              <span>{{ $t('vacationSchedule.docs.busy', { names: r.busy_departments.join(', ') }) }}</span>
-            </div>
-            <div v-if="r.missing" class="flex flex-col gap-2 rounded-lg bg-fig-red-50 px-3 py-2 text-sm text-fig-text-red">
-              <div class="flex items-center gap-2 font-medium">
-                <n-icon size="16"><ErrorCircle16Filled /></n-icon>
-                {{ $t('vacationSchedule.docs.notReady', { n: r.missing, t: r.workers }) }}
-              </div>
-              <div class="text-xs">{{ $t('vacationSchedule.docs.notReadyHint') }}</div>
-            </div>
-          </template>
-        </div>
-
-        <!-- 2. Sana, raqam, imzolovchilar -->
-        <div class="grid grid-cols-12 gap-x-4 gap-y-3">
-          <div class="col-span-12 flex flex-col gap-1 md:col-span-6">
-            <div class="text-sm text-textColor1">{{ $t('vacationSchedule.docs.date') }}</div>
-            <UIDayPicker v-model:value="form.document_date" mode="day" />
-          </div>
-          <div class="col-span-12 flex flex-col gap-1 md:col-span-6">
-            <div class="text-sm text-textColor1">{{ $t('vacationSchedule.docs.number') }}</div>
-            <n-input v-model:value="form.number" :maxlength="50" clearable />
-          </div>
-          <div class="col-span-12 flex flex-col gap-1">
-            <div class="text-sm text-textColor1">{{ $t('documentPage.form.director') }}</div>
-            <n-select
-              value-field="id"
-              label-field="last_name"
-              :value="form.director_id"
-              :options="componentStore.confirmationList"
-              :loading="componentStore.confirmationLoading"
-              :render-label="renderPerson"
-              :render-tag="renderPersonValue"
-              filterable
-              @update:value="onDirector"
-            />
-          </div>
-          <div class="col-span-12 flex flex-col gap-1">
-            <div class="text-sm text-textColor1">{{ $t('documentPage.command.form.confirm') }}</div>
-            <n-select
-              :disabled="!form.director_id"
-              value-field="id"
-              label-field="last_name"
-              multiple
-              filterable
-              :value="form.confirmations"
-              :options="approverOptions"
-              :loading="componentStore.confirmationLoading"
-              :render-label="renderPerson"
-              :render-tag="renderPersonValue"
-              :placeholder="$t('employeeDocumentsPage.form.approversHint')"
-              @update:value="onApprovers"
-            />
-          </div>
-          <div v-if="store.docs.signers.length" class="col-span-12 flex flex-col gap-2">
-            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
-              <div class="min-w-0 flex-1 basis-[260px] text-xs leading-snug text-textColor3">
-                {{
-                  $t(
-                    store.docs.oneByOne
-                      ? 'documentPage.command.form.route.sequentialHint'
-                      : 'documentPage.command.form.route.parallelHint'
-                  )
-                }}
-              </div>
-              <UISegmentTabs v-model="signMode" :tabs="modeTabs" class="shrink-0" />
-            </div>
-            <UISignerList
-              :items="store.docs.signers"
-              :sequential="store.docs.oneByOne"
-              :allow-viewers="false"
-              @update:items="onSigners"
-            />
-          </div>
         </div>
       </div>
 
-      <!-- O'ng: tanlangan bo'limlar xodimlari (hujjat jadvali) -->
-      <div class="flex min-h-0 min-w-0 flex-col gap-3 rounded-xl border border-surface-line bg-surface-ground p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-sm font-medium text-textColor1">
-            <n-icon size="18" class="text-fig-text-secondary"><People20Regular /></n-icon>
-            {{ $t('vacationSchedule.docs.workers') }}
-            <span class="text-fig-text-secondary tabular-nums">{{ rows.total }}</span>
+      <!-- Xodimlar chegaradan oshsa -->
+      <div
+        v-if="r?.over_limit && !store.docs.readinessLoading"
+        class="flex items-start gap-2 rounded-xl bg-fig-red-50 px-3 py-2 text-sm text-fig-text-red"
+      >
+        <n-icon size="16" class="mt-0.5 shrink-0"><ErrorCircle16Filled /></n-icon>
+        <span>{{ $t('vacationSchedule.docs.overLimit', { max: r.limit, n: r.workers }) }}</span>
+      </div>
+
+      <!-- Bo'lim band bo'lsa -->
+      <div
+        v-if="r?.busy_departments?.length && !store.docs.readinessLoading"
+        class="flex items-start gap-2 rounded-xl bg-fig-red-50 px-3 py-2 text-sm text-fig-text-red"
+      >
+        <n-icon size="16" class="mt-0.5 shrink-0"><ErrorCircle16Filled /></n-icon>
+        <span>{{ $t('vacationSchedule.docs.busy', { names: r.busy_departments.join(', ') }) }}</span>
+      </div>
+
+      <!-- Xodimlar jadvali -->
+      <div class="flex min-h-0 flex-1 flex-col gap-3 rounded-xl border border-surface-line bg-surface-ground p-3">
+        <div
+          v-if="!form.department_ids.length"
+          class="flex flex-1 flex-col items-center justify-center gap-3 text-center text-sm text-fig-text-tertiary"
+        >
+          <div class="flex size-14 items-center justify-center rounded-2xl bg-surface-section">
+            <n-icon size="28" class="text-fig-text-secondary"><People20Regular /></n-icon>
           </div>
-          <UISegmentTabs v-model="rowFilter" :tabs="rowTabs" />
-        </div>
-        <div v-if="!form.department_ids.length" class="flex flex-1 items-center justify-center text-sm text-fig-text-tertiary">
           {{ $t('vacationSchedule.docs.pickDepartments') }}
         </div>
-        <div v-else class="min-h-0 flex-1">
+        <div v-else class="min-h-0 min-w-0 flex-1">
           <UITable
             :columns="rowColumns"
             :data="rows.list"
-            :loading="rows.loading"
+            :loading="rows.loading || store.docs.readinessLoading"
             :page="rows.page"
             :per-page="rows.per_page"
             :total="rows.total"
-            :row-class-name="(row) => (row.kind === 1 && !row.month ? 'vs-doc-missing' : '')"
             storage-key="hrm-vacation-schedule-doc-rows-v1"
             @change-page="onChangePage"
           >
@@ -302,18 +258,67 @@
     </div>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
-        <n-button @click="store.docs.visible = false">{{ $t('content.cancel') }}</n-button>
-        <n-button type="primary" :disabled="!canSend" :loading="store.docs.saving" @click="store._createDoc()">
-          {{ $t('vacationSchedule.docs.send') }}
-        </n-button>
+      <div class="flex flex-col gap-3">
+        <!-- Imzolovchilar: rahbar va kelishuvchilar -->
+        <div class="grid grid-cols-12 items-end gap-x-4 gap-y-2">
+          <div class="col-span-12 flex flex-col gap-1 md:col-span-4">
+            <div class="text-sm text-textColor1">{{ $t('documentPage.form.director') }} <span class="text-fig-text-red">*</span></div>
+            <n-select
+              value-field="id"
+              label-field="last_name"
+              :value="form.director_id"
+              :options="componentStore.confirmationList"
+              :loading="componentStore.confirmationLoading"
+              :render-label="renderPerson"
+              :render-tag="renderPersonValue"
+              filterable
+              @update:value="onDirector"
+            />
+          </div>
+          <div class="col-span-12 flex flex-col gap-1 md:col-span-5">
+            <div class="text-sm text-textColor1">{{ $t('documentPage.command.form.confirm') }}</div>
+            <n-select
+              :disabled="!form.director_id"
+              value-field="id"
+              label-field="last_name"
+              multiple
+              filterable
+              :max-tag-count="2"
+              :value="form.confirmations"
+              :options="approverOptions"
+              :loading="componentStore.confirmationLoading"
+              :render-label="renderPerson"
+              :render-tag="renderPersonValue"
+              :placeholder="$t('employeeDocumentsPage.form.approversHint')"
+              @update:value="onApprovers"
+            />
+          </div>
+          <div class="col-span-12 flex md:col-span-3 md:justify-end">
+            <UISegmentTabs v-if="store.docs.signers.length > 1" v-model="signMode" :tabs="modeTabs" />
+          </div>
+        </div>
+        <div v-if="store.docs.oneByOne && store.docs.signers.length > 1" class="max-h-[104px] overflow-y-auto pr-1">
+          <UISignerList
+            :items="store.docs.signers"
+            :sequential="true"
+            :allow-viewers="false"
+            @update:items="onSigners"
+          />
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <div v-if="blockReason" class="mr-auto flex min-w-0 items-center gap-1.5 text-xs text-fig-text-secondary">
+            <n-icon size="16" class="shrink-0"><Info16Regular /></n-icon>
+            <span class="truncate">{{ blockReason }}</span>
+          </div>
+          <n-button @click="store.docs.visible = false">{{ $t('content.cancel') }}</n-button>
+          <n-button :disabled="!canSend" :loading="store.docs.previewing" @click="store._previewDoc()">
+            {{ $t('content.view') }}
+          </n-button>
+          <n-button type="primary" :disabled="!canSend" :loading="store.docs.saving" @click="store._createDoc()">
+            {{ $t('content.save') }}
+          </n-button>
+        </div>
       </div>
     </template>
   </UIModal>
 </template>
-
-<style scoped>
-  :deep(.vs-doc-missing td) {
-    background-color: var(--color-fig-red-50) !important;
-  }
-</style>
