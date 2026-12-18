@@ -103,7 +103,7 @@ const _sync = async (payload) => {
 
 // Bo'linma hujjatlari (ta'tillar jadvali): ro'yxat, tayyorlik, yaratish, o'chirish.
 const _documents = async (payload) => {
-  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents`)
+  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents`, { params: payload.params })
 }
 
 const _documentReadiness = async (payload) => {
@@ -122,6 +122,12 @@ const _createDocument = async (payload) => {
   return await axios.post(`/v1/hr/vacation-schedule/${payload.id}/documents`, payload.data)
 }
 
+const _previewDocument = async (payload) => {
+  return await axios.post(`/v1/hr/vacation-schedule/${payload.id}/documents/preview`, payload.data, {
+    responseType: 'blob'
+  })
+}
+
 const _deleteDocument = async (payload) => {
   return await axios.delete(`/v1/hr/vacation-schedule/${payload.id}/documents/${payload.docId}`)
 }
@@ -131,6 +137,7 @@ export default {
   _documentReadiness,
   _documentRows,
   _createDocument,
+  _previewDocument,
   _deleteDocument,
   _index,
   _create,

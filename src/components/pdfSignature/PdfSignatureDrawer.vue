@@ -30,7 +30,7 @@
   import PdfFileIcon from '@/assets/icons/pdfFileIcon.svg'
   import WordFileIcon from '@/assets/icons/wordFileIcon.svg'
   import PrintFileIcon from '@/assets/icons/printFileIcon.svg'
-  import { useDocumentDraft, isDraftModel } from '@/composables/useDocumentDraft.js'
+  import { useDocumentDraft, isDraftDoc as isDraftFlowDoc } from '@/composables/useDocumentDraft.js'
   import {
     ArrowDownload20Regular,
     ChevronDown16Regular,
@@ -210,7 +210,7 @@
     const route = (store.confirmations || []).filter((c) => c.type === 's' || c.type === 'd')
     const done = route.filter((c) => c.status?.id === 3).length
     // Qoralama: HR tasdiqlab kelishuvga yubormaguncha imzolovchilar ko'rmaydi.
-    if (docStatus === 6 && isDraftModel(store.model))
+    if (docStatus === 6 && draftModel.value)
       return {
         icon: Folder16Filled,
         label: 'documentPage.signature.approval.card.titleDraft',
@@ -237,7 +237,7 @@
         label: isClosedDoc.value ? 'documentPage.signature.approval.card.titleClosed' : 'documentPage.signature.approval.card.rejectedOther',
         sub: isClosedDoc.value
           ? 'documentPage.signature.approval.card.closedSub'
-          : isDraftModel(store.model)
+          : draftModel.value
             ? 'documentPage.signature.approval.card.rejectedSub'
             : 'documentPage.signature.approval.card.rejectedSubNoDraft',
         text: 'text-fig-text-red',
@@ -828,7 +828,7 @@
   const draft = useDocumentDraft(() => store.model, {
     onDone: () => getDocument(store.document_id, store.model)
   })
-  const draftModel = computed(() => isDraftModel(store.model))
+  const draftModel = computed(() => isDraftFlowDoc(store.model, store.document?.document))
   const isDraftDoc = computed(
     () => draftModel.value && docStatusId.value === 6
   )

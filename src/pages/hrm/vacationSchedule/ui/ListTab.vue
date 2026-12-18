@@ -10,7 +10,6 @@
     People20Regular
   } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
-  import ScheduleSwitch from './ScheduleSwitch.vue'
   import i18n from '@/i18n/index.js'
   import { MONTH_KEYS } from './vacationScheduleUtils.js'
 
@@ -137,15 +136,15 @@
         <n-button
           v-if="store.activeId"
           v-fly-upload
-          class="schedule-download-button w-full! md:w-auto!"
+          class="w-full! md:w-auto!"
           :loading="grid.exporting"
           @click="store._export()"
         >
           <template #icon><ArrowCircleDown32Regular /></template>
           {{ $t('content.download') }}
         </n-button>
-        <ScheduleSwitch />
       </template>
+      <template #filterBefore><div class="vs-switch-gap" /></template>
       <template #filterContent>
         <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
           <div class="col-span-12">
@@ -303,9 +302,3 @@
     </div>
   </div>
 </template>
-
-<style scoped>
-  .schedule-download-button {
-    --n-height: 32px !important;
-  }
-</style>

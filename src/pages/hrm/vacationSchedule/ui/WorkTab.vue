@@ -5,7 +5,6 @@
   import { People20Regular } from '@vicons/fluent'
   import searchIcon from '@/assets/icons/search.svg?url'
   import SchedulePanel from './SchedulePanel.vue'
-  import ScheduleSwitch from './ScheduleSwitch.vue'
   import i18n from '@/i18n/index.js'
   import { MONTH_KEYS } from './vacationScheduleUtils.js'
   import WorkerPanel from './WorkerPanel.vue'
@@ -76,9 +75,7 @@
           </div>
         </div>
       </template>
-      <template #filterAction>
-        <ScheduleSwitch />
-      </template>
+      <template #filterBefore><div class="vs-switch-gap" /></template>
     </UIPageFilter>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">

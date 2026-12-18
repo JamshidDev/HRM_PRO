@@ -2,6 +2,7 @@
   // «Hujjatlar» tabi: tanlangan yil grafigi bo'yicha bo'linma hujjatlari (ta'tillar jadvali) va imzo holati.
   import {
     NoDataPicture,
+    UIDepartmentSelect,
     UIElectronicNumber,
     UIOfficeApp,
     UIPageFilter,
@@ -13,9 +14,9 @@
   import UIHelper from '@/utils/UIHelper.js'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
-  import { Add16Regular, Delete20Regular, Eye16Regular } from '@vicons/fluent'
+  import { Delete20Regular, Eye16Regular } from '@vicons/fluent'
   import DocForm from './DocForm.vue'
-  import ScheduleSwitch from './ScheduleSwitch.vue'
+  import { confirmationChip, isDraftRow, onDraftChanged, useDocumentDraft } from '@/composables/useDocumentDraft.js'
 
   const { t } = i18n.global
   const store = useVacationScheduleStore()
@@ -27,6 +28,14 @@
   const onCreate = () => {
     if (!accStore.checkAction(accStore.pn.hrVacationScheduleWrite)) return
     store.openDocForm()
+  }
+
+  const filterCount = computed(() => Number(Boolean(store.docs.department_id)))
+  const onClear = () => {
+    const year = new Date().getFullYear() + 1
+    store.docs.department_id = null
+    if (year !== store.activeYear) store.selectYearValue(year)
+    else store._docs()
   }
 
   const docTitle = (row) => Utils.documentTitle(row.number, t('vacationSchedule.docs.title'))
@@ -56,6 +65,30 @@
     { key: 'signers', title: t('vacationSchedule.docs.signers'), minWidth: 170 }
   ])
 
+  // Qoralama: «Kelishuvga yuborish» / «Qoralamaga qaytarish» (buyruq, shartnomadagi kabi).
+  const draft = useDocumentDraft(Utils.documentModels.documents, { onDone: () => store._docs() })
+  onDraftChanged(Utils.documentModels.documents, () => store._docs())
+
+  // Yangi qoralama: PDF tayyor bo'lguncha ro'yxat yangilanadi, so'ng ko'rish oynasi ochiladi.
+  let openTimer = null
+  const openWhenReady = (id, tries = 0) => {
+    const row = store.docs.list.find((r) => r.id === id)
+    if (row?.generate === 3) {
+      store.docs.openId = null
+      return onView(row)
+    }
+    if (tries > 40) return (store.docs.openId = null)
+    openTimer = setTimeout(() => store._docs()?.then(() => openWhenReady(id, tries + 1)), 1500)
+  }
+  watch(
+    () => store.docs.openId,
+    (id) => {
+      clearTimeout(openTimer)
+      if (id) openWhenReady(id)
+    }
+  )
+  onUnmounted(() => clearTimeout(openTimer))
+
   // Tasdiqlangan hujjat o'chirilmaydi (backend ham bloklaydi).
   const actions = computed(() => [
     {
@@ -64,6 +97,7 @@
       icon: UIHelper.renderIcon(Eye16Regular),
       action: onView
     },
+    ...draft.draftActions(),
     {
       label: t('content.delete'),
       key: Utils.ActionTypes.delete,
@@ -84,19 +118,12 @@
   <div class="flex min-h-0 flex-1 flex-col gap-4">
     <UIPageFilter
       :show-search-input="false"
-      :show-add-button="false"
-      :filter-count="0"
-      @onClear="store.selectYearValue(new Date().getFullYear() + 1)"
+      :show-add-button="Boolean(store.activeId && canWrite)"
+      :filter-count="filterCount"
+      @onAdd="onCreate"
+      @onClear="onClear"
     >
-      <template #filterAction>
-        <div class="flex items-center gap-2">
-          <n-button v-if="store.activeId && canWrite" type="primary" @click="onCreate">
-            <template #icon><n-icon><Add16Regular /></n-icon></template>
-            {{ $t('vacationSchedule.docs.create') }}
-          </n-button>
-          <ScheduleSwitch />
-        </div>
-      </template>
+      <template #filterBefore><div class="vs-switch-gap" /></template>
       <!-- Yil — filtr ichida (Ro'yxat tabidagidek) -->
       <template #filterContent>
         <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
@@ -108,6 +135,27 @@
               :loading="store.yearsLoading"
               :placeholder="$t('content.year')"
               @update:value="store.selectYearValue"
+            />
+          </div>
+          <div class="col-span-12">
+            <label>{{ $t('content.organization') }}</label>
+            <n-select
+              :value="store.activeId"
+              :options="store.docOrgOptions"
+              :loading="store.yearsLoading"
+              filterable
+              :placeholder="$t('content.organization')"
+              @update:value="store.selectYear"
+            />
+          </div>
+          <div class="col-span-12">
+            <label>{{ $t('content.department') }}</label>
+            <UIDepartmentSelect
+              v-model="store.docs.department_id"
+              :organization="store.activeOrgId"
+              own
+              :placeholder="$t('vacationSchedule.grid.allDepartments')"
+              @update:model-value="store._docs()"
             />
           </div>
         </div>
@@ -148,7 +196,7 @@
           <span class="text-sm tabular-nums text-fig-text-primary">{{ Utils.timeOnlyDate(row.document_date) }}</span>
         </template>
         <template #cell-confirmation="{ row }">
-          <UIStatus :status="row.confirmation" :tooltip="false" />
+          <UIStatus :status="confirmationChip(row)" :tone="isDraftRow(row) ? 'neutral' : null" :tooltip="false" />
         </template>
         <template #cell-signers="{ row }">
           <div class="flex items-center gap-2">
