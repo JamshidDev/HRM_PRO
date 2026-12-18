@@ -18,7 +18,9 @@ const deadlineMs = new Date(CAREER_EDIT_DEADLINE).getTime()
 const { remaining, expired } = useServerCountdown(CAREER_EDIT_DEADLINE)
 const { remaining: noticeLeft } = useServerCountdown(deadlineMs + CAREER_EXPIRED_NOTICE_MS)
 
-const visible = computed(() => !dismissed.value && noticeLeft.value > 0)
+// Lokal ishlab chiqishda (localhost) banner ko'rsatilmaydi.
+const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+const visible = computed(() => !isLocal && !dismissed.value && noticeLeft.value > 0)
 
 const deadlineLabel = Utils.timeOnlyDate(CAREER_EDIT_DEADLINE) + ', ' + dayjs(CAREER_EDIT_DEADLINE).format('HH:mm')
 
