@@ -10,6 +10,7 @@
   import { money, money2, mln, chartTheme, tokenColor, normText } from '../helpers.js'
   import { totalWithheld } from '../engine.js'
   import { CHART } from '../explain.js'
+  import { DataBarHorizontal20Regular, Money20Regular, Clock20Regular, DocumentSearch20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
   import EChart from './EChart.vue'
   import ScSkeleton from './ScSkeleton.vue'
@@ -87,7 +88,7 @@
         name: 'mln',
         nameTextStyle: { color: th.text },
         axisLabel: { color: th.text, formatter: (v) => v.toFixed(1) },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       series: [
         {
@@ -140,7 +141,7 @@
         // DAS-16735: foiz o'qi 0/20/40/60/80/100 — qat'iy qadam.
         interval: 20,
         axisLabel: { color: th.text, formatter: '{value}%' },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       yAxis: {
         type: 'category',
@@ -152,8 +153,9 @@
         {
           type: 'bar',
           data: list.map((e) => +(e.share * 100).toFixed(1)),
-          barMaxWidth: 16,
+          barMaxWidth: 12,
           itemStyle: {
+            borderRadius: [0, 4, 4, 0],
             color: (p) =>
               list[p.dataIndex].share > 0.5
                 ? tokenColor('--fig-icon-red')
@@ -177,6 +179,9 @@
   // ————————————————————————————————————————————————————————————————————
   // c14c — Risk 9: ishlangan soatlar taqsimoti (histogram)
   // ————————————————————————————————————————————————————————————————————
+  // Ishlangan soat ma'lumoti yo'q (tabel ulanmagan) — bo'sh o'qlar o'rniga «Ma'lumot topilmadi»
+  const hoursEmpty = computed(() => !(store.empsMonth ?? []).some((e) => Math.round(Number(e.t) || 0) > 0))
+
   const hoursOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
@@ -211,15 +216,16 @@
       yAxis: {
         type: 'value',
         axisLabel: { color: th.text },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       series: [
         {
           type: 'bar',
           data: keys.map((k) => hist[k]),
-          barMaxWidth: 26,
+          barMaxWidth: 18,
           label: { show: true, position: 'top', color: th.text, fontSize: 10 },
           itemStyle: {
+            borderRadius: [4, 4, 0, 0],
             color: (p) =>
               norm && keys[p.dataIndex] > norm
                 ? tokenColor('--fig-icon-amber')
@@ -306,12 +312,12 @@
   <template v-else>
     <!-- c14a + c14b -->
     <div class="sc-grid2">
-      <Card :title="CHART.c14a.title" :sub="CHART.c14a.sub" :info="CHART.c14a.sub">
+      <Card :title="CHART.c14a.title" :sub="CHART.c14a.sub" :info="CHART.c14a.sub" :icon="DataBarHorizontal20Regular">
         <EChart v-if="defer(1)" :option="spreadOption" height="320px" />
         <p v-if="!spreadGroups.length" class="sc-empty">{{ $t('salaryControl.common.empty') }}</p>
       </Card>
 
-      <Card :title="CHART.c14b.title" :sub="CHART.c14b.sub" :info="CHART.c14b.sub">
+      <Card :title="CHART.c14b.title" :sub="CHART.c14b.sub" :info="CHART.c14b.sub" :icon="Money20Regular">
         <EChart v-if="defer(2)" :option="shareOption" height="320px" />
       </Card>
     </div>
@@ -321,13 +327,16 @@
       :title="CHART.c14c.title"
       :sub="store.dashNorm ? $t('salaryControl.common.norm', { norm: store.dashNorm }) : c14cInfo"
       :info="c14cInfo"
+      :icon="Clock20Regular"
     >
-      <EChart v-if="defer(3)" :option="hoursOption" height="300px" />
+      <p v-if="hoursEmpty" class="sc-empty">{{ $t('salaryControl.common.empty') }}</p>
+      <EChart v-else-if="defer(3)" :option="hoursOption" height="300px" />
     </Card>
 
     <!-- t14 -->
     <Card
       title="14 ta risk reestri"
+      :icon="DocumentSearch20Regular"
       :sub="$t('salaryControl.common.people', { count: rows.length })"
     >
       <div class="sc-filters">
@@ -396,7 +405,7 @@
   .sc-grid2 {
     display: grid;
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz). */
-    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     gap: 16px;
   }
   .sc-filters {

@@ -7,6 +7,7 @@
   import { useDocumentBlankStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
   import BlankPreview from './BlankPreview.vue'
+  import BlankPageModal from './BlankPageModal.vue'
   import { BLANK_LAYOUT, BLANK_TEXT_MAX } from '../blankLayouts.js'
   import {
     BLANK_IMAGE_ACCEPT,
@@ -17,6 +18,7 @@
     ArrowSync16Regular,
     Checkmark16Filled,
     Delete16Regular,
+    DocumentOnePage20Regular,
     Image24Regular,
     ImageAdd24Regular,
     Sparkle16Regular
@@ -58,6 +60,12 @@
   const imageBusy = ref(false)
   const openPicker = () => !imageBusy.value && !store.saving && uploadRef.value?.openOpenFileDialog()
 
+  const formatSize = (bytes) => {
+    if (!bytes) return ''
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+  }
+
   /* Talablar — faqat eng muhim 2 tasi (oq fon, nisbat), yuklash maydoni ostida ketma-ket. Yuklangach doira ✓ yashil yoki ! sariq bo'ladi,
      o'ngda o'lchangan qiymat, mos kelmasa izoh o'rnida nima qilish kerakligi yoziladi (alohida ogohlantirish qutisi yo'q). */
   const info = computed(() => store.form.image_new)
@@ -65,6 +73,8 @@
   const requirements = computed(() => {
     const i = info.value
     const rows = [
+      // Fayl hajmi / turi: katta fayl yuklashdan oldin to'xtatiladi, shuning uchun yuklangach doim ✓
+      { key: 'file', bad: false, value: i && formatSize(i.size), warn: () => '' },
       { key: 'bg', bad: i && !i.bgWhite, value: null, warn: () => t('documentsMenu.blanks.warn.bg') },
       { key: 'ratio', bad: i?.ratioOff, value: i && fmtRatio(i.ratio), warn: () => t('documentsMenu.blanks.warn.ratio') }
     ]
@@ -75,16 +85,10 @@
         state,
         value: r.value,
         title: t(`documentsMenu.blanks.req.${r.key}.title`),
-        text: state === 'warn' ? r.warn() : t(`documentsMenu.blanks.req.${r.key}.text`)
+        text: state === 'warn' ? r.warn() : t(`documentsMenu.blanks.req.${r.key}.text`, { n: BLANK_IMAGE_MAX_MB })
       }
     })
   })
-
-  const formatSize = (bytes) => {
-    if (!bytes) return ''
-    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
-    return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-  }
 
   const onImagePicked = async ({ file }) => {
     const raw = file?.file
@@ -94,7 +98,7 @@
       return
     }
     if (raw.size > BLANK_IMAGE_MAX_MB * 1024 * 1024) {
-      $Toast.error(t('documentsMenu.blanks.error.size', { n: BLANK_IMAGE_MAX_MB }))
+      $Toast.error(t('documentsMenu.blanks.error.size', { n: BLANK_IMAGE_MAX_MB, size: formatSize(raw.size) }))
       return
     }
     imageBusy.value = true
@@ -106,6 +110,10 @@
       imageBusy.value = false
     }
   }
+
+  /* ——— Hujjatda ko'rish: blanka A4 varaq tepasida ——— */
+  const pageVisible = ref(false)
+  const canShowPage = computed(() => (isImage.value ? Boolean(store.shownImage) : true))
 
   /* ——— Saqlash ——— */
   const canSave = computed(() => {
@@ -165,7 +173,19 @@
               {{ $t('documentsMenu.blanks.previewLabel') }}
               <span v-if="!isImage" class="be-label__hint">· {{ $t('documentsMenu.blanks.previewHint') }}</span>
             </span>
-            <span class="be-label__hint">{{ $t('documentsMenu.blanks.previewSize') }}</span>
+            <span class="flex items-center gap-2">
+              <span class="be-label__hint">{{ $t('documentsMenu.blanks.previewSize') }}</span>
+              <n-button
+                size="tiny"
+                secondary
+                type="primary"
+                :disabled="!canShowPage"
+                @click="pageVisible = true"
+              >
+                <template #icon><n-icon><DocumentOnePage20Regular /></n-icon></template>
+                {{ $t('documentsMenu.blanks.page.title') }}
+              </n-button>
+            </span>
           </div>
 
           <!-- n-upload doim turadi (yashirin bo'lsa ham) — «Almashtirish» shu orqali fayl tanlaydi -->
@@ -200,7 +220,9 @@
               <span v-if="!imageSoon" class="text-sm text-textColor1">
                 {{ imageBusy ? $t('documentsMenu.blanks.upload.processing') : $t('documentsMenu.blanks.upload.drop') }}
               </span>
-              <span v-if="!imageSoon" class="text-xs text-textColor3">PNG, JPG, WEBP · ≤ {{ BLANK_IMAGE_MAX_MB }} MB</span>
+              <span v-if="!imageSoon" class="text-xs text-textColor3">
+                {{ $t('documentsMenu.blanks.req.file.text', { n: BLANK_IMAGE_MAX_MB }) }}
+              </span>
               <span v-if="!imageSoon" class="be-upload__auto">
                 <n-icon size="14"><Sparkle16Regular /></n-icon>
                 {{ $t('documentsMenu.blanks.req.auto') }}
@@ -230,7 +252,7 @@
                 {{ info ? info.name : $t('documentsMenu.blanks.upload.saved') }}
               </p>
               <p v-if="info" class="truncate text-xs text-textColor3">
-                {{ formatSize(info.size) }} · {{ $t('documentsMenu.blanks.upload.fitted', { w: info.width, h: info.height }) }}
+                {{ formatSize(info.size) }} · {{ $t('documentsMenu.blanks.upload.fitted', { w: info.width, h: info.height, size: formatSize(info.blob.size) }) }}
               </p>
             </div>
             <div class="flex shrink-0 items-center gap-1">
@@ -316,6 +338,14 @@
         </section>
       </template>
     </div>
+
+    <BlankPageModal
+      v-model:visible="pageVisible"
+      :title="store.form.title"
+      :subtitle="store.form.subtitle"
+      :image="isImage ? store.shownImage : null"
+      :organization-name="store.form.organization_name"
+    />
 
     <template #footer>
       <div class="be-footer">

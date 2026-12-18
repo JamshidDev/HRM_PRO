@@ -5,11 +5,20 @@
   import { computed, ref, watch } from 'vue'
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore, useAppStore, useAccountStore } from '@/store/modules/index.js'
-  import { money, mln, positionGroup, chartTheme, tokenColor, normText } from '../helpers.js'
+  import { money, mln, mlnShort, positionGroup, chartTheme, tokenColor, normText } from '../helpers.js'
   import { elapsedMonths } from '../engine.js'
   import { useChartDefer } from '../useChartDefer.js'
   import { CHART } from '../explain.js'
+  import {
+    Trophy20Regular,
+    CalendarLtr20Regular,
+    ArrowTrending20Regular,
+    DataScatter20Regular,
+    DataHistogram20Regular,
+    PeopleTeam20Regular
+  } from '@vicons/fluent'
   import Card from './Card.vue'
+  import RankList from './RankList.vue'
   import EChart from './EChart.vue'
   import ScSkeleton from './ScSkeleton.vue'
   import EmptyState from './EmptyState.vue'
@@ -64,115 +73,39 @@
   // ⚠ belgisi — findings'da (14 tekshiruv) uchraydigan xodimlar.
   const flagged = computed(() => new Set(store.scFindings.map((f) => f.fio)))
 
-  // FIO'ni y-o'q uchun qisqartirish (dastlabki 2 so'z).
-  const shortFio = (fio) => (fio || '').split(' ').slice(0, 2).join(' ')
-
-  // Y-o'qqa normText(fio) keladi, rang esa xom fio bo'yicha — ⚠ ham normallashgan nom bo'yicha
-  // tekshiriladi, aks holda qizil ustunda ⚠ chiqmay qolardi (DAS-20993).
-  const flaggedNorm = computed(() => new Set([...flagged.value].map((f) => normText(f))))
-
-  // Gorizontal bar uchun umumiy yAxisLabel formatteri (⚠ + qisqa FIO).
-  const yLabel = (fio) => (flaggedNorm.value.has(fio) ? '⚠ ' : '') + shortFio(fio)
-
-  // —— 1) Eng ko'p hisoblangan (tot, top 15) ————————————————————————————
-  const topOption = computed(() => {
-    appStore.isDark
-    const th = chartTheme()
-    const rows = [...store.people].sort((a, b) => (b.tot || 0) - (a.tot || 0)).slice(0, topLimit.value)
+  // —— DAS-21161: top / yil boshidan / keskin o'sish — gorizontal ECharts bar o'rniga RankList
+  // (to'liq F.I.O., qiymat o'ngda, ⚠ va qizil bar = tekshirilishi kerak).
+  const personItem = (r, value, text, extraLines = []) => {
+    const flag = flagged.value.has(r.fio)
     return {
-      grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        formatter: (p) => {
-          if (!p || !p.length) return ''
-          const r = rows[p[0].dataIndex]
-          return `<b>${normText(r.fio) || ''}</b><br>${r.lav || ''}<br>${money(r.tot)}`
-        }
-      },
-      xAxis: {
-        type: 'value',
-        axisLabel: { color: th.text },
-        splitLine: { lineStyle: { color: th.line } }
-      },
-      yAxis: {
-        type: 'category',
-        inverse: true,
-        data: rows.map((r) => normText(r.fio)),
-        axisLabel: {
-          color: th.textStrong,
-          width: 150,
-          overflow: 'truncate',
-          fontSize: 11,
-          formatter: (v) => yLabel(v)
-        },
-        axisLine: { lineStyle: { color: th.line } }
-      },
-      series: [
-        {
-          type: 'bar',
-          data: rows.map((r) => ({
-            value: mln(r.tot),
-            itemStyle: {
-              color: tokenColor(flagged.value.has(r.fio) ? '--fig-icon-red' : '--fig-icon-brand')
-            }
-          })),
-          barMaxWidth: 16,
-          label: { show: true, position: 'right', color: th.text, fontSize: 10, formatter: (p) => p.value.toFixed(1) }
-        }
-      ]
+      key: r.pk || r.fio,
+      label: normText(r.fio),
+      flag,
+      value,
+      text,
+      color: flag ? 'var(--fig-icon-red)' : 'var(--fig-icon-brand)',
+      tip: {
+        title: normText(r.fio),
+        lines: [[t('salaryControl.common.position'), r.lav || t('salaryControl.common.notSet')], ...extraLines]
+      }
     }
-  })
+  }
 
-  // —— 2) Yil boshidan (ytd, top 15) ————————————————————————————————————
-  const ytdOption = computed(() => {
-    appStore.isDark
-    const th = chartTheme()
-    const rows = [...store.people].sort((a, b) => (b.ytd || 0) - (a.ytd || 0)).slice(0, topLimit.value)
-    return {
-      grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        formatter: (p) => {
-          if (!p || !p.length) return ''
-          const r = rows[p[0].dataIndex]
-          return `<b>${normText(r.fio) || ''}</b><br>${r.lav || ''}<br>${money(r.ytd)}`
-        }
-      },
-      xAxis: {
-        type: 'value',
-        axisLabel: { color: th.text },
-        splitLine: { lineStyle: { color: th.line } }
-      },
-      yAxis: {
-        type: 'category',
-        inverse: true,
-        data: rows.map((r) => normText(r.fio)),
-        axisLabel: {
-          color: th.textStrong,
-          width: 150,
-          overflow: 'truncate',
-          fontSize: 11,
-          formatter: (v) => yLabel(v)
-        },
-        axisLine: { lineStyle: { color: th.line } }
-      },
-      series: [
-        {
-          type: 'bar',
-          data: rows.map((r) => ({
-            value: mln(r.ytd),
-            itemStyle: {
-              color: tokenColor(flagged.value.has(r.fio) ? '--fig-icon-red' : '--fig-icon-brand')
-            }
-          })),
-          barMaxWidth: 16,
-          label: { show: true, position: 'right', color: th.text, fontSize: 10, formatter: (p) => p.value.toFixed(1) }
-        }
-      ]
-    }
-  })
+  // —— 1) Eng ko'p hisoblangan (tot, top N) ————————————————————————————
+  const topItems = computed(() =>
+    [...store.people]
+      .sort((a, b) => (b.tot || 0) - (a.tot || 0))
+      .slice(0, topLimit.value)
+      .map((r) => personItem(r, r.tot || 0, mlnShort(r.tot), [[t('salaryControl.who.topAccrued'), money(r.tot)]]))
+  )
+
+  // —— 2) Yil boshidan (ytd, top N) ————————————————————————————————————
+  const ytdItems = computed(() =>
+    [...store.people]
+      .sort((a, b) => (b.ytd || 0) - (a.ytd || 0))
+      .slice(0, topLimit.value)
+      .map((r) => personItem(r, r.ytd || 0, mlnShort(r.ytd), [[t('salaryControl.who.ytd'), money(r.ytd)]]))
+  )
 
   // —— 3) Keskin o'sish: oy vs yillik o'rtacha (ratio = tot/(ytd/8)) ————————
   const spikeRows = computed(() => {
@@ -184,56 +117,15 @@
       .sort((a, b) => b.r - a.r)
       .slice(0, topLimit.value)
   })
-  const spikeOption = computed(() => {
-    appStore.isDark
-    const th = chartTheme()
-    const rows = spikeRows.value
-    return {
-      grid: { top: 8, left: 4, right: 46, bottom: 4, containLabel: true },
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        formatter: (p) => {
-          if (!p || !p.length) return ''
-          const r = rows[p[0].dataIndex]
-          return `<b>${normText(r.fio) || ''}</b><br>${r.lav || ''}<br>${t('salaryControl.who.topAccrued')}: ${money(
-            r.tot
-          )}<br>${money(r.avg)}<br>${r.r.toFixed(2)}×`
-        }
-      },
-      xAxis: {
-        type: 'value',
-        axisLabel: { color: th.text, formatter: (v) => v + '×' },
-        splitLine: { lineStyle: { color: th.line } }
-      },
-      yAxis: {
-        type: 'category',
-        inverse: true,
-        data: rows.map((r) => normText(r.fio)),
-        axisLabel: {
-          color: th.textStrong,
-          width: 150,
-          overflow: 'truncate',
-          fontSize: 11,
-          formatter: (v) => yLabel(v)
-        },
-        axisLine: { lineStyle: { color: th.line } }
-      },
-      series: [
-        {
-          type: 'bar',
-          data: rows.map((r) => ({
-            value: +r.r.toFixed(1),
-            itemStyle: {
-              color: tokenColor(flagged.value.has(r.fio) ? '--fig-icon-red' : '--fig-icon-brand')
-            }
-          })),
-          barMaxWidth: 16,
-          label: { show: true, position: 'right', color: th.text, fontSize: 10, formatter: (p) => p.value.toFixed(1) + '×' }
-        }
-      ]
-    }
-  })
+  const ratioText = (v) => v.toFixed(1).replace('.', ',') + '×'
+  const spikeItems = computed(() =>
+    spikeRows.value.map((r) =>
+      personItem(r, r.r, ratioText(r.r), [
+        [t('salaryControl.who.topAccrued'), money(r.tot)],
+        [t('salaryControl.who.monthAvg'), money(r.avg)]
+      ])
+    )
+  )
 
   // —— 4) Oklad ↔ jami hisoblangan scatter (+ 1×/2×/3× chiziqlar) ————————
   const okxOption = computed(() => {
@@ -284,7 +176,7 @@
         nameTextStyle: { color: th.text, fontSize: 11 },
         min: 0,
         axisLabel: { color: th.text },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       yAxis: {
         type: 'value',
@@ -295,7 +187,7 @@
         nameTextStyle: { color: th.text, fontSize: 11, align: 'left' },
         min: 0,
         axisLabel: { color: th.text },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       series: [
         {
@@ -395,14 +287,14 @@
       yAxis: {
         type: 'value',
         axisLabel: { color: th.text },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       series: [
         {
           type: 'bar',
           data: buckets,
           itemStyle: { color: tokenColor('--fig-icon-brand'), borderRadius: [4, 4, 0, 0] },
-          barMaxWidth: 26,
+          barMaxWidth: 18,
           label: { show: true, position: 'top', color: th.text, fontSize: 10 }
         }
       ]
@@ -479,7 +371,7 @@
         name: 'mln',
         nameTextStyle: { color: th.text, fontSize: 11 },
         axisLabel: { color: th.text, formatter: (v) => v.toFixed(0) },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       yAxis: {
         type: 'category',
@@ -530,48 +422,51 @@
       </div>
 
       <div class="sc-grid2">
-        <Card :title="$t('salaryControl.who.topAccrued')" :sub="$t('salaryControl.who.topAccruedSub')" :info="topInfo">
+        <Card :title="$t('salaryControl.who.topAccrued')" :sub="$t('salaryControl.who.topAccruedSub')" :info="topInfo" :icon="Trophy20Regular">
+          <template v-if="!topEmpty" #head>
+            <div class="sc-legend">
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+            </div>
+          </template>
           <EmptyState v-if="topEmpty" :text="$t('salaryControl.common.empty')" />
-          <EChart v-else-if="defer(1)" :option="topOption" height="340px" />
-          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
-          <div v-if="!topEmpty" class="sc-legend">
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
-          </div>
+          <RankList v-else-if="defer(1)" :items="topItems" max-height="452px" />
         </Card>
-        <Card :title="$t('salaryControl.who.ytd')" :sub="$t('salaryControl.who.ytdSub')" :info="ytdInfo">
+        <Card :title="$t('salaryControl.who.ytd')" :sub="$t('salaryControl.who.ytdSub')" :info="ytdInfo" :icon="CalendarLtr20Regular">
+          <template v-if="!ytdEmpty" #head>
+            <div class="sc-legend">
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+            </div>
+          </template>
           <EmptyState v-if="ytdEmpty" :text="$t('salaryControl.common.empty')" />
-          <EChart v-else-if="defer(2)" :option="ytdOption" height="340px" />
-          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
-          <div v-if="!ytdEmpty" class="sc-legend">
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
-          </div>
+          <RankList v-else-if="defer(2)" :items="ytdItems" max-height="452px" />
         </Card>
       </div>
 
       <div class="sc-grid2">
-        <Card :title="$t('salaryControl.who.spike')" :sub="$t('salaryControl.who.spikeSub')" :info="spikeInfo">
+        <Card :title="$t('salaryControl.who.spike')" :sub="$t('salaryControl.who.spikeSub')" :info="spikeInfo" :icon="ArrowTrending20Regular">
+          <template v-if="!spikeEmpty" #head>
+            <div class="sc-legend">
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
+            </div>
+          </template>
           <EmptyState v-if="spikeEmpty" :text="$t('salaryControl.common.empty')" />
-          <EChart v-else-if="defer(3)" :option="spikeOption" height="340px" />
-          <!-- DAS-20993: ranglar izohi (ko'k = me'yorda, qizil = tekshiruvlarda topilgan, ⚠) -->
-          <div v-if="!spikeEmpty" class="sc-legend">
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.who.legendNormal') }}</span>
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>⚠ {{ $t('salaryControl.who.legendFlagged') }}</span>
-          </div>
+          <RankList v-else-if="defer(3)" :items="spikeItems" max-height="452px" />
         </Card>
-        <Card :title="$t('salaryControl.who.okx')" :sub="$t('salaryControl.who.okxSub')" :info="CHART.okx.sub">
+        <Card :title="$t('salaryControl.who.okx')" :sub="$t('salaryControl.who.okxSub')" :info="CHART.okx.sub" :icon="DataScatter20Regular">
           <EmptyState v-if="okxEmpty" :text="$t('salaryControl.common.empty')" />
-          <EChart v-else-if="defer(4)" :option="okxOption" height="340px" />
+          <EChart v-else-if="defer(4)" :option="okxOption" height="452px" />
         </Card>
       </div>
 
       <div class="sc-grid2">
-        <Card :title="$t('salaryControl.who.hist')" :sub="$t('salaryControl.who.histSub')" :info="histInfo">
+        <Card :title="$t('salaryControl.who.hist')" :sub="$t('salaryControl.who.histSub')" :info="histInfo" :icon="DataHistogram20Regular">
           <EmptyState v-if="!histReady" :text="$t('salaryControl.common.empty')" />
           <EChart v-else-if="defer(5)" :option="histOption" height="340px" />
         </Card>
-        <Card :title="$t('salaryControl.who.grp')" :sub="$t('salaryControl.who.grpSub')" :info="grpInfo">
+        <Card :title="$t('salaryControl.who.grp')" :sub="$t('salaryControl.who.grpSub')" :info="grpInfo" :icon="PeopleTeam20Regular">
           <EmptyState v-if="grpEmpty" :text="$t('salaryControl.common.empty')" />
           <EChart v-else-if="defer(6)" :option="grpOption" height="340px" />
         </Card>
@@ -620,7 +515,7 @@
   .sc-grid2 {
     display: grid;
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz). */
-    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     gap: 16px;
   }
   /* DAS-20993: Overview.vue dagi .sc-legend bilan bir xil ko'rinish */
@@ -629,7 +524,6 @@
     gap: 14px;
     font-size: 12px;
     color: var(--fig-text-secondary);
-    margin-top: 6px;
     flex-wrap: wrap;
   }
   .sc-legend span {

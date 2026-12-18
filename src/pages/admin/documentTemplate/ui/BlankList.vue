@@ -1,6 +1,6 @@
 <script setup>
   // «Blankalar» tabi: korxonalar blankalari ro'yxati (ko'rinishi bilan), filtr va tahrirlash.
-  import { ArrowReset24Regular, Edit32Regular, ErrorCircle12Filled } from '@vicons/fluent'
+  import { ArrowReset24Regular, DocumentOnePage20Regular, Edit32Regular, ErrorCircle12Filled } from '@vicons/fluent'
   import dayjs from 'dayjs'
   import { UIChip, UIPageFilter, UISelect, UITable } from '@/components/index.js'
   import icons from '@/assets/icons'
@@ -10,6 +10,7 @@
   import { confirmDialog } from '@/components/notify/alertDialog.js'
   import BlankPreview from './BlankPreview.vue'
   import BlankEditModal from './BlankEditModal.vue'
+  import BlankPageModal from './BlankPageModal.vue'
 
   const { t } = i18n.global
   const store = useDocumentBlankStore()
@@ -64,7 +65,23 @@
     { key: 'updated', title: t('documentsMenu.blanks.table.updated'), width: 180 }
   ])
 
+  // «Hujjatda ko'rish» — tanlangan qatorning blankasi A4 varaq tepasida
+  const pageRow = ref(null)
+  const pageVisible = ref(false)
+  const openPage = (row) => {
+    pageRow.value = row
+    pageVisible.value = true
+  }
+
   const actions = computed(() => [
+    {
+      // To'ldirilmagan korxona hujjatlari standart blanka bilan chiqadi — ko'rsatadigan o'z blankasi yo'q
+      label: t('documentsMenu.blanks.page.title'),
+      key: 'page-blank',
+      icon: UIHelper.renderIcon(DocumentOnePage20Regular),
+      disabled: (row) => !row.is_filled,
+      action: openPage
+    },
     {
       label: t('content.edit'),
       key: 'edit-blank',
@@ -188,6 +205,13 @@
     </UITable>
 
     <BlankEditModal />
+    <BlankPageModal
+      v-model:visible="pageVisible"
+      :title="pageRow?.title ?? ''"
+      :subtitle="pageRow?.subtitle ?? ''"
+      :image="pageRow ? previewImage(pageRow) : null"
+      :organization-name="pageRow?.organization?.name ?? ''"
+    />
   </div>
 </template>
 

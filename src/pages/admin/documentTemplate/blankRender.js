@@ -5,6 +5,7 @@
 import logoUrl from '@/assets/images/blank/logo.png'
 import lineUrl from '@/assets/images/blank/lineSmall.svg?url'
 import shapeUrl from '@/assets/images/blank/shapeSmall.svg?url'
+import { encodeBlank } from './blankImage.js'
 import { BLANK_LAYOUT as spec } from './blankLayouts.js'
 
 export const BLANK_PNG_SCALE = 3
@@ -108,7 +109,6 @@ export async function renderBlankPng({ title, subtitle }) {
   drawText(ctx, title, spec.title)
   drawText(ctx, subtitle, spec.subtitle)
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
-  if (!blob) throw new Error('blank png')
-  return blob
+  // ≤ 200 KB (matnli blanka PNG'da ~100 KB — odatda PNG qoladi)
+  return encodeBlank(canvas)
 }

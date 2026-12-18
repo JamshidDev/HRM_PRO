@@ -18,8 +18,32 @@ const BG_WHITE_SHARE = 0.5
 const RATIO_TOLERANCE = 0.2
 
 export const BLANK_IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp'
-export const BLANK_IMAGE_MAX_MB = 5
+// Blanka — tekis ranglar: 1962 px enli PNG odatda 100–400 KB. 1 MB yetarli (tayyor PNG baribir qayta chiziladi).
+export const BLANK_IMAGE_MAX_MB = 1
 export const BLANK_IMAGE_OUT = { width: OUT_W, height: OUT_H }
+// Saqlanadigan fayl shundan oshmaydi (yuklangan rasm 1 MB bo'lsa ham). Toza blanka PNG'da odatda 50–150 KB.
+export const BLANK_SAVE_MAX_KB = 200
+const SAVE_MAX = BLANK_SAVE_MAX_KB * 1024
+
+/* Tayyor blanka (canvas) → saqlanadigan fayl ≤ 200 KB. Avval PNG (tiniq, yo'qotishsiz); kattaroq chiqsa
+   (shovqinli JPG / skaner) — oq fonli JPG, sifat 0.92 dan pasaytirib boriladi. Fon oq bo'lgani uchun farq ko'rinmaydi. */
+export const encodeBlank = async (canvas) => {
+  const toBlob = (type, q) => new Promise((r) => canvas.toBlob(r, type, q))
+  const png = await toBlob('image/png')
+  if (png && png.size <= SAVE_MAX) return png
+  let jpg = null
+  for (const q of [0.92, 0.86, 0.8, 0.72, 0.64, 0.56]) {
+    jpg = await toBlob('image/jpeg', q)
+    if (jpg && jpg.size <= SAVE_MAX) return jpg
+  }
+  // Juda kam uchraydi: eng past sifatdagisi ham katta bo'lsa — shuni qaytaramiz (baribir eng kichigi)
+  if (!jpg && !png) throw new Error('image')
+  return jpg ?? png
+}
+
+/** Saqlanadigan fayl nomi turiga qarab (blank.png / blank.jpg). */
+export const blankFile = (blob) =>
+  new File([blob], blob.type === 'image/jpeg' ? 'blank.jpg' : 'blank.png', { type: blob.type || 'image/png' })
 
 const loadImage = (file) =>
   new Promise((resolve, reject) => {
@@ -99,7 +123,7 @@ export const prepareBlankImage = async (file) => {
     o.imageSmoothingQuality = 'high'
     o.drawImage(src, minX, minY, cw, ch, (OUT_W - dw) / 2, (OUT_H - dh) / 2, dw, dh)
 
-    const blob = await new Promise((r) => out.toBlob(r, 'image/png'))
+    const blob = await encodeBlank(out)
     const srcWidth = Math.round(cw / k)
     return {
       blob,
