@@ -29,6 +29,7 @@
   import DonutChart from './DonutChart.vue'
   import KpiTile from './KpiTile.vue'
   import icons from '@/assets/icons'
+  import { UIChip } from '@/components/index.js'
   import ScSkeleton from './ScSkeleton.vue'
   import EmptyState from './EmptyState.vue'
 
@@ -669,9 +670,10 @@
       <div class="sc-grid2">
         <Card :title="$t('salaryControl.vids.scatter')" :sub="$t('salaryControl.vids.scatterSub')" :info="CHART.sc.sub" :icon="DataScatter20Regular">
           <template #head>
-            <span class="vid-badge">
-              {{ $t('salaryControl.vids.kpiFlagged') }}: {{ scatterRedCount }}
-            </span>
+            <!-- Hisoblagich: holat bo'lsa qizil, 0 bo'lsa kulrang (umumiy chip ko'rinishi) -->
+            <UIChip :tone="scatterRedCount ? 'red' : 'neutral'">
+              {{ $t('salaryControl.vids.kpiFlagged') }}: {{ scatterRedCount.toLocaleString('ru-RU') }}
+            </UIChip>
           </template>
           <EChart v-if="defer(2)" :option="scatterOption" height="340px" @chart-click="onPointClick" />
           <div class="sc-legend">
@@ -919,17 +921,6 @@
   }
 
   /* —— Scatter/strip qo'shimcha —— */
-  .vid-badge {
-    display: inline-flex;
-    align-items: center;
-    background: var(--fig-bg-red-fill);
-    color: var(--fig-text-red);
-    border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
   .sw--tri {
     width: 0 !important;
     height: 0 !important;
