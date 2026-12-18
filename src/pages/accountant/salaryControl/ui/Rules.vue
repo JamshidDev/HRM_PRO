@@ -10,11 +10,14 @@
   import { RULES, evalRules, loadLists, saveList, saveCap } from '../engine.js'
   import { usePaged } from '../usePaged.js'
   import { SECTION, CHART } from '../explain.js'
+  import { ClipboardTaskListLtr20Regular, DocumentBulletList20Regular, DataBarHorizontal20Regular, DocumentSearch20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
   import EChart from './EChart.vue'
   import ScSkeleton from './ScSkeleton.vue'
   import StatusBadge from './StatusBadge.vue'
   import InfoHint from './InfoHint.vue'
+  import KpiTile from './KpiTile.vue'
+  import icons from '@/assets/icons'
 
   const { t } = i18n.global
   const store = useSalaryControlStore()
@@ -105,6 +108,26 @@
     }
   })
 
+  // KPI kartalari (KpiTile — Umumiy tab bilan bir xil ko'rinish, DAS-21161). 0 bo'lsa rangsiz.
+  const kpiCards = computed(() => {
+    const k = kpi.value
+    const sumRow = (x) => [[t('salaryControl.common.sum'), money(x.s)]]
+    return [
+      { key: 'asosli', label: 'Asosli', tint: 'green', icon: icons.figBadgeCheck, num: String(k.asosli.n), rows: sumRow(k.asosli) },
+      { key: 'check', label: 'Qo‘shimcha tekshirish', tint: k.check.n ? 'amber' : 'muted', icon: icons.figAlertCircle, num: String(k.check.n), rows: sumRow(k.check) },
+      { key: 'asossiz', label: 'Asossiz', tint: k.asossiz.n ? 'red' : 'muted', icon: icons.figAccWarning, num: String(k.asossiz.n), rows: sumRow(k.asossiz) },
+      {
+        key: 'total',
+        label: t('salaryControl.common.total'),
+        tint: 'indigo',
+        icon: icons.figAccWallet,
+        num: mln(k.total.s).toFixed(1),
+        unit: `${t('content.mln')} ${t('content.sum')}`,
+        rows: [[t('salaryControl.common.count'), String(k.total.n)], ...sumRow(k.total)]
+      }
+    ]
+  })
+
   // —— Asosiy jadval (9 tur): har tur bo'yicha natija taqsimoti + summa ————
   const ruleRows = computed(() => {
     const R = results.value
@@ -146,7 +169,7 @@
           return `<b>${r.c}</b> — 011 mukofoti<br/>${r.n} xodim · ${money(r.s)} so‘m<br/>${r.c === 'Ishchi' ? '✓ asosli' : '⚠ tekshirish'}`
         }
       },
-      xAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.line } } },
+      xAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.line, type: 'dashed' } } },
       yAxis: {
         type: 'category',
         inverse: true,
@@ -160,10 +183,11 @@
           data: rows.map((r) => ({
             value: r.n,
             itemStyle: {
-              color: r.c === 'Ishchi' ? tokenColor('--fig-icon-green') : tokenColor('--fig-icon-amber')
+              color: r.c === 'Ishchi' ? tokenColor('--fig-icon-green') : tokenColor('--fig-icon-amber'),
+              borderRadius: [0, 4, 4, 0]
             }
           })),
-          barMaxWidth: 22,
+          barMaxWidth: 14,
           label: { show: true, position: 'right', color: th.text, formatter: '{c}' }
         }
       ]
@@ -228,34 +252,11 @@
 
       <!-- KPI qatori -->
       <div class="sc-kpis">
-        <div class="sc-kpi">
-          <div class="sc-kpi__h"><i class="sc-tile sc-tile--green"></i>Asosli</div>
-          <div class="sc-kpi__v">{{ kpi.asosli.n }}</div>
-          <div class="sc-kpi__s">{{ money(kpi.asosli.s) }}</div>
-        </div>
-        <div class="sc-kpi">
-          <div class="sc-kpi__h">
-            <i class="sc-tile" :class="kpi.check.n ? 'sc-tile--amber' : 'sc-tile--muted'"></i>Qo‘shimcha tekshirish
-          </div>
-          <div class="sc-kpi__v">{{ kpi.check.n }}</div>
-          <div class="sc-kpi__s">{{ money(kpi.check.s) }}</div>
-        </div>
-        <div class="sc-kpi">
-          <div class="sc-kpi__h">
-            <i class="sc-tile" :class="kpi.asossiz.n ? 'sc-tile--red' : 'sc-tile--muted'"></i>Asossiz
-          </div>
-          <div class="sc-kpi__v">{{ kpi.asossiz.n }}</div>
-          <div class="sc-kpi__s">{{ money(kpi.asossiz.s) }}</div>
-        </div>
-        <div class="sc-kpi">
-          <div class="sc-kpi__h"><i class="sc-tile sc-tile--indigo"></i>{{ $t('salaryControl.common.total') }}</div>
-          <div class="sc-kpi__v">{{ mln(kpi.total.s).toFixed(1) }} <span class="sc-kpi__u">mln</span></div>
-          <div class="sc-kpi__s">{{ kpi.total.n }} ta to‘lov · {{ money(kpi.total.s) }}</div>
-        </div>
+        <KpiTile v-for="c in kpiCards" :key="c.key" v-bind="c" />
       </div>
 
       <!-- Asosiy jadval (9 ta tur) -->
-      <Card :title="SECTION.rules.title" sub="Har bir tur uchun aniqlash mezoni va natija (Asosli / Qo‘shimcha tekshirish / Asossiz)." :info="SECTION.rules.info">
+      <Card :title="SECTION.rules.title" sub="Har bir tur uchun aniqlash mezoni va natija (Asosli / Qo‘shimcha tekshirish / Asossiz)." :info="SECTION.rules.info" :icon="ClipboardTaskListLtr20Regular">
         <div class="sc-scroll">
           <table class="sc-tbl">
             <thead>
@@ -293,6 +294,7 @@
       <!-- Buyruq ro'yxatlari + 250 chegarasi -->
       <Card
         title="Buyruq ro‘yxatlari va chegaralar"
+        :icon="DocumentBulletList20Regular"
         sub="47, 50, 55 va 270-turlar faqat buyruq bo‘yicha ruxsat etilgan xodimlarga to‘lanadi. JSHSHIR ro‘yxatini kiriting — natija darhol qayta hisoblanadi va shu kompyuterda saqlanadi."
         info="JSHSHIR raqamlarini vergul, bo‘shliq yoki yangi qatorda kiriting (Excel ustunidan nusxa olsa bo‘ladi). Ro‘yxat shu brauzerda (localStorage) saqlanadi; solishtirish uchun serverga yuboriladi, lekin u yerda saqlanmaydi."
       >
@@ -322,7 +324,7 @@
       </Card>
 
       <!-- r11 — 011 lavozim toifasi grafigi -->
-      <Card :title="CHART.r11chart.title" :sub="CHART.r11chart.sub" :info="CHART.r11chart.sub">
+      <Card :title="CHART.r11chart.title" :sub="CHART.r11chart.sub" :info="CHART.r11chart.sub" :icon="DataBarHorizontal20Regular">
         <EChart :option="r11Option" height="240px" />
         <div class="sc-legend">
           <span><i class="sw" :style="{ background: 'var(--fig-icon-green)' }"></i>Ishchi — asosli</span>
@@ -333,6 +335,7 @@
       <!-- Reestr + CSV -->
       <Card
         title="Natija reestri"
+        :icon="DocumentSearch20Regular"
         :sub="$t('salaryControl.findings.count', { count: registry.length, sum: money(registry.reduce((a, x) => a + x.s, 0)) })"
         info="Har bir to‘lov uchun baholash natijasi va aniqlangan sabab. Pastdagi CSV tugmasi orqali yuklab olinadi."
       >
@@ -402,70 +405,11 @@
     gap: 6px;
   }
   /* —— KPI kartalari —————————————————————————————————————————————————— */
+  /* Umumiy tab KPI qatori bilan bir xil to'r */
   .sc-kpis {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-  }
-  @media (max-width: 900px) {
-    .sc-kpis {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  .sc-kpi {
-    background: var(--fig-block-bg);
-    box-shadow: var(--card-shadow);
-    border-radius: 14px;
-    padding: 12px 14px;
-  }
-  .sc-kpi__h {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--fig-text-secondary);
-  }
-  .sc-kpi__v {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--fig-text-primary);
-    margin-top: 6px;
-    font-variant-numeric: tabular-nums;
-  }
-  .sc-kpi__u {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--fig-text-tertiary);
-  }
-  .sc-kpi__s {
-    font-size: 12px;
-    color: var(--fig-text-tertiary);
-    margin-top: 2px;
-  }
-  .sc-tile {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    display: inline-block;
-  }
-  .sc-tile--green {
-    background: var(--fig-icon-green);
-  }
-  .sc-tile--amber {
-    background: var(--fig-icon-amber);
-  }
-  .sc-tile--red {
-    background: var(--fig-icon-red);
-  }
-  .sc-tile--brand {
-    background: var(--fig-icon-brand);
-  }
-  .sc-tile--indigo {
-    background: var(--fig-icon-indigo);
-  }
-  .sc-tile--muted {
-    background: var(--fig-text-tertiary);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
   }
 
   .sc-badges {

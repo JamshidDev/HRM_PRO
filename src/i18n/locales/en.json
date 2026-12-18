@@ -8405,7 +8405,8 @@
     },
     "who": {
       "legendNormal": "Normal",
-      "legendFlagged": "Needs review"
+      "legendFlagged": "Needs review",
+      "monthAvg": "Monthly average (year to date)"
     },
     "comingSoon": "Coming soon"
   },
@@ -8592,27 +8593,31 @@
       "editTitle": "Edit letterhead",
       "previewLabel": "How it looks in documents",
       "previewHint": "Click a part to edit it",
-      "previewSize": "Standard size · 654 × 87",
+      "previewSize": "Standard size · 1962 × 261 px",
       "imageEmpty": "No letterhead image uploaded yet",
       "soonHint": "Uploading a ready letterhead image is in development",
-      "titleLabel": "Top line — parent company",
+      "titleLabel": "Top line: parent company",
       "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
-      "subtitleLabel": "Bottom line — organization name",
+      "subtitleLabel": "Bottom line: organization name",
       "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
       "lines": {
         "one": "One line",
         "two": "Up to 2 lines"
       },
-      "tooLong": "The text does not fit the letterhead — shorten it",
+      "tooLong": "The text does not fit the letterhead, shorten it",
       "req": {
         "title": "Image requirements",
+        "file": {
+          "title": "File",
+          "text": "PNG, JPG or WEBP, up to {n} MB"
+        },
         "bg": {
           "title": "White background",
           "text": "White or transparent"
         },
         "ratio": {
           "title": "Proportions",
-          "text": "Width ≈ 7.5 × the height (like 654 × 87)"
+          "text": "Width ≈ 7.5 × the height (like 1962 × 261 px)"
         },
         "auto": "The system trims empty margins and fits the image to the standard size"
       },
@@ -8622,24 +8627,28 @@
         "replace": "Replace",
         "remove": "Remove",
         "saved": "Saved letterhead image",
-        "fitted": "{w} × {h} px → fitted to 654 × 87"
+        "fitted": "{w} × {h} px → 1962 × 261 px, saved as {size}"
       },
       "warn": {
-        "bg": "Background isn't white — it will show as a coloured box in documents. Upload one on a white background",
-        "ratio": "Ratio differs from the standard — edges filled with white. Check the preview"
+        "bg": "Background isn't white, it will show as a coloured box in documents. Upload one on a white background",
+        "ratio": "Ratio differs from the standard, edges filled with white. Check the preview"
       },
       "error": {
         "type": "Only PNG, JPG or WEBP images",
-        "size": "Image must be {n} MB or less",
-        "read": "Could not read the image — choose another file",
-        "empty": "The image is empty (all white) — choose the letterhead image"
+        "size": "The image is too large ({size}). Choose a file up to {n} MB",
+        "read": "Could not read the image, choose another file",
+        "empty": "The image is empty (all white), choose the letterhead image"
       },
       "confirmTitle": "Save letterhead",
       "confirmText": "The «{name}» letterhead will be used in all next documents of this organization. Save?",
       "saved": "Letterhead saved",
       "reset": "Reset to standard",
       "resetConfirm": "Reset «{name}» to the standard letterhead? New orders will use the standard one, earlier orders stay as they are.",
-      "resetDone": "Letterhead reset to standard"
+      "resetDone": "Letterhead reset to standard",
+      "page": {
+        "title": "View in document",
+        "hint": "First page of an order: this is how the letterhead sits at the top. The text is a sample"
+      }
     },
     "models": {
       "commands": "Command",

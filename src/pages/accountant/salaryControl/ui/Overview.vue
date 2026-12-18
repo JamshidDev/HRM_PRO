@@ -3,25 +3,25 @@
   // holatlar reestri (D.F). Manba: store.scFindings.
   import { ref, computed, h } from 'vue'
   import i18n from '@/i18n/index.js'
-  import { useAppStore, useSalaryControlStore } from '@/store/modules/index.js'
+  import { useSalaryControlStore } from '@/store/modules/index.js'
+  import { Warning20Regular, Money20Regular, DocumentSearch20Regular } from '@vicons/fluent'
   import {
     money,
     money2,
-    mln,
-    chartTheme,
-    tokenColor,
+    mlnShort,
+    sharePct,
     riskFindings,
     suspiciousByCat
   } from '../helpers.js'
   import { CHART, SECTION } from '../explain.js'
   import Card from './Card.vue'
-  import EChart from './EChart.vue'
+  import RankList from './RankList.vue'
+  import { UISegmentTabs } from '@/components/index.js'
   import ScSkeleton from './ScSkeleton.vue'
   import StatusBadge from './StatusBadge.vue'
 
   const { t } = i18n.global
   const store = useSalaryControlStore()
-  const appStore = useAppStore()
 
   const SEV = ['Yuqori', 'O‘rta', 'Past']
   const SEV_TOKEN = { Yuqori: '--fig-icon-red', 'O‘rta': '--fig-icon-orange', Past: '--fig-icon-amber' }
@@ -119,117 +119,98 @@
 
   const pagination = { pageSize: 50, showSizePicker: true, pageSizes: [50, 100, 200] }
 
-  // —— Grafik: holatlar turi bo'yicha (severity kesimida stacked bar) ————
-  const catCountOption = computed(() => {
-    appStore.isDark
-    const th = chartTheme()
+  // «Soni» / «Summa» almashtirgichi — ikkala reyting bitta kartada (DAS-21161).
+  const catMode = ref('count')
+  const catTabs = computed(() => [
+    { id: 'count', name: t('salaryControl.common.count') },
+    { id: 'sum', name: t('salaryControl.common.sumMln') }
+  ])
+
+  // —— Reyting: holatlar turi bo'yicha (xavf darajasi kesimida, bitta bar ichida 3 rang) ——
+  // DAS-21161: gorizontal ECharts bar o'rniga RankList (nomlar kesilmaydi, qiymat ko'rinadi).
+  const catCountItems = computed(() => {
     // DAS-16732: info:true (ma'lumot) holatlar belgilangan holatlar sonidan chiqariladi —
     // KPI "Belgilangan holatlar" bilan bir xil manba (riskFindings).
     const risks = riskFindings(store.scFindings)
+    const total = risks.length || 1
     const cats = [...new Set(risks.map((f) => f.cat))]
-    const byCat = cats.map((c) => {
-      const items = risks.filter((f) => f.cat === c)
-      return { c, n: SEV.map((s) => items.filter((f) => f.sev === s).length), total: items.length }
-    })
-    byCat.sort((a, b) => b.total - a.total)
-    return {
-      grid: { top: 12, left: 4, right: 24, bottom: 4, containLabel: true },
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      legend: { show: false },
-      // DAS-16735: X o'q sonlari yopishib ketmasin — kam tik + ixcham format.
-      xAxis: {
-        type: 'value',
-        minInterval: 1,
-        splitNumber: 4,
-        axisLabel: { color: th.text, hideOverlap: true },
-        splitLine: { lineStyle: { color: th.line } }
-      },
-      yAxis: {
-        type: 'category',
-        inverse: true,
-        data: byCat.map((r) => r.c),
-        axisLabel: { color: th.textStrong, width: 200, overflow: 'truncate', fontSize: 11 },
-        axisLine: { lineStyle: { color: th.line } }
-      },
-      series: SEV.map((s, i) => ({
-        name: s,
-        type: 'bar',
-        stack: 'x',
-        data: byCat.map((r) => r.n[i]),
-        itemStyle: { color: tokenColor(SEV_TOKEN[s]) },
-        barMaxWidth: 18
-      }))
+    const sevLabel = {
+      Yuqori: t('salaryControl.findings.high'),
+      'O‘rta': t('salaryControl.findings.mid'),
+      Past: t('salaryControl.findings.low')
     }
+    return cats
+      .map((c) => {
+        const items = risks.filter((f) => f.cat === c)
+        const n = SEV.map((s) => items.filter((f) => f.sev === s).length)
+        return { c, n, total: items.length }
+      })
+      .sort((a, b) => b.total - a.total)
+      .map((r) => ({
+        key: r.c,
+        label: r.c,
+        value: r.total,
+        text: money(r.total),
+        pct: sharePct(r.total, total),
+        segments: SEV.map((s, i) => ({ value: r.n[i], color: `var(${SEV_TOKEN[s]})` })),
+        tip: {
+          title: r.c,
+          lines: [
+            ...SEV.map((s, i) => [sevLabel[s], money(r.n[i])]).filter((l, i) => r.n[i] > 0),
+            [t('salaryControl.common.total'), money(r.total)]
+          ]
+        }
+      }))
   })
 
-  // —— Grafik: shubhali summa — muammo turi bo'yicha (mln) ————————————————
-  const catSumOption = computed(() => {
-    appStore.isDark
-    const th = chartTheme()
+  // —— Reyting: shubhali summa — muammo turi bo'yicha (mln) ————————————————
+  const catSumItems = computed(() => {
     // DAS-16732: Shubhali summa KPI bilan AYNAN bir manba (suspiciousByCat — info emas).
-    const arr = suspiciousByCat(store.scFindings).map((r) => ({ c: r.c, v: mln(r.v) }))
-    return {
-      grid: { top: 12, left: 4, right: 24, bottom: 4, containLabel: true },
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        valueFormatter: (v) => v.toFixed(1) + ' mln'
-      },
-      // DAS-16735: X o'q (mln) sonlari yopishmasin — kam tik + ixcham «… mln» format.
-      xAxis: {
-        type: 'value',
-        splitNumber: 4,
-        axisLabel: {
-          color: th.text,
-          hideOverlap: true,
-          formatter: (v) => (Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(0)) + ' mln'
-        },
-        splitLine: { lineStyle: { color: th.line } }
-      },
-      yAxis: {
-        type: 'category',
-        inverse: true,
-        data: arr.map((r) => r.c),
-        axisLabel: { color: th.textStrong, width: 200, overflow: 'truncate', fontSize: 11 },
-        axisLine: { lineStyle: { color: th.line } }
-      },
-      series: [
-        {
-          type: 'bar',
-          data: arr.map((r) => r.v),
-          itemStyle: { color: tokenColor('--fig-icon-brand') },
-          barMaxWidth: 18
-        }
-      ]
-    }
+    const arr = suspiciousByCat(store.scFindings)
+    const total = arr.reduce((a, r) => a + (r.v || 0), 0) || 1
+    return arr.map((r) => ({
+      key: r.c,
+      label: r.c,
+      value: r.v,
+      text: mlnShort(r.v),
+      pct: sharePct(r.v, total),
+      tip: { title: r.c, lines: [[t('salaryControl.common.sum'), money2(r.v)]] }
+    }))
   })
 </script>
 
 <template>
   <template v-if="store.dashboardLoading">
-    <ScSkeleton variant="chart2" chart-height="300px" />
+    <ScSkeleton variant="chart" chart-height="380px" />
     <ScSkeleton variant="table" />
   </template>
 
   <template v-else>
-    <div class="sc-grid2">
-      <Card :title="CHART.catc.title" :sub="CHART.catc.sub" :info="CHART.catc.sub">
-        <EChart :option="catCountOption" height="300px" />
-        <div class="sc-legend">
-          <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>{{ $t('salaryControl.findings.high') }}</span>
-          <span><i class="sw" :style="{ background: 'var(--fig-icon-orange)' }"></i>{{ $t('salaryControl.findings.mid') }}</span>
-          <span><i class="sw" :style="{ background: 'var(--fig-icon-amber)' }"></i>{{ $t('salaryControl.findings.low') }}</span>
+    <!-- DAS-21161: «Soni» / «Summa» — bitta karta, sarlavhada almashtirgich (2 ta karta o'rniga) -->
+    <Card
+      :title="CHART.catc.title"
+      :sub="catMode === 'count' ? CHART.catc.sub : CHART.cats.sub"
+      :info="catMode === 'count' ? CHART.catc.sub : CHART.cats.sub"
+      :icon="catMode === 'count' ? Warning20Regular : Money20Regular"
+    >
+      <template #head>
+        <div class="sc-cat-head">
+          <div v-if="catMode === 'count'" class="sc-legend">
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>{{ $t('salaryControl.findings.high') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-orange)' }"></i>{{ $t('salaryControl.findings.mid') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-amber)' }"></i>{{ $t('salaryControl.findings.low') }}</span>
+          </div>
+          <UISegmentTabs v-model="catMode" :tabs="catTabs" size="sm" />
         </div>
-      </Card>
-      <Card :title="CHART.cats.title" :sub="CHART.cats.sub" :info="CHART.cats.sub">
-        <EChart :option="catSumOption" height="300px" />
-      </Card>
-    </div>
+      </template>
+      <RankList :items="catMode === 'count' ? catCountItems : catSumItems" />
+    </Card>
 
     <Card
       :title="$t('salaryControl.findings.title')"
       :sub="$t('salaryControl.findings.count', { count: rows.length, sum: money(totalSum) })"
       :info="SECTION.summary.info"
+      :icon="DocumentSearch20Regular"
     >
       <template #head>
         <button
@@ -271,19 +252,17 @@
 </template>
 
 <style scoped>
-  .sc-grid2 {
-    display: grid;
-    /* DAS-16735: kontent kengligiga qarab stack (window/sidebar'ga bog'liq emas) —
-       MacBook kabi tor kontentda grafiklar siqilmaydi, o'zi bir ustunga tushadi. */
-    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  .sc-cat-head {
+    display: flex;
+    align-items: center;
     gap: 16px;
+    flex-wrap: wrap;
   }
   .sc-legend {
     display: flex;
     gap: 14px;
     font-size: 12px;
     color: var(--fig-text-secondary);
-    margin-top: 6px;
     flex-wrap: wrap;
   }
   .sc-legend span {

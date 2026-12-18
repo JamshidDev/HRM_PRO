@@ -8739,6 +8739,7 @@
       "grpSub": "Jami hisoblangan: min–max oraliq va örtaça",
       "legendNormal": "Me'yorda",
       "legendFlagged": "Tekşirilişi kerak",
+      "monthAvg": "Oylik örtaça (yil boşidan)",
       "show": "Körsatiş",
       "all": "Barçasi"
     },
@@ -8999,27 +9000,31 @@
       "editTitle": "Blankani tahrirlaş",
       "previewLabel": "Hujjatda şunday çiqadi",
       "previewHint": "Qismini bosib tahrirlang",
-      "previewSize": "Standart ölçam · 654 × 87",
+      "previewSize": "Standart ölçam · 1962 × 261 px",
       "imageEmpty": "Blanka rasmi hali yuklanmagan",
       "soonHint": "Tayyor blanka rasmini yuklaş işlab çiqilmoqda",
-      "titleLabel": "Yuqori qator — boş taşkilot",
+      "titleLabel": "Yuqori qator: boş taşkilot",
       "titlePlaceholder": "“TemiryölInfratuzilma” AJ",
-      "subtitleLabel": "Pastki qator — korxona nomi",
+      "subtitleLabel": "Pastki qator: korxona nomi",
       "subtitlePlaceholder": "“Qarşi lokomotiv deposi” filiali",
       "lines": {
         "one": "Bitta qator",
         "two": "Köpi bilan 2 qator"
       },
-      "tooLong": "Matn blankaga siğmadi — qisqartiring",
+      "tooLong": "Matn blankaga siğmadi, qisqartiring",
       "req": {
         "title": "Rasmga talablar",
+        "file": {
+          "title": "Fayl",
+          "text": "PNG, JPG yoki WEBP, {n} MB gaça"
+        },
         "bg": {
           "title": "Oq fon",
           "text": "Oq yoki şaffof"
         },
         "ratio": {
           "title": "Ölçam nisbati",
-          "text": "Eni böyidan ≈ 7,5 barobar uzun (654 × 87 kabi)"
+          "text": "Eni böyidan ≈ 7,5 barobar uzun (1962 × 261 px kabi)"
         },
         "auto": "Tizim özi atrofdagi böş joyni kesadi va rasmni standart ölçamga moslaydi"
       },
@@ -9029,24 +9034,28 @@
         "replace": "Almaştiriş",
         "remove": "Olib taşlaş",
         "saved": "Saqlangan blanka rasmi",
-        "fitted": "{w} × {h} px → 654 × 87 ga moslandi"
+        "fitted": "{w} × {h} px → 1962 × 261 px, saqlanadi: {size}"
       },
       "warn": {
-        "bg": "Fon oq emas — hujjatda rangli törtburçak bölib çiqadi. Oq fondagi rasm yuklang",
-        "ratio": "Nisbati standartdan farq qiladi — çetlari oq bilan töldirildi. Körinişini tekşiring"
+        "bg": "Fon oq emas, hujjatda rangli törtburçak bölib çiqadi. Oq fondagi rasm yuklang",
+        "ratio": "Nisbati standartdan farq qiladi, çetlari oq bilan töldirildi. Körinişini tekşiring"
       },
       "error": {
         "type": "Faqat PNG, JPG yoki WEBP rasm yuklanadi",
-        "size": "Rasm {n} MB dan katta bölmasin",
-        "read": "Rasmni öqib bölmadi — boşqa fayl tanlang",
-        "empty": "Rasm böş (butunlay oq) — blanka rasmini tanlang"
+        "size": "Rasm juda katta ({size}). {n} MB gaça bölgan fayl tanlang",
+        "read": "Rasmni öqib bölmadi, boşqa fayl tanlang",
+        "empty": "Rasm böş (butunlay oq), blanka rasmini tanlang"
       },
       "confirmTitle": "Blankani saqlaş",
       "confirmText": "«{name}» blankasi şu korxonaning keyingi barça hujjatlariga qöllanadi. Saqlaysizmi?",
       "saved": "Blanka saqlandi",
       "reset": "Standartga qaytariş",
       "resetConfirm": "«{name}» blankasi standartga qaytarilsinmi? Keyingi buyruqlar standart blanka bilan çiqadi, avvalgi buyruqlar özgarmaydi.",
-      "resetDone": "Blanka standartga qaytarildi"
+      "resetDone": "Blanka standartga qaytarildi",
+      "page": {
+        "title": "Hujjatda köriş",
+        "hint": "Buyruqning birinçi varaği: blanka hujjat tepasida şunday turadi. Matn namuna sifatida körsatilgan"
+      }
     },
     "models": {
       "commands": "Buyruq",

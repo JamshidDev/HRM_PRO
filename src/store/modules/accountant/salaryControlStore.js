@@ -61,6 +61,9 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     },
     structureCheck2: [],
     summary: {},
+    // O'tgan oy xulosasi — KPI kartalarida «O'tgan oyga ▲ %» uchun (DAS-21161). Oraliq /
+    // kumulyativ rejimda null (solishtirib bo'lmaydi).
+    prevSummary: null,
     summaryLoading: false,
     summaryError: false,
     risks: [],
@@ -99,14 +102,14 @@ export const useSalaryControlStore = defineStore('salaryControl', {
   },
   actions: {
     // Joriy filtr kaliti — kesh va race guard uchun.
-    _key() {
+    _key(year = this.params.year, month = this.params.month) {
       const orgs = this.params.organizations
         .map((v) => v.id)
         .sort()
         .join(',')
       const deps = [...this.params.departments].sort().join(',')
       const range = `${this.params.month_from || ''}-${this.params.month_to || ''}`
-      return `${this.params.year}|${this.params.month}|${range}|${orgs}|${this.params.ones_code || ''}|${deps}|${this.params.cumulative ? 'cum' : ''}`
+      return `${year}|${month}|${range}|${orgs}|${this.params.ones_code || ''}|${deps}|${this.params.cumulative ? 'cum' : ''}`
     },
     // API query paramlari (CSV id).
     _params() {
@@ -175,6 +178,36 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         .finally(() => {
           if (reqId === summaryReq) this.summaryLoading = false
         })
+    },
+
+    // O'tgan oy xulosasi (faqat bitta oy tanlanganda). Xuddi shu summary endpoint, oy - 1
+    // (yanvar → o'tgan yil dekabri); kesh va race guard umumiy `summaryCache` bilan.
+    _prevSummary() {
+      const { month_from, month_to, cumulative } = this.params
+      // Oy/yil backend yoki tanlagichdan satr bo'lib kelishi mumkin — son qilib olamiz.
+      const year = Number(this.params.year)
+      const month = Number(this.params.month)
+      if (!this._canRead() || !year || !month || month_from || month_to || cumulative) {
+        this.prevSummary = null
+        return
+      }
+      const py = month === 1 ? year - 1 : year
+      const pm = month === 1 ? 12 : month - 1
+      const key = this._key(py, pm)
+      const cur = this._key()
+      if (summaryCache.has(key)) {
+        this.prevSummary = summaryCache.get(key)
+        return
+      }
+      this.prevSummary = null
+      $ApiService.salaryControlService
+        ._salaryControlSummary({ params: { ...this._params(), year: py, month: pm } })
+        .then((res) => {
+          const data = res.data.data ?? {}
+          summaryCache.set(key, data)
+          if (cur === this._key()) this.prevSummary = data
+        })
+        .catch(() => {})
     },
 
     // «Xavflar» risk ro'yxati + oy me'yori (kesh + race guard).
@@ -384,6 +417,7 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     _loadForTab(tab) {
       if (tab === 'summary') {
         this._summary()
+        this._prevSummary()
         this._dashboard()
       } else if (tab === 'risks') {
         this._risks()
