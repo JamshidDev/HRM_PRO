@@ -1,0 +1,709 @@
+<script setup>
+  // Ishlash tabi o'ng qismi: davr tanlash, ta'til ma'lumotlari, kunlar hisobi va kompensatsiya.
+  import { h } from 'vue'
+  import { NIcon } from 'naive-ui'
+  import dayjs from 'dayjs'
+  import { useAccountStore, useComponentStore, useVacationScheduleStore } from '@stores'
+  import { UIBadge, UIFigField, UIUser } from '@components'
+  import {
+    Add20Regular,
+    CalendarLtr20Regular,
+    ChevronLeft20Regular,
+    ChevronRight20Regular,
+    Delete20Regular,
+    DocumentText20Regular,
+    Money20Regular,
+    Person20Regular,
+    TextBulletListSquare20Regular
+  } from '@vicons/fluent'
+  import Utils from '@/utils/Utils.js'
+  import SchedulePanel from './SchedulePanel.vue'
+  import i18n from '@/i18n/index.js'
+  import {
+    LEGAL_CAP,
+    MONTH_KEYS,
+    NON_LEGAL,
+    PAYABLE,
+    SOCIAL,
+    SOCIAL_MIN,
+    addYears,
+    dmy,
+    monthInPeriod,
+    periodText
+  } from './vacationScheduleUtils.js'
+
+  const { t } = i18n.global
+  const store = useVacationScheduleStore()
+  const accStore = useAccountStore()
+  const componentStore = useComponentStore()
+  const work = computed(() => store.work)
+  const card = computed(() => work.value.card)
+  const form = computed(() => work.value.form)
+
+  onMounted(() => {
+    if (!componentStore.vacationAdditional?.length && !componentStore.enumLoading)
+      componentStore._enums()
+  })
+
+  const period = computed(
+    () => card.value?.periods.find((p) => p.id === work.value.periodId) || null
+  )
+  const isOld = computed(() => period.value?.kind === 2)
+  const canWrite = computed(
+    () => accStore.checkPermission?.(accStore.pn.hrVacationScheduleWrite) ?? true
+  )
+  const locked = computed(() => !period.value || period.value.locked || !canWrite.value)
+
+  // Davrlar: grafik qatorlari + oxirgi 2 ta o'tgan (buyruqlar bo'yicha) davr; qolganlari yashiriladi.
+  const HISTORY_SHOWN = 2
+  const rows = computed(() => {
+    if (!card.value) return []
+    const own = card.value.periods.map((p) => ({ ...p, history: false }))
+    const hist = card.value.history.slice(0, HISTORY_SHOWN).map((h) => ({
+      id: `h-${h.period_from}`,
+      period_from: h.period_from,
+      period_to: h.period_to,
+      entitled: h.used,
+      left: 0,
+      history: true
+    }))
+    return [...own, ...hist].sort((a, b) => (a.period_from < b.period_from ? 1 : -1))
+  })
+
+
+  // Oylar: grafik yili; joriy/yangi davrda — faqat davr ichidagi oylar; birinchi ish yilida 6 oygacha — faqat tavsiya (MK 227).
+  const monthOptions = computed(() => {
+    const y = card.value?.year
+    const p = period.value
+    if (!y || !p) return []
+    const hire = card.value.worker?.hire_date
+    const six = hire && p.kind === 1 && p.period_from === hire ? addMonths(hire, 6) : null
+    return MONTH_KEYS.map((k, i) => {
+      const m = i + 1
+      const end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)
+      const out = !isOld.value && p.period_from && !monthInPeriod(y, m, p.period_from, p.period_to)
+      return {
+        label: `${t(`month.${k}`)} ${y}`,
+        value: m,
+        disabled: Boolean(out),
+        early: Boolean(six && end < six)
+      }
+    })
+  })
+  // Tanlangan oy 6 oy to'lmasdan — rahbar hal qiladi, faqat ogohlantiramiz.
+  const monthEarly = computed(
+    () => monthOptions.value.find((o) => o.value === form.value?.month)?.early ?? false
+  )
+  function addMonths(d, n) {
+    const dt = new Date(`${d.slice(0, 10)}T00:00:00Z`)
+    dt.setUTCMonth(dt.getUTCMonth() + n)
+    return dt.toISOString().slice(0, 10)
+  }
+
+  const SECOND = 'second_day'
+  const nameOf = (id) =>
+    id === SECOND
+      ? t('documentPage.command.form.second_day')
+      : (componentStore.vacationAdditional.find((a) => String(a.id) === id)?.name ?? id)
+  const hintOf = (id) => {
+    if (PAYABLE.includes(id)) return t('vacationSchedule.work.hintPayable')
+    if (id === '6') return t('vacationSchedule.work.hintDonor')
+    if (SOCIAL.includes(id)) return t('vacationSchedule.work.hintSocial')
+    return t('vacationSchedule.work.hintThisYear')
+  }
+  const addIds = ['second_day', '1', '4', '5', '6']
+  const val = (id) => Number(form.value?.additional[id]) || 0
+  const setVal = (id, v) => {
+    form.value.additional[id] = v == null ? 0 : Math.max(0, Math.trunc(v))
+  }
+  const socialErr = (id) => val(id) > 0 && val(id) < SOCIAL_MIN
+
+  const sumAdds = computed(() =>
+    Object.keys(form.value?.additional || {}).reduce((s, id) => s + val(id), 0)
+  )
+  const legal = computed(
+    () =>
+      (Number(form.value?.main_day) || 0) +
+      Object.keys(form.value?.additional || {})
+        .filter((id) => !NON_LEGAL.includes(id))
+        .reduce((s, id) => s + val(id), 0)
+  )
+  const total = computed(() =>
+    isOld.value
+      ? Number(form.value?.rest_day) || 0
+      : (Number(form.value?.main_day) || 0) + sumAdds.value
+  )
+  // Asosiy ta'til 21 kundan kam — ogohlantirish (saqlashni to'xtatmaydi).
+  const mainShort = computed(() => !isOld.value && (Number(form.value?.main_day) || 0) < 21)
+  const used = computed(() => period.value?.used ?? 0)
+  const left = computed(() => Math.max(0, total.value - used.value))
+  const legalPct = computed(() => Math.min(100, Math.round((legal.value / LEGAL_CAP) * 100)))
+  const legalStatus = computed(() =>
+    legal.value > LEGAL_CAP ? 'error' : legal.value > 50 ? 'warning' : 'info'
+  )
+  // Ishlayotganda pulga faqat tarmoq kelishuvi va staj qo'shimchasi; bo'shatilganda — barcha qolgan kunlar.
+  const payable = computed(() =>
+    isOld.value
+      ? 0
+      : Math.min(
+          left.value,
+          PAYABLE.reduce((s, id) => s + val(id), 0)
+        )
+  )
+  // Ta'til oyi majburiy; xato «Saqlash» bosilgandan keyin ko'rsatiladi.
+  const tried = ref(false)
+  const monthMissing = computed(() => !form.value?.month)
+  const onSave = () => {
+    tried.value = true
+    if (monthMissing.value) return
+    tried.value = false
+    store._savePeriod()
+  }
+  watch(
+    () => work.value.periodId,
+    () => (tried.value = false)
+  )
+  const invalid = computed(
+    () =>
+      legal.value > LEGAL_CAP ||
+      SOCIAL.some((id) => socialErr(id)) ||
+      (isOld.value && !form.value?.rest_day)
+  )
+
+  const lockMsg = computed(() => {
+    if (!period.value?.locked) return null
+    if (card.value?.doc_status === 'signing') return t('vacationSchedule.docs.lockedSigning')
+    return card.value?.locked
+      ? t('vacationSchedule.grid.locked')
+      : t('vacationSchedule.work.lockedOld')
+  })
+
+  // Oldingi / keyingi xodim — joriy sahifa ichida.
+  const idx = computed(() =>
+    work.value.workers.findIndex((r) => r.worker.id === work.value.workerId)
+  )
+  const step = (d) => {
+    const r = work.value.workers[idx.value + d]
+    if (r) store.openWorker(r.worker.id)
+  }
+
+  const person = computed(() => ({
+    photo: card.value?.worker?.photo,
+    firstName: card.value?.worker?.first_name ?? '',
+    middleName: card.value?.worker?.middle_name ?? '',
+    lastName: card.value?.worker?.last_name ?? '',
+    position: card.value?.worker?.position
+  }))
+  // «2026-06-01» → «Iyun 2026».
+  const monthLabel = (d) =>
+    `${t(`month.${MONTH_KEYS[Number(d.slice(5, 7)) - 1]}`)} ${d.slice(0, 4)}`
+  const onRemove = (r) => store._removePeriod(r.id)
+
+  // Davr select'i: grafik davrlari, buyruqlar bo'yicha o'tganlar (o'chirilgan) va «Boshqa davr».
+  const CUSTOM = '__custom'
+  const custom = ref(false)
+  const histSel = ref(null)
+  const newFrom = ref(null)
+  const newTo = ref(null)
+  const adding = ref(false)
+  const periodOptions = computed(() => [
+    // «Boshqa davr» — birinchi.
+    { value: CUSTOM, label: t('vacationSchedule.work.customPeriod'), disabled: card.value?.locked || !canWrite.value },
+    ...rows.value.map((r) => ({
+      value: r.id,
+      label: periodText(r.period_from, r.period_to),
+      row: r
+    }))
+  ])
+  const renderPeriod = (o) =>
+    o.value === CUSTOM
+      ? h('span', { class: 'flex items-center gap-1.5 text-primary' }, [
+          h(NIcon, { size: 16 }, () => h(Add20Regular)),
+          o.label
+        ])
+      : h('span', { class: 'flex w-full items-center gap-2 whitespace-nowrap' }, [
+          h('span', { class: 'tabular-nums' }, o.label),
+          h(
+            'span',
+            { class: 'ml-auto pl-4 text-xs text-fig-text-tertiary tabular-nums' },
+            `${o.row.left} ${t('vacationSchedule.grid.dayUnit')}`
+          )
+        ])
+  const docApproved = (r) => r.history || r.doc_status === 'approved'
+  const removable = computed(
+    () => period.value && period.value.kind !== 1 && !period.value.locked && canWrite.value
+  )
+  const onPickPeriod = (v) => {
+    if (v === CUSTOM) {
+      custom.value = true
+      newFrom.value = null
+      newTo.value = null
+      return
+    }
+    custom.value = false
+    const row = rows.value.find((r) => r.id === v)
+    // Buyruqlar bo'yicha o'tgan davr — faqat ko'rish uchun.
+    if (row?.history) {
+      histSel.value = row
+      store.pickPeriod(null)
+      return
+    }
+    histSel.value = null
+    store.pickPeriod(row)
+  }
+  // Band davrlar (grafik + buyruqlar bo'yicha o'tganlar): yangi davr ular bilan kesishmasin.
+  const taken = computed(() =>
+    [...(card.value?.periods ?? []), ...(card.value?.history ?? [])]
+      .filter((p) => p.period_from)
+      .map((p) => ({
+        from: p.period_from.slice(0, 10),
+        to: (p.period_to ?? addYears(p.period_from, 1)).slice(0, 10)
+      }))
+  )
+  const ymd = (ts) => dayjs(ts).format('YYYY-MM-DD')
+  const hireDate = computed(() => card.value?.worker?.hire_date?.slice(0, 10) ?? null)
+  const beforeHire = computed(() => Boolean(hireDate.value && newFrom.value && newFrom.value < hireDate.value))
+  // Ishga kirgan sanadan oldin va band davr ichida boshlanmaydi.
+  const fromDisabled = (ts) => {
+    const d = ymd(ts)
+    if (hireDate.value && d < hireDate.value) return true
+    return taken.value.some((r) => d >= r.from && d < r.to)
+  }
+  // Boshlanish tanlansa — oxiri +1 yil; foydalanuvchi uzaytira oladi (MK 225).
+  const onFromChange = (v) => {
+    newTo.value = v ? addYears(v, 1) : null
+  }
+  const toDisabled = (ts) => {
+    if (!newFrom.value) return false
+    const d = ymd(ts)
+    if (d < addYears(newFrom.value, 1)) return true
+    return taken.value.some((r) => r.from < d && newFrom.value < r.to)
+  }
+  const overlaps = computed(
+    () =>
+      Boolean(newFrom.value && newTo.value) &&
+      taken.value.some((r) => r.from < newTo.value && newFrom.value < r.to)
+  )
+  const canAdd = computed(
+    () => Boolean(newFrom.value && newTo.value && newTo.value >= addYears(newFrom.value, 1)) &&
+      !overlaps.value &&
+      !beforeHire.value
+  )
+  const onAdd = async () => {
+    if (!canAdd.value) return
+    adding.value = true
+    try {
+      await store._addPeriod({ period_from: newFrom.value, period_to: newTo.value })
+      custom.value = false
+    } finally {
+      adding.value = false
+    }
+  }
+  // Boshqa xodimga o'tilsa — qo'shish formasi yopiladi.
+  watch(
+    () => work.value.workerId,
+    () => {
+      custom.value = false
+      histSel.value = null
+    }
+  )
+</script>
+
+<template>
+  <div class="flex min-w-0 flex-col gap-4">
+    <n-spin :show="work.cardLoading">
+      <SchedulePanel v-if="!card" :title="$t('vacationSchedule.work.title')" :icon="DocumentText20Regular">
+        <span class="py-16 text-center text-sm text-fig-text-secondary">
+          {{ $t('vacationSchedule.work.pickWorker') }}
+        </span>
+      </SchedulePanel>
+
+      <div v-else class="grid grid-cols-1 gap-4 2xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="flex min-w-0 flex-col gap-4">
+          <!-- Ta'til ma'lumotlari: davr tanlovi sarlavhada -->
+          <SchedulePanel
+            :title="$t('vacationSchedule.work.details')"
+            :icon="TextBulletListSquare20Regular"
+            tint="indigo"
+            inner-class="gap-3 p-3"
+          >
+            <template #header-extra>
+              <div class="flex items-center gap-1">
+                <n-select
+                  class="w-[320px]! max-w-full"
+                  :value="custom ? CUSTOM : (histSel?.id ?? work.periodId)"
+                  :options="periodOptions"
+                  :render-label="renderPeriod"
+                  @update:value="onPickPeriod"
+                />
+                <n-button
+                  v-if="!custom && removable"
+                  quaternary
+                  circle
+                  type="error"
+                  @click="onRemove(period)"
+                >
+                  <template #icon><n-icon><Delete20Regular /></n-icon></template>
+                </n-button>
+              </div>
+            </template>
+
+            <div v-if="custom" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+              <UIFigField :label="$t('vacationSchedule.work.periodFrom')" editing required>
+                <n-date-picker
+                  v-model:formatted-value="newFrom"
+                  class="w-full"
+                  type="date"
+                  value-format="yyyy-MM-dd"
+                  format="dd.MM.yyyy"
+                  :is-date-disabled="fromDisabled"
+                  @update:formatted-value="onFromChange"
+                />
+              </UIFigField>
+              <UIFigField :label="$t('vacationSchedule.work.periodTo')" editing required>
+                <n-date-picker
+                  v-model:formatted-value="newTo"
+                  class="w-full"
+                  type="date"
+                  value-format="yyyy-MM-dd"
+                  format="dd.MM.yyyy"
+                  :is-date-disabled="toDisabled"
+                />
+              </UIFigField>
+              <div class="flex gap-2">
+                <n-button @click="custom = false">{{ $t('content.cancel') }}</n-button>
+                <n-button type="primary" :disabled="!canAdd" :loading="adding" @click="onAdd">
+                  {{ $t('content.save') }}
+                </n-button>
+              </div>
+            </div>
+            <span
+              v-if="custom && hireDate"
+              class="text-xs"
+              :class="beforeHire ? 'text-fig-text-red' : 'text-fig-text-tertiary'"
+            >
+              {{ $t('vacationSchedule.work.hireHint', { date: dmy(hireDate) }) }}
+            </span>
+            <span v-if="custom && overlaps" class="text-xs text-fig-text-red">
+              {{ $t('vacationSchedule.work.overlap') }}
+            </span>
+
+
+            <!-- Buyruqlar bo'yicha o'tgan davr: faqat ko'rish -->
+            <div v-if="!custom && histSel" class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <UIBadge :type="Utils.colorTypes.success" :label="$t('vacationSchedule.work.docApproved')" />
+                <UIBadge
+                  :show-icon="false"
+                  :type="Utils.colorTypes.secondary"
+                  :label="`${$t('vacationSchedule.work.usedDays')}: ${histSel.entitled} ${$t('vacationSchedule.grid.dayUnit')}`"
+                />
+              </div>
+              <span class="text-sm text-fig-text-secondary">{{ $t('vacationSchedule.work.historyHint') }}</span>
+            </div>
+
+            <!-- Tanlangan davr haqida: turi, hujjat holati, kunlar -->
+            <div v-if="!custom && period" class="flex flex-wrap items-center gap-2">
+              <UIBadge
+                v-if="period.kind === 2"
+                :show-icon="false"
+                :type="Utils.colorTypes.warning"
+                :label="$t('vacationSchedule.work.kindOld')"
+              />
+              <UIBadge
+                v-else-if="period.kind === 3"
+                :show-icon="false"
+                :label="$t('vacationSchedule.work.kindNew')"
+              />
+              <UIBadge
+                v-if="docApproved(period)"
+                :type="Utils.colorTypes.success"
+                :label="$t('vacationSchedule.work.docApproved')"
+              />
+              <UIBadge
+                v-else-if="period.doc_status === 'signing'"
+                :show-icon="false"
+                :type="Utils.colorTypes.warning"
+                :label="$t('vacationSchedule.docs.docSigning')"
+              />
+              <UIBadge
+                v-else
+                :show-icon="false"
+                :type="Utils.colorTypes.secondary"
+                :label="$t('vacationSchedule.work.docDraft')"
+              />
+              <UIBadge
+                :show-icon="false"
+                :type="Utils.colorTypes.secondary"
+                :label="`${$t('vacationSchedule.work.entitled')}: ${period.entitled} ${$t('vacationSchedule.grid.dayUnit')}`"
+              />
+              <UIBadge
+                :show-icon="false"
+                :type="Utils.colorTypes.info"
+                :label="`${$t('vacationSchedule.work.left')}: ${period.left} ${$t('vacationSchedule.grid.dayUnit')}`"
+              />
+            </div>
+
+            <template v-if="!custom && period && form">
+              <!-- Asosiy maydonlar: yorliq tepada, maydon to'liq kenglikda (UIFigField) -->
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <UIFigField :label="$t('vacationSchedule.grid.vacationMonth')" editing required>
+                  <n-select
+                    v-model:value="form.month"
+                    clearable
+                    :disabled="locked"
+                    :status="tried && monthMissing ? 'error' : undefined"
+                    :options="monthOptions"
+                    :placeholder="$t('vacationSchedule.grid.month')"
+                  />
+                  <span v-if="tried && monthMissing" class="pl-1 text-xs text-fig-text-red">
+                    {{ $t('vacationSchedule.work.monthRequired') }}
+                  </span>
+                  <span v-if="monthEarly" class="pl-1 text-xs text-fig-chip-amber-text">
+                    {{ $t('vacationSchedule.work.firstYearHint') }}
+                  </span>
+                </UIFigField>
+
+                <UIFigField v-if="isOld" :label="$t('vacationSchedule.work.unused')" editing>
+                  <n-input-number
+                    v-model:value="form.rest_day"
+                    class="w-full"
+                    :min="1"
+                    :max="56"
+                    :show-button="false"
+                    :disabled="locked"
+                  >
+                    <template #suffix>{{ $t('vacationSchedule.grid.dayUnit') }}</template>
+                  </n-input-number>
+                  <span v-if="period.orig_plan_date" class="pl-1 text-xs text-fig-text-tertiary">
+                    {{ $t('vacationSchedule.work.wasPlanned', { date: monthLabel(period.orig_plan_date) }) }}
+                  </span>
+                </UIFigField>
+
+                <UIFigField v-else :label="$t('vacationSchedule.grid.mainDay')" editing>
+                  <n-input-number
+                    v-model:value="form.main_day"
+                    class="w-full"
+                    :min="0"
+                    :max="56"
+                    :show-button="false"
+                    :disabled="locked"
+                    :status="mainShort ? 'warning' : undefined"
+                  >
+                    <template #suffix>{{ $t('vacationSchedule.grid.dayUnit') }}</template>
+                  </n-input-number>
+                </UIFigField>
+              </div>
+
+              <template v-if="!isOld">
+                <!-- Guruh sarlavhasi: nomi chapda, izoh o'ngda -->
+                <div class="flex items-baseline justify-between gap-3 pt-2">
+                  <span class="text-sm font-semibold text-fig-text-primary">
+                    {{ $t('vacationSchedule.work.additional') }}
+                  </span>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <div
+                    v-for="id in addIds"
+                    :key="id"
+                    class="flex items-center gap-3 rounded-xl border border-fig-br-disable bg-fig-block px-3 py-2 transition-colors"
+                  >
+                    <span class="flex min-w-0 flex-1 flex-col">
+                      <span class="text-sm leading-5 font-medium text-fig-text-primary">
+                        {{ nameOf(id) }}
+                      </span>
+                      <span class="text-xs leading-4 text-fig-text-tertiary">{{ hintOf(id) }}</span>
+                    </span>
+                    <n-input-number
+                      :value="val(id)"
+                      class="w-[110px]! shrink-0"
+                      :min="0"
+                      :max="56"
+                      :show-button="false"
+                      :disabled="locked"
+                      :status="undefined"
+                      @update:value="(v) => setVal(id, v)"
+                    >
+                      <template #suffix>{{ $t('vacationSchedule.grid.dayUnit') }}</template>
+                    </n-input-number>
+                  </div>
+                </div>
+
+                <div class="flex items-baseline justify-between gap-3 pt-2">
+                  <span class="text-sm font-semibold text-fig-text-primary">
+                    {{ $t('vacationSchedule.work.social', { n: SOCIAL_MIN }) }}
+                  </span>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <div
+                    v-for="id in SOCIAL"
+                    :key="id"
+                    class="flex items-center gap-3 rounded-xl border px-3 py-2 transition-colors"
+                    :class="
+                      socialErr(id)
+                        ? 'border-fig-br-error bg-fig-red-50'
+                        : 'border-fig-br-disable bg-fig-block'
+                    "
+                  >
+                    <span class="flex min-w-0 flex-1 flex-col">
+                      <span class="text-sm leading-5 font-medium text-fig-text-primary">
+                        {{ nameOf(id) }}
+                      </span>
+                      <span class="text-xs leading-4 text-fig-text-tertiary">{{ hintOf(id) }}</span>
+                      <span v-if="socialErr(id)" class="text-xs leading-4 text-fig-text-red">
+                        {{ $t('vacationSchedule.work.minDays', { n: SOCIAL_MIN }) }}
+                      </span>
+                    </span>
+                    <n-input-number
+                      :value="val(id)"
+                      class="w-[110px]! shrink-0"
+                      :min="0"
+                      :max="56"
+                      :show-button="false"
+                      :disabled="locked"
+                      :status="socialErr(id) ? 'error' : undefined"
+                      @update:value="(v) => setVal(id, v)"
+                    >
+                      <template #suffix>{{ $t('vacationSchedule.grid.dayUnit') }}</template>
+                    </n-input-number>
+                  </div>
+                </div>
+              </template>
+              <UIBadge v-if="lockMsg" :type="Utils.colorTypes.warning" :label="lockMsg" />
+            </template>
+
+            <!-- Amallar: kartaning pastida qotib turadi -->
+            <div
+              v-if="!custom"
+              class="sticky bottom-0 z-[1] -mx-3 -mb-3 flex items-center gap-2 rounded-b-2xl border-t border-fig-br-disable bg-fig-bg-secondary px-3 py-3"
+            >
+              <n-button :disabled="idx <= 0" @click="step(-1)">
+                <template #icon><n-icon><ChevronLeft20Regular /></n-icon></template>
+                {{ $t('vacationSchedule.work.prev') }}
+              </n-button>
+              <n-button
+                :disabled="idx < 0 || idx >= work.workers.length - 1"
+                icon-placement="right"
+                @click="step(1)"
+              >
+                <template #icon><n-icon><ChevronRight20Regular /></n-icon></template>
+                {{ $t('vacationSchedule.work.next') }}
+              </n-button>
+              <span class="flex-1"></span>
+              <n-button
+                type="primary"
+                :disabled="locked || invalid"
+                :loading="work.saving"
+                @click="onSave"
+              >
+                {{ $t('content.save') }}
+              </n-button>
+            </div>
+          </SchedulePanel>
+        </div>
+
+        <!-- O'ng ustun: xodim, kunlar, kompensatsiya -->
+        <div class="flex flex-col gap-4">
+          <SchedulePanel :title="$t('vacationSchedule.work.worker')" :icon="Person20Regular" inner-class="gap-3 p-3">
+            <UIUser :data="person" :short="false" />
+            <div class="h-px w-full bg-fig-br-disable"></div>
+            <UIFigField
+              variant="plain"
+              :label="$t('vacationSchedule.form.table_number')"
+              :value="card.worker?.table_number"
+            >
+              <template v-if="!card.worker?.table_number" #value>
+                <UIBadge
+                  :show-icon="false"
+                  :type="Utils.colorTypes.secondary"
+                  :label="$t('vacationSchedule.work.notEntered')"
+                />
+              </template>
+            </UIFigField>
+            <UIFigField
+              variant="plain"
+              :label="$t('vacationSchedule.work.hired')"
+              :value="dmy(card.worker?.hire_date)"
+            />
+            <UIFigField
+              variant="plain"
+              :label="$t('vacationSchedule.work.contract')"
+              :value="card.worker?.contract_type"
+            />
+          </SchedulePanel>
+
+          <SchedulePanel
+            v-if="!custom && period && form"
+            :title="$t('vacationSchedule.work.days')"
+            :icon="CalendarLtr20Regular"
+            tint="green"
+            inner-class="gap-2 p-3 text-sm"
+          >
+            <template v-if="!isOld">
+              <div class="flex justify-between text-xs text-fig-text-secondary">
+                <span>{{ $t('vacationSchedule.work.legal') }}</span>
+                <span class="font-semibold tabular-nums" :class="legal > LEGAL_CAP ? 'text-fig-text-red' : 'text-fig-text-primary'">
+                  {{ legal }} / {{ LEGAL_CAP }}
+                </span>
+              </div>
+              <n-progress
+                type="line"
+                :percentage="legalPct"
+                :status="legalStatus"
+                :show-indicator="false"
+                :height="4"
+              />
+              <span v-if="legal > LEGAL_CAP" class="text-xs text-fig-text-red">
+                {{ $t('vacationSchedule.work.overCap', { n: legal - LEGAL_CAP }) }}
+              </span>
+              <div class="flex justify-between text-fig-text-primary">
+                <span>{{ $t('vacationSchedule.work.totalRight') }}</span>
+                <span class="font-semibold tabular-nums">{{ total }}</span>
+              </div>
+              <div class="flex justify-between text-fig-text-secondary">
+                <span>{{ $t('vacationSchedule.work.used') }}</span>
+                <span class="tabular-nums">− {{ used }}</span>
+              </div>
+              <div
+                v-for="c in period.commands"
+                :key="c.command_id"
+                class="flex justify-between pl-3 text-xs text-fig-text-tertiary"
+              >
+                <span>№{{ c.number }} · {{ periodText(c.from, c.to) }}</span>
+                <span class="tabular-nums">− {{ c.days }}</span>
+              </div>
+              <div class="h-px w-full bg-fig-br-disable"></div>
+            </template>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-fig-text-primary">{{ $t('vacationSchedule.work.left') }}</span>
+              <span class="text-base font-semibold text-fig-text-brand tabular-nums">
+                {{ left }} {{ $t('vacationSchedule.grid.dayUnit') }}
+              </span>
+            </div>
+          </SchedulePanel>
+
+          <SchedulePanel
+            v-if="!custom && period && form"
+            :title="$t('vacationSchedule.work.compensation')"
+            :icon="Money20Regular"
+            tint="amber"
+            inner-class="gap-2 p-3 text-sm"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-fig-text-secondary">{{ $t('vacationSchedule.work.compWorking') }}</span>
+              <span class="font-semibold text-fig-text-primary tabular-nums">
+                {{ payable }} {{ $t('vacationSchedule.grid.dayUnit') }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-fig-text-secondary">{{ $t('vacationSchedule.work.compDismissed') }}</span>
+              <span class="font-semibold text-fig-text-primary tabular-nums">
+                {{ left }} {{ $t('vacationSchedule.grid.dayUnit') }}
+              </span>
+            </div>
+          </SchedulePanel>
+        </div>
+      </div>
+    </n-spin>
+  </div>
+</template>

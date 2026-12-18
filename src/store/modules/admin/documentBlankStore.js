@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import i18n from '@/i18n/index.js'
 import { renderBlankPng } from '@/pages/admin/documentTemplate/blankRender.js'
+import { blankFile } from '@/pages/admin/documentTemplate/blankImage.js'
 
 const { t } = i18n.global
 
@@ -123,10 +124,10 @@ export const useDocumentBlankStore = defineStore('documentBlankStore', {
     async _buildFile() {
       if (this.form.mode === 'image') {
         if (!this.form.image_new) throw new Error('blank image missing')
-        return new File([this.form.image_new.blob], 'blank.png', { type: 'image/png' })
+        return blankFile(this.form.image_new.blob)
       }
       const blob = await renderBlankPng({ title: this.form.title, subtitle: this.form.subtitle })
-      return new File([blob], 'blank.png', { type: 'image/png' })
+      return blankFile(blob)
     },
 
     async _save() {

@@ -459,8 +459,9 @@
     "attachFile": "Attach file",
     "document": "Document",
     "checking": "Checking...",
-    "downloadCV": "Download certificate",
-    "downloadT2": "T-2 certificate",
+    "downloadCV": "Certificate",
+    "downloadCVFull": "Certificate v2",
+    "downloadT2": "T-2 Certificate",
     "deleteWarning": "Are you sure you want to delete?",
     "sum": "UZS",
     "total": "Total: {n}",
@@ -3659,6 +3660,24 @@
       },
       "awayTitle": "Away"
     },
+    "sickLeave": {
+      "open": "Open sick leaves",
+      "expiring": "Expiring soon",
+      "overdue": "Overdue",
+      "closedYear": "Closed in {year}",
+      "unexcusedYear": "Closed without document",
+      "dayOf": "Day {n}",
+      "left": "{n} days left",
+      "lateBy": "{n} days over",
+      "fromDate": "Opened on",
+      "duration": "Duration ({max} days)",
+      "modalTitle": "Employees on open sick leave",
+      "all": "All",
+      "empty": "No employees on open sick leave right now",
+      "showAll": "Show all ({n})",
+      "overdueAlert": "{n} sick leaves exceed {max} days and are still open",
+      "hint": "A sick leave can stay open for up to {max} days; with {n} days or fewer left it is marked «Expiring soon»."
+    },
     "eduLevel": {
       "vocational_college": "Vocational college",
       "bachelor": "Bachelor",
@@ -3956,10 +3975,14 @@
       "worker_applications": "Applications",
       "process": "In progress",
       "rejected": "Rejected",
-      "problem": "Problematic"
-    }
+      "problem": "Problematic",
+      "overdue": "Overdue",
+      "dueSoon": "Due soon"
+    },
+    "review": {"title": "Application review deadline", "subtitle": "Must be approved or rejected within {n} days of being sent to HR", "open": "Open applications", "onTime": "On time", "dueSoon": "Due soon", "whereTitle": "Who has it", "openShort": "open", "overdueShort": "{n} overdue", "noOpen": "No open applications — all resolved on time", "resolvedInfo": "Applications approved or rejected in the last 30 days. Time is counted from the day it was sent to HR until the decision.", "lateInfo": "Of the resolved ones — approved or rejected more than {n} days after being sent to HR.", "last30Info": "Results for applications approved or rejected in the last 30 days. «On time» — share resolved within {n} days. «Average time» — average days from being sent to HR until the decision.", "info": {"on_time": "More than {soon} days left: sent to HR no more than {from} days ago.", "due_soon": "{soon} days or fewer left: sent to HR {from}–{n} days ago. Should be resolved soon.", "overdue": "More than {n} days since it was sent to HR, still not approved or rejected."}, "whereHint": "Time returned to the employee is not counted", "last30": "Resolved in the last 30 days", "onTimeRate": "On time", "avgDays": "Average time", "daysValue": "{n} days", "resolved": "Resolved", "late": "Late", "overdue": "Overdue", "stages": {"hr": "HR review", "agreement": "Approvers", "director": "Manager", "worker": "Returned to employee"}}
   },
   "applicationPage": {
+    "review": {"left": "{n} days left", "late": "{n} days overdue", "filter": {"overdue": "Overdue applications", "due_soon": "Applications due soon"}},
     "statuses": {
       "draft": "Draft",
       "returned": "Returned",
@@ -4042,6 +4065,7 @@
       "univer_number": "Letter number",
       "univer_date": "Letter date",
       "contract_to_date": "Contract end date",
+      "application_date_hint": "The date is set to the day you send the application to HR.",
       "application_date": "Application date",
       "from_date": "From",
       "temporarily_option": "Replacing employee on leave",
@@ -4763,9 +4787,13 @@
     }
   },
   "vacationSchedule": {
+    "docs": {"needYear": "Select the year", "sectionDoc": "Document details", "planned": "Planned", "unplanned": "No month", "needFree": "Remove departments already in another document", "needPlanned": "Plan the vacation month for {n} employees", "needDate": "Enter the document date", "needDirector": "Select the director", "allRows": "All", "missingRows": "No month", "pickDepartments": "Select departments to see employees", "colTable": "Table number", "colPeriod": "Vacation period", "colDays": "Days", "colMonth": "Planned month", "title": "Vacation schedule", "create": "Create document", "createTitle": "Vacation schedule document", "departments": "Departments", "departmentsHint": "Select departments", "needSync": "{n} employees are not in the schedule — sync them on the List tab", "overLimit": "A document can include at most {max} employees, {n} selected — select fewer departments", "workers": "Employees", "number": "Document number", "date": "Document date", "signers": "Signers", "send": "Send for signing", "ready": "Vacation month is planned for all {n} employees", "notReady": "Vacation month is not planned for {n} of {t} employees", "notReadyHint": "Pick a month for them in the «Employee» tab — then the document can be sent", "more": "and {n} more employees", "busy": "Already in another document: {names}", "noWorkers": "No schedule employees in the selected departments", "emptyTitle": "No documents yet", "emptyHint": "Use «Add» to build a schedule by departments and send it for signing", "deleteConfirm": "Delete the document? Its departments can then be included in a new document", "docSigning": "On signing", "lockedSigning": "Department document is on signing — cannot be changed"},
+    "tabs": {"list": "List", "work": "Employee", "docs": "Documents"},
+    "list": {"byMonth": "Distribution by month", "stateOld": "Has unused past periods", "workers": "Employees", "planned": "Planned", "noMonth": "No schedule plan", "withOld": "With past remainder", "workYear": "Work year", "used": "Used", "left": "Remaining", "days": "Days", "oldFrom": "{n} days from {period}"},
+    "work": {"workers": "Employees", "worker": "Employee", "period": "Vacation period", "empty": "Empty", "searchPh": "Name or table number", "oldRest": "past remainder", "title": "Vacation details", "prev": "Previous employee", "next": "Next employee", "pickWorker": "Select an employee on the left", "pickPeriod": "Select a vacation period", "addPeriod": "Add period", "periodCol": "Period (working year)", "docCol": "Document", "entitled": "Entitled", "left": "Remaining", "oldLabel": "past", "newLabel": "new", "hidden": "{n} fully used periods hidden", "details": "Vacation details", "unused": "Unused days", "wasPlanned": "was planned for {date}", "min21": "at least 21", "additional": "Additional", "typeDays": "enter days", "social": "Social leave (for children, at least {n} days)", "socialHint": "added to annual leave", "minDays": "at least {n} days", "hired": "Hire date", "contract": "Contract type", "days": "Days", "legal": "Statutory days (excl. sector agreement)", "overCap": "Exceeds 56 days by {n} — cannot be saved", "totalRight": "Total entitlement", "used": "Used (approved orders)", "compensation": "Cash compensation", "compWorking": "While employed, on request", "compDismissed": "On dismissal", "docApproved": "Approved", "docDraft": "Not sent", "hintPayable": "can be paid out", "hintDonor": "not part of annual leave", "hintSocial": "this year only · not payable", "hintThisYear": "this year only", "lockedOld": "This period has approved orders and cannot be changed", "kindOld": "Past period (unused)", "kindNew": "New period", "plannedMonth": "Originally planned month", "noPeriods": "No periods available", "customPeriod": "Other period…", "periodFrom": "Period start date", "usedDays": "Used", "historyHint": "Leave for this period was granted by approved orders — view only.", "firstYearHint": "Less than 6 months in the first working year — leave at the manager's discretion (Labor Code art. 227)", "notEntered": "Not entered", "hireHint": "The period cannot start before the hire date ({date})", "monthRequired": "Select the vacation month", "overlap": "This period overlaps an existing vacation period", "periodTo": "Period end date"},
     "name": "Vacation schedule",
-    "empty": "No vacation schedules yet",
-    "emptyHint": "Create a new schedule with the «Add» button",
+    "empty": "No vacation schedule for this year",
+    "emptyHint": "Select another year",
     "deleteConfirm": "Delete the {year} vacation schedule ({organization})? All employee rows in it will be deleted too.",
     "grid": {
       "title": "{year} vacation schedule",
@@ -8377,7 +8405,8 @@
     },
     "who": {
       "legendNormal": "Normal",
-      "legendFlagged": "Needs review"
+      "legendFlagged": "Needs review",
+      "monthAvg": "Monthly average (year to date)"
     },
     "comingSoon": "Coming soon"
   },
@@ -8564,27 +8593,31 @@
       "editTitle": "Edit letterhead",
       "previewLabel": "How it looks in documents",
       "previewHint": "Click a part to edit it",
-      "previewSize": "Standard size · 654 × 87",
+      "previewSize": "Standard size · 1962 × 261 px",
       "imageEmpty": "No letterhead image uploaded yet",
       "soonHint": "Uploading a ready letterhead image is in development",
-      "titleLabel": "Top line — parent company",
+      "titleLabel": "Top line: parent company",
       "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
-      "subtitleLabel": "Bottom line — organization name",
+      "subtitleLabel": "Bottom line: organization name",
       "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
       "lines": {
         "one": "One line",
         "two": "Up to 2 lines"
       },
-      "tooLong": "The text does not fit the letterhead — shorten it",
+      "tooLong": "The text does not fit the letterhead, shorten it",
       "req": {
         "title": "Image requirements",
+        "file": {
+          "title": "File",
+          "text": "PNG, JPG or WEBP, up to {n} MB"
+        },
         "bg": {
           "title": "White background",
           "text": "White or transparent"
         },
         "ratio": {
           "title": "Proportions",
-          "text": "Width ≈ 7.5 × the height (like 654 × 87)"
+          "text": "Width ≈ 7.5 × the height (like 1962 × 261 px)"
         },
         "auto": "The system trims empty margins and fits the image to the standard size"
       },
@@ -8594,24 +8627,28 @@
         "replace": "Replace",
         "remove": "Remove",
         "saved": "Saved letterhead image",
-        "fitted": "{w} × {h} px → fitted to 654 × 87"
+        "fitted": "{w} × {h} px → 1962 × 261 px, saved as {size}"
       },
       "warn": {
-        "bg": "Background isn't white — it will show as a coloured box in documents. Upload one on a white background",
-        "ratio": "Ratio differs from the standard — edges filled with white. Check the preview"
+        "bg": "Background isn't white, it will show as a coloured box in documents. Upload one on a white background",
+        "ratio": "Ratio differs from the standard, edges filled with white. Check the preview"
       },
       "error": {
         "type": "Only PNG, JPG or WEBP images",
-        "size": "Image must be {n} MB or less",
-        "read": "Could not read the image — choose another file",
-        "empty": "The image is empty (all white) — choose the letterhead image"
+        "size": "The image is too large ({size}). Choose a file up to {n} MB",
+        "read": "Could not read the image, choose another file",
+        "empty": "The image is empty (all white), choose the letterhead image"
       },
       "confirmTitle": "Save letterhead",
       "confirmText": "The «{name}» letterhead will be used in all next documents of this organization. Save?",
       "saved": "Letterhead saved",
       "reset": "Reset to standard",
       "resetConfirm": "Reset «{name}» to the standard letterhead? New orders will use the standard one, earlier orders stay as they are.",
-      "resetDone": "Letterhead reset to standard"
+      "resetDone": "Letterhead reset to standard",
+      "page": {
+        "title": "View in document",
+        "hint": "First page of an order: this is how the letterhead sits at the top. The text is a sample"
+      }
     },
     "models": {
       "commands": "Command",

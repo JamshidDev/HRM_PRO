@@ -77,6 +77,27 @@
     }
   ]
 
+  // Arizada «Muammoli» yo'q — o'rniga 15 kunlik muddati o'tganlar.
+  const overdueStatus = {
+    key: 'overdue',
+    review: 'overdue',
+    label: 'dashboardPage.documents.overdue',
+    tile: 'bg-fig-red-50',
+    value: 'text-fig-text-red'
+  }
+  // Muddati yaqin — 5 kun yoki kamroq qolgan.
+  const dueSoonStatus = {
+    key: 'due_soon',
+    review: 'due_soon',
+    label: 'dashboardPage.documents.dueSoon',
+    tile: 'bg-fig-chip-amber',
+    value: 'text-fig-chip-amber-text'
+  }
+  const statusesOf = (card) =>
+    card.key === 'worker_applications'
+      ? [...statuses.slice(0, 2), overdueStatus, dueSoonStatus]
+      : statuses
+
   const load = () => {
     const id = ++requestId
     loading.value = true
@@ -103,7 +124,7 @@
     if (loading.value || countOf(card, status) === 0) return
     router.push({
       path: Utils.routeHrmPathMaker(card.path),
-      query: status ? { confirmation: status.id } : undefined
+      query: status?.review ? { review: status.review } : status ? { confirmation: status.id } : undefined
     })
   }
 </script>
@@ -142,17 +163,21 @@
         </button>
 
         <!-- Holatlar: rangli plitkalar, son 0 bo'lsa bosilmaydi. -->
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid gap-2" :class="statusesOf(card).length > 3 ? 'grid-cols-4' : 'grid-cols-3'">
           <button
-            v-for="status in statuses"
+            v-for="status in statusesOf(card)"
             :key="status.key"
             type="button"
             :disabled="loading || countOf(card, status) === 0"
-            class="flex min-h-[68px] min-w-0 flex-col justify-between gap-1 rounded-xl px-2.5 py-2 text-left transition enabled:cursor-pointer enabled:hover:brightness-95 disabled:cursor-default"
-            :class="status.tile"
+            class="flex min-h-[68px] min-w-0 flex-col justify-between gap-1 rounded-xl py-2 text-left transition enabled:cursor-pointer enabled:hover:brightness-95 disabled:cursor-default"
+            :class="[status.tile, statusesOf(card).length > 3 ? 'px-2' : 'px-2.5']"
             @click="open(card, status)"
           >
-            <span class="truncate text-[12px] leading-4 font-medium text-fig-text-secondary">
+            <!-- 4 plitkali kartada yozuv qirqilmaydi, ikki qatorga o'tadi. -->
+            <span
+              class="text-[12px] leading-4 font-medium text-fig-text-secondary"
+              :class="statusesOf(card).length > 3 ? 'line-clamp-2 break-words' : 'truncate'"
+            >
               {{ $t(status.label) }}
             </span>
             <n-skeleton v-if="loading" width="40px" height="22px" round />

@@ -61,6 +61,19 @@ export const suspiciousByCat = (F = []) => {
     .map(([c, v]) => ({ c, v }))
     .sort((a, b) => b.v - a.v)
 }
+// Reyting ro'yxati (RankList) uchun qisqa «268,4 mln» (100 dan katta — butun son).
+export const mlnShort = (v) => {
+  const m = mln(v)
+  const d = Math.abs(m) >= 100 ? 0 : 1
+  return m.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' mln'
+}
+// Ulush foizi «24%» (1% dan kichik — bir xona kasr bilan, 0 bo'lsa bo'sh).
+export const sharePct = (part, total) => {
+  const p = total ? ((Number(part) || 0) / total) * 100 : 0
+  if (p <= 0) return ''
+  if (p < 0.05) return '<0,1%'
+  return (p < 1 ? p.toFixed(1).replace('.', ',') : Math.round(p)) + '%'
+}
 export const mlnText = (v) => {
   const m = mln(v)
   return (Math.abs(m) >= 100 ? Math.round(m) : m.toFixed(1)) + ' mln'

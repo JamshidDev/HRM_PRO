@@ -7,7 +7,9 @@
   import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
   import { money, mln, chartTheme, tokenColor, normText } from '../helpers.js'
   import { CHART } from '../explain.js'
+  import { DataWaterfall20Regular, ReceiptMoney20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
+  import RankList from './RankList.vue'
   import EChart from './EChart.vue'
   import ScSkeleton from './ScSkeleton.vue'
 
@@ -70,7 +72,7 @@
       yAxis: {
         type: 'value',
         axisLabel: { color: th.text, formatter: (v) => v.toFixed(0) },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       series: [
         {
@@ -82,14 +84,14 @@
           emphasis: { itemStyle: { color: 'transparent' } },
           tooltip: { show: false },
           silent: true,
-          barMaxWidth: 60
+          barMaxWidth: 36
         },
         {
           name: 'val',
           type: 'bar',
           stack: 'wf',
           data: val.map((v, i) => ({ value: v, itemStyle: { color: colors[i], borderRadius: [4, 4, 0, 0] } })),
-          barMaxWidth: 60,
+          barMaxWidth: 36,
           label: {
             show: true,
             position: 'top',
@@ -111,9 +113,8 @@
     875: 'Ortiqcha moddiy yordam'
   }
 
-  const dshOption = computed(() => {
-    appStore.isDark
-    const th = chartTheme()
+  // DAS-21161: gorizontal ECharts bar o'rniga RankList (to'liq F.I.O., ulush o'ngda, 100% = to'liq bar).
+  const dshItems = computed(() => {
     const list = (store.emps || [])
       .map((e) => {
         const o = nonTaxDed(e)
@@ -124,77 +125,44 @@
       .sort((a, b) => b.r - a.r)
       .slice(0, 15)
 
-    return {
-      grid: { top: 8, left: 4, right: 52, bottom: 4, containLabel: true },
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        formatter: (ps) => {
-          if (!ps || !ps.length) return ''
-          const p = ps[0]
-          const it = list[p.dataIndex]
-          const rows = otherDedEntries(it.ded)
-            .map(([k, v]) => `${NM[k] || k}: ${money(v)}`)
-            .join('<br/>')
-          const pct = it.r < 0.01 ? (it.r * 100).toFixed(1) : Math.round(it.r * 100)
-          return `<b>${normText(it.fio)}</b><br/>${t('salaryControl.deductions.share')}: ${pct}%<br/>${rows}<br/>${t('salaryControl.deductions.accrued')}: ${money(it.tot)}`
+    return list.map((it, i) => {
+      const pct = (it.r * 100).toFixed(1).replace('.', ',') + '%'
+      return {
+        key: i,
+        label: normText(it.fio),
+        value: it.r * 100,
+        text: pct,
+        color: 'var(--fig-icon-amber)',
+        tip: {
+          title: normText(it.fio),
+          lines: [
+            [t('salaryControl.deductions.share'), pct],
+            ...otherDedEntries(it.ded).map(([k, v]) => [NM[k] || k, money(v)]),
+            [t('salaryControl.deductions.accrued'), money(it.tot)]
+          ]
         }
-      },
-      xAxis: {
-        type: 'value',
-        min: 0,
-        max: 100,
-        // DAS-16735: 0/20/40/60/80/100 — qat'iy qadam (interval), hideOverlap EMAS
-        // (u yorliqlarni tashlab yuborib «20% 60%» qoldirardi).
-        interval: 20,
-        axisLabel: {
-          color: th.text,
-          formatter: '{value}%'
-        },
-        splitLine: { lineStyle: { color: th.line } }
-      },
-      yAxis: {
-        type: 'category',
-        inverse: true,
-        // normText: ism apostroflari (ʻ ‘ ’) ECharts shriftida buzilmasin.
-        data: list.map((r) => normText(r.fio)),
-        axisLabel: { color: th.textStrong, width: 180, overflow: 'truncate', fontSize: 11 },
-        axisLine: { lineStyle: { color: th.line } }
-      },
-      series: [
-        {
-          type: 'bar',
-          data: list.map((r) => +(r.r * 100).toFixed(1)),
-          itemStyle: { color: tokenColor('--fig-icon-amber'), borderRadius: [0, 4, 4, 0] },
-          barMaxWidth: 18,
-          label: {
-            show: true,
-            position: 'right',
-            color: th.text,
-            fontSize: 11,
-            formatter: (p) => p.value + '%'
-          }
-        }
-      ]
-    }
+      }
+    })
   })
 </script>
 
 <template>
-  <ScSkeleton v-if="store.dashboardLoading" variant="chart2" chart-height="320px" />
+  <ScSkeleton v-if="store.dashboardLoading" variant="chart2" chart-height="420px" />
 
   <template v-else>
     <div class="sc-grid2">
-      <Card :title="$t('salaryControl.deductions.wf')" :sub="$t('salaryControl.deductions.wfSub')" :info="CHART.wf.sub">
-        <EChart :option="wfOption" height="320px" />
-        <div class="sc-legend">
-          <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.deductions.accrued') }}</span>
-          <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>{{ $t('salaryControl.deductions.deductions') }}</span>
-          <span><i class="sw" :style="{ background: 'var(--fig-icon-green)' }"></i>{{ $t('salaryControl.deductions.card') }}</span>
-        </div>
+      <Card :title="$t('salaryControl.deductions.wf')" :sub="$t('salaryControl.deductions.wfSub')" :info="CHART.wf.sub" :icon="DataWaterfall20Regular">
+        <template #head>
+          <div class="sc-legend">
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>{{ $t('salaryControl.deductions.accrued') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>{{ $t('salaryControl.deductions.deductions') }}</span>
+            <span><i class="sw" :style="{ background: 'var(--fig-icon-green)' }"></i>{{ $t('salaryControl.deductions.card') }}</span>
+          </div>
+        </template>
+        <EChart :option="wfOption" height="420px" />
       </Card>
-      <Card :title="$t('salaryControl.deductions.share')" :sub="$t('salaryControl.deductions.shareSub')" :info="CHART.dsh.sub">
-        <EChart :option="dshOption" height="320px" />
+      <Card :title="$t('salaryControl.deductions.share')" :sub="$t('salaryControl.deductions.shareSub')" :info="CHART.dsh.sub" :icon="ReceiptMoney20Regular">
+        <RankList :items="dshItems" :max="100" />
       </Card>
     </div>
   </template>
@@ -204,7 +172,7 @@
   .sc-grid2 {
     display: grid;
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz). */
-    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     gap: 16px;
   }
   .sc-legend {
@@ -212,7 +180,6 @@
     gap: 14px;
     font-size: 12px;
     color: var(--fig-text-secondary);
-    margin-top: 6px;
     flex-wrap: wrap;
   }
   .sc-legend span {

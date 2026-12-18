@@ -23,6 +23,13 @@ export const isDraftModel = (model) =>
     model
   )
 
+// Umumiy hujjatlardan qoralama bilan ishlaydigan turlar (documents.type).
+const DRAFT_DOCUMENT_TYPES = ['vacation-schedule']
+
+// Hujjat qoralama oqimidami: buyruq/shartnoma/QK yoki ta'til grafigi hujjati.
+export const isDraftDoc = (model, doc) =>
+  isDraftModel(model) || (model === Utils.documentModels.documents && DRAFT_DOCUMENT_TYPES.includes(doc?.kind ?? doc?.type))
+
 // Jadval: boshqa joydan (masalan ko'rish oynasidan) qilingan amaldan keyin ro'yxatni yangilash.
 export function onDraftChanged(model, cb) {
   const handler = (e) => e?.model === model && cb(e)
@@ -40,7 +47,8 @@ export function useDocumentDraft(model, { onDone } = {}) {
     ({
       [Utils.documentModels.command]: accStore.pn.hrCommandsWrite,
       [Utils.documentModels.contract]: accStore.pn.hrContractsWrite,
-      [Utils.documentModels.adContract]: accStore.pn.hrContractAdditionalWrite
+      [Utils.documentModels.adContract]: accStore.pn.hrContractAdditionalWrite,
+      [Utils.documentModels.documents]: accStore.pn.hrContractsWrite
     })[modelOf()]
   const canWrite = () => accStore.checkPermission(writePerm())
   const loading = ref(false)

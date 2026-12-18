@@ -5,49 +5,17 @@
   import UIHelper from '@/utils/UIHelper.js'
   import Utils from '@/utils/Utils.js'
   import { useAccountStore } from '@stores'
-  import { Delete20Regular, Edit32Regular, Eye16Regular } from '@vicons/fluent'
+  import { Delete20Regular, Eye16Regular } from '@vicons/fluent'
 
   const t = i18n.global.t
 
   const store = useVacationScheduleStore()
   const accStore = useAccountStore()
 
-  // Hujjat yo'q: «Ko'rish» grafik ichini (to'liq ekranli drawer) ochadi.
+  // «Ko'rish» — shu grafikni Ro'yxat tabida ochadi.
   const onShow = (v) => {
     if (!accStore.checkAction(accStore.pn.hrVacationScheduleRead)) return
     store.openGrid(v.id)
-  }
-
-  // Sarlavha: sana, rahbar, kasaba uyushmasi, tuzuvchi.
-  const onEdit = (v) => {
-    if (!accStore.checkAction(accStore.pn.hrVacationScheduleWrite)) return
-    store.elementId = v.id
-    store.creator.list = [
-      {
-        id: v.creator.id,
-        name: Utils.combineFullName(v.creator.worker),
-        photo: v.creator.worker?.photo,
-        position: v.creator.position
-      }
-    ]
-
-    // Rahbar va kasaba raisi select'da nomi bilan ko'rinsin (ro'yxatda bo'lmasa ham).
-    store.headerPeople = [v.director, v.tradeUnion].filter(Boolean).map((p) => ({
-      id: p.id,
-      photo: p.worker?.photo,
-      last_name: p.worker?.last_name ?? '',
-      first_name: p.worker?.first_name ?? '',
-      middle_name: p.worker?.middle_name ?? '',
-      fullName: Utils.combineFullName(p.worker),
-      position: p.position
-    }))
-    store.payload.year = v.year
-    store.payload.date = Utils.datePickerFormatter(v.date)
-    store.payload.director_id = v?.director?.id
-    store.payload.trade_union_id = v?.tradeUnion?.id
-    store.payload.creator_id = v?.creator?.id
-    store.visibleType = false
-    store.visible = true
   }
 
   // Tasdiq oynasini UITable o'zi ko'rsatadi (matni — `deleteWarning`); bu yerga tasdiqlangandan keyin keladi.
@@ -96,12 +64,6 @@
       key: Utils.ActionTypes.view,
       icon: UIHelper.renderIcon(Eye16Regular),
       action: onShow
-    },
-    {
-      label: t('content.edit'),
-      key: Utils.ActionTypes.edit,
-      icon: UIHelper.renderIcon(Edit32Regular),
-      action: onEdit
     },
     {
       label: t('content.delete'),

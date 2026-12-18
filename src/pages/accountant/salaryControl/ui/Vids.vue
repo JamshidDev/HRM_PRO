@@ -12,7 +12,9 @@
     positionGroup,
     chartTheme,
     tokenColor,
-    normText
+    normText,
+    mlnShort,
+    sharePct
   } from '../helpers.js'
   import {
     vidShortName,
@@ -21,8 +23,13 @@
     VID_CAT_TOKEN
   } from '../vid-meta.js'
   import { CHART } from '../explain.js'
+  import { DataPie20Regular, PersonMoney20Regular, DataScatter20Regular, DataTrending20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
   import EChart from './EChart.vue'
+  import DonutChart from './DonutChart.vue'
+  import KpiTile from './KpiTile.vue'
+  import icons from '@/assets/icons'
+  import { UIChip } from '@/components/index.js'
   import ScSkeleton from './ScSkeleton.vue'
   import EmptyState from './EmptyState.vue'
 
@@ -68,20 +75,22 @@
     // O'tgan oyga nisbatan Δ% — faqat o'tgan oy jami summasi (prev_total_sum) bo'lsa.
     const prev = store.dashKpi?.prev_total_sum || 0
     const delta = prev > 0 ? ((totalSum - prev) / prev) * 100 : null
+    // DAS-21161: KpiTile (Umumiy bilan bir xil). O'tgan oyga Δ% alohida karta emas —
+    // «Jami summa» kartasining «O'tgan oyga ▲ %» qatori.
     const cards = [
-      { key: 'sum', label: t('salaryControl.vids.kpiSum'), value: formatMoney(totalSum, { unit: 'mln' }), tint: 'blue' },
-      { key: 'count', label: t('salaryControl.vids.kpiCount'), value: String(store.vids.length), tint: 'indigo' },
-      { key: 'recip', label: t('salaryControl.vids.kpiRecipients'), value: store.emps.length.toLocaleString('ru-RU'), tint: 'green' },
-      { key: 'flag', label: t('salaryControl.vids.kpiFlagged'), value: flaggedBonusCount.value.toLocaleString('ru-RU'), tint: 'red' }
+      {
+        key: 'sum',
+        label: t('salaryControl.vids.kpiSum'),
+        num: mlnShort(totalSum).replace(/ mln$/, ''),
+        unit: `${t('content.mln')} ${t('content.sum')}`,
+        tint: 'blue',
+        icon: icons.figAccWallet,
+        delta: delta == null ? null : { percent: delta, dir: delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat' }
+      },
+      { key: 'count', label: t('salaryControl.vids.kpiCount'), num: String(store.vids.length), tint: 'indigo', icon: icons.figAccNotes },
+      { key: 'recip', label: t('salaryControl.vids.kpiRecipients'), num: store.emps.length.toLocaleString('ru-RU'), tint: 'green', icon: icons.figUsers },
+      { key: 'flag', label: t('salaryControl.vids.kpiFlagged'), num: flaggedBonusCount.value.toLocaleString('ru-RU'), tint: flaggedBonusCount.value ? 'red' : 'muted', icon: icons.figAccWarning }
     ]
-    if (delta != null) {
-      cards.push({
-        key: 'delta',
-        label: t('salaryControl.vids.kpiDelta'),
-        value: `${delta >= 0 ? '+' : ''}${delta.toFixed(0)}%`,
-        tint: delta >= 0 ? 'green' : 'red'
-      })
-    }
     return cards
   })
 
@@ -108,13 +117,25 @@
     const total = totalVidSum.value || 1
     const map = new Map()
     for (const r of vidRows.value) map.set(r.cat, (map.get(r.cat) || 0) + r.s)
-    return VID_CATEGORIES.filter((c) => map.get(c)).map((c) => ({
+    return VID_CATEGORIES.filter((c) => map.get(c) > 0).map((c) => ({
       cat: c,
       s: map.get(c),
       pct: (map.get(c) / total) * 100,
       color: `var(${VID_CAT_TOKEN[c] || '--fig-text-tertiary'})`
     }))
   })
+
+  // Halqa (DonutChart) uchun: turkum, ulush, summa (mln).
+  const donutItems = computed(() =>
+    catSegments.value.map((seg) => ({
+      key: seg.cat,
+      label: seg.cat,
+      value: seg.s,
+      color: seg.color,
+      pct: sharePct(seg.s, totalVidSum.value),
+      text: mlnShort(seg.s)
+    }))
+  )
 
   // Qidiruv (kod/nom) + saralash + Top-10 + «Boshqalar».
   const search = ref('')
@@ -360,7 +381,7 @@
         nameGap: 28,
         nameTextStyle: { color: th.text, fontSize: 11 },
         axisLabel: { color: th.text, formatter: (v) => Math.round(v * 100) + '%' },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       yAxis: {
         type: 'value',
@@ -370,7 +391,7 @@
         name: '011 / oklad',
         nameTextStyle: { color: th.text, fontSize: 11, align: 'left' },
         axisLabel: { color: th.text, formatter: (v) => Math.round(v * 100) + '%' },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       series: [
         {
@@ -451,7 +472,7 @@
         min: 0,
         max: STRIP_XMAX,
         axisLabel: { color: th.text, formatter: (v) => Math.round(v * 100) + '%' },
-        splitLine: { lineStyle: { color: th.line } }
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
       },
       yAxis: {
         type: 'category',
@@ -486,25 +507,36 @@
     { label: 'Ustama (007, 023, 055, 058, 079)', codes: ['007', '023', '055', '058', '079'], token: '--fig-icon-indigo' },
     { label: "Ta'til (032, 040)", codes: ['032', '040'], token: '--fig-icon-green' },
     { label: 'Oziq-ovqat (247)', codes: ['247'], token: '--fig-icon-amber' },
-    { label: 'Moddiy yordam/nafaqa (278, 274, 556, 061)', codes: ['278', '274', '556', '061'], token: '--fig-icon-red' }
+    { label: 'Moddiy yordam/nafaqa (278, 274, 556, 061)', codes: ['278', '274', '556', '061'], token: '--fig-icon-red' },
+    // DAS-21161: yuqoridagi guruhlarga kirmagan vidlar (027, 365 …) — bar xodimning JAMI
+    // summasiga teng bo'lsin (avval ular tushib qolib, bar haqiqiydan qisqa chiqardi).
+    { label: t('salaryControl.vids.others'), codes: null, token: '--fig-text-tertiary' }
   ]
+  const STK_KNOWN = STK_GROUPS.flatMap((g) => g.codes || [])
   const flaggedStk = computed(() => new Set(store.scFindings.map((f) => f.fio)))
   const stkRows = computed(() => [...store.people].sort((a, b) => (b.tot || 0) - (a.tot || 0)).slice(0, 20))
   const stkOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
     const rows = stkRows.value
-    const sumCodes = (p, codes) => codes.reduce((a, k) => a + (p.v?.[k] || 0), 0)
+    const sumCodes = (p, codes) =>
+      codes
+        ? codes.reduce((a, k) => a + (p.v?.[k] || 0), 0)
+        : Math.max((p.tot || 0) - STK_KNOWN.reduce((a, k) => a + (p.v?.[k] || 0), 0), 0)
     const label = (p) => (flaggedStk.value.has(p.fio) ? '⚠ ' : '') + normText(p.fio).split(' ').slice(0, 2).join(' ')
     return {
+      // Legenda karta sarlavhasida (HTML) — o'q raqamlari bilan ustma-ust tushmaydi.
       grid: { top: 8, left: 4, right: 16, bottom: 4, containLabel: true },
-      legend: { show: true, bottom: 0, type: 'scroll', textStyle: { color: th.text, fontSize: 11 } },
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
         valueFormatter: (v) => (v ? formatMoney(v, { unit: 'mln' }) : '0')
       },
-      xAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1e6).toFixed(0) }, splitLine: { lineStyle: { color: th.line } } },
+      xAxis: {
+        type: 'value',
+        axisLabel: { color: th.text, formatter: (v) => (v / 1e6).toFixed(0) },
+        splitLine: { lineStyle: { color: th.line, type: 'dashed' } }
+      },
       yAxis: {
         type: 'category',
         inverse: true,
@@ -518,7 +550,7 @@
         stack: 'x',
         data: rows.map((p) => sumCodes(p, g.codes)),
         itemStyle: { color: tokenColor(g.token) },
-        barMaxWidth: 16
+        barMaxWidth: 12
       }))
     }
   })
@@ -579,32 +611,18 @@
     <template v-else>
       <!-- KPI qatori -->
       <div class="vids-kpi">
-        <div v-for="k in kpis" :key="k.key" class="vids-kpi-card">
-          <span class="vids-kpi-dot" :class="`t-${k.tint}`"></span>
-          <div class="vids-kpi-body">
-            <p class="vids-kpi-label">{{ k.label }}</p>
-            <p class="vids-kpi-value">{{ k.value }}</p>
-          </div>
-        </div>
+        <KpiTile v-for="k in kpis" :key="k.key" v-bind="k" />
       </div>
 
       <!-- Asosiy: Vidlar jadvali + turkum stacked bar -->
-      <Card :title="$t('salaryControl.vids.title')" :sub="$t('salaryControl.vids.sub')" :info="CHART.vid.sub">
-        <div class="vid-catbar">
-          <div
-            v-for="seg in catSegments"
-            :key="seg.cat"
-            class="vid-catbar-seg"
-            :style="{ width: seg.pct + '%', background: seg.color }"
-            :title="`${seg.cat}: ${formatMoney(seg.s, { unit: 'mln' })} (${seg.pct.toFixed(1)}%)`"
-          ></div>
-        </div>
-        <div class="vid-catbar-legend">
-          <span v-for="seg in catSegments" :key="seg.cat">
-            <i class="sw" :style="{ background: seg.color }"></i>{{ seg.cat }} ·
-            {{ seg.pct.toFixed(0) }}%
-          </span>
-        </div>
+      <Card :title="$t('salaryControl.vids.title')" :sub="$t('salaryControl.vids.sub')" :info="CHART.vid.sub" :icon="DataPie20Regular">
+        <!-- DAS-21161: turkumlar tarkibi = bo'shliqli halqa + yon legenda (ingichka chiziq o'rniga) -->
+        <DonutChart
+          class="vid-donut"
+          :items="donutItems"
+          :total="mlnShort(totalVidSum).replace(/ mln$/, '')"
+          :total-label="`${$t('content.mln')} ${$t('content.sum')}`"
+        />
 
         <div class="vid-toolbar">
           <n-input
@@ -635,8 +653,13 @@
       </Card>
 
       <!-- Top 20 xodim oyligi tarkibi (stacked) -->
-      <Card :title="stkTitle" :sub="stkSub" :info="stkSub">
-        <EChart v-if="defer(1)" :option="stkOption" height="520px" />
+      <Card :title="stkTitle" :sub="stkSub" :info="stkSub" :icon="PersonMoney20Regular">
+        <template #head>
+          <div class="sc-legend sc-legend--head">
+            <span v-for="g in STK_GROUPS" :key="g.label"><i class="sw" :style="{ background: `var(${g.token})` }"></i>{{ g.label }}</span>
+          </div>
+        </template>
+        <EChart v-if="defer(1)" :option="stkOption" height="500px" />
       </Card>
 
       <!-- Mukofot tahlili bo'limi -->
@@ -645,11 +668,12 @@
         <p class="vids-section-note">{{ $t('salaryControl.vids.bonusSectionNote') }}</p>
       </div>
       <div class="sc-grid2">
-        <Card :title="$t('salaryControl.vids.scatter')" :sub="$t('salaryControl.vids.scatterSub')" :info="CHART.sc.sub">
+        <Card :title="$t('salaryControl.vids.scatter')" :sub="$t('salaryControl.vids.scatterSub')" :info="CHART.sc.sub" :icon="DataScatter20Regular">
           <template #head>
-            <span class="vid-badge">
-              {{ $t('salaryControl.vids.kpiFlagged') }}: {{ scatterRedCount }}
-            </span>
+            <!-- Hisoblagich: holat bo'lsa qizil, 0 bo'lsa kulrang (umumiy chip ko'rinishi) -->
+            <UIChip :tone="scatterRedCount ? 'red' : 'neutral'">
+              {{ $t('salaryControl.vids.kpiFlagged') }}: {{ scatterRedCount.toLocaleString('ru-RU') }}
+            </UIChip>
           </template>
           <EChart v-if="defer(2)" :option="scatterOption" height="340px" @chart-click="onPointClick" />
           <div class="sc-legend">
@@ -660,7 +684,7 @@
           </div>
           <p class="vid-rule">{{ $t('salaryControl.vids.scatterRule') }}</p>
         </Card>
-        <Card :title="$t('salaryControl.vids.strip')" :sub="$t('salaryControl.vids.stripSub')" :info="CHART.strip.sub">
+        <Card :title="$t('salaryControl.vids.strip')" :sub="$t('salaryControl.vids.stripSub')" :info="CHART.strip.sub" :icon="DataTrending20Regular">
           <EChart v-if="defer(3)" :option="stripOption" height="340px" @chart-click="onPointClick" />
           <div class="vid-stripstats">
             <span v-for="s in stripStats" :key="s.g" class="vid-stripstat">
@@ -726,7 +750,7 @@
     display: grid;
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz) — ilgari
        @media max-width:1280 window bo'yicha edi, MacBook'da 2 ustun tushib qolardi. */
-    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     gap: 16px;
   }
   .sc-legend {
@@ -741,6 +765,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+  }
+  .sc-legend--head {
+    margin-top: 0;
   }
   .sw {
     width: 10px;
@@ -759,47 +786,8 @@
   /* —— KPI qatori —— */
   .vids-kpi {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 12px;
-  }
-  .vids-kpi-card {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: 14px;
-    border: 0.8px solid var(--fig-br-disable);
-    background: var(--fig-block-bg);
-  }
-  .vids-kpi-dot {
-    flex: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-  }
-  .vids-kpi-dot.t-blue {
-    background: var(--fig-icon-brand);
-  }
-  .vids-kpi-dot.t-indigo {
-    background: var(--fig-icon-indigo);
-  }
-  .vids-kpi-dot.t-green {
-    background: var(--fig-icon-green);
-  }
-  .vids-kpi-dot.t-red {
-    background: var(--fig-icon-red);
-  }
-  .vids-kpi-label {
-    font-size: 12px;
-    color: var(--fig-text-tertiary);
-    line-height: 16px;
-  }
-  .vids-kpi-value {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--fig-text-primary);
-    font-variant-numeric: tabular-nums;
-    line-height: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
   }
 
   /* —— Mukofot tahlili bo'limi —— */
@@ -818,30 +806,8 @@
   }
 
   /* —— Turkum stacked bar —— */
-  .vid-catbar {
-    display: flex;
-    width: 100%;
-    height: 14px;
-    border-radius: 7px;
-    overflow: hidden;
-    background: var(--fig-bg-tertiary);
-  }
-  .vid-catbar-seg {
-    height: 100%;
-    min-width: 2px;
-  }
-  .vid-catbar-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 8px 0 14px;
-    font-size: 12px;
-    color: var(--fig-text-secondary);
-  }
-  .vid-catbar-legend span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .vid-donut {
+    margin: 2px 0 18px;
   }
 
   /* —— Jadval asboblari —— */
@@ -955,17 +921,6 @@
   }
 
   /* —— Scatter/strip qo'shimcha —— */
-  .vid-badge {
-    display: inline-flex;
-    align-items: center;
-    background: var(--fig-bg-red-fill);
-    color: var(--fig-text-red);
-    border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
   .sw--tri {
     width: 0 !important;
     height: 0 !important;

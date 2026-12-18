@@ -6,6 +6,7 @@
   import { useSalaryControlStore } from '@/store/modules/index.js'
   import { money, normText } from '../helpers.js'
   import { SECTION, COLUMN } from '../explain.js'
+  import { People20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
   import ScSkeleton from './ScSkeleton.vue'
   import InfoHint from './InfoHint.vue'
@@ -165,7 +166,7 @@
 
 <template>
   <ScSkeleton v-if="store.dashboardLoading" variant="table" />
-  <Card v-else :title="$t('salaryControl.employees.title')" :sub="$t('salaryControl.employees.sub')" :info="SECTION.employees.info">
+  <Card v-else :title="$t('salaryControl.employees.title')" :sub="$t('salaryControl.employees.sub')" :info="SECTION.employees.info" :icon="People20Regular">
     <template #head>
       <!-- DAS-20992: qidiruv sarlavha qatorida, Excel tugmasi yonida -->
       <div class="sc-head-tools">

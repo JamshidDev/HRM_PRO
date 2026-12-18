@@ -466,8 +466,9 @@
     "attachFile": "Fayl biriktiriw",
     "document": "Hújjet",
     "checking": "Tekserilmekte...",
-    "downloadCV": "Maǵlıwmatnama júklew",
-    "downloadT2": "T-2 maǵlıwmatnama",
+    "downloadCV": "Maǵlıwmatnama",
+    "downloadCVFull": "Maǵlıwmatnama v2",
+    "downloadT2": "T-2 Maǵlıwmatnama",
     "deleteWarning": "Haqıyqattan da óshirmekshisiz be?",
     "sum": "sum",
     "total": "Ulıwma: {n} dana",
@@ -4654,8 +4655,8 @@
   },
   "vacationSchedule": {
     "name": "Dem alıslar grafigi",
-    "empty": "Dem alıs grafigi ele joq",
-    "emptyHint": "Jańa grafikti «Qosıw» túymesi menen jaratıń",
+    "empty": "Bul jıl ushın dem alıs grafigi joq",
+    "emptyHint": "Basqa jıldı tańlań",
     "deleteConfirm": "{year} jılǵı dem alıs grafigi ({organization}) óshirilsinbe? Ishindegi barlıq xızmetker qatarları da óshedi.",
     "grid": {
       "title": "{year}-jıl dem alıslar grafigi",
@@ -8361,6 +8362,7 @@
       "grpSub": "Jámi esaplanǵan: min–max aralıq hám ortasha",
       "legendNormal": "Normada",
       "legendFlagged": "Tekseriliwi kerek",
+      "monthAvg": "Aylıq ortasha (jıl basınan)",
       "show": "Kórsetiw",
       "all": "Barlıǵı"
     },
@@ -8621,27 +8623,31 @@
       "editTitle": "Blankanı ózgertiw",
       "previewLabel": "Hújjetlerde usılay shıǵadı",
       "previewHint": "Bólimin basıp ózgertiń",
-      "previewSize": "Standart ólshem · 654 × 87",
+      "previewSize": "Standart ólshem · 1962 × 261 px",
       "imageEmpty": "Blanka súwreti ele júklenbegen",
       "soonHint": "Tayar blanka súwretin júklew islep shıǵılmaqta",
-      "titleLabel": "Joqarı qatar — bas shólkem",
+      "titleLabel": "Joqarı qatar: bas shólkem",
       "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
-      "subtitleLabel": "Tómengi qatar — shólkem atı",
+      "subtitleLabel": "Tómengi qatar: shólkem atı",
       "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
       "lines": {
         "one": "Bir qatar",
         "two": "Kóbi menen 2 qatar"
       },
-      "tooLong": "Tekst blankaǵa sıymadı — qısqartıń",
+      "tooLong": "Tekst blankaǵa sıymadı, qısqartıń",
       "req": {
         "title": "Súwretke talaplar",
+        "file": {
+          "title": "Fayl",
+          "text": "PNG, JPG yamasa WEBP, {n} MB ǵa shekem"
+        },
         "bg": {
           "title": "Aq fon",
           "text": "Aq yamasa móldir"
         },
         "ratio": {
           "title": "Ólshem qatnası",
-          "text": "Eni boyınan ≈ 7,5 ese uzın (654 × 87 sıyaqlı)"
+          "text": "Eni boyınan ≈ 7,5 ese uzın (1962 × 261 px sıyaqlı)"
         },
         "auto": "Sistema ózi átiraptaǵı bos orındı kesedi hám súwretti standart ólshemge sáykesleydi"
       },
@@ -8651,24 +8657,28 @@
         "replace": "Almastırıw",
         "remove": "Alıp taslaw",
         "saved": "Saqlanǵan blanka súwreti",
-        "fitted": "{w} × {h} px → 654 × 87 ge sáykeslendi"
+        "fitted": "{w} × {h} px → 1962 × 261 px, saqlanadı: {size}"
       },
       "warn": {
-        "bg": "Fon aq emes — hújjette reńli tórtmúyeshlik bolıp shıǵadı. Aq fondaǵı súwret júkleń",
-        "ratio": "Qatnası standarttan parıq qıladı — shetleri aq penen toltırıldı. Kórinisin tekseriń"
+        "bg": "Fon aq emes, hújjette reńli tórtmúyeshlik bolıp shıǵadı. Aq fondaǵı súwret júkleń",
+        "ratio": "Qatnası standarttan parıq qıladı, shetleri aq penen toltırıldı. Kórinisin tekseriń"
       },
       "error": {
         "type": "Tek PNG, JPG yamasa WEBP súwret júklenedi",
-        "size": "Súwret {n} MB dan úlken bolmasın",
-        "read": "Súwretti oqıp bolmadı — basqa fayl tańlań",
-        "empty": "Súwret bos (tolıq aq) — blanka súwretin tańlań"
+        "size": "Súwret júdá úlken ({size}). {n} MB ǵa shekem fayl tańlań",
+        "read": "Súwretti oqıp bolmadı, basqa fayl tańlań",
+        "empty": "Súwret bos (tolıq aq), blanka súwretin tańlań"
       },
       "confirmTitle": "Blankanı saqlaw",
       "confirmText": "«{name}» blankası usı shólkemniń keyingi barlıq hújjetlerine qollanıladı. Saqlaysız ba?",
       "saved": "Blanka saqlandı",
       "reset": "Standartqa qaytarıw",
       "resetConfirm": "«{name}» blankası standartqa qaytarılsın ba? Keyingi buyrıqlar standart blanka menen shıǵadı, aldınǵı buyrıqlar ózgermeydi.",
-      "resetDone": "Blanka standartqa qaytarıldı"
+      "resetDone": "Blanka standartqa qaytarıldı",
+      "page": {
+        "title": "Hújjette kóriw",
+        "hint": "Buyrıqtıń birinshi beti: blanka hújjet joqarısında usılay turadı. Tekst úlgi retinde kórsetilgen"
+      }
     },
     "models": {
       "commands": "Buyruq",

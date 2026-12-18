@@ -36,7 +36,9 @@ export const useApplicationStore = defineStore('applicationStore', {
       // HR bo'limi: new | process | rejected | approved | closed | all
       stage: 'all',
       // 'notice' — faqat xodim bildirgilari (Bildirgilar menyusi); null — arizalar.
-      kind: null
+      kind: null,
+      // Dashboarddan: due_soon | overdue (15 kunlik muddat).
+      review: null
     },
     // HR: imzolab kelishuvchilarga yo'naltirish modali.
     signStartLoading: false,
@@ -100,7 +102,8 @@ export const useApplicationStore = defineStore('applicationStore', {
         ...Utils.dateRangeParams(this.params.created),
         organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
         stage: this.params.stage === 'all' ? undefined : this.params.stage,
-        kind: this.params.kind || undefined
+        kind: this.params.kind || undefined,
+        review: this.params.review || undefined
       }
       $ApiService.applicationService
         ._index({ params })
