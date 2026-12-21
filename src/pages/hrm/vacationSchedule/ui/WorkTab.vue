@@ -135,7 +135,7 @@
               "
               @click="store.openWorker(row.worker.id)"
             >
-              <div class="min-w-0 flex-1"><UIUser :data="person(row)" /></div>
+              <div class="min-w-0 flex-1"><UIUser :data="person(row)" hide-tooltip /></div>
               <div class="flex shrink-0 flex-col items-end gap-1">
                 <UIBadge
                   v-if="row.month"

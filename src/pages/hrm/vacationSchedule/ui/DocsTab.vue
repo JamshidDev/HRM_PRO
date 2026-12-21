@@ -25,9 +25,9 @@
 
   const canWrite = computed(() => accStore.checkPermission(accStore.pn.hrVacationScheduleWrite))
 
+  // Hujjat yaratish vaqtincha yopiq — tez orada ishga tushadi.
   const onCreate = () => {
-    if (!accStore.checkAction(accStore.pn.hrVacationScheduleWrite)) return
-    store.openDocForm()
+    $Toast.info(t('content.comingSoon'))
   }
 
   const filterCount = computed(() => Number(Boolean(store.docs.department_id)))
