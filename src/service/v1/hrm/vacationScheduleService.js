@@ -26,6 +26,11 @@ const _update = async (payload) => {
   return await axios.put(`/v1/hr/vacation-schedules/${payload.id}`, payload.data)
 }
 
+// Korxona+yil grafigi: yo'q bo'lsa yaratiladi, yangi shtat xodimlari qo'shiladi.
+const _ensure = async (payload) => {
+  return await axios.post(`/v1/hr/vacation-schedule/ensure`, payload.data)
+}
+
 // Grafik (yil-hujjat) qatorlari bilan o'chiriladi.
 const _delete = async (payload) => {
   return await axios.delete(`/v1/hr/vacation-schedule/${payload.id}`)
@@ -147,6 +152,7 @@ export default {
   _workers,
   _autoGenerate,
   _createSchedule,
+  _ensure,
   _updateHeader,
   _rows,
   _staff,
