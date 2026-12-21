@@ -4,7 +4,8 @@ import { UIPageContent, UIChip } from '@/components/index.js'
 import {
   ChevronRight20Regular,
   Save24Regular,
-  Delete24Regular
+  Delete24Regular,
+  Info16Regular
 } from '@vicons/fluent'
 import { useElementBounding, useMediaQuery, useResizeObserver, useWindowSize } from '@vueuse/core'
 import i18n from '@/i18n/index.js'
@@ -108,6 +109,7 @@ const toggleRow = (item) => {
   }
   if (store.selectedOrgs.length === 1) {
     store.allowedSource = store.selectedOrgs[0].allowed_source ?? 3
+    store.reportsEnabled = store.selectedOrgs[0].reports_enabled ?? true
   }
 }
 
@@ -321,6 +323,20 @@ const onReset = () => store._delete()
                     <div class="text-xs text-textColor3 mt-0.5">{{ opt.desc }}</div>
                   </div>
                 </label>
+              </div>
+            </div>
+
+            <n-divider class="!my-0" />
+
+            <!-- Hisobot yuklaydimi (admin/organizations formasidagi kabi — reports_enabled) -->
+            <div class="flex flex-col gap-1.5">
+              <n-checkbox
+                :label="$t('organizationPage.form.reportsEnabled')"
+                v-model:checked="store.reportsEnabled"
+              />
+              <div class="flex items-start gap-1.5 text-xs leading-4 text-textColor2">
+                <n-icon size="14" class="mt-px shrink-0 text-primary"><Info16Regular /></n-icon>
+                <span>{{ $t('organizationPage.form.reportsEnabledInfo') }}</span>
               </div>
             </div>
 
