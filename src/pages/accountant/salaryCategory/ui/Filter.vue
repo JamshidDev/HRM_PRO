@@ -1,5 +1,5 @@
 <script setup>
-  import { UIPageFilter, UISelect, UIYearMonth } from '@/components/index.js'
+  import { UIDepartmentSelect, UIPageFilter, UISelect, UIYearMonth } from '@/components/index.js'
   import {
     useAccountStore,
     useComponentStore,
@@ -29,6 +29,7 @@
 
   const onChangeStructure = (v) => {
     store.params.organizations = v
+    store.params.departments = [] // korxona o'zgardi — bo'lim filtrini bekor qilamiz
     filterEvent()
   }
 
@@ -40,7 +41,10 @@
   }
 
   const filterCount = computed(() => {
-    return Number(Boolean(store.params.organizations.length))
+    return (
+      Number(Boolean(store.params.organizations.length)) +
+      Number(Boolean(store.params.departments?.length))
+    )
   })
 
   const beforeShow = (v) => {
@@ -51,6 +55,7 @@
 
   const onClear = () => {
     store.params.organizations = []
+    store.params.departments = []
     filterEvent()
   }
 </script>
@@ -97,6 +102,17 @@
         v-model:search="componentStore.structureParams.search"
         @onSearch="componentStore._structures"
         @onSubmit="filterEvent"
+      />
+
+      <label class="mt-3 text-xs text-textColor3 mb-1 font-medium block">{{
+        $t('content.department')
+      }}</label>
+      <UIDepartmentSelect
+        v-model="store.params.departments"
+        :organization="store.params.organizations"
+        source="all"
+        multiple
+        @update:model-value="filterEvent"
       />
     </template>
   </UIPageFilter>

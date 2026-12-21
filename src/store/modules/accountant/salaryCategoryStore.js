@@ -48,6 +48,7 @@ export const useSalaryCategoryStore = defineStore('salaryCategoryStore', {
       per_page: 15,
       search: null,
       organizations: [],
+      departments: [], // bo'lim id'lari (ichki bo'limlari bilan) — xodim faol lavozimi
       year: null,
       month: null
     },
@@ -71,7 +72,10 @@ export const useSalaryCategoryStore = defineStore('salaryCategoryStore', {
       this.loading = true
       const params = {
         ...this.params,
-        organizations: this.params.organizations.map((v) => v.id).toString() || undefined
+        organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
+        departments: this.params.departments?.length
+          ? this.params.departments.join(',')
+          : undefined
       }
       $ApiService.salaryCategoryService
         ._index({ params })
@@ -87,7 +91,10 @@ export const useSalaryCategoryStore = defineStore('salaryCategoryStore', {
       this.loading = true
       const params = {
         ...this.params,
-        organizations: this.params.organizations.map((v) => v.id).toString() || undefined
+        organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
+        departments: this.params.departments?.length
+          ? this.params.departments.join(',')
+          : undefined
       }
       $ApiService.salaryCategoryService
         ._byOrganization({ params })
