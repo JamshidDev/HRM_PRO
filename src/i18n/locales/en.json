@@ -7024,6 +7024,8 @@
     "excelDesc": "Upload from 1C is blocked",
     "onecOption": "1C only",
     "onecDesc": "Upload from Excel is blocked",
+    "noneOption": "Does not upload",
+    "noneDesc": "Report is not uploaded at all (parent organization uploads it)",
     "reset": "Default",
     "resetHint": "«Default» removes the restriction and returns to «Both».",
     "saved": "Saved",

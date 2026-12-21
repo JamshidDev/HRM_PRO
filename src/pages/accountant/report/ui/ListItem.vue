@@ -36,11 +36,11 @@
       <div
         v-for="(item, index) in store.cards"
         :key="item.id ?? index"
-        class="group flex flex-col gap-3 p-3 rounded-2xl bg-surface-section border-2 cursor-pointer transition-colors"
+        class="group flex flex-col gap-3 p-3 rounded-2xl bg-surface-section border cursor-pointer transition-colors"
         :class="
           store.selectedIndex === index
-            ? 'border-primary'
-            : 'border-transparent hover:border-primary/30'
+            ? 'border-primary ring-1 ring-primary'
+            : 'border-surface-line hover:border-primary/40'
         "
         @click="onSelect(item, index)"
       >
