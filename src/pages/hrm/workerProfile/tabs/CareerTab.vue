@@ -13,9 +13,11 @@
   import UIHelper from '@/utils/UIHelper.js'
   import i18n from '@/i18n/index.js'
   import PositionBlock from '../ui/blocks/PositionBlock.vue'
+  import StajCards from '@/components/worker/ui/shared/StajCards.vue'
   import createForm from '@/pages/hrm/oldCareer/ui/createForm.vue'
   import { useServerCountdown } from '@/composables/useServerCountdown.js'
   import { CAREER_EDIT_DEADLINE } from '@/utils/careerEditDeadline.js'
+  import { diffYmd, formatYmd, stajCards as buildStajCards } from '@/utils/careerStaj.js'
 
   /** Figma "Ish faoliyati" bobi (node 2667:253173) */
   const { t } = i18n.global
@@ -50,57 +52,7 @@
     { key: 'experience', title: t('oldCareerPage.experience'), width: 150 }
   ])
 
-  // Qator staji sanalardan: «1 yil 3 oy 12 kun»; tugash sanasi yo'q bo'lsa — bugungacha.
-  const diffYmd = (from, to) => {
-    let a = dayjs(from).startOf('day')
-    const b = (to ? dayjs(to) : dayjs()).startOf('day')
-    if (!from || !a.isValid() || !b.isValid() || b.isBefore(a)) return null
-    const y = b.diff(a, 'year')
-    a = a.add(y, 'year')
-    const m = b.diff(a, 'month')
-    const d = b.diff(a.add(m, 'month'), 'day')
-    return { y, m, d }
-  }
-
-  const formatYmd = (v) => {
-    if (!v) return ''
-    const parts = []
-    if (v.y) parts.push(t('oldCareerPage.years', { n: v.y }))
-    if (v.m) parts.push(t('oldCareerPage.months', { n: v.m }))
-    if (v.d || !parts.length) parts.push(t('oldCareerPage.days', { n: v.d }))
-    return parts.join(' ')
-  }
-
   const duration = (from, to) => formatYmd(diffYmd(from, to))
-
-  // Umumiy staj: ustma-ust davrlar bir marta hisoblanadi; 30 kun = 1 oy, 12 oy = 1 yil.
-  const totalStaj = computed(() => {
-    const spans = careerStore.unifiedList
-      .filter((r) => r.in_staj && r.from_date)
-      .map((r) => [dayjs(r.from_date).startOf('day'), (r.to_date ? dayjs(r.to_date) : dayjs()).startOf('day')])
-      .filter(([a, b]) => !b.isBefore(a))
-      .sort((x, y) => x[0].valueOf() - y[0].valueOf())
-    const merged = []
-    for (const [a, b] of spans) {
-      const last = merged[merged.length - 1]
-      if (last && !a.isAfter(last[1])) {
-        if (b.isAfter(last[1])) last[1] = b
-      } else merged.push([a, b])
-    }
-    if (!merged.length) return null
-    const sum = merged.reduce(
-      (acc, [a, b]) => {
-        const v = diffYmd(a, b)
-        return { y: acc.y + v.y, m: acc.m + v.m, d: acc.d + v.d }
-      },
-      { y: 0, m: 0, d: 0 }
-    )
-    sum.m += Math.floor(sum.d / 30)
-    sum.d %= 30
-    sum.y += Math.floor(sum.m / 12)
-    sum.m %= 12
-    return sum
-  })
 
   const commandText = (c) =>
     c
@@ -110,31 +62,7 @@
       : ''
 
   // Xodim darajasidagi stajlar — jadval ustida ikki kartada.
-  const stajCards = computed(() => {
-    const cards = []
-    if (totalStaj.value) {
-      // Eng birinchi ishga kirgan sana — umumiy staj shundan.
-      const first = careerStore.unifiedList
-        .filter((r) => r.in_staj && r.from_date)
-        .map((r) => r.from_date)
-        .sort()[0]
-      cards.push({
-        key: 'total',
-        title: t('oldCareerPage.totalStajTitle'),
-        value: formatYmd(totalStaj.value),
-        hint: first ? t('oldCareerPage.continuousSince', { date: Utils.timeOnlyDate(first) }) : null
-      })
-    }
-    if (store.data?.experience_date) {
-      cards.push({
-        key: 'continuous',
-        title: t('oldCareerPage.continuousStajTitle'),
-        value: duration(store.data.experience_date),
-        hint: t('oldCareerPage.continuousSince', { date: Utils.timeOnlyDate(store.data.experience_date) })
-      })
-    }
-    return cards
-  })
+  const stajCards = computed(() => buildStajCards(careerStore.unifiedList, store.data?.experience_date))
 
   const onAdd = () => {
     careerStore.visibleType = true
@@ -188,19 +116,7 @@
 
 <template>
   <div class="flex flex-col gap-5 w-full">
-    <div v-if="stajCards.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div
-        v-for="c in stajCards"
-        :key="c.key"
-        class="flex items-end justify-between gap-3 rounded-xl border border-surface-line bg-white px-4 py-3"
-      >
-        <div class="flex min-w-0 flex-col gap-1">
-          <span class="text-xs leading-4 text-fig-text-secondary">{{ c.title }}</span>
-          <span class="text-lg font-semibold leading-6 text-fig-text-primary">{{ c.value }}</span>
-        </div>
-        <span v-if="c.hint" class="shrink-0 text-right text-xs leading-5 text-fig-text-secondary">{{ c.hint }}</span>
-      </div>
-    </div>
+    <StajCards :cards="stajCards" />
     <PositionBlock v-for="item in positions" :key="item.id" :item="item" />
 
     <UIProfileSection :title="$t('oldCareerPage.title')" :addable="canEditCareer" @add="onAdd">
