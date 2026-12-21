@@ -1,7 +1,7 @@
 <script setup>
   // «Ro'yxat» tabi: grafik bo'yicha xodimlar, oylar yuklamasi va filtrlar (faqat ko'rish).
-  import { useVacationScheduleStore } from '@stores'
-  import { UIBadge, UIDepartmentSelect, UIPageFilter, UITable, UIUser } from '@components'
+  import { useComponentStore, useVacationScheduleStore } from '@stores'
+  import { UIBadge, UIDepartmentSelect, UIPageFilter, UISelect, UITable, UIUser } from '@components'
   import {
     ArrowCircleDown32Regular,
     CalendarCheckmark20Regular,
@@ -15,6 +15,7 @@
 
   const { t } = i18n.global
   const store = useVacationScheduleStore()
+  const componentStore = useComponentStore()
   const grid = computed(() => store.grid)
   const summary = computed(() => grid.value.summary)
 
@@ -27,7 +28,21 @@
   ])
 
   // Ishlash tabidan qaytilganda o'zgarishlar ko'rinsin.
+  // Tashkilot daraxti: tanlangan korxonaning shu yildagi grafigi ochiladi.
+  const orgCache = ref([])
+  const orgModel = computed(() => {
+    const y = store.years.find((v) => v.id === store.activeId)
+    return y?.organization ? [{ id: y.organization.id, name: y.organization.name }] : []
+  })
+  const onChangeOrg = (v) => {
+    const org = v?.[0]
+    if (!org || org.id === store.activeOrgId) return
+    const found = store.years.find((y) => y.year === store.activeYear && y.organization?.id === org.id)
+    if (!found) return $Toast.warning(t('vacationSchedule.list.noScheduleOrg'))
+    store.selectYear(found.id)
+  }
   onMounted(() => {
+    if (!componentStore.structureList.length) componentStore._structures()
     if (!grid.value.rows.length) return
     if (store.activeId) store._gridSummary()
     store._gridRows()
@@ -138,8 +153,37 @@
       </template>
       <template #filterBefore><div class="vs-switch-gap" /></template>
       <template #filterContent>
-        <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
+        <div class="ui-filter-grid vs-filter-compact grid grid-cols-12">
           <div class="col-span-12">
+            <label>{{ $t('content.organization') }}</label>
+            <UISelect
+              placement="bottom-end"
+              :multiple="false"
+              close-on-select
+              :options="componentStore.structureList"
+              :loading="componentStore.structureLoading || store.yearsLoading"
+              :model-v="orgModel"
+              :checked-val="orgCache"
+              :placeholder="$t('content.organization')"
+              v-model:search="componentStore.structureParams.search"
+              @updateModel="onChangeOrg"
+              @updateCheck="(v) => (orgCache = v)"
+              @onSearch="componentStore._structures"
+              @onSubmit="componentStore._structures"
+            />
+          </div>
+          <div class="col-span-12">
+            <label>{{ $t('content.department') }}</label>
+            <UIDepartmentSelect
+              :key="store.activeOrgId"
+              v-model="grid.params.department_id"
+              :organization="store.activeOrgId"
+              own
+              :placeholder="$t('vacationSchedule.grid.allDepartments')"
+              @update:model-value="reload"
+            />
+          </div>
+          <div class="col-span-6">
             <label>{{ $t('content.year') }}</label>
             <n-select
               :value="store.activeYear"
@@ -149,14 +193,14 @@
               @update:value="store.selectYearValue"
             />
           </div>
-          <div class="col-span-12">
-            <label>{{ $t('content.department') }}</label>
-            <UIDepartmentSelect
-              v-model="grid.params.department_id"
-              :organization="summary?.organization_id"
-              own
-              :placeholder="$t('vacationSchedule.grid.allDepartments')"
-              @update:model-value="reload"
+          <div class="col-span-6">
+            <label>{{ $t('vacationSchedule.grid.vacationMonth') }}</label>
+            <n-select
+              v-model:value="grid.params.month"
+              clearable
+              :options="monthOptions"
+              :placeholder="$t('vacationSchedule.grid.month')"
+              @update:value="reload"
             />
           </div>
           <div class="col-span-12">
@@ -164,16 +208,6 @@
             <n-select
               v-model:value="grid.params.state"
               :options="stateOptions"
-              @update:value="reload"
-            />
-          </div>
-          <div class="col-span-12">
-            <label>{{ $t('vacationSchedule.grid.vacationMonth') }}</label>
-            <n-select
-              v-model:value="grid.params.month"
-              clearable
-              :options="monthOptions"
-              :placeholder="$t('vacationSchedule.grid.month')"
               @update:value="reload"
             />
           </div>
@@ -286,3 +320,15 @@
     </div>
   </div>
 </template>
+
+<style>
+  /* Ro'yxat filtri ixcham: oraliqlar va yorliqlar kichikroq (panel teleport bo'lgani uchun global). */
+  .ui-filter-content .ui-filter-grid.vs-filter-compact {
+    column-gap: 12px !important;
+    row-gap: 12px !important;
+  }
+  .ui-filter-content .ui-filter-grid.vs-filter-compact label {
+    margin-bottom: 2px !important;
+    font-size: 12px !important;
+  }
+</style>
