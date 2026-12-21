@@ -4,8 +4,7 @@ import { UIPageContent, UIChip } from '@/components/index.js'
 import {
   ChevronRight20Regular,
   Save24Regular,
-  Delete24Regular,
-  Info16Regular
+  Delete24Regular
 } from '@vicons/fluent'
 import { useElementBounding, useMediaQuery, useResizeObserver, useWindowSize } from '@vueuse/core'
 import i18n from '@/i18n/index.js'
@@ -159,11 +158,30 @@ const sourceBadge = (src) =>
       ? { label: '1C', tone: 'brand' }
       : { label: t('uploadSourceConfig.both'), tone: 'neutral' }
 
+// «Umuman yuklamaydi» — reports_enabled=false (allowed_source'dan ajratilgan maydon).
+// Radioda yagona tanlov sifatida 0 qiymati bilan ifodalanadi.
+const UPLOAD_NONE = 0
+
 const sourceOptions = computed(() => [
   { value: 3, label: t('uploadSourceConfig.bothOption'), desc: t('uploadSourceConfig.bothDesc') },
   { value: 1, label: t('uploadSourceConfig.excelOption'), desc: t('uploadSourceConfig.excelDesc') },
-  { value: 2, label: t('uploadSourceConfig.onecOption'), desc: t('uploadSourceConfig.onecDesc') }
+  { value: 2, label: t('uploadSourceConfig.onecOption'), desc: t('uploadSourceConfig.onecDesc') },
+  { value: UPLOAD_NONE, label: t('uploadSourceConfig.noneOption'), desc: t('uploadSourceConfig.noneDesc') }
 ])
+
+// Radio joriy tanlovi: hisobot yuklamasa → 0, aks holda yuklash manbasi (1/2/3).
+const uploadMode = computed(() => (store.reportsEnabled ? store.allowedSource : UPLOAD_NONE))
+
+// Radio tanlanganda ikkala maydonni yangilaymiz: «umuman yuklamaydi» → reports_enabled=false
+// (manba o'zgarmaydi, baribir ahamiyatsiz); aks holda reports_enabled=true + manba.
+const selectMode = (v) => {
+  if (v === UPLOAD_NONE) {
+    store.reportsEnabled = false
+  } else {
+    store.reportsEnabled = true
+    store.allowedSource = v
+  }
+}
 
 /* ── saqlash ── */
 const leafSelected = computed(() => store.selectedOrgs.filter((o) => !o.group))
@@ -311,10 +329,10 @@ const onReset = () => store._delete()
                   v-for="opt in sourceOptions"
                   :key="opt.value"
                   class="flex items-start gap-2 cursor-pointer"
-                  @click="store.allowedSource = opt.value"
+                  @click="selectMode(opt.value)"
                 >
                   <n-radio
-                    :checked="store.allowedSource === opt.value"
+                    :checked="uploadMode === opt.value"
                     :value="opt.value"
                     class="mt-0.5 flex-shrink-0"
                   />
@@ -323,20 +341,6 @@ const onReset = () => store._delete()
                     <div class="text-xs text-textColor3 mt-0.5">{{ opt.desc }}</div>
                   </div>
                 </label>
-              </div>
-            </div>
-
-            <n-divider class="!my-0" />
-
-            <!-- Hisobot yuklaydimi (admin/organizations formasidagi kabi — reports_enabled) -->
-            <div class="flex flex-col gap-1.5">
-              <n-checkbox
-                :label="$t('organizationPage.form.reportsEnabled')"
-                v-model:checked="store.reportsEnabled"
-              />
-              <div class="flex items-start gap-1.5 text-xs leading-4 text-textColor2">
-                <n-icon size="14" class="mt-px shrink-0 text-primary"><Info16Regular /></n-icon>
-                <span>{{ $t('organizationPage.form.reportsEnabledInfo') }}</span>
               </div>
             </div>
 

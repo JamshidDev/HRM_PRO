@@ -6979,6 +6979,8 @@
     "excelDesc": "1C den júklew bloklanǵan",
     "onecOption": "Tek 1C",
     "onecDesc": "Excel den júklew bloklanǵan",
+    "noneOption": "Ulıwma júklemeydi",
+    "noneDesc": "Esabat ulıwma júklenbeydi (ana shólkem júkleydi)",
     "reset": "Standart",
     "resetHint": "«Standart» basılsa, sheklew alıp taslanadı hám «Ekewi de» jaǵdayına qaytadı.",
     "saved": "Saqlandı",
