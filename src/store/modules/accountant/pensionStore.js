@@ -19,6 +19,7 @@ export const usePensionStore = defineStore('pensionStore', {
       per_page: 15,
       search: null,
       organizations: [],
+      departments: [], // bo'lim id'lari (ichki bo'limlari bilan) — xodim faol lavozimi
       ones_code: null, // ko'p 1C kod: aynan kod bo'yicha filter (bitta kodli org — null)
       year: null,
       month: null
@@ -31,6 +32,9 @@ export const usePensionStore = defineStore('pensionStore', {
       const params = {
         ...this.params,
         organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
+        departments: this.params.departments?.length
+          ? this.params.departments.join(',')
+          : undefined,
         ones_code: this.params.ones_code || undefined
       }
       $ApiService.pensionService
