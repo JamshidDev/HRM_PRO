@@ -34,7 +34,7 @@ export const useTurnstileHikCentralWorkerStore = defineStore('turnstileHikCentra
     photosLoading: false,
     params: {
       page: 1,
-      per_page: 15,
+      per_page: 20,
       search: null,
       organizations: [],
       departments: [],

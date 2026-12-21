@@ -4,9 +4,7 @@
   import { UIBadge, UIDepartmentSelect, UIPageFilter, UISegmentTabs, UIUser } from '@components'
   import { People20Regular } from '@vicons/fluent'
   import searchIcon from '@/assets/icons/search.svg?url'
-  import Utils from '@/utils/Utils.js'
   import SchedulePanel from './SchedulePanel.vue'
-  import ScheduleSwitch from './ScheduleSwitch.vue'
   import i18n from '@/i18n/index.js'
   import { MONTH_KEYS } from './vacationScheduleUtils.js'
   import WorkerPanel from './WorkerPanel.vue'
@@ -29,9 +27,6 @@
     }
   )
 
-  const progress = computed(() =>
-    summary.value?.total ? Math.round((summary.value.filled / summary.value.total) * 100) : 0
-  )
   const states = computed(() => [
     { id: 'all', name: t('vacationSchedule.grid.stateAll') },
     { id: 'unfilled', name: t('vacationSchedule.work.empty') }
@@ -42,6 +37,13 @@
   }
   const onState = (v) => {
     work.value.params.state = v
+    reload()
+  }
+  const filterCount = computed(
+    () => Number(work.value.params.state === 'unfilled')
+  )
+  const resetFilters = () => {
+    work.value.params.state = 'all'
     reload()
   }
   const onPage = (p) => {
@@ -55,38 +57,62 @@
     lastName: row.worker?.last_name ?? '',
     position: row.position
   })
-  const hasOld = (row) => (row.extra || []).some((x) => x.kind === 2)
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <UIPageFilter :show-search-input="false" :show-add-button="false" :show-filter-button="false">
-      <template #filterBefore><ScheduleSwitch /></template>
-      <template #filterAction>
-        <!-- Saqlash va xodimlar orasida yurish tugmalari WorkerPanel'dan shu yerga teleport qilinadi -->
-        <div id="schedule-work-actions" class="flex items-center gap-2"></div>
+    <UIPageFilter
+      :show-search-input="false"
+      :show-add-button="false"
+      :filter-count="filterCount"
+      @onClear="resetFilters"
+    >
+      <template #filterContent>
+        <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
+          <div class="col-span-12">
+            <label>{{ $t('content.status') }}</label>
+            <UISegmentTabs :model-value="work.params.state" :tabs="states" @update:model-value="onState" />
+          </div>
+        </div>
       </template>
+      <template #filterBefore><div class="vs-switch-gap" /></template>
     </UIPageFilter>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
+      <!-- Xodimlar paneli ekran balandligida, ro'yxat ichida aylanadi -->
       <SchedulePanel
-        class="self-start"
+        class="xl:sticky xl:top-0 xl:h-[calc(100dvh-80px)] xl:self-start"
         :title="$t('vacationSchedule.work.workers')"
         :icon="People20Regular"
-        inner-class="gap-3 p-2"
+        inner-class="min-h-0 flex-1 gap-3 p-2"
       >
         <template #header-extra>
           <span v-if="summary" class="text-xs font-medium text-fig-text-secondary tabular-nums">
             {{ summary.filled }} / {{ summary.total }}
           </span>
         </template>
-        <n-progress
-          v-if="summary"
-          type="line"
-          :percentage="progress"
-          :show-indicator="false"
-          :height="4"
-        />
+        <!-- Qidiruv va yil bir qatorda, ostida bo'lim -->
+        <div class="flex items-center gap-2">
+          <n-input
+            v-model:value="work.params.search"
+            class="ui-page-search min-w-0 flex-1"
+            clearable
+            :placeholder="$t('vacationSchedule.work.searchPh')"
+            @keyup.enter="reload"
+            @clear="reload"
+          >
+            <template #prefix><img class="ui-page-search-icon" :src="searchIcon" alt="" /></template>
+          </n-input>
+          <n-select
+            class="w-[84px]! shrink-0"
+            :value="store.activeYear"
+            :options="store.yearOptions"
+            :loading="store.yearsLoading"
+            :placeholder="$t('content.year')"
+            @update:value="store.selectYearValue"
+          />
+        </div>
+
         <UIDepartmentSelect
           :model-value="work.department_id"
           :organization="orgId"
@@ -94,24 +120,8 @@
           :placeholder="$t('vacationSchedule.grid.allDepartments')"
           @update:model-value="(v) => store.setWorkDepartment(v)"
         />
-        <n-input
-          v-model:value="work.params.search"
-          class="ui-page-search"
-          clearable
-          :placeholder="$t('vacationSchedule.work.searchPh')"
-          @keyup.enter="reload"
-          @clear="reload"
-        >
-          <template #prefix><img class="ui-page-search-icon" :src="searchIcon" alt="" /></template>
-        </n-input>
-        <UISegmentTabs
-          :model-value="work.params.state"
-          :tabs="states"
-          size="sm"
-          @update:model-value="onState"
-        />
 
-        <n-spin :show="work.loading">
+        <n-spin :show="work.loading" class="nk-scroll -mr-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-1">
           <div class="flex min-h-[200px] flex-col gap-1">
             <button
               v-for="row in work.workers"
@@ -132,18 +142,6 @@
                   :show-icon="false"
                   :label="$t(`month.${MONTH_KEYS[row.month - 1]}`)"
                 />
-                <UIBadge
-                  v-else
-                  :show-icon="false"
-                  :type="Utils.colorTypes.secondary"
-                  :label="$t('vacationSchedule.work.empty')"
-                />
-                <UIBadge
-                  v-if="hasOld(row)"
-                  :show-icon="false"
-                  :type="Utils.colorTypes.warning"
-                  :label="$t('vacationSchedule.work.oldRest')"
-                />
               </div>
             </button>
             <span
@@ -154,14 +152,12 @@
             </span>
           </div>
         </n-spin>
-        <div class="flex items-center justify-between gap-2 text-xs text-fig-text-secondary">
-          <span class="tabular-nums">{{ work.total }}</span>
+        <div class="flex items-center justify-center">
           <n-pagination
             :page="work.params.page"
             :page-size="work.params.per_page"
             :item-count="work.total"
             :page-slot="5"
-            size="small"
             @update:page="onPage"
           />
         </div>

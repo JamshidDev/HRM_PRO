@@ -57,11 +57,10 @@ const _update = async (payload) => {
   return await axios.put(`/v1/hr/workers/${payload.id}`, payload.data)
 }
 const _resume = async (payload) => {
-  return await axios.get(
-    `/v1/hr/worker-positions/${payload.id}/resume-download`,
-    { responseType: 'blob' },
-    { params: payload.params }
-  )
+  return await axios.get(`/v1/hr/worker-positions/${payload.id}/resume-download`, {
+    responseType: 'blob',
+    params: payload.params
+  })
 }
 const _t2 = async (payload) => {
   return await axios.get(`/v1/hr/worker-positions/${payload.id}/t2-download`, {
