@@ -94,12 +94,6 @@
       tint: 'red'
     }
   ])
-  // Eng ko'p yuklangan oylar ajratib ko'rsatiladi (o'rtachadan 30% ortiq).
-  const busy = computed(() => {
-    const m = summary.value?.months || []
-    const avg = m.reduce((s, v) => s + v, 0) / 12
-    return m.map((v) => avg > 0 && v > avg * 1.3)
-  })
 
   const columns = computed(() => [
     { key: 'worker', title: t('content.worker'), minWidth: 220 },
@@ -111,13 +105,11 @@
     { key: 'left', title: t('vacationSchedule.list.left'), width: 110 },
     { key: 'month', title: t('vacationSchedule.grid.month'), width: 130 }
   ])
-  // «2025-03-01» → «2025–26».
-  const workYear = (d) => `${d.slice(0, 4)}–${String(Number(d.slice(0, 4)) + 1).slice(2)}`
-  const oldDays = (row) => (row.extra || []).filter((x) => x.kind === 2)
   // period_from store'da timestamp bo'lib keladi.
   const yearOf = (v) => new Date(v).getFullYear()
   const dayLabel = (n) => `${n} ${t('vacationSchedule.grid.dayUnit')}`
-  const totalDays = (row) => row.all_days + (row.extra || []).reduce((s, x) => s + x.days, 0)
+  // Ro'yxatda faqat tanlangan ish yili davri; eski davrlar Xodim tabida.
+  const totalDays = (row) => row.all_days
 </script>
 
 <template>
@@ -215,13 +207,12 @@
             v-for="(k, i) in MONTH_KEYS"
             :key="k"
             type="button"
-            class="flex items-center justify-between gap-1 rounded-lg px-2 py-1 text-xs transition-colors"
+            class="flex items-center justify-between gap-1 rounded-lg border px-2 py-1 text-xs transition-colors"
             :class="[
               grid.params.month === i + 1
-                ? 'bg-fig-bg-brand-surface text-fig-text-brand'
-                : busy[i]
-                  ? 'bg-fig-chip-amber text-fig-chip-amber-text'
-                  : 'bg-fig-block text-fig-text-secondary hover:bg-fig-bg-tertiary'
+                ? 'border-fig-text-brand bg-fig-bg-brand-surface text-fig-text-brand'
+                : 'border-surface-line bg-surface-section text-fig-text-secondary hover:bg-fig-bg-tertiary',
+              !(summary?.months?.[i] > 0) && grid.params.month !== i + 1 ? 'opacity-50' : ''
             ]"
             @click="onMonthCard(i + 1)"
           >
@@ -263,13 +254,6 @@
             <span v-if="row.period_from" class="text-sm text-fig-text-primary tabular-nums">
               {{ Utils.timeOnlyDate(row.period_from) }} – {{ Utils.timeOnlyDate(row.period_to) }}
             </span>
-            <UIBadge
-              v-for="o in oldDays(row)"
-              :key="o.period_from"
-              :show-icon="false"
-              :type="Utils.colorTypes.warning"
-              :label="'+ ' + $t('vacationSchedule.list.oldFrom', { period: workYear(o.period_from), n: o.days })"
-            />
           </div>
         </template>
         <template #cell-work_year="{ row }">

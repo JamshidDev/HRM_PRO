@@ -506,6 +506,8 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
     pickPeriod(p) {
       this.work.periodId = p?.id ?? null
+      // Buyruqlar bo'yicha o'tgan davr — grafikda hali yo'q, saqlanganda qo'shiladi.
+      this.work.virtual = p?.virtual ? p : null
       this.work.form = p
         ? {
             month: p.month || null,
@@ -517,21 +519,31 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
     _savePeriod() {
       const f = this.work.form
-      const p = this.work.card?.periods.find((x) => x.id === this.work.periodId)
+      const p =
+        this.work.card?.periods.find((x) => x.id === this.work.periodId) ||
+        (this.work.virtual?.id === this.work.periodId ? this.work.virtual : null)
       if (!f || !p) return
       const data = { month: f.month ?? null }
-      if (p.kind === 2) data.rest_day = Number(f.rest_day) || 1
-      else {
-        data.main_day = Number(f.main_day) || 0
-        data.additional = Object.entries(f.additional)
-          .filter(([, v]) => Number(v) > 0)
-          .map(([id, v]) => ({ id: id === 'second_day' ? id : Number(id), value: Number(v) }))
-      }
+      // Barcha davr turlari bir xil: asosiy + qo'shimcha kunlar.
+      data.main_day = Number(f.main_day) || 0
+      data.additional = Object.entries(f.additional)
+        .filter(([, v]) => Number(v) > 0)
+        .map(([id, v]) => ({ id: id === 'second_day' ? id : Number(id), value: Number(v) }))
       this.work.saving = true
-      return $ApiService.vacationScheduleService
-        ._savePeriod({ id: this.activeId, rowId: p.id, data })
-        .then(() => {
-          this._workCard(p.id)
+      const svc = $ApiService.vacationScheduleService
+      const rowId = p.virtual
+        ? svc
+            ._addPeriod({
+              id: this.activeId,
+              workerId: this.work.workerId,
+              data: { kind: 2, period_from: p.period_from, period_to: p.period_to, month: data.month }
+            })
+            .then((res) => res.data.data.id)
+        : Promise.resolve(p.id)
+      return rowId
+        .then((rid) => svc._savePeriod({ id: this.activeId, rowId: rid, data }).then(() => rid))
+        .then((rid) => {
+          this._workCard(rid)
           this._workSummary()
           this._workWorkers()
         })
