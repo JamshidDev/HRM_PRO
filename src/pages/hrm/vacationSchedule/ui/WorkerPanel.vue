@@ -1,4 +1,5 @@
 <script setup>
+  import { confirmDelete } from '@/components/notify/alertDialog.js'
   // Ishlash tabi o'ng qismi: davr tanlash, ta'til ma'lumotlari, kunlar hisobi va kompensatsiya.
   import { h } from 'vue'
   import { NIcon } from 'naive-ui'
@@ -204,7 +205,9 @@
   // «2026-06-01» → «Iyun 2026».
   const monthLabel = (d) =>
     `${t(`month.${MONTH_KEYS[Number(d.slice(5, 7)) - 1]}`)} ${d.slice(0, 4)}`
-  const onRemove = (r) => store._removePeriod(r.id)
+  // Davr o'chirilishidan oldin tasdiq so'raladi.
+  const onRemove = (r) =>
+    confirmDelete({ message: t('content.confirmDelete'), onConfirm: () => store._removePeriod(r.id) })
 
   // Davr select'i: grafik davrlari, buyruqlar bo'yicha o'tganlar (o'chirilgan) va «Boshqa davr».
   const CUSTOM = '__custom'

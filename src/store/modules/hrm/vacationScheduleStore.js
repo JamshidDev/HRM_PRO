@@ -595,18 +595,18 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     // API qiymatlari → jadval ko'rinishi (sana — timestamp, jami kun qayta hisoblanadi).
     viewRow(v) {
       const additional = v.additional || []
+      const parts =
+        (Number(v.main_day) || 0) +
+        (Number(v.rest_day) || 0) +
+        additional.reduce((s, a) => s + (Number(a.value) || 0), 0)
       return {
         ...v,
         period_from: Utils.datePickerFormatter(v.period_from),
         period_to: Utils.datePickerFormatter(v.period_to),
         table_number: v.table_number ?? '',
         month: v.month || null,
-        all_days: v.period_from == null ? null : Math.max(
-          0,
-          (Number(v.main_day) || 0) +
-            (Number(v.rest_day) || 0) +
-            additional.reduce((s, a) => s + (Number(a.value) || 0), 0)
-        )
+        // Eski formatdagi qatorda (kun qismlari 0) serverdagi all_days olinadi.
+        all_days: v.period_from == null ? null : parts > 0 ? parts : Math.max(0, Number(v.all_days) || 0)
       }
     },
     // O'zgarish darhol yuborilmaydi — «Saqlash» bosilguncha to'planadi.
