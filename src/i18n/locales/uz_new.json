@@ -4967,7 +4967,7 @@
       "used": "Foydalanilgan",
       "left": "Qolgan",
       "days": "Kun",
-      "oldFrom": "{period} dan {n} kun"
+      "noScheduleOrg": "Bu korxonada tanlangan yil uçun ta'tillar grafigi yöq", "oldFrom": "{period} ish yili uchun {n} kun"
     },
     "work": {
       "workers": "Xodimlar",
@@ -5001,10 +5001,10 @@
       "hired": "Işga kirgan sana",
       "contract": "Şartnoma turi",
       "days": "Kunlar",
-      "legal": "Qonuniy kunlar (tarmoq kelişuvisiz)",
+      "legal": "Qonuniy kunlar",
       "overCap": "56 kundan {n} kun oşdi — saqlanmaydi",
       "totalRight": "Jami huquq",
-      "used": "Foydalanilgan (tasdiqlangan buyruqlar)",
+      "used": "Foydalanilgan",
       "compensation": "Pulli kompensatsiya",
       "compWorking": "Işlayotganda, ariza bilan",
       "compDismissed": "Böşatilganda",
@@ -5028,6 +5028,9 @@
       "hireHint": "Davr işga kirgan sanadan ({date}) oldin boşlanmaydi",
       "monthRequired": "Ta'til oyini tanlang",
       "overlap": "Bu davr xodimning mavjud ta'til davri bilan kesişadi",
+      "zeroDays": "Ta'til kunlari 0 bo'lişi mumkin emas",
+      "addHint": "Eski davr — xodim oldingi ish yili uchun olmay qolgan ta'tili. Davr sanalarini kiriting (ish yili sanadan aniqlanadi) va ta'til shu grafik yilining qaysi oyida berilishini tanlang.",
+      "addSummary": "{workYear} ish yili uchun ta'til {month} da beriladi",
       "periodTo": "Davr tugaş sanasi"
     },
     "name": "Ta'tillar grafigi",
