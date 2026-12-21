@@ -165,6 +165,7 @@ export const useAccDashboardStore = defineStore('accDashboardStore', {
       per_page: 15,
       search: null,
       organizations: [],
+      departments: [], // bo'lim id'lari (ichki bo'limlari bilan) — xodim faol lavozimi
       ones_code: null, // ko'p 1C kod: aynan kod bo'yicha (bitta kodli org — null)
       year: null,
       month: null
@@ -418,7 +419,10 @@ export const useAccDashboardStore = defineStore('accDashboardStore', {
     _index() {
       const params = {
         ...this.params,
-        organizations: orgIds(this.params.organizations)
+        organizations: orgIds(this.params.organizations),
+        departments: this.params.departments?.length
+          ? this.params.departments.join(',')
+          : undefined
       }
       this.loading = true
       $ApiService.accDashboardService

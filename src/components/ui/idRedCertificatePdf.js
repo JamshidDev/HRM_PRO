@@ -94,7 +94,7 @@ const HEADER_CENTER_X = 369
 const HEADER_MAX_W = 640
 const HEADER_LINES = [
   { key: 'top', baseline: 58.5, size: 20.5, weight: 500 },
-  { key: 'name', baseline: 88.5, size: 25, weight: 700 },
+  { key: 'name', baseline: 87, size: 20.5, weight: 500 },
   { key: 'bottom', baseline: 115.5, size: 20.5, weight: 500 }
 ]
 

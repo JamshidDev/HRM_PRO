@@ -130,7 +130,7 @@
       expiryDate: certificate.expiry_date,
       extendedDate: certificate.extended_date,
       managerName: certificate.director?.name,
-      // BACKEND: blanka sarlavhasi { top, name, bottom } — hali kelmaydi (docs/api/position-certificate-header.md)
+      // Blanka sarlavhasi { top, name, bottom } — guvohnoma korxonasidan.
       header: certificate.header
     }))
   })

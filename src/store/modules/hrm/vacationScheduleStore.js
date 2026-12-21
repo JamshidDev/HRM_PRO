@@ -256,7 +256,9 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         .then((res) => {
           this.years = [...res.data.data.data].sort((a, b) => b.year - a.year)
           const keep = this.years.find((v) => v.id === (selectId ?? this.activeId))
-          const id = keep?.id ?? this.pickGrafik(this.years[0]?.year) ?? null
+          if (!keep && !selectId && this.canWrite()) return this._ensure(this.defaultYear())
+          // Berilgan grafik ro'yxatning birinchi 50 tasiga kirmasa ham tanlanadi.
+          const id = keep?.id ?? selectId ?? this.pickGrafik(this.years[0]?.year) ?? null
           if (id !== this.activeId || selectId) this.selectYear(id)
         })
         .finally(() => {
@@ -272,7 +274,32 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     selectYearValue(year) {
       if (year === this.activeYear) return
       this.year = year
+      // Yozish huquqi bo'lsa korxona grafigi yaratiladi/yangi xodimlar qo'shiladi.
+      if (this.canWrite()) return this._ensure(year)
       this.selectYear(this.pickGrafik(year))
+    },
+    canWrite() {
+      const acc = useAccountStore()
+      return acc.checkPermission(acc.pn.hrVacationScheduleWrite)
+    },
+    // Standart yil: tanlangan, bo'lmasa o'z korxonasining oxirgi grafigi, bo'lmasa oktyabrdan keyingi yil.
+    defaultYear() {
+      const orgId = useAccountStore().account?.organization?.id
+      const own = this.years.find((v) => v.organization?.id === orgId)?.year
+      const now = new Date()
+      return this.year ?? own ?? now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0)
+    },
+    // Korxona+yil grafigi doim bo'ladi (shtat xodimlari bilan), keyin u tanlanadi.
+    _ensure(year) {
+      this.year = year
+      this.yearsLoading = true
+      return $ApiService.vacationScheduleService
+        ._ensure({ data: { year } })
+        .then((res) => this._years(res.data.data.id))
+        .catch(() => this.selectYear(this.pickGrafik(year)))
+        .finally(() => {
+          this.yearsLoading = false
+        })
     },
     selectYear(id) {
       this.activeId = id

@@ -209,14 +209,18 @@
   const periodOptions = computed(() => [
     // «Boshqa davr» — birinchi.
     { value: CUSTOM, label: t('vacationSchedule.work.customPeriod'), disabled: card.value?.locked || !canWrite.value },
-    ...rows.value.map((r) => ({
+    // Davri o'chirilgan joriy qator tanlovda ko'rsatilmaydi.
+    ...rows.value.filter((r) => r.period_from).map((r) => ({
       value: r.id,
       label: periodText(r.period_from, r.period_to),
       row: r
     }))
   ])
+  // Ro'yxatda yo'q qiymat (masalan, davri o'chirilgan qator) — bo'sh yozuv.
   const renderPeriod = (o) =>
-    o.value === CUSTOM
+    !o.row && o.value !== CUSTOM
+      ? h('span', {}, '')
+      : o.value === CUSTOM
       ? h('span', { class: 'flex items-center gap-1.5 text-primary' }, [
           h(NIcon, { size: 16 }, () => h(Add20Regular)),
           o.label
@@ -230,8 +234,9 @@
           )
         ])
   const docApproved = (r) => r.history || r.doc_status === 'approved'
+  // Tasdiqlanmaguncha istalgan davr o'chiriladi (joriy davr — davri tozalanadi).
   const removable = computed(
-    () => period.value && period.value.kind !== 1 && !period.value.locked && canWrite.value
+    () => Boolean(period.value?.period_from) && !period.value.locked && canWrite.value
   )
   const onPickPeriod = (v) => {
     if (v === CUSTOM) {
@@ -305,6 +310,18 @@
     () => {
       custom.value = false
       histSel.value = null
+    }
+  )
+  // Joriy davri yo'q xodimda darhol yangi davr kiritish ochiladi.
+  watch(
+    () => card.value,
+    (c) => {
+      const cur = c?.periods?.find((p) => p.kind === 1)
+      if (cur && !cur.period_from && !c.locked && canWrite.value) {
+        custom.value = true
+        newFrom.value = null
+        newTo.value = null
+      }
     }
   )
 </script>

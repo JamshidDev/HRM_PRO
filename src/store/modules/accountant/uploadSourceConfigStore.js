@@ -17,6 +17,8 @@ export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
     expandedIds: [],
     // Joriy config shakli
     allowedSource: 3,
+    // Korxona hisobot yuklaydimi (false → ota korxona yuklaydi). Default true.
+    reportsEnabled: true,
     // Qidiruv
     orgSearch: ''
   }),
@@ -48,6 +50,7 @@ export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
             $ApiService.uploadSourceConfigService._upsert({
               organization_id: org.id,
               allowed_source: this.allowedSource,
+              reports_enabled: this.reportsEnabled,
               include_children: false
             })
           )
@@ -69,6 +72,7 @@ export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
         )
         $Toast.success(t('uploadSourceConfig.resetDone'))
         this.allowedSource = 3
+        this.reportsEnabled = true
         this._index()
       } finally {
         this.deleteLoading = false

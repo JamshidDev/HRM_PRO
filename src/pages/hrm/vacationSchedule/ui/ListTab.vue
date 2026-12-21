@@ -274,7 +274,7 @@
         </template>
         <template #cell-work_year="{ row }">
           <span v-if="row.period_from" class="text-sm text-fig-text-primary tabular-nums">
-            {{ yearOf(row.period_from) }}–{{ yearOf(row.period_to ?? row.period_from) }}
+            {{ yearOf(row.period_from) }}
           </span>
         </template>
         <template #cell-used="{ row }">

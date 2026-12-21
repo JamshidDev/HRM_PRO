@@ -7149,6 +7149,8 @@
     "excelDesc": "1C dan yuklash bloklangan",
     "onecOption": "Faqat 1C",
     "onecDesc": "Excel dan yuklash bloklangan",
+    "noneOption": "Umuman yuklamaydi",
+    "noneDesc": "Hisobot umuman yuklanmaydi (ota korxona yuklaydi)",
     "reset": "Standart",
     "resetHint": "«Standart» bosilsa, cheklov olib tashlanadi va «Ikkalasi» holatiga qaytadi.",
     "saved": "Saqlandi",
