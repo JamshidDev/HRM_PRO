@@ -173,16 +173,16 @@
             { class: 'text-sm font-medium text-textColor1 leading-snug !text-wrap' },
             optionFullName(option)
           ),
-          option.position
-            ? h(
-                'div',
-                { class: 'text-xs text-textColor3 leading-snug !text-wrap' },
-                option.position
-              )
-            : null,
-          option.kind === ACCOUNTANT_KIND
-            ? h('div', { class: 'text-xs text-primary leading-snug' }, option.kindName)
-            : null
+          // Lavozim va kelishuvchi turi — bitta qatorda.
+          h('div', { class: 'text-xs text-textColor3 leading-snug !text-wrap' }, [
+            option.position || null,
+            option.kind === ACCOUNTANT_KIND
+              ? h('span', { class: 'text-primary whitespace-nowrap' }, [
+                  option.position ? ' · ' : '',
+                  option.kindName
+                ])
+              : null
+          ])
         ])
       ])
     ]
