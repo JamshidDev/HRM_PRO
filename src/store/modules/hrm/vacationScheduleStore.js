@@ -256,7 +256,9 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         .then((res) => {
           this.years = [...res.data.data.data].sort((a, b) => b.year - a.year)
           const keep = this.years.find((v) => v.id === (selectId ?? this.activeId))
-          const id = keep?.id ?? this.pickGrafik(this.years[0]?.year) ?? null
+          if (!keep && !selectId && this.canWrite()) return this._ensure(this.defaultYear())
+          // Berilgan grafik ro'yxatning birinchi 50 tasiga kirmasa ham tanlanadi.
+          const id = keep?.id ?? selectId ?? this.pickGrafik(this.years[0]?.year) ?? null
           if (id !== this.activeId || selectId) this.selectYear(id)
         })
         .finally(() => {
@@ -272,7 +274,32 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     selectYearValue(year) {
       if (year === this.activeYear) return
       this.year = year
+      // Yozish huquqi bo'lsa korxona grafigi yaratiladi/yangi xodimlar qo'shiladi.
+      if (this.canWrite()) return this._ensure(year)
       this.selectYear(this.pickGrafik(year))
+    },
+    canWrite() {
+      const acc = useAccountStore()
+      return acc.checkPermission(acc.pn.hrVacationScheduleWrite)
+    },
+    // Standart yil: tanlangan, bo'lmasa o'z korxonasining oxirgi grafigi, bo'lmasa oktyabrdan keyingi yil.
+    defaultYear() {
+      const orgId = useAccountStore().account?.organization?.id
+      const own = this.years.find((v) => v.organization?.id === orgId)?.year
+      const now = new Date()
+      return this.year ?? own ?? now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0)
+    },
+    // Korxona+yil grafigi doim bo'ladi (shtat xodimlari bilan), keyin u tanlanadi.
+    _ensure(year) {
+      this.year = year
+      this.yearsLoading = true
+      return $ApiService.vacationScheduleService
+        ._ensure({ data: { year } })
+        .then((res) => this._years(res.data.data.id))
+        .catch(() => this.selectYear(this.pickGrafik(year)))
+        .finally(() => {
+          this.yearsLoading = false
+        })
     },
     selectYear(id) {
       this.activeId = id
@@ -479,6 +506,8 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
     pickPeriod(p) {
       this.work.periodId = p?.id ?? null
+      // Buyruqlar bo'yicha o'tgan davr — grafikda hali yo'q, saqlanganda qo'shiladi.
+      this.work.virtual = p?.virtual ? p : null
       this.work.form = p
         ? {
             month: p.month || null,
@@ -490,21 +519,31 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
     _savePeriod() {
       const f = this.work.form
-      const p = this.work.card?.periods.find((x) => x.id === this.work.periodId)
+      const p =
+        this.work.card?.periods.find((x) => x.id === this.work.periodId) ||
+        (this.work.virtual?.id === this.work.periodId ? this.work.virtual : null)
       if (!f || !p) return
       const data = { month: f.month ?? null }
-      if (p.kind === 2) data.rest_day = Number(f.rest_day) || 1
-      else {
-        data.main_day = Number(f.main_day) || 0
-        data.additional = Object.entries(f.additional)
-          .filter(([, v]) => Number(v) > 0)
-          .map(([id, v]) => ({ id: id === 'second_day' ? id : Number(id), value: Number(v) }))
-      }
+      // Barcha davr turlari bir xil: asosiy + qo'shimcha kunlar.
+      data.main_day = Number(f.main_day) || 0
+      data.additional = Object.entries(f.additional)
+        .filter(([, v]) => Number(v) > 0)
+        .map(([id, v]) => ({ id: id === 'second_day' ? id : Number(id), value: Number(v) }))
       this.work.saving = true
-      return $ApiService.vacationScheduleService
-        ._savePeriod({ id: this.activeId, rowId: p.id, data })
-        .then(() => {
-          this._workCard(p.id)
+      const svc = $ApiService.vacationScheduleService
+      const rowId = p.virtual
+        ? svc
+            ._addPeriod({
+              id: this.activeId,
+              workerId: this.work.workerId,
+              data: { kind: 2, period_from: p.period_from, period_to: p.period_to, month: data.month }
+            })
+            .then((res) => res.data.data.id)
+        : Promise.resolve(p.id)
+      return rowId
+        .then((rid) => svc._savePeriod({ id: this.activeId, rowId: rid, data }).then(() => rid))
+        .then((rid) => {
+          this._workCard(rid)
           this._workSummary()
           this._workWorkers()
         })
@@ -556,18 +595,18 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     // API qiymatlari → jadval ko'rinishi (sana — timestamp, jami kun qayta hisoblanadi).
     viewRow(v) {
       const additional = v.additional || []
+      const parts =
+        (Number(v.main_day) || 0) +
+        (Number(v.rest_day) || 0) +
+        additional.reduce((s, a) => s + (Number(a.value) || 0), 0)
       return {
         ...v,
         period_from: Utils.datePickerFormatter(v.period_from),
         period_to: Utils.datePickerFormatter(v.period_to),
         table_number: v.table_number ?? '',
         month: v.month || null,
-        all_days: v.period_from == null ? null : Math.max(
-          0,
-          (Number(v.main_day) || 0) +
-            (Number(v.rest_day) || 0) +
-            additional.reduce((s, a) => s + (Number(a.value) || 0), 0)
-        )
+        // Eski formatdagi qatorda (kun qismlari 0) serverdagi all_days olinadi.
+        all_days: v.period_from == null ? null : parts > 0 ? parts : Math.max(0, Number(v.all_days) || 0)
       }
     },
     // O'zgarish darhol yuborilmaydi — «Saqlash» bosilguncha to'planadi.

@@ -29,9 +29,7 @@
     data: { type: Object, required: true }
   })
 
-  // Blanka sarlavhasi (tashkilot nomi, 3 qator) endi rasmda emas — backenddan keladi.
-  // BACKEND: `certificate.header` hali yuborilmaydi (docs/api/position-certificate-header.md),
-  // kelmaguncha avvalgi blankadagi matn ko'rsatiladi
+  // Blanka sarlavhasi backenddan (korxona zanjiri); kelmasa — avvalgi blanka matni.
   const DEFAULT_HEADER = {
     top: '“O‘ZBEKISTON TEMIR YO‘LLARI” AJ',
     name: '“TEMIRYO‘LINFRATUZILMA”',
@@ -41,7 +39,7 @@
   // top — qator harflarining o'rtasi (blankada y 51 / 79.5 / 108 dan 467 ga)
   const HEADER_LINES = [
     { key: 'top', top: '10.92%', cls: 'cert-head' },
-    { key: 'name', top: '17.02%', cls: 'cert-head cert-head--name' },
+    { key: 'name', top: '17.02%', cls: 'cert-head' },
     { key: 'bottom', top: '23.13%', cls: 'cert-head' }
   ]
 
@@ -156,7 +154,7 @@
         class="absolute inset-0 [backface-visibility:hidden] rounded-2xl overflow-hidden shadow-lg bg-cover bg-center text-[#1c2b22]"
         :style="{ backgroundImage: `url(${frontSide})` }"
       >
-        <!-- Sarlavha: tashkilot nomi (o'rtadagi qator katta va qalin) -->
+        <!-- Sarlavha: korxona to'liq nomi, 3 qator bir xil uslubda -->
         <span
           v-for="line in HEADER_LINES"
           v-show="header[line.key]"
@@ -330,10 +328,6 @@
     color: #101828;
   }
 
-  .cert-head--name {
-    font-weight: 700;
-    font-size: 11px;
-  }
 
   /* Blankadagi ikkita chiziq orasidagi masofa: 45/467 balandlik = 3.02cqw */
   .post-name {
@@ -362,9 +356,6 @@
       font-size: 1.38cqw;
     }
 
-    .cert-head--name {
-      font-size: 1.68cqw;
-    }
   }
 
   .handwritten {

@@ -15,9 +15,9 @@
     () => store.workerPreview?.worker?.digital_certificate?.serial
   )
 
-  // Lavozim guvohnomalarining eng oxirgisi — amaldagi guvohnoma raqami
+  // Amaldagi guvohnoma — eng yangisi; backend ro'yxatni yangisidan boshlab beradi.
   const positionCertificateId = computed(
-    () => store.workerPreview?.worker?.certificates?.at(-1)?.number
+    () => store.workerPreview?.worker?.certificates?.[0]?.number
   )
 
   const onCopy = () => {

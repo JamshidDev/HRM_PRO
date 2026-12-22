@@ -3,10 +3,28 @@
   import PositionIcon from '@/assets/icons/positionIcon.svg'
   import { useComponentStore } from '@/store/modules/index.js'
   import SectionHeader from './shared/SectionHeader.vue'
+  import StajCards from './shared/StajCards.vue'
   import UIBadge from '@/components/ui/UIBadge.vue'
   import Utils from '../../../utils/Utils.js'
+  import { stajCards } from '@/utils/careerStaj.js'
 
   const store = useComponentStore()
+
+  // Umumiy staj profil bilan bir xil manbadan (buyruq + qo'lda kiritilgan qatorlar).
+  const unifiedCareers = ref([])
+  watch(
+    () => store.workerPreview?.worker?.uuid,
+    (uuid) => {
+      unifiedCareers.value = []
+      if (!uuid) return
+      $ApiService.olCareerService._unified({ params: { uuid } }).then((res) => {
+        if (store.workerPreview?.worker?.uuid === uuid) unifiedCareers.value = res.data.data ?? []
+      })
+    },
+    { immediate: true }
+  )
+
+  const cards = computed(() => stajCards(unifiedCareers.value, store.workerPreview?.worker?.experience_date))
 
   const oldCareerSortDirection = ref('desc')
 
@@ -74,6 +92,7 @@
           {{ oldCareerSortDirection === 'asc' ? $t('oldCareerPage.sortNewestFirst') : $t('oldCareerPage.sortOldestFirst') }}
         </n-tooltip>
       </template>
+      <StajCards :cards="cards" class="mb-3" />
       <div v-if="sortedOldCareers.length" class="flex flex-col">
         <div v-for="(item, idx) in sortedOldCareers" :key="item.id ?? idx" class="flex gap-3">
           <div class="w-14 shrink-0 flex flex-col items-center">
