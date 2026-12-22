@@ -208,6 +208,14 @@ export const adminRoutes = [
     }
   },
   {
+    path: Utils.routePathMaker(AppPaths.SupportRequests),
+    name: AppPaths.SupportRequests.substring(1),
+    component: () => import('@/pages/admin/supportRequests/SupportRequestsPage.vue'),
+    meta: {
+      layout: AppLayouts.main
+    }
+  },
+  {
     path: Utils.routePathMaker(AppPaths.SeasonalThemes),
     name: AppPaths.SeasonalThemes.substring(1),
     component: () => import('@/pages/admin/seasonalThemes/SeasonalThemesPage.vue'),

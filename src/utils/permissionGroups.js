@@ -238,6 +238,8 @@ export const ENFORCED = new Set([
   'schedules-write',
   'specialities-delete',
   'specialities-write',
+  'support-requests-read',
+  'support-requests-write',
   'telegram-read',
   'telegram-write',
   'turnstile-absent-workers-export',
@@ -705,6 +707,8 @@ export const MEANINGFUL = new Set([
   'specialities-delete',
   'specialities-read',
   'specialities-write',
+  'support-requests-read',
+  'support-requests-write',
   'telegram',
   'telegram-read',
   'telegram-write',
@@ -1337,6 +1341,14 @@ export const PERMISSION_GROUPS = [
         actions: [
           { slug: 'seasonal-themes-read', label: "Ko'rish" },
           { slug: 'seasonal-themes-write', label: 'Rejimni o\'zgartirish' }
+        ]
+      },
+      {
+        prefix: 'support-requests',
+        label: 'supportRequestsPage.name',
+        actions: [
+          { slug: 'support-requests-read', label: "Ko'rish" },
+          { slug: 'support-requests-write', label: 'Javob yozish' }
         ]
       },
       { prefix: 'vacancy-approve', label: 'vacancyApprovePage.menuName' },
