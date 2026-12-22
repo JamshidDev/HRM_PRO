@@ -1,5 +1,5 @@
 <script setup>
-  import { Add20Regular, Delete20Regular, Edit20Regular } from '@vicons/fluent'
+  import { Add20Regular, Delete20Regular, Edit20Regular, TextBulletListSquareEdit20Regular } from '@vicons/fluent'
   import { UIDeleteConfirm, UIModal } from '@/components/index.js'
   import { useSupportRequestStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
@@ -81,37 +81,36 @@
       </div>
     </n-form>
 
-    <div v-else class="flex flex-col gap-3 p-2">
+    <div v-else class="flex flex-col gap-4 p-2">
       <n-spin :show="store.templatesLoading">
-        <div class="flex max-h-[55vh] min-h-24 flex-col gap-2 overflow-y-auto">
-          <span v-if="!store.templates.length" class="py-8 text-center text-sm text-textColor3">
-            {{ $t('supportRequestsPage.templatesEmpty') }}
-          </span>
+        <div v-if="!store.templates.length" class="flex min-h-40 flex-col items-center justify-center gap-3 p-6">
+          <div class="flex size-14 items-center justify-center rounded-full bg-brand-surface">
+            <n-icon size="26" class="text-primary"><TextBulletListSquareEdit20Regular /></n-icon>
+          </div>
+          <span class="text-center text-sm text-textColor3">{{ $t('supportRequestsPage.templatesEmpty') }}</span>
+        </div>
+        <div v-else class="flex max-h-[55vh] flex-col gap-2 overflow-y-auto">
           <div
             v-for="item in store.templates"
             :key="item.id"
-            class="flex shrink-0 items-start gap-2 rounded-xl border border-surface-line px-3 py-2"
+            class="flex shrink-0 items-start gap-3 rounded-2xl border border-surface-line/60 py-3 pr-2 pl-4"
           >
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-medium break-words text-textColor1">{{ item.title }}</div>
-              <div class="line-clamp-3 text-xs break-words whitespace-pre-wrap text-textColor2">{{ item.text }}</div>
+            <div class="min-w-0 flex-1 py-1">
+              <div class="text-sm leading-5 font-semibold break-words text-textColor0">{{ item.title }}</div>
+              <div class="mt-1 line-clamp-3 text-[13px] leading-[18px] break-words whitespace-pre-wrap text-textColor3">{{ item.text }}</div>
             </div>
-            <n-button quaternary circle :aria-label="$t('content.edit')" @click="openForm(item)">
-              <template #icon><Edit20Regular /></template>
-            </n-button>
-            <n-button
-              quaternary
-              circle
-              type="error"
-              :aria-label="$t('content.delete')"
-              @click="deleteItem = item"
-            >
-              <template #icon><Delete20Regular /></template>
-            </n-button>
+            <div class="flex shrink-0">
+              <n-button quaternary circle :aria-label="$t('content.edit')" @click="openForm(item)">
+                <template #icon><Edit20Regular /></template>
+              </n-button>
+              <n-button quaternary circle type="error" :aria-label="$t('content.delete')" @click="deleteItem = item">
+                <template #icon><Delete20Regular /></template>
+              </n-button>
+            </div>
           </div>
         </div>
       </n-spin>
-      <n-button type="primary" @click="openForm()">
+      <n-button type="primary" size="large" block @click="openForm()">
         <template #icon><Add20Regular /></template>
         {{ $t('content.add') }}
       </n-button>

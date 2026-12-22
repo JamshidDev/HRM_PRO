@@ -9044,6 +9044,8 @@
     "unknownWorker": "Unknown employee",
     "onlyFiles": "File only",
     "empty": "No requests found",
+    "organizations": "Organizations",
+    "chooseTitle": "No request selected",
     "choose": "Select a request from the list",
     "loadError": "Could not load the data",
     "edited": "edited",
