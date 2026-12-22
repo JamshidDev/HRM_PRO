@@ -107,7 +107,7 @@
   )
   // Ketma-ket tartib ro'yxati footerda joy oladi — jadval qisqaradi.
   const bodyHeight = computed(() =>
-    store.docs.oneByOne && store.docs.signers.length > 1 ? 'h-[calc(100vh-380px)]' : 'h-[calc(100vh-270px)]'
+    store.docs.oneByOne && store.docs.signers.length > 1 ? 'h-[calc(100vh-460px)]' : 'h-[calc(100vh-280px)]'
   )
   // Yuborish tugmasi o'chiq bo'lsa — sababi footerda.
   const blockReason = computed(() => {
@@ -126,7 +126,8 @@
   // O'ng panel: tanlangan bo'limlar xodimlari, hujjat jadvali ustunlari bilan.
   const rows = computed(() => store.docs.rows)
   const monthName = (m) => (m ? t(`month.${MONTH_KEYS[m - 1]}`) : null)
-  const period = (row) => `${Utils.timeOnlyDate(row.period_from)} – ${Utils.timeOnlyDate(row.period_to)}`
+  const period = (row) =>
+    row.period_from ? `${Utils.timeOnlyDate(row.period_from)} – ${Utils.timeOnlyDate(row.period_to)}` : '—'
   const onChangePage = (v) => {
     rows.value.page = v.page
     rows.value.per_page = v.per_page
@@ -258,7 +259,7 @@
     </div>
 
     <template #footer>
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-col gap-3 px-4 pb-4">
         <!-- Imzolovchilar: rahbar va kelishuvchilar -->
         <div class="grid grid-cols-12 items-end gap-x-4 gap-y-2">
           <div class="col-span-12 flex flex-col gap-1 md:col-span-4">
@@ -297,7 +298,8 @@
             <UISegmentTabs v-if="store.docs.signers.length > 1" v-model="signMode" :tabs="modeTabs" />
           </div>
         </div>
-        <div v-if="store.docs.oneByOne && store.docs.signers.length > 1" class="max-h-[104px] overflow-y-auto pr-1">
+        <!-- Ketma-ket tartib: ~3 qator ko'rinadi, qolgani aylantiriladi. -->
+        <div v-if="store.docs.oneByOne && store.docs.signers.length > 1" class="max-h-[176px] overflow-y-auto pr-1">
           <UISignerList
             :items="store.docs.signers"
             :sequential="true"

@@ -10,6 +10,7 @@
   import { useAdContractFormStore } from './adContractFormStore.js'
   import { NAvatar } from 'naive-ui'
   import Utils from '@/utils/Utils.js'
+  import { filterPerson } from '@/utils/personFilter.js'
   import UIDepartmentSelect from '@/components/ui/UIDepartmentSelect.vue'
   import i18n from '@/i18n/index.js'
   import ApiService from '@/service/ApiService.js'
@@ -826,6 +827,8 @@
               label-field="last_name"
               v-model:value="store.payload.director_id"
               :options="componentStore.confirmationList"
+              filterable
+              :filter="filterPerson"
               :loading="componentStore.confirmationLoading"
               :render-label="renderLabel"
               :render-tag="renderValue"
@@ -949,6 +952,8 @@
                   label-field="last_name"
                   v-model:value="store.payload.finance_id"
                   :options="financeList"
+                  filterable
+                  :filter="filterPerson"
                   :loading="componentStore.confirmationLoading"
                   :render-label="renderLabel"
                   :render-tag="renderValue"
@@ -966,6 +971,8 @@
                   multiple
                   v-model:value="store.payload.confirmations"
                   :options="confirmationList"
+                  filterable
+                  :filter="filterPerson"
                   :loading="componentStore.confirmationLoading"
                   :render-label="renderLabel"
                   :render-tag="renderValue"
