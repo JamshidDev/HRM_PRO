@@ -1,25 +1,33 @@
 <script setup>
+  import dayjs from 'dayjs'
   import {
     ArrowSyncCircle16Filled,
     Dismiss20Regular,
-    Signature20Regular,
     DismissCircle20Filled,
     LockClosed20Filled,
+    Signature16Filled,
+    Dismiss16Filled,
+    DismissCircle16Filled,
+    ArrowReply16Filled,
+    DocumentEdit16Filled,
+    Send16Filled,
+    PeopleEdit20Filled,
+    PeopleAdd16Filled,
     Attach20Regular,
     People20Regular,
-    ArrowUndo20Regular,
     LockClosed20Regular,
   } from '@vicons/fluent'
   import { useMediaQuery } from '@vueuse/core'
   import { useAppBreakpoints } from '@/composables/useBreakpoint.js'
   import { UIUser, UILottieReader, UISegmentTabs } from '@/components/index.js'
   import { confirmDialog } from '@/components/notify/alertDialog.js'
-  // Holat kartasi ikonkalari = jadvaldagi holat chiplari (UIStatus) bilan bir xil
+  // Holat kartasi ikonkalari
   import {
-    Folder16Filled,
-    Timer16Regular,
+    Clock16Filled,
+    ClockAlarm16Filled,
+    CheckmarkLock16Filled,
+    DocumentCheckmark20Filled,
     Eye16Filled,
-    ShieldCheckmark20Filled,
     CheckmarkCircle20Filled
   } from '@vicons/fluent'
   import icons from '@/assets/icons'
@@ -34,8 +42,7 @@
   import {
     ArrowDownload20Regular,
     ChevronDown16Regular,
-    Edit20Regular,
-    Send20Regular
+    Edit20Regular
   } from '@vicons/fluent'
   import { NIcon } from 'naive-ui'
   import FileContractIcon from '@/assets/icons/fileContractIcon.svg'
@@ -186,13 +193,15 @@
     // Qoralamada HR kelishuvchi bo'lsa ham avval yuboradi, imzolash keyin.
     if (isDraftDoc.value && isDocManager.value) return 'manage'
     // Xodim (`w`) bildirgi/moddiy javobgarlikni rahbar tasdiqlagach imzolaydi — backend flagi hal qiladi.
-    if (store.permissions?.canSignature && (!isSigned.value || mineType.value === 'w')) return 'sign'
+    // Muddati o'tgan hujjatda imzo ham, rad etish ham yo'q (backend) — faqat holat ko'rsatiladi.
+    const expired = docStatusId.value === 7
+    if (!expired && store.permissions?.canSignature && (!isSigned.value || mineType.value === 'w')) return 'sign'
     if (selfConfirmation.value?.status?.id === 3) return 'signed'
     if (selfConfirmation.value?.status?.id === 4) return 'rejected'
     // Navbat hali kelmagan (rahbar — kelishuvchilarni, kelishuvchi — oldingilarni kutadi).
-    if (store.permissions?.turnWaiting) return 'waiting'
+    if (!expired && store.permissions?.turnWaiting) return 'waiting'
     // HR (marshrutni boshqaradi, imzolovchi emas) — hujjat jarayoni holati.
-    if (isDocManager.value && (!selfConfirmation.value || selfConfirmation.value.type === 'r')) return 'manage'
+    if (isDocManager.value && (expired || !selfConfirmation.value || selfConfirmation.value.type === 'r')) return 'manage'
     return 'none'
   })
 
@@ -205,67 +214,76 @@
         accountStore.account?.organization?.id === store.document?.document?.organization_id)
   )
   // HR kartasi: kelishuvchi + rahbar bo'yicha holat (xodim va tanishuvchi sanalmaydi).
+  const routeProgress = computed(() => {
+    const rows = (store.confirmations || []).filter((c) => c.type === 's' || c.type === 'd')
+    return {
+      n: rows.filter((c) => c.status?.id === 3).length,
+      t: rows.length,
+      sub: rows.some((c) => c.type === 's' && c.status?.id !== 3)
+        ? 'documentPage.signature.approval.manage.waitSigners'
+        : 'documentPage.signature.approval.manage.waitDirector'
+    }
+  })
+  // Kim va qachon — «Familiya Ism · DD.MM.YYYY HH:mm».
+  const whoWhen = (who, at) =>
+    [
+      [who?.last_name, who?.first_name].filter(Boolean).join(' '),
+      at && dayjs(at).format('DD.MM.YYYY HH:mm')
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  // Tasdiqlangan hujjat: rahbar va tasdiqlagan vaqti (tarix bo'lmasa umumiy izoh).
+  const approvedMeta = computed(() => {
+    const d = store.confirmations?.find((c) => c.type === 'd' && c.status?.id === 3)
+    const at = d && lastActionDate(buildApprovalHistory([d]).bySigner[0])
+    return {
+      icon: icons.figBadgeCheck,
+      label: `documentPage.signature.approval.card.${isApplication.value ? 'titleApprovedApp' : 'titleApproved'}`,
+      sub: 'documentPage.signature.approval.card.approvedSub',
+      subText: at ? whoWhen(d.worker, at) : null,
+      text: 'text-fig-chip-green-text'
+    }
+  })
   const manageMeta = computed(() => {
     const docStatus = docStatusId.value
-    const route = (store.confirmations || []).filter((c) => c.type === 's' || c.type === 'd')
-    const done = route.filter((c) => c.status?.id === 3).length
+    const { n, t: total, sub: waitSub } = routeProgress.value
     // Qoralama: HR tasdiqlab kelishuvga yubormaguncha imzolovchilar ko'rmaydi.
     if (docStatus === 6 && draftModel.value)
       return {
-        icon: Folder16Filled,
+        icon: DocumentEdit16Filled,
         label: 'documentPage.signature.approval.card.titleDraft',
         sub: 'documentPage.signature.approval.card.draftSub',
         // Jadvaldagi «Qoralama» chipi bilan bir rang (UIChip neutral) — ikonka ham, pastki chiziq ham
         text: 'text-fig-text-tertiary',
         // Pastki chiziq yengil kulrang — to'q kulrang chiziq karta ostidagi qora soya kabi ko'rinardi
-        strip: 'text-surface-line',
-        badge: 'bg-fig-bg-disable text-fig-text-tertiary',
-        border: 'border-surface-line'
+        strip: 'text-surface-line'
       }
-    if (docStatus === 3)
-      return {
-        icon: icons.figBadgeCheck,
-        label: 'documentPage.signature.approval.card.titleApproved',
-        sub: 'documentPage.signature.approval.card.approvedSub',
-        text: 'text-fig-chip-green-text',
-        badge: 'bg-fig-green text-white',
-        border: 'border-fig-green-100'
-      }
+    if (docStatus === 3) return approvedMeta.value
     if (docStatus === 4)
       return {
         icon: icons.figFileReject,
         label: isClosedDoc.value ? 'documentPage.signature.approval.card.titleClosed' : 'documentPage.signature.approval.card.rejectedOther',
         sub: isClosedDoc.value
           ? 'documentPage.signature.approval.card.closedSub'
-          : draftModel.value
-            ? 'documentPage.signature.approval.card.rejectedSub'
-            : 'documentPage.signature.approval.card.rejectedSubNoDraft',
-        text: 'text-fig-text-red',
-        badge: 'bg-fig-red text-white',
-        border: 'border-fig-red-100'
+          : 'documentPage.signature.approval.card.rejectedSubNoDraft',
+        text: 'text-fig-text-red'
       }
     if (docStatus === 7)
       return {
-        icon: icons.figAlertCircle,
+        icon: ClockAlarm16Filled,
         label: 'documentPage.signature.approval.card.titleProblem',
-        sub: 'documentPage.signature.approval.card.problemSub',
-        text: 'text-fig-text-red',
-        badge: 'bg-fig-red-100 text-fig-text-red',
-        border: 'border-fig-red-100'
+        sub: canReturnDraft.value ? 'documentPage.signature.approval.card.problemSub' : null,
+        args: { n, t: total },
+        text: 'text-fig-orange'
       }
-    const signersLeft = route.some((c) => c.type === 's' && c.status?.id !== 3)
     return {
-      icon: Timer16Regular,
-      label: route.length
+      icon: Clock16Filled,
+      label: total
         ? 'documentPage.signature.approval.card.titleInProgress'
         : 'documentPage.signature.approval.card.titleInProgressPlain',
-      args: { n: done, t: route.length },
-      sub: signersLeft
-        ? 'documentPage.signature.approval.manage.waitSigners'
-        : 'documentPage.signature.approval.manage.waitDirector',
-      text: 'text-fig-orange',
-      badge: 'bg-fig-orange-100 text-fig-orange',
-      border: 'border-fig-orange-100'
+      args: { n, t: total },
+      sub: waitSub,
+      text: 'text-fig-orange'
     }
   })
   // Rahbar imzolaguncha o'z qarorini bekor qilish (buyruq kelishuvchisi/xodimi).
@@ -280,6 +298,10 @@
       docStatusId.value === 3 &&
       ['signed', 'rejected'].includes(signState.value)
   )
+  const stateIcon = computed(() => {
+    if (!decisionLocked.value) return signStateMeta.value.icon
+    return signState.value === 'signed' ? CheckmarkLock16Filled : LockClosed20Filled
+  })
   const cancelLoading = ref(false)
   // «Qarorni bekor qilish» — umumiy $Alert tasdiq oynasi orqali (n-popconfirm o'rniga)
   const askCancelDecision = () =>
@@ -321,37 +343,25 @@
   // Imzolovchi bo'lmagan / navbat kutayotganlar uchun hujjat holatiga qarab matn (DAS-19178 matritsasi)
   const otherMeta = computed(() => {
     const docStatus = docStatusId.value
-    const neutral = { text: 'text-fig-chip-indigo-text', badge: 'bg-fig-chip-indigo text-fig-chip-indigo-text', border: 'border-fig-indigo-100' }
+    const neutral = { text: 'text-fig-chip-indigo-text' }
     if (selfConfirmation.value?.type === 'r')
       return { ...neutral, icon: Eye16Filled, label: 'documentPage.signature.approval.card.viewerTitle', sub: 'documentPage.signature.approval.card.viewerSub' }
     if (docStatus === 6)
-      return { icon: Folder16Filled, label: 'documentPage.signature.approval.card.titleDraft', sub: 'documentPage.signature.approval.card.draftOtherSub', text: 'text-fig-text-tertiary', strip: 'text-surface-line', badge: 'bg-fig-bg-disable text-fig-text-tertiary', border: 'border-surface-line' }
-    if (docStatus === 3)
-      return {
-        icon: icons.figBadgeCheck,
-        label: 'documentPage.signature.approval.card.titleApproved',
-        sub: 'documentPage.signature.approval.card.approvedOtherSub',
-        text: 'text-fig-chip-green-text',
-        badge: 'bg-fig-green text-white',
-        border: 'border-fig-green-100'
-      }
+      return { icon: DocumentEdit16Filled, label: 'documentPage.signature.approval.card.titleDraft', sub: 'documentPage.signature.approval.card.draftOtherSub', text: 'text-fig-text-tertiary', strip: 'text-surface-line' }
+    if (docStatus === 3) return approvedMeta.value
     if (docStatus === 4)
       return {
         icon: icons.figFileReject,
         label: isClosedDoc.value ? 'documentPage.signature.approval.card.titleClosed' : 'documentPage.signature.approval.card.rejectedOther',
         sub: isClosedDoc.value ? 'documentPage.signature.approval.card.closedOtherSub' : 'documentPage.signature.approval.card.rejectedOtherSub',
-        text: 'text-fig-text-red',
-        badge: 'bg-fig-red text-white',
-        border: 'border-fig-red-100'
+        text: 'text-fig-text-red'
       }
     if (docStatus === 7)
       return {
-        icon: icons.figAlertCircle,
+        icon: ClockAlarm16Filled,
         label: 'documentPage.signature.approval.card.titleProblem',
         sub: 'documentPage.signature.approval.card.problemOtherSub',
-        text: 'text-fig-text-red',
-        badge: 'bg-fig-red-100 text-fig-text-red',
-        border: 'border-fig-red-100'
+        text: 'text-fig-orange'
       }
     return null
   })
@@ -359,7 +369,6 @@
   const signAfterApproved = computed(() => docStatusId.value === 3 && mineType.value === 'w')
   const signTurnSub = computed(() => {
     if (signAfterApproved.value) return 'documentPage.signature.approval.card.signApproved'
-    if (docStatusId.value === 7) return 'documentPage.signature.approval.card.signProblem'
     if (mineType.value === 'd') return 'documentPage.signature.approval.card.signDirector'
     if (mineType.value === 'w') return 'documentPage.signature.approval.card.signWorker'
     return 'documentPage.signature.approval.yourTurnSub'
@@ -367,9 +376,8 @@
   // O'z qarori: tasdiqlangan hujjatda qotgan, aks holda bekor qilish mumkinligi aytiladi
   const signedSub = computed(() => {
     if (decisionLocked.value) return 'documentPage.signature.approval.card.lockedSub'
-    // Hujjat rad etilgan — imzo kuchini yo'qotdi, HR qayta yuborsa imzolash qaytadan boshlanadi
-    if (docStatusId.value === 4) return isClosedDoc.value ? 'documentPage.signature.approval.card.closedOtherSub' : 'documentPage.signature.approval.card.rejectedOtherSub'
-    return canCancelDecision.value ? 'documentPage.signature.approval.card.signedSub' : null
+    // Hujjat rad etilgan — sarlavha «Hujjat rad etildi», izohda o'z imzosi eslatiladi
+    return docStatusId.value === 4 ? 'documentPage.signature.approval.youSigned' : null
   })
 
   const signStateMeta = computed(() =>
@@ -379,12 +387,13 @@
         ? otherMeta.value
         : ({
         signed: {
-          icon: CheckmarkCircle20Filled,
-          label: 'documentPage.signature.approval.youSigned',
+          icon: docStatusId.value === 4 ? icons.figFileReject : CheckmarkCircle20Filled,
+          label:
+            docStatusId.value === 4
+              ? 'documentPage.signature.approval.card.rejectedOther'
+              : 'documentPage.signature.approval.youSigned',
           sub: signedSub.value,
-          text: 'text-fig-chip-green-text',
-          badge: 'bg-fig-green text-white',
-          border: 'border-fig-green-100'
+          text: docStatusId.value === 4 ? 'text-fig-text-red' : 'text-fig-chip-green-text'
         },
         rejected: {
           icon: DismissCircle20Filled,
@@ -393,34 +402,26 @@
             ? 'documentPage.signature.approval.card.lockedSub'
             : isClosedDoc.value
               ? 'documentPage.signature.approval.card.closedOtherSub'
-              : 'documentPage.signature.approval.card.rejectedSelfSub',
-          text: 'text-fig-text-red',
-          badge: 'bg-fig-red text-white',
-          border: 'border-fig-red-100'
+              : null,
+          text: 'text-fig-text-red'
         },
         registered: {
-          icon: ShieldCheckmark20Filled,
+          icon: DocumentCheckmark20Filled,
           label: 'documentPage.signature.approval.card.registeredTitle',
           sub: 'documentPage.signature.approval.card.registeredSub',
-          text: 'text-fig-chip-brand-text',
-          badge: 'bg-fig-chip-brand text-fig-chip-brand-text',
-          border: 'border-fig-blue-100'
+          text: 'text-fig-chip-brand-text'
         },
         waiting: {
-          icon: Timer16Regular,
+          icon: Clock16Filled,
           label: 'documentPage.signature.approval.card.waitTitle',
           sub: mineType.value === 'd' ? 'documentPage.signature.approval.card.waitDirector' : 'documentPage.signature.approval.card.waitSigner',
-          text: 'text-fig-orange',
-          badge: 'bg-fig-orange-100 text-fig-orange',
-          border: 'border-fig-orange-100'
+          text: 'text-fig-orange'
         },
         none: {
           icon: Eye16Filled,
           label: 'documentPage.signature.approval.notForYou',
           sub: 'documentPage.signature.approval.notForYouSub',
-          text: 'text-fig-chip-indigo-text',
-          badge: 'bg-fig-chip-indigo text-fig-chip-indigo-text',
-          border: 'border-fig-indigo-100'
+          text: 'text-fig-chip-indigo-text'
         }
       })[signState.value]
   )
@@ -428,14 +429,12 @@
   // Rad etilgan ariza — pastdagi qotgan panelda sabab va keyingi qadam (kim/qachon tarixda).
   const docRejectedPanel = computed(() => isApplication.value && isRejected.value)
   const isClosedDoc = computed(() => !!store.document?.document?.closed)
-  // Ariza egasiga yopilganda qo'shimcha izoh kerak emas (sarlavha yetarli).
+  // Yopilgan arizada keyingi qadam yo'q — sabab va kim/qachon yetarli.
   const rejectedHint = computed(() => {
-    const owner = selfConfirmation.value?.type === 'w'
-    if (owner && isClosedDoc.value) return null
-    const key = `${owner ? 'Owner' : 'Other'}${isClosedDoc.value ? 'Closed' : 'Pending'}`
-    return `documentPage.signature.rejectedPanel.hint${key}`
+    if (isClosedDoc.value) return null
+    return `documentPage.signature.rejectedPanel.hint${rejectedOwner.value ? 'Owner' : 'Other'}Pending`
   })
-  // Ariza egasiga — «Arizangiz rad etildi» (sabab bilan), boshqalarga — ixcham holat.
+  // Ariza egasiga — «Arizangiz rad etildi», boshqalarga — «Ariza yopildi» / «Kelishilmadi».
   const rejectedOwner = computed(() => selfConfirmation.value?.type === 'w')
   const rejectedTitle = computed(() => {
     if (rejectedOwner.value) return 'documentPage.signature.rejectedPanel.titleOwner'
@@ -443,13 +442,34 @@
       ? 'documentPage.signature.rejectedPanel.titleClosed'
       : 'documentPage.signature.rejectedPanel.notAgreed'
   })
-  // Uzun sabab — 2 qatorga qisqartiriladi, «Batafsil» bilan to'liq ochiladi.
+  // Kim va qachon rad etgani — bitta kichik qatorda.
+  const rejectedMeta = computed(() => whoWhen(rejection.value?.by, rejection.value?.at))
+  // Uzun sabab — 1 qatorga qisqartiriladi, «Batafsil» bilan to'liq ochiladi.
   const reasonExpanded = ref(false)
   watch(
     () => store.document_id,
     () => (reasonExpanded.value = false)
   )
-  const reasonLong = computed(() => (rejectReason.value?.length || 0) > 90)
+  // Rad etilgan marshrutli hujjat: HR kartada sababni ko'radi va qoralamaga oladi (tepadagi banner o'rniga).
+  const routeRejectedCard = computed(
+    () => isRouteRejected.value && signState.value === 'manage' && cardReturnDraft.value
+  )
+  // Sababli karta: rad etilgan / tuzatishga qaytarilgan — sarlavha, kim/qachon, sabab.
+  const reasonPanel = computed(() => {
+    if (signState.value === 'sign' && returnedInfo.value)
+      return {
+        icon: ArrowReply16Filled,
+        tone: 'text-fig-orange',
+        title: 'applicationPage.returnedTitle',
+        meta: whoWhen(returnedInfo.value.by, returnedInfo.value.at),
+        reason: returnedInfo.value.reason
+      }
+    const rejected = { icon: icons.figFileReject, tone: 'text-fig-text-red', meta: rejectedMeta.value, reason: rejectReason.value }
+    if (docRejectedPanel.value) return { ...rejected, title: rejectedTitle.value, hint: rejectedHint.value }
+    if (routeRejectedCard.value) return { ...rejected, title: 'documentPage.signature.approval.card.rejectedOther' }
+    return null
+  })
+  const reasonLong = computed(() => (reasonPanel.value?.reason?.length || 0) > 60)
 
   const onOpenConfirmSignature = () => {
     confirmSignatureVisible.value = true
@@ -530,11 +550,14 @@
   const canClose = computed(() => hrStage.value !== null && docConfirmation.value !== 3)
   // Qaytarish — Tekshiruv yoki Jarayonda (rahbar tasdiqlamaguncha).
   const canReturn = computed(() => ['new', 'process'].includes(hrStage.value))
+  const hrPanelTone = computed(() =>
+    hrStage.value === 'process' ? 'text-fig-orange' : 'text-fig-chip-brand-text'
+  )
   const hrPanelTitle = computed(
     () =>
       ({
         new: 'documentPage.signature.approval.yourTurn',
-        process: 'applicationPage.forward.panelProcessTitle',
+        process: 'documentPage.signature.approval.card.titleInProgress',
         legacy: 'applicationPage.forward.panelLegacyTitle'
       })[hrStage.value]
   )
@@ -542,7 +565,7 @@
     () =>
       ({
         new: 'applicationPage.forward.panelSub',
-        process: 'applicationPage.forward.panelProcess',
+        process: routeProgress.value.sub,
         legacy: 'applicationPage.forward.panelLegacy'
       })[hrStage.value]
   )
@@ -552,6 +575,9 @@
     position: store.confirmations?.find((c) => c.type === 'd')?.position,
     kind_name: store.confirmations?.find((c) => c.type === 'd')?.kind_name
   })
+  const hrPrimaryIcon = computed(() =>
+    hrStage.value === 'process' ? PeopleEdit20Filled : hrSigned.value ? PeopleAdd16Filled : Signature16Filled
+  )
   const onHrPrimary = () => {
     if (hrStage.value === 'new') return openConfirmModal(true)
     applicationStore._openRoute(
@@ -861,9 +887,10 @@
   const signReturnDraft = computed(
     () => signState.value === 'sign' && isDocManager.value && canReturnDraft.value && canRoute.value
   )
-  // Hujjat matnini (OnlyOffice) tahrirlash ham — buyruq/shartnomada faqat HR yozish ruxsati bilan.
+  // Hujjat matnini (OnlyOffice) tahrirlash: buyruq/shartnomada HR yozish ruxsati bilan, arizada yo'q (qaytariladi).
   const canEditDoc = computed(
     () =>
+      !isApplication.value &&
       !isMyDocs.value &&
       store.permissions.canEdit &&
       (!isRouteDoc.value || accountStore.checkPermission(ROUTE_WRITE[store.model]))
@@ -1111,7 +1138,7 @@
                   </div>
 
                   <div
-                    v-else-if="isRejected && !isApplication && (isRouteRejected ? canRoute : showSignature)"
+                    v-else-if="isRejected && !isApplication && !routeRejectedCard && (isRouteRejected ? canRoute : showSignature)"
                     class="w-full shrink-0 rounded-2xl border border-fig-br-error bg-fig-red-50 px-4 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3"
                   >
                     <div class="min-w-0 flex items-start gap-3">
@@ -1275,31 +1302,34 @@
                   >
                     <div
                       class="pointer-events-auto floating-sign-panel"
-                      :class="docRejectedPanel && 'rejected-panel'"
+                      :class="!showConfirmButtons && reasonPanel && 'rejected-panel'"
                     >
                       <!-- Pastki chetdagi holat rangi chizig'i (rang = jadvaldagi holat chipi) -->
                       <span
                         class="floating-sign-panel__strip"
                         :class="
-                          showConfirmButtons || signState === 'sign'
-                            ? 'text-fig-chip-brand-text'
-                            : docRejectedPanel
-                              ? 'text-fig-text-red'
-                              : signStateMeta.strip || signStateMeta.text
+                          showConfirmButtons
+                            ? hrPanelTone
+                            : reasonPanel
+                              ? reasonPanel.tone
+                              : signState === 'sign'
+                                ? 'text-fig-chip-brand-text'
+                                : signStateMeta.strip || signStateMeta.text
                         "
                       />
                       <!-- HR: arizani rad etish yoki imzolab kelishuvchilarga yo'naltirish (buyruqlardagi kabi) -->
                       <div v-if="showConfirmButtons" class="flex items-center gap-3 sm:pl-1">
                         <div
-                          class="panel-icon w-8 h-8 flex items-center justify-center shrink-0 text-fig-chip-brand-text"
+                          class="panel-icon w-8 h-8 flex items-center justify-center shrink-0"
+                          :class="hrPanelTone"
                         >
-                          <n-icon size="18"><Signature20Regular /></n-icon>
+                          <n-icon size="18"><component :is="hrStage === 'process' ? Clock16Filled : Signature16Filled" /></n-icon>
                         </div>
                         <div class="hidden sm:block min-w-0 leading-tight mr-2">
-                          <div class="text-[13px] font-semibold text-textColor0 whitespace-nowrap">
-                            {{ $t(hrPanelTitle) }}
+                          <div class="text-[14px] font-semibold text-textColor0 whitespace-nowrap">
+                            {{ $t(hrPanelTitle, routeProgress) }}
                           </div>
-                          <div class="text-[11px] text-textColor3 mt-0.5 whitespace-nowrap">
+                          <div class="text-[12px] text-textColor3 mt-0.5 whitespace-nowrap">
                             {{ $t(hrPanelSub) }}
                           </div>
                         </div>
@@ -1307,16 +1337,15 @@
                           <!-- Xodimga tuzatish uchun qaytarish — rahbar tasdiqlamaguncha. -->
                           <n-button
                             v-if="canReturn"
-                            type="warning"
                             secondary
-                            class="px-3!"
+                            class="panel-btn"
                             :disabled="
                               applicationStore.modalLoading || applicationStore.signStartLoading
                             "
                             @click="store.returnVisible = true"
                           >
                             <template #icon>
-                              <n-icon><ArrowUndo20Regular /></n-icon>
+                              <n-icon><ArrowReply16Filled /></n-icon>
                             </template>
                             {{ $t('applicationPage.returnBtn') }}
                           </n-button>
@@ -1324,7 +1353,7 @@
                             v-if="canClose"
                             type="error"
                             secondary
-                            class="px-3!"
+                            class="panel-btn"
                             :loading="applicationStore.modalLoading"
                             :disabled="
                               applicationStore.modalLoading || applicationStore.signStartLoading
@@ -1332,18 +1361,14 @@
                             @click="openConfirmModal(false)"
                           >
                             <template #icon>
-                              <n-icon><Dismiss20Regular /></n-icon>
+                              <n-icon><Dismiss16Filled /></n-icon>
                             </template>
-                            {{
-                              hrStage === 'new'
-                                ? $t('documentPage.signature.rejectSubmit')
-                                : $t('applicationPage.forward.closeApplication')
-                            }}
+                            {{ $t('documentPage.signature.rejectSubmit') }}
                           </n-button>
                           <n-button
                             v-if="hrStage !== 'legacy'"
                             type="primary"
-                            class="px-5! sm:px-9! font-semibold"
+                            class="panel-btn panel-btn--main"
                             :loading="
                               applicationStore.signStartLoading ||
                               applicationStore.routeLoading ||
@@ -1353,48 +1378,38 @@
                             @click="onHrPrimary"
                           >
                             <template #icon>
-                              <n-icon><Signature20Regular /></n-icon>
+                              <n-icon><component :is="hrPrimaryIcon" /></n-icon>
                             </template>
                             {{
                               hrStage === 'process'
-                                ? $t('applicationPage.forward.editTitle')
+                                ? $t('applicationPage.forward.approversBtn')
                                 : hrSigned
-                                  ? $t('applicationPage.forward.setApprovers')
+                                  ? $t('applicationPage.forward.approversBtn')
                                   : $t('documentPage.signature.approval.sign')
                             }}
                           </n-button>
                         </div>
                       </div>
                       <!-- Imzolash navbati: chapda izoh, o'ngda amallar — holat kartochkasi bilan bir uslubda -->
-                      <div v-else-if="signState === 'sign'" class="flex items-center gap-3 sm:pl-1">
+                      <div v-else-if="signState === 'sign' && !reasonPanel" class="flex items-center gap-3 sm:pl-1">
                         <div
                           class="panel-icon w-8 h-8 flex items-center justify-center shrink-0 text-fig-chip-brand-text"
                         >
-                          <n-icon size="18"><Signature20Regular /></n-icon>
+                          <n-icon size="18"><Signature16Filled /></n-icon>
                         </div>
                         <div class="hidden sm:block min-w-0 leading-tight mr-2">
                           <div
-                            class="text-[13px] font-semibold whitespace-nowrap"
-                            :class="returnedInfo ? 'text-fig-orange' : 'text-textColor0'"
+                            class="text-[14px] font-semibold whitespace-nowrap"
                           >
                             {{
                               $t(
-                                returnedInfo
-                                  ? 'applicationPage.returnedTitle'
-                                  : isOwnDraftApplication
-                                    ? 'applicationPage.draftBarTitle'
-                                    : 'documentPage.signature.approval.yourTurn'
+                                isOwnDraftApplication
+                                  ? 'applicationPage.draftBarTitle'
+                                  : 'documentPage.signature.approval.yourTurn'
                               )
                             }}
                           </div>
-                          <div
-                            v-if="returnedInfo"
-                            class="text-[11px] text-textColor2 mt-0.5 max-w-[420px] truncate"
-                            :title="returnedInfo.reason"
-                          >
-                            {{ returnedInfo.reason }}
-                          </div>
-                          <div v-else class="text-[11px] text-textColor3 mt-0.5 whitespace-nowrap">
+                          <div class="text-[12px] text-textColor3 mt-0.5 whitespace-nowrap">
                             {{ $t(isOwnDraftApplication ? 'applicationPage.draftBarSub' : signTurnSub) }}
                           </div>
                         </div>
@@ -1402,12 +1417,12 @@
                           <n-button
                             v-if="signReturnDraft"
                             secondary
-                            class="px-3!"
+                            class="panel-btn"
                             :loading="draft.loading.value"
                             @click="draft.toDraft(store.document_id)"
                           >
                             <template #icon>
-                              <n-icon><ArrowUndo20Regular /></n-icon>
+                              <n-icon><DocumentEdit16Filled /></n-icon>
                             </template>
                             {{ $t('documentPage.draft.toDraft') }}
                           </n-button>
@@ -1416,23 +1431,23 @@
                             v-if="!isOwnDraftApplication && !signAfterApproved"
                             type="error"
                             secondary
-                            class="px-3!"
+                            class="panel-btn"
                             :disabled="signatureStore.loading"
                             @click="openRejectModal"
                           >
                             <template #icon>
-                              <n-icon><Dismiss20Regular /></n-icon>
+                              <n-icon><Dismiss16Filled /></n-icon>
                             </template>
                             {{ $t('documentPage.signature.rejectSubmit') }}
                           </n-button>
                           <n-button
                             type="primary"
-                            class="px-5! sm:px-9! font-semibold"
+                            class="panel-btn panel-btn--main"
                             :loading="signatureStore.loading"
                             @click="onSaveSignature()"
                           >
                             <template #icon>
-                              <n-icon><Signature20Regular /></n-icon>
+                              <n-icon><Signature16Filled /></n-icon>
                             </template>
                             {{ $t('documentPage.signature.approval.sign') }}
                           </n-button>
@@ -1440,53 +1455,82 @@
                       </div>
                       <!-- Rad etilgan ariza: sabab + keyingi qadam (qotgan, har doim ko'rinadi) -->
                       <div
-                        v-else-if="docRejectedPanel"
-                        class="flex items-start gap-3 pl-1 pr-4 py-1"
+                        v-else-if="reasonPanel"
+                        class="flex gap-2.5"
+                        :class="reasonExpanded ? 'items-start' : 'items-center'"
                       >
                         <div
-                          class="panel-icon w-8 h-8 flex items-center justify-center shrink-0 text-fig-text-red"
+                          class="panel-icon w-8 h-8 flex items-center justify-center shrink-0"
+                          :class="reasonPanel.tone"
                         >
-                          <n-icon size="18"><DismissCircle20Filled /></n-icon>
+                          <n-icon size="18"><component :is="reasonPanel.icon" /></n-icon>
                         </div>
-                        <div class="min-w-0 leading-snug">
-                          <div class="text-[14px] font-bold text-fig-text-red">
-                            {{ $t(rejectedTitle) }}
+                        <div class="min-w-0 flex-1 leading-tight">
+                          <div class="flex flex-wrap items-baseline justify-between gap-x-6">
+                            <span class="text-[14px] font-semibold text-textColor0">{{
+                              $t(reasonPanel.title)
+                            }}</span>
+                            <span v-if="reasonPanel.meta" class="text-[12px] text-textColor3 tabular-nums">{{
+                              reasonPanel.meta
+                            }}</span>
                           </div>
-                          <div
-                            v-if="rejectedOwner && rejectReason"
-                            class="text-[13px] text-textColor1 mt-0.5 whitespace-pre-line break-words"
-                            :class="
-                              !reasonExpanded && reasonLong
-                                ? 'line-clamp-2'
-                                : 'max-h-40 overflow-y-auto pr-1'
-                            "
-                          >
-                            <span class="font-medium"
-                              >{{ $t('documentPage.signature.rejectedPanel.reason') }}:</span
-                            >
-                            {{ rejectReason }}
-                          </div>
-                          <button
-                            v-if="rejectedOwner && reasonLong"
-                            type="button"
-                            class="text-[12px] font-medium text-primary mt-0.5 hover:underline"
-                            @click="reasonExpanded = !reasonExpanded"
-                          >
-                            {{
-                              $t(
+                          <div v-if="reasonPanel.reason" class="flex items-baseline gap-2 mt-0.5">
+                            <div
+                              class="min-w-0 flex-1 text-[12px] text-textColor1"
+                              :class="
                                 reasonExpanded
-                                  ? 'documentPage.signature.rejectedPanel.less'
-                                  : 'documentPage.signature.rejectedPanel.more'
-                              )
-                            }}
-                          </button>
-                          <div
-                            v-if="rejectedOwner && rejectedHint"
-                            class="text-[12px] text-fig-text-secondary mt-0.5"
-                          >
-                            {{ $t(rejectedHint) }}
+                                  ? 'max-h-32 overflow-y-auto whitespace-pre-line break-words'
+                                  : 'truncate'
+                              "
+                            >
+                              <span class="font-medium" :class="reasonPanel.tone"
+                                >{{ $t('documentPage.signature.rejectedPanel.reason') }}:</span
+                              >
+                              {{ reasonPanel.reason }}
+                            </div>
+                            <button
+                              v-if="reasonLong"
+                              type="button"
+                              class="shrink-0 text-[12px] font-medium text-primary hover:underline"
+                              @click="reasonExpanded = !reasonExpanded"
+                            >
+                              {{
+                                $t(
+                                  reasonExpanded
+                                    ? 'documentPage.signature.rejectedPanel.less'
+                                    : 'documentPage.signature.rejectedPanel.more'
+                                )
+                              }}
+                            </button>
+                          </div>
+                          <div v-if="reasonPanel.hint" class="text-[12px] text-fig-text-secondary mt-0.5">
+                            {{ $t(reasonPanel.hint) }}
                           </div>
                         </div>
+                        <n-button
+                          v-if="routeRejectedCard"
+                          secondary
+                          class="panel-btn shrink-0"
+                          :loading="draft.loading.value"
+                          @click="draft.toDraft(store.document_id)"
+                        >
+                          <template #icon>
+                            <n-icon><DocumentEdit16Filled /></n-icon>
+                          </template>
+                          {{ $t('documentPage.draft.toDraft') }}
+                        </n-button>
+                        <n-button
+                          v-else-if="signState === 'sign'"
+                          type="primary"
+                          class="panel-btn shrink-0"
+                          :loading="signatureStore.loading"
+                          @click="onSaveSignature()"
+                        >
+                          <template #icon>
+                            <n-icon><Signature16Filled /></n-icon>
+                          </template>
+                          {{ $t('documentPage.signature.approval.sign') }}
+                        </n-button>
                       </div>
                       <!-- Holat kartochkasi: rangli ikonka doirasi + sarlavha va izoh (vaqt) -->
                       <div
@@ -1495,24 +1539,24 @@
                         :class="canCancelDecision || cardSendDraft || cardReturnDraft ? 'pr-1' : 'pr-4'"
                       >
                         <div
-                          class="panel-icon w-9 h-9 flex items-center justify-center shrink-0"
+                          class="panel-icon w-8 h-8 flex items-center justify-center shrink-0"
                           :class="signStateMeta.text"
                           :title="decisionLocked ? $t('documentPage.signature.decision.locked') : undefined"
                         >
-                          <n-icon size="20"
-                            ><component :is="decisionLocked ? LockClosed20Filled : signStateMeta.icon"
+                          <n-icon size="18"
+                            ><component :is="stateIcon"
                           /></n-icon>
                         </div>
                         <div class="min-w-0 leading-tight">
-                          <div class="text-[13px] font-semibold text-textColor0">
+                          <div class="text-[14px] font-semibold text-textColor0">
                             {{ $t(signStateMeta.label, signStateMeta.args || {}) }}
                           </div>
                           <div
                             v-if="signStateMeta.sub || selfActedAt"
-                            class="text-[11px] text-textColor3 tabular-nums mt-0.5"
+                            class="text-[12px] text-textColor3 tabular-nums mt-0.5"
                           >
                             <template v-if="signStateMeta.sub">{{
-                              $t(signStateMeta.sub)
+                              signStateMeta.subText || $t(signStateMeta.sub, signStateMeta.args || {})
                             }}</template>
                             <template v-if="signStateMeta.sub && selfActedAt"> · </template>
                             <template v-if="selfActedAt">{{
@@ -1522,27 +1566,28 @@
                         </div>
                         <n-button
                           v-if="canCancelDecision"
+                          :title="$t('documentPage.signature.approval.card.signedSub')"
                           secondary
-                          class="ml-4 px-4! shrink-0"
+                          class="panel-btn ml-3 shrink-0"
                           :loading="cancelLoading"
                           @click="askCancelDecision"
                         >
                           <template #icon>
-                            <n-icon><ArrowUndo20Regular /></n-icon>
+                            <n-icon><DismissCircle16Filled /></n-icon>
                           </template>
-                          {{ $t('documentPage.signature.approval.card.cancelDecision') }}
+                          {{ $t('documentPage.signature.decision.cancel') }}
                         </n-button>
                         <!-- Qoralama kartasi: HR shu yerdan kelishuvga yuboradi -->
                         <!-- Asosiy amal — panelning «Imzolash» tugmasi kabi brend ko'k -->
                         <n-button
                           v-if="cardSendDraft"
                           type="primary"
-                          class="ml-4 px-4! shrink-0"
+                          class="panel-btn ml-3 shrink-0"
                           :loading="draft.loading.value"
                           @click="draft.sendDraft(store.document_id)"
                         >
                           <template #icon>
-                            <n-icon><Send20Regular /></n-icon>
+                            <n-icon><Send16Filled /></n-icon>
                           </template>
                           {{ $t('documentPage.draft.send') }}
                         </n-button>
@@ -1550,12 +1595,12 @@
                         <n-button
                           v-if="cardReturnDraft"
                           secondary
-                          class="ml-4 px-4! shrink-0"
+                          class="panel-btn ml-3 shrink-0"
                           :loading="draft.loading.value"
                           @click="draft.toDraft(store.document_id)"
                         >
                           <template #icon>
-                            <n-icon><ArrowUndo20Regular /></n-icon>
+                            <n-icon><DocumentEdit16Filled /></n-icon>
                           </template>
                           {{ $t('documentPage.draft.toDraft') }}
                         </n-button>
@@ -1622,19 +1667,32 @@
   .floating-sign-panel {
     position: relative;
     overflow: hidden;
-    padding: 8px 8px 10px 10px;
-    border-radius: 16px;
+    padding: 8px 8px 11px 10px;
+    border-radius: 12px;
     border: 1px solid var(--surface-line);
     background-color: var(--surface-section);
     box-shadow: 0 8px 24px rgb(16 24 40 / 0.12);
   }
-  /* Panel ichidagi tugmalar karta burchagiga mos (16 − 8 ichki joy ≈ 10px), pill emas */
-  .floating-sign-panel .n-button {
-    border-radius: 10px;
+  /* Panel ichidagi tugmalar karta burchagiga mos, pill emas */
+  .floating-sign-panel .panel-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .floating-sign-panel .panel-btn--main {
+    padding: 0 18px;
+    font-weight: 600;
+  }
+  .floating-sign-panel .panel-btn :deep(.n-button__icon) {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
   }
   /* Holat ikonkasi — o'z rangidagi yumshoq kvadrat ichida (tugma bilan bir shaklda) */
   .panel-icon {
-    border-radius: 10px;
+    border-radius: 8px;
     background: color-mix(in srgb, currentColor 12%, transparent);
   }
   .floating-sign-panel__strip {
@@ -1645,8 +1703,8 @@
   }
   /* Rad etilgan ariza — ko'p qatorli karta, pastdan chiqadi */
   .floating-sign-panel.rejected-panel {
-    max-width: 560px;
-    padding: 10px 12px 12px;
+    width: min(600px, 100%);
+    padding: 8px 10px 11px 10px;
     animation: rejected-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes rejected-panel-in {

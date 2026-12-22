@@ -30,6 +30,7 @@ export const STORE_PERMISSIONS = {
   organizationStore: 'organizations',
   holidayStore: 'holidays',
   holidayGreetingStore: 'holiday-greetings',
+  supportRequestStore: 'support-requests',
   learningCenterStore: 'learning-centers',
   pageInstructionStore: 'instructions',
   telegramStore: 'telegram',

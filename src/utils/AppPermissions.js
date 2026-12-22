@@ -22,6 +22,8 @@ export const appPermissions = {
   // Mavsumiy bezaklar (Yangi yil va keyingi bayramlar). BACKEND: ruxsatlar hali yaratilmagan (docs/api/seasonal-themes.md)
   seasonalThemesRead: 'seasonal-themes-read',
   seasonalThemesWrite: 'seasonal-themes-write',
+  supportRequestsRead: 'support-requests-read',
+  supportRequestsWrite: 'support-requests-write',
   usersWrite: 'users-write',
   usersRead: 'users-read',
 

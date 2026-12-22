@@ -26,13 +26,6 @@ export const addYears = (d, n) => {
   return `${Number(y) + n}-${m}-${day}`
 }
 
-// Oy (grafik yili, 1–12) davr [from, to) bilan kesishadimi.
-export const monthInPeriod = (year, month, from, to) => {
-  const start = `${year}-${String(month).padStart(2, '0')}-01`
-  const end = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
-  return end >= from.slice(0, 10) && start < to.slice(0, 10)
-}
-
 // MK 222 ga kirmaydigan qo'shimchalar va ijtimoiy ta'til (MK 401).
 export const NON_LEGAL = ['second_day', '6', '2', '3']
 export const SOCIAL = ['2', '3']

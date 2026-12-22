@@ -29,7 +29,6 @@
     SOCIAL_MIN,
     addYears,
     dmy,
-    monthInPeriod,
     periodText
   } from './vacationScheduleUtils.js'
 
@@ -68,7 +67,6 @@
       virtual: true
     }
   }
-  const isOld = computed(() => period.value?.kind === 2)
   // «2026-03-01» → «2026–27» (davr qaysi ish yiliga tegishli).
   const workYear = (d) => (d ? `${String(d).slice(0, 4)}–${String(Number(String(d).slice(0, 4)) + 1).slice(2)}` : '')
   const canWrite = computed(
@@ -93,7 +91,7 @@
   })
 
 
-  // Oylar: grafik yili; joriy/yangi davrda — faqat davr ichidagi oylar; birinchi ish yilida 6 oygacha — faqat tavsiya (MK 227).
+  // Oylar: grafik yilining istalgan oyi (davrdan tashqarida ham); birinchi ish yilida 6 oygacha — faqat tavsiya (MK 227).
   const monthOptions = computed(() => {
     const y = card.value?.year
     const p = period.value
@@ -103,11 +101,9 @@
     return MONTH_KEYS.map((k, i) => {
       const m = i + 1
       const end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)
-      const out = !isOld.value && p.period_from && !monthInPeriod(y, m, p.period_from, p.period_to)
       return {
         label: `${t(`month.${k}`)} ${y}`,
         value: m,
-        disabled: Boolean(out),
         early: Boolean(six && end < six)
       }
     })
