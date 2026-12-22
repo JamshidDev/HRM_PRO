@@ -18,6 +18,8 @@ export const useLoginNewStore = defineStore('loginNewStore', {
     phone: '+998',
     password: null,
     loading: false,
+    // Token olindi, profil yuklanib bosh sahifaga o'tilmoqda — `_login` finally tugmani o'chirmasin.
+    finalizing: false,
     // SSO: tashqi tizim `?client_id=` bilan yuborgan bo'lsa — { client_id, name }.
     sso: null,
     ssoLoading: false,
@@ -100,7 +102,7 @@ export const useLoginNewStore = defineStore('loginNewStore', {
           onError?.()
         })
         .finally(() => {
-          this.loading = false
+          if (!this.finalizing) this.loading = false
         })
     },
     // 2FA: kiritilgan kodni tasdiqlash (ENABLE_2FA = true bo'lganda ishlatiladi)
@@ -121,7 +123,7 @@ export const useLoginNewStore = defineStore('loginNewStore', {
           this.codeError = error.response?.data?.message
         })
         .finally(() => {
-          this.loading = false
+          if (!this.finalizing) this.loading = false
         })
     },
     // 2FA: kodni qayta yuborish (ENABLE_2FA = true bo'lganda ishlatiladi)
@@ -179,7 +181,7 @@ export const useLoginNewStore = defineStore('loginNewStore', {
     // Token'ni saqlab, login'ni yakunlaydi (offer tekshiruvidan keyin chaqiriladi).
     // must_change endi login javobida EMAS — `/user/profile` orqali keladi
     // (accountStore._index uni o'rnatadi).
-    _finalizeLogin(token) {
+    async _finalizeLogin(token) {
       localStorage.setItem(useAppSetting.tokenKey, token)
 
       if (this.sso) {
@@ -187,17 +189,47 @@ export const useLoginNewStore = defineStore('loginNewStore', {
         return
       }
 
+      // Profil yuklanguncha tugma aylanib tursin — «Tizimga kirdingiz» chiqib, sahifa
+      // qotib qolgandek ko'rinmasin va foydalanuvchi qayta bosmasin.
+      this.loading = true
+      this.finalizing = true
       const accountStore = useAccountStore()
       const socketStore = useSocketStore()
       socketStore.disconnect()
 
-      accountStore._index(async (data) => {
-        getActivePinia().reset()
-        socketStore.initSocket(token, data?.id)
-        localStorage.setItem(useAppSetting.accountUserId, data.id)
-        await nextTick()
-        await router.push(AppPaths.Home)
-      })
+      // ⚠️ Ilgari bosh sahifaga o'tish faqat profil MUVAFFAQIYATLI kelganda (callback ichida)
+      // edi: profil so'rovi xato bersa (tarmoq, 5xx, kechikish) hech narsa bo'lmasdi —
+      // token saqlangan, lekin login sahifasida qolib ketardi (DAS-21618). Endi xato
+      // oqimni to'xtatmaydi: bosh sahifa to'liq yuklanadi va profilni o'zi qayta so'raydi.
+      let account = null
+      await accountStore
+        ._index((data) => {
+          account = data
+        })
+        .catch(() => {})
+
+      // 401 — interceptor tokenni o'chirdi (yoki shu payt boshqa login token almashtirdi):
+      // bu kirish bekor, login sahifasida qolamiz.
+      if (localStorage.getItem(useAppSetting.tokenKey) !== token) {
+        this.loading = false
+        this.finalizing = false
+        return
+      }
+
+      // Profil kelmadi (tarmoq / 5xx), token esa yaroqli — to'liq yuklash: ilova noldan
+      // boshlanib, profil, ruxsatlar va socket'ni o'zi oladi.
+      if (!account?.id) {
+        window.location.assign(AppPaths.Home)
+        return
+      }
+
+      getActivePinia().reset()
+      socketStore.initSocket(token, account.id)
+      localStorage.setItem(useAppSetting.accountUserId, account.id)
+      await nextTick()
+      await router.push(AppPaths.Home).catch(() => {})
+      // Navigatsiya bekor bo'lsa yoki sahifa bo'lagi yuklanmasa — to'liq yuklash bilan o'tamiz.
+      if (router.currentRoute.value.path === AppPaths.Login) window.location.assign(AppPaths.Home)
     },
     // Offerta modalidagi "Tanishdim" — bazaga yozadi, keyin login davom etadi.
     _acceptOfferAndContinue() {
