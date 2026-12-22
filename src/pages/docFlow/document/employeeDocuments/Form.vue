@@ -1,5 +1,6 @@
 <script setup>
   import { NAvatar } from 'naive-ui'
+  import { filterPerson } from '@/utils/personFilter.js'
   import { UIDayPicker, UISegmentTabs, UISelect, UISignerList } from '@/components/index.js'
   import { useComponentStore, useEmployeeDocumentStore } from '@/store/modules/index.js'
   import UIHelper from '@/utils/UIHelper.js'
@@ -229,6 +230,7 @@
               label-field="last_name"
               :value="store.payload.director_id"
               :options="componentStore.confirmationList"
+              :filter="filterPerson"
               :loading="componentStore.confirmationLoading"
               :render-label="renderPerson"
               :render-tag="renderPersonValue"
@@ -247,6 +249,7 @@
               filterable
               :value="store.payload.confirmations"
               :options="approverOptions"
+              :filter="filterPerson"
               :loading="componentStore.confirmationLoading"
               :render-label="renderPerson"
               :render-tag="renderPersonValue"
