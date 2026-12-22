@@ -5,6 +5,7 @@
   import { useCommandFormStore } from './commandFormStore.js'
   import { NAvatar, NSwitch } from 'naive-ui'
   import Utils from '@/utils/Utils.js'
+  import { filterPerson } from '@/utils/personFilter.js'
   import ApiService from '@/service/ApiService.js'
   import VacationForm_41 from '@/pages/docFlow/document/command/ui/VacationForm_41.vue'
   import { UIDayPicker, UISelect, SuperSelect } from '@/components/index.js'
@@ -172,16 +173,16 @@
             { class: 'text-sm font-medium text-textColor1 leading-snug !text-wrap' },
             optionFullName(option)
           ),
-          option.position
-            ? h(
-                'div',
-                { class: 'text-xs text-textColor3 leading-snug !text-wrap' },
-                option.position
-              )
-            : null,
-          option.kind === ACCOUNTANT_KIND
-            ? h('div', { class: 'text-xs text-primary leading-snug' }, option.kindName)
-            : null
+          // Lavozim va kelishuvchi turi — bitta qatorda.
+          h('div', { class: 'text-xs text-textColor3 leading-snug !text-wrap' }, [
+            option.position || null,
+            option.kind === ACCOUNTANT_KIND
+              ? h('span', { class: 'text-primary whitespace-nowrap' }, [
+                  option.position ? ' · ' : '',
+                  option.kindName
+                ])
+              : null
+          ])
         ])
       ])
     ]
@@ -1215,6 +1216,8 @@
                 label-field="last_name"
                 v-model:value="store.payload.director_id"
                 :options="directorOptions"
+                filterable
+                :filter="filterPerson"
                 :loading="componentStore.confirmationLoading"
                 :render-label="renderLabel"
                 :virtual-scroll="false"
@@ -1265,6 +1268,8 @@
                 multiple
                 v-model:value="store.payload.confirmations"
                 :options="confirmationList"
+                filterable
+                :filter="filterPerson"
                 :loading="componentStore.confirmationLoading"
                 :render-label="renderLabel"
                 :virtual-scroll="false"

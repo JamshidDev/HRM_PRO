@@ -2,6 +2,7 @@
   import { useDocumentDateLimit } from '@/composables/useDocumentDateLimit.js'
   import { useContractFormStore } from '../contractFormStore.js'
   import Utils from '@/utils/Utils.js'
+  import { filterPerson } from '@/utils/personFilter.js'
   import { UIDayPicker, UIAutoComplete, UIUser, UISelect, UIFigField } from '@/components/index.js'
   import { useComponentStore, useContractStore } from '@/store/modules/index.js'
   import { useRouter } from 'vue-router'
@@ -296,6 +297,8 @@
             v-model:value="store.payload.director_id"
             placement="top-start"
             :options="componentStore.confirmationList"
+            filterable
+            :filter="filterPerson"
             :loading="componentStore.confirmationLoading"
             :render-label="renderLabel"
             :render-tag="renderValue"

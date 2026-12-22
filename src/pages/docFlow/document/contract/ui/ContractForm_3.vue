@@ -4,6 +4,7 @@
   import { useComponentStore } from '@/store/modules/index.js'
   import { NAvatar } from 'naive-ui'
   import Utils from '@/utils/Utils.js'
+  import { filterPerson } from '@/utils/personFilter.js'
   import UIHelper from '@/utils/UIHelper.js'
   import { UIDayPicker, UIFigField, UISegmentTabs, UISignerList } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
@@ -296,6 +297,8 @@
             label-field="last_name"
             v-model:value="store.payload.finance_id"
             :options="financeList"
+            filterable
+            :filter="filterPerson"
             :loading="componentStore.confirmationLoading"
             :render-label="renderLabel"
             :render-tag="renderValue"
@@ -315,6 +318,8 @@
             multiple
             v-model:value="store.payload.confirmations"
             :options="confirmationList"
+            filterable
+            :filter="filterPerson"
             :loading="componentStore.confirmationLoading"
             :render-label="renderLabel"
             :render-tag="renderValue"
