@@ -8,9 +8,11 @@
   const emits = defineEmits(['save'])
 
   // Sarlavha/Tavsif uchun bitta til switchi — maydonlar shu tilga bog'lanadi.
+  // O'zbekcha BITTA — yangi alifboda yoziladi (`uz` kalitida, tab «ÖZB»): uz, uz_kr, uz_new tilidagilar shuni ko'radi
+  // (bildirishnoma formasi bilan bir xil).
   const activeLang = ref('uz')
   const langs = [
-    { key: 'uz', label: t('content.uz') },
+    { key: 'uz', label: t('content.langUzNew') },
     { key: 'ru', label: t('content.ru') },
     { key: 'en', label: t('content.en') }
   ]

@@ -15,9 +15,10 @@
   const store = useMobileStoryStore()
 
   // Sarlavha tili — "Nomi" ustuni header'idagi select; default interfeys tili.
-  const lang = ref(i18n.global.locale)
+  // O'zbekcha matn bitta (`uz`, yangi alifboda) — uz_new / uz_kr / kaa interfeysida ham `uz` tanlanadi.
+  const lang = ref(['ru', 'en'].includes(i18n.global.locale) ? i18n.global.locale : 'uz')
   const langOptions = [
-    { id: 'uz', name: t('content.uz') },
+    { id: 'uz', name: t('content.langUzNew') },
     { id: 'ru', name: t('content.ru') },
     { id: 'en', name: t('content.en') }
   ]
