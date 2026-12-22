@@ -9462,5 +9462,30 @@
     "login": "Kiriş",
     "banner": "{name} nomidan kirilgan",
     "exit": "Çiqiş"
+  },
+  "supportRequestsPage": {
+    "name": "Murojaatlar",
+    "search": "Matn yoki F.I.Ş. böyiça qidiriş",
+    "allOrganizations": "Barça korxonalar",
+    "noOrganization": "Korxonasi körsatilmagan",
+    "unknownWorker": "Noma'lum xodim",
+    "onlyFiles": "Faqat fayl yuborilgan",
+    "empty": "Murojaat topilmadi",
+    "choose": "Köriş uçun röyxatdan murojaatni tanlang",
+    "loadError": "Ma'lumotni yuklab bölmadi",
+    "edited": "tahrirlangan",
+    "oldTexts": "Tahrirdan oldingi matn",
+    "replyPlaceholder": "Javob matnini yozing...",
+    "templates": "Tayyor javoblar",
+    "templatesEmpty": "Hali tayyor javob qöşilmagan",
+    "manageTemplates": "Tayyor javoblarni boşqariş",
+    "templateTitle": "Nomi",
+    "templateText": "Javob matni",
+    "requiredField": "«{name}» maydonini töldiring",
+    "status": {
+      "new": "Yangi",
+      "viewed": "Körildi",
+      "answered": "Javob berildi"
+    }
   }
 }

@@ -1290,6 +1290,13 @@ export const navigations = withRawIcons([
         permission: appPermissions.holidayGreetingsRead
       },
       {
+        label: 'supportRequestsPage.name', // Murojaatlar
+        path: Utils.routePathMaker(AppPaths.SupportRequests),
+        icon: AdminFolderIcon,
+        color: 'bg-dark',
+        permission: appPermissions.supportRequestsRead
+      },
+      {
         label: 'seasonalThemesPage.name', // Mavsumiy bezaklar
         path: Utils.routePathMaker(AppPaths.SeasonalThemes),
         icon: AdminFolderIcon,

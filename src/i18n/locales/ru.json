@@ -9049,5 +9049,30 @@
     "confirm": "Проверить",
     "audit": "Доступ на {n} мин · просмотры записываются"
   },
-  "impersonation": {"login": "Войти", "banner": "Вход от имени {name}", "exit": "Выйти"}
+  "impersonation": {"login": "Войти", "banner": "Вход от имени {name}", "exit": "Выйти"},
+  "supportRequestsPage": {
+    "name": "Обращения",
+    "search": "Поиск по тексту или Ф.И.О.",
+    "allOrganizations": "Все предприятия",
+    "noOrganization": "Предприятие не указано",
+    "unknownWorker": "Неизвестный сотрудник",
+    "onlyFiles": "Отправлен только файл",
+    "empty": "Обращения не найдены",
+    "choose": "Выберите обращение из списка",
+    "loadError": "Не удалось загрузить данные",
+    "edited": "изменено",
+    "oldTexts": "Текст до изменения",
+    "replyPlaceholder": "Напишите ответ...",
+    "templates": "Готовые ответы",
+    "templatesEmpty": "Готовых ответов пока нет",
+    "manageTemplates": "Управление готовыми ответами",
+    "templateTitle": "Название",
+    "templateText": "Текст ответа",
+    "requiredField": "Заполните поле «{name}»",
+    "status": {
+      "new": "Новое",
+      "viewed": "Просмотрено",
+      "answered": "Отвечено"
+    }
+  }
 }

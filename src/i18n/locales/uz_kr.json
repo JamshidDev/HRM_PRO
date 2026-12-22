@@ -8748,5 +8748,30 @@
     "confirm": "Текшириш",
     "audit": "{n} дақиқа очиқ туради · кўришлар қайд этилади"
   },
-  "impersonation": {"login": "Кириш", "banner": "{name} номидан кирилган", "exit": "Чиқиш"}
+  "impersonation": {"login": "Кириш", "banner": "{name} номидан кирилган", "exit": "Чиқиш"},
+  "supportRequestsPage": {
+    "name": "Мурожаатлар",
+    "search": "Матн ёки Ф.И.Ш. бўйича қидириш",
+    "allOrganizations": "Барча корхоналар",
+    "noOrganization": "Корхонаси кўрсатилмаган",
+    "unknownWorker": "Номаълум ходим",
+    "onlyFiles": "Фақат файл юборилган",
+    "empty": "Мурожаат топилмади",
+    "choose": "Кўриш учун рўйхатдан мурожаатни танланг",
+    "loadError": "Маълумотни юклаб бўлмади",
+    "edited": "таҳрирланган",
+    "oldTexts": "Таҳрирдан олдинги матн",
+    "replyPlaceholder": "Жавоб матнини ёзинг...",
+    "templates": "Тайёр жавоблар",
+    "templatesEmpty": "Ҳали тайёр жавоб қўшилмаган",
+    "manageTemplates": "Тайёр жавобларни бошқариш",
+    "templateTitle": "Номи",
+    "templateText": "Жавоб матни",
+    "requiredField": "«{name}» майдонини тўлдиринг",
+    "status": {
+      "new": "Янги",
+      "viewed": "Кўрилди",
+      "answered": "Жавоб берилди"
+    }
+  }
 }

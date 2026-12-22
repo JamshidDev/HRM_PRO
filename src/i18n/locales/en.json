@@ -9038,5 +9038,30 @@
     "confirm": "Verify",
     "audit": "Open for {n} min · views are logged"
   },
-  "impersonation": {"login": "Log in", "banner": "Signed in as {name}", "exit": "Exit"}
+  "impersonation": {"login": "Log in", "banner": "Signed in as {name}", "exit": "Exit"},
+  "supportRequestsPage": {
+    "name": "Requests",
+    "search": "Search by text or full name",
+    "allOrganizations": "All organizations",
+    "noOrganization": "No organization specified",
+    "unknownWorker": "Unknown employee",
+    "onlyFiles": "File only",
+    "empty": "No requests found",
+    "choose": "Select a request from the list",
+    "loadError": "Could not load the data",
+    "edited": "edited",
+    "oldTexts": "Text before editing",
+    "replyPlaceholder": "Write a reply...",
+    "templates": "Ready-made replies",
+    "templatesEmpty": "No ready-made replies yet",
+    "manageTemplates": "Manage ready-made replies",
+    "templateTitle": "Name",
+    "templateText": "Reply text",
+    "requiredField": "Fill in the “{name}” field",
+    "status": {
+      "new": "New",
+      "viewed": "Viewed",
+      "answered": "Answered"
+    }
+  }
 }

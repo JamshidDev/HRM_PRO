@@ -9238,5 +9238,30 @@
     "confirm": "Tekshirish",
     "audit": "{n} daqiqa ochiq turadi · ko'rishlar qayd etiladi"
   },
-  "impersonation": {"login": "Kirish", "banner": "{name} nomidan kirilgan", "exit": "Chiqish"}
+  "impersonation": {"login": "Kirish", "banner": "{name} nomidan kirilgan", "exit": "Chiqish"},
+  "supportRequestsPage": {
+    "name": "Murojaatlar",
+    "search": "Matn yoki F.I.Sh. bo'yicha qidirish",
+    "allOrganizations": "Barcha korxonalar",
+    "noOrganization": "Korxonasi ko'rsatilmagan",
+    "unknownWorker": "Noma'lum xodim",
+    "onlyFiles": "Faqat fayl yuborilgan",
+    "empty": "Murojaat topilmadi",
+    "choose": "Ko'rish uchun ro'yxatdan murojaatni tanlang",
+    "loadError": "Ma'lumotni yuklab bo'lmadi",
+    "edited": "tahrirlangan",
+    "oldTexts": "Tahrirdan oldingi matn",
+    "replyPlaceholder": "Javob matnini yozing...",
+    "templates": "Tayyor javoblar",
+    "templatesEmpty": "Hali tayyor javob qo'shilmagan",
+    "manageTemplates": "Tayyor javoblarni boshqarish",
+    "templateTitle": "Nomi",
+    "templateText": "Javob matni",
+    "requiredField": "«{name}» maydonini to'ldiring",
+    "status": {
+      "new": "Yangi",
+      "viewed": "Ko'rildi",
+      "answered": "Javob berildi"
+    }
+  }
 }
