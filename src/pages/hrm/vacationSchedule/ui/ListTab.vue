@@ -31,19 +31,18 @@
   // Tashkilot daraxti: tanlangan korxonaning shu yildagi grafigi ochiladi.
   const orgCache = ref([])
   const orgModel = computed(() => {
-    const y = store.years.find((v) => v.id === store.activeId)
-    return y?.organization ? [{ id: y.organization.id, name: y.organization.name }] : []
+    const org = store.activeOrg
+    return org ? [{ id: org.id, name: org.name }] : []
   })
   const onChangeOrg = (v) => {
     const org = v?.[0]
     if (!org || org.id === store.activeOrgId) return
-    const found = store.years.find((y) => y.year === store.activeYear && y.organization?.id === org.id)
-    if (!found) return $Toast.warning(t('vacationSchedule.list.noScheduleOrg'))
-    store.selectYear(found.id)
+    store.openOrgYear(org, store.activeYear)
   }
   onMounted(() => {
     if (!componentStore.structureList.length) componentStore._structures()
-    if (!grid.value.rows.length) return
+    // Birinchi yuklanish hali tugamagan yoki grafik yo'q; filtr natijasi bo'sh bo'lsa ham yangilanadi.
+    if (grid.value.loading || (!store.activeId && !grid.value.rows.length)) return
     if (store.activeId) store._gridSummary()
     store._gridRows()
   })
@@ -123,7 +122,7 @@
   // period_from store'da timestamp bo'lib keladi.
   const yearOf = (v) => new Date(v).getFullYear()
   const dayLabel = (n) => `${n} ${t('vacationSchedule.grid.dayUnit')}`
-  // Ro'yxatda faqat tanlangan ish yili davri; eski davrlar Xodim tabida.
+  // Ro'yxatda shu yilga biriktirilgan davr (biriktirilmagan bo'lsa — joriy davr).
   const totalDays = (row) => row.all_days
 </script>
 
