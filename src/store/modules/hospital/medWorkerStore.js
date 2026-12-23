@@ -23,7 +23,8 @@ export const useMedWorkerStore = defineStore('medWorkerStore', {
       per_page: 15,
       search: null,
       organizations: [],
-      departments: []
+      departments: [],
+      contract_type: null
     },
     organizationList: [],
     orgLoading: false
