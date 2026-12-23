@@ -3,13 +3,14 @@
    * Korxona blankasi — hujjat tepasidagi sarlavha (logo, bosh tashkilot, korxona nomi, ko'k chiziq).
    * O'lcham Figma «Organizations list» maketidan (px ichida): standart 654×87.
    * Blanka har doim tabiiy o'lchamida chiziladi va `width` ga moslab kichraytiriladi — hujjatdagidek ko'rinadi.
-   * Matn sig'masa `fit` hodisasi orqali xabar beradi (shrift kichraytirilmaydi — hamma blanka bir xil bo'lsin).
+   * Uzun matn shrifti o'zi kichrayadi va ko'proq qatorga bo'linadi (`blankText.js`); shunda ham sig'masa — `fit` hodisasi.
    * `image` berilsa — tayyor blanka rasmi shu o'lchamda ko'rsatiladi (matn shabloni o'rniga).
    */
   import logoUrl from '@/assets/images/blank/logo.png'
   import lineUrl from '@/assets/images/blank/lineSmall.svg?url'
   import shapeUrl from '@/assets/images/blank/shapeSmall.svg?url'
   import { BLANK_LAYOUT as spec } from '../blankLayouts.js'
+  import { layoutBlankText, loadBlankFonts } from '../blankText.js'
 
   const props = defineProps({
     // Yuqori qator — bosh tashkilot («“Temiryo‘lInfratuzilma” AJ»)
@@ -45,33 +46,29 @@
     left: `${box.center - box.width / 2}px`,
     top: `${box.top}px`,
     width: `${box.width}px`,
-    maxHeight: `${box.lineHeight * box.lines}px`,
+    height: `${box.height}px`,
     fontSize: `${box.fontSize}px`,
     lineHeight: `${box.lineHeight}px`,
     fontWeight: box.weight
   })
 
-  // Sig'ishini tekshirish: bir qatorli — eni, ko'p qatorli — bo'yi bo'yicha.
-  const titleRef = ref(null)
-  const subtitleRef = ref(null)
-  const overflows = (el, box) => {
-    if (!el) return false
-    return box.lines === 1
-      ? el.scrollWidth > el.clientWidth + 1
-      : el.scrollHeight > box.lineHeight * box.lines + 1
-  }
-  const measure = async () => {
-    if (props.image) return
-    await nextTick()
-    // Shrift yuklanmasdan o'lchansa natija noto'g'ri bo'ladi.
-    await document.fonts?.ready
-    emits('fit', {
-      title: !overflows(titleRef.value, spec.title),
-      subtitle: !overflows(subtitleRef.value, spec.subtitle)
-    })
-  }
-  watch(() => [props.title, props.subtitle, props.image], measure)
-  onMounted(measure)
+  // Shrift yuklangach qayta hisoblanadi (yuklanmasdan o'lchansa eni noto'g'ri chiqadi).
+  const fontsReady = ref(false)
+  onMounted(async () => {
+    try {
+      await loadBlankFonts()
+    } finally {
+      fontsReady.value = true
+    }
+  })
+  const text = computed(() => {
+    void fontsReady.value
+    return layoutBlankText({ title: props.title, subtitle: props.subtitle })
+  })
+  watch([text, fontsReady], () => {
+    if (props.image || !fontsReady.value) return
+    emits('fit', { title: text.value.title.fits, subtitle: text.value.subtitle.fits })
+  })
 </script>
 
 <template>
@@ -89,22 +86,14 @@
       <img class="blank-preview__img" :src="shapeUrl" alt="" :style="px(spec.shape)" />
       <img class="blank-preview__img blank-preview__logo" :src="logoUrl" alt="" :style="px(spec.logo)" />
       <p
-        ref="titleRef"
-        class="blank-preview__text blank-preview__text--one"
-        :class="partClass('title')"
-        :style="textStyle(spec.title)"
-        @click="pick('title')"
-      >
-        {{ title }}
-      </p>
-      <p
-        ref="subtitleRef"
+        v-for="part in ['title', 'subtitle']"
+        :key="part"
         class="blank-preview__text"
-        :class="partClass('subtitle')"
-        :style="textStyle(spec.subtitle)"
-        @click="pick('subtitle')"
+        :class="partClass(part)"
+        :style="textStyle(text[part])"
+        @click="pick(part)"
       >
-        {{ subtitle }}
+        <span v-for="(row, i) in text[part].lines" :key="i" class="blank-preview__row">{{ row }}</span>
       </p>
     </div>
   </div>
@@ -147,19 +136,18 @@
   .blank-preview__text {
     position: absolute;
     margin: 0;
-    overflow: hidden;
     color: #2f72b9;
     /* Blanka — qog'oz, har doim Poppins (Figma + backend'ga ketadigan PNG ham shu shriftda, blankRender.js).
        Global shrift tanlovi `:where(...) { font-family: var(--app-font) !important }` uni almashtirib yuborardi →
        oyna ko'rinishi PNG bilan farq qilardi. :where() ning og'irligi 0, shuning uchun bu !important yutadi. */
     font-family: 'BlankPoppins', 'Poppins', sans-serif !important;
     text-align: center;
-    text-transform: uppercase;
-    word-break: break-word;
+    white-space: nowrap;
   }
 
-  .blank-preview__text--one {
-    white-space: nowrap;
+  /* Qatorlar `blankText.js` da bo'lingan — brauzer o'zi ko'chirmaydi */
+  .blank-preview__row {
+    display: block;
   }
 
   /* Tahrir oynasida: qism ustiga kelinsa / tahrirlanayotgan bo'lsa — uzuq chiziqli ramka.
