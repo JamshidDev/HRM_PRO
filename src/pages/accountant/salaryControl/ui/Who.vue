@@ -49,7 +49,7 @@
   // DAS-16729 perf: 6 ta grafikni ketma-ket (progressive) render qilamiz — tab darhol
   // ochiladi, grafiklar birin-ketin paydo bo'ladi (6 grafik bir vaqtda = ~2.6s qotish).
   const { defer, reset } = useChartDefer()
-  watch(() => store.dashboardLoading, (l) => { if (!l) reset() }, { immediate: true })
+  watch(() => store.deriveLoading, (l) => { if (!l) reset() }, { immediate: true })
 
   // DAS-16735: davrga bog'liq izoh (i) matnlari — CHART.*.sub funksiyalarini tanlangan
   // davr bilan yechamiz (qotirilgan «avgust»/«yanvar–avgust» o'rniga).
@@ -387,7 +387,7 @@
 
 <template>
   <div class="flex flex-col gap-4">
-    <template v-if="store.dashboardLoading || !ready">
+    <template v-if="store.deriveLoading || !ready">
       <ScSkeleton variant="chart2" chart-height="340px" />
       <ScSkeleton variant="chart2" chart-height="340px" />
       <ScSkeleton variant="chart2" chart-height="340px" />

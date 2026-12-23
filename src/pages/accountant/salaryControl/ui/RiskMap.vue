@@ -154,7 +154,7 @@
 
 <template>
   <!-- Yuklanish: kontent shaklidagi skeleton (spinner emas). -->
-  <template v-if="store.dashboardLoading || !ready">
+  <template v-if="store.deriveLoading || !ready">
     <ScSkeleton variant="kpi" :count="4" />
     <ScSkeleton variant="cards" :count="6" />
   </template>

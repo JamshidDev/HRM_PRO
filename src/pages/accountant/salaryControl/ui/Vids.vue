@@ -40,7 +40,7 @@
 
   // DAS-16729 perf: grafiklarni ketma-ket (progressive) render — UI qotmaydi.
   const { defer, reset } = useChartDefer()
-  watch(() => store.dashboardLoading, (l) => { if (!l) reset() }, { immediate: true })
+  watch(() => store.deriveLoading, (l) => { if (!l) reset() }, { immediate: true })
   // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
   const { ready } = useDeferMount()
 
@@ -599,12 +599,13 @@
     <EmptyState v-else-if="!store.vids.length" :text="$t('salaryControl.common.empty')" />
 
     <template v-else>
-      <!-- KPI qatori -->
-      <div class="vids-kpi">
+      <!-- KPI qatori — recip/flag per-xodim qiymatlar; derive tugaguncha skeleton -->
+      <ScSkeleton v-if="store.deriveLoading" variant="kpi" />
+      <div v-else class="vids-kpi">
         <KpiTile v-for="k in kpis" :key="k.key" v-bind="k" />
       </div>
 
-      <!-- Asosiy: Vidlar jadvali + turkum stacked bar -->
+      <!-- Asosiy: Vidlar jadvali + turkum stacked bar (AGREGAT — store.vids, darhol) -->
       <Card :title="$t('salaryControl.vids.title')" :sub="$t('salaryControl.vids.sub')" :info="CHART.vid.sub" :icon="DataPie20Regular">
         <!-- DAS-21161: turkumlar tarkibi = bo'shliqli halqa + yon legenda (ingichka chiziq o'rniga) -->
         <DonutChart
@@ -642,6 +643,12 @@
         <p class="vid-hint">{{ $t('salaryControl.vids.rowHint') }}</p>
       </Card>
 
+      <!-- Per-xodim tahlil (stk + mukofot scatter/strip) — derive tugaguncha skeleton -->
+      <template v-if="store.deriveLoading">
+        <ScSkeleton variant="chart" chart-height="500px" />
+        <ScSkeleton variant="chart2" chart-height="340px" />
+      </template>
+      <template v-else>
       <!-- Top 20 xodim oyligi tarkibi (stacked) -->
       <Card :title="stkTitle" :sub="stkSub" :info="stkSub" :icon="PersonMoney20Regular">
         <template #head>
@@ -692,6 +699,7 @@
           </div>
         </Card>
       </div>
+      </template>
     </template>
 
     <!-- Click-to-detail: shu vidni olgan xodimlar ro'yxati + CSV eksport -->

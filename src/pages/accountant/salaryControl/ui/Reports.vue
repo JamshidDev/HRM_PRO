@@ -68,7 +68,7 @@
 </script>
 
 <template>
-  <ScSkeleton v-if="store.dashboardLoading || !ready" variant="table" />
+  <ScSkeleton v-if="store.deriveLoading || !ready" variant="table" />
   <Card v-else :title="$t('salaryControl.reports.title')" :sub="$t('salaryControl.reports.sub')" :info="SECTION.reports.info" :icon="DocumentTable20Regular">
     <p v-if="!hasReportSide" class="sc-note">
       {{ $t('salaryControl.reports.noExternal') }}

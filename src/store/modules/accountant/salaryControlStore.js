@@ -71,7 +71,11 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     risksLoading: false,
     risksError: false,
     dashboard: {},
+    // dashboardLoading — AGREGATLAR (kpi/vids/rc/rules) yuklanishi (page 1); tez tugaydi.
     dashboardLoading: false,
+    // deriveLoading — PER-XODIM tahlil (people/findings/risks) yuklanishi: emps oqimi +
+    // engine derive. Agregatlardan ALOHIDA — agregat bo'limlar buni kutmaydi (progressiv).
+    deriveLoading: false,
     dashboardError: false,
     exporting: '',
     // Og'ir engine derivatsiyasi — getter EMAS, state (Web Worker'da hisoblanadi,
@@ -252,19 +256,23 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         // render iteratsiyasi tez bo'ladi). Qayta tayinlash baribir reaktivlikni uyg'otadi.
         this.dashboard = markRaw(dashCache.get(key))
         this.dashboardError = false
+        // Agregatlar keshdan tayyor — darhol ko'rsatamiz.
+        this.dashboardLoading = false
         // Shu kalit uchun derive allaqachon bajarilган (tab almashish) — qayta hisob
         // va state reassign QILMAYMIZ (keep-alive grafiklar qayta render bo'lmasin).
         if (derivedKey === key) {
-          this.dashboardLoading = false
+          this.deriveLoading = false
           return
         }
-        // Yangi kalit (filtr/davr) — og'ir derivatsiya worker'da; skeleton ko'rinib turadi.
-        this.dashboardLoading = true
+        // Yangi kalit (filtr/davr) — og'ir derivatsiya worker'da; per-xodim bo'limlar
+        // skeleton ko'rsatib turadi (agregatlar allaqachon ko'rinadi).
+        this.deriveLoading = true
         this._deriveDashboard(++dashReq, key)
         return
       }
       const reqId = ++dashReq
       this.dashboardLoading = true
+      this.deriveLoading = true
       this.dashboardError = false
       this._loadDashboardPaged(reqId, key)
     },
@@ -299,6 +307,13 @@ export const useSalaryControlStore = defineStore('salaryControl', {
           // emps_month faqat kumulyativда keladi; undefined bo'lsa getter emps'ga tushadi.
           emps_month: Array.isArray(d1.emps_month) ? d1.emps_month.slice() : undefined
         }
+        // ⚡ PROGRESSIV: agregatlar (kpi/vids/rc/rules) page 1'da tayyor — per-xodim emps
+        // sahifalarini KUTMAY darhol UI'ga chiqaramiz. Agregat bo'limlar shu zahoti to'ladi;
+        // per-xodim tahlil `deriveLoading` bilan alohida (keyin) to'ladi.
+        if (key === this._key()) {
+          this.dashboard = markRaw(acc)
+          this.dashboardLoading = false
+        }
         const pages = PER > 0 ? Math.ceil(total / PER) : 1
         if (pages > 1 && !d1.done) {
           // 2..N sahifalarni POOL concurrency bilan yuklaymiz (tartibsiz — yig'ish
@@ -326,15 +341,18 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         }
         if (key !== this._key()) {
           this.dashboardLoading = false
+          this.deriveLoading = false
           return
         }
         dashCache.set(key, acc)
-        this.dashboard = markRaw(acc)
+        // To'liq emps bilan QAYTA e'lon (yangi ref → per-xodim bo'limlar reaktiv yangilanadi).
+        this.dashboard = markRaw({ ...acc })
         this._deriveDashboard(reqId, key)
       } catch {
         if (reqId === dashReq) {
           this.dashboardError = true
           this.dashboardLoading = false
+          this.deriveLoading = false
         }
       }
     },
@@ -367,7 +385,8 @@ export const useSalaryControlStore = defineStore('salaryControl', {
           derivedKey = key // shu kalit uchun derive bajarildi — tab almashishda takror yo'q
         })
         .finally(() => {
-          if (reqId === dashReq) this.dashboardLoading = false
+          // Per-xodim tahlil tayyor — agregatlar allaqachon ko'rinib turgan edi.
+          if (reqId === dashReq) this.deriveLoading = false
         })
     },
 

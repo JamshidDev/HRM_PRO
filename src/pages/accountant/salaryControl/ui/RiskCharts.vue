@@ -23,7 +23,7 @@
 
   // DAS-16729 perf: grafiklarni ketma-ket (progressive) render — UI qotmaydi.
   const { defer, reset } = useChartDefer()
-  watch(() => store.dashboardLoading, (l) => { if (!l) reset() }, { immediate: true })
+  watch(() => store.deriveLoading, (l) => { if (!l) reset() }, { immediate: true })
 
   // c14a/c14b top ro'yxat hajmi (top N) — qat'iy 12/15 o'rniga sozlanadigan, cap bilan.
   const { topN, topOptions, topLimit } = useTopN(15)
@@ -310,7 +310,7 @@
 </script>
 
 <template>
-  <template v-if="store.dashboardLoading || !ready">
+  <template v-if="store.deriveLoading || !ready">
     <ScSkeleton variant="chart2" chart-height="320px" />
     <ScSkeleton variant="chart" chart-height="300px" />
     <ScSkeleton variant="table" />

@@ -175,7 +175,9 @@
             <n-select v-model:value="topN" size="small" :options="topOptions" class="sc-topsel-select" />
           </div>
         </template>
-        <RankList :items="dshItems" :max="100" />
+        <!-- Per-xodim ro'yxat — derive tugaguncha skeleton (waterfall agregat darhol ko'rinadi). -->
+        <ScSkeleton v-if="store.deriveLoading" variant="chart" chart-height="360px" />
+        <RankList v-else :items="dshItems" :max="100" />
       </Card>
     </div>
   </template>
