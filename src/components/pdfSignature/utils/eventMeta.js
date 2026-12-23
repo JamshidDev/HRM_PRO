@@ -4,7 +4,6 @@ import {
   Checkmark16Filled,
   Dismiss16Filled,
   ArrowRepeatAll16Regular,
-  Clock16Regular,
   Attach16Regular,
   Delete16Regular,
   PeopleTeam16Regular,
@@ -13,7 +12,7 @@ import {
   Edit16Regular,
   ArrowUndo16Regular
 } from '@vicons/fluent'
-import { EVENT, STATUS } from './approvalHistory.js'
+import { EVENT } from './approvalHistory.js'
 
 // Harakat turi → ikonka, rang va i18n kaliti. Ranglar `--fig-*` tokenlaridan.
 export const eventMeta = {
@@ -155,44 +154,5 @@ export const eventMeta = {
     badge: 'documentPage.signature.approval.badges.resent',
     text: 'text-fig-chip-indigo-text',
     dot: 'bg-fig-chip-indigo text-fig-chip-indigo-text'
-  }
-}
-
-// Timeline tugunlari va chizig'i barcha holatlarda bir xil ko'k rangda;
-// holat faqat tugun ichidagi ikonka orqali farqlanadi.
-const TIMELINE_NODE = 'bg-fig-chip-brand text-fig-chip-brand-text border-fig-blue-300'
-const TIMELINE_LINE = 'bg-fig-blue-300'
-
-// Imzolovchi holati → stepper tuguni ko'rinishi.
-export const signerTone = (statusId) => {
-  switch (statusId) {
-    case STATUS.success:
-      return {
-        icon: Checkmark16Filled,
-        node: TIMELINE_NODE,
-        line: TIMELINE_LINE,
-        card: 'border-fig-br-secondary'
-      }
-    case STATUS.rejected:
-      return {
-        icon: Dismiss16Filled,
-        node: TIMELINE_NODE,
-        line: TIMELINE_LINE,
-        card: 'border-fig-br-error'
-      }
-    case STATUS.read:
-      return {
-        icon: Eye16Regular,
-        node: TIMELINE_NODE,
-        line: TIMELINE_LINE,
-        card: 'border-fig-br-secondary'
-      }
-    default:
-      return {
-        icon: Clock16Regular,
-        node: TIMELINE_NODE,
-        line: TIMELINE_LINE,
-        card: 'border-fig-br-secondary'
-      }
   }
 }

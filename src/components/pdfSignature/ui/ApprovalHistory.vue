@@ -94,6 +94,7 @@
   const pdfStore = usePdfViewerStore()
   // Arizada `s` + order 2 — kadrlar bo'limi (HR), qolgan `s` — kelishuvchi.
   const roleLabel = (signer) => {
+    if (signer?.type === 'r') return 'documentPage.command.form.route.roleView'
     const isHr =
       pdfStore.model === Utils.documentModels.workerApplication &&
       signer?.type === 's' &&

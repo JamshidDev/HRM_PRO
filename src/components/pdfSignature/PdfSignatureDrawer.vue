@@ -1021,7 +1021,7 @@
                 @select="onDownload"
               >
                 <n-button
-                  type="success"
+                  type="primary"
                   :loading="!!downloading"
                   :title="$t('documentPage.signature.download')"
                 >

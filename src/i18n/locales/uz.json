@@ -1746,6 +1746,8 @@
     "newLink": "Yangi link",
     "linkWaitTurn": "Navbati kelganda link olinadi",
     "linkRejected": "Link berilmaydi: hujjatni rad etgan — HR qayta yuborishi kerak",
+    "linkDocExpired": "Link berilmaydi: imzolash muddati o'tgan. Hujjatni qoralamaga olib, qayta yuboring",
+    "linkDocDraft": "Link berilmaydi: hujjat qoralamada, hali kelishuvga yuborilmagan",
     "linkDocRejected": "Link berilmaydi: hujjat rad etilgan — HR qayta yuborishi kerak",
     "linkTimeLeft": "Imzolash uchun qolgan vaqt:",
     "linkExpiredPublic": "Sizga berilgan link bilan imzolash vaqti tugadi. Linkni sizga yuborgan xodimdan yoki HR bo'limidan yangi link so'rang.",
@@ -2170,7 +2172,7 @@
         "progress": "{done} / {total} tasdiqlandi",
         "you": "Siz",
         "actions": "Harakatlar",
-        "signerMenu": {"title": "Amallar", "resend": "Qayta kelishuvga yuborish", "remove": "O'chirish", "soon": "Bu amal tez orada qo'shiladi"},
+        "signerMenu": {"title": "Amallar", "resend": "Qayta kelishuvga yuborish", "remove": "O'chirish", "soon": "Bu amal tez orada qo'shiladi", "resendShort": "Qayta yuborish", "selected": "Tanlangan"},
         "manage": {"inProgress": "Kelishuvda · {n}/{t}", "waitSigners": "Kelishuvchilar imzosi kutilmoqda", "waitDirector": "Rahbar imzosi kutilmoqda", "rejected": "Rad etildi", "rejectedSub": "Tuzatib qayta yuboring", "approved": "Tasdiqlangan", "problem": "Muddati o'tgan"},
         "chat": "Yozish",
         "signedWithEri": "E-imzo bilan tasdiqlangan",
@@ -9275,6 +9277,10 @@
     "onlyFiles": "Faqat fayl yuborilgan",
     "empty": "Murojaat topilmadi",
     "organizations": "Korxonalar",
+    "waiting": "{n} kun kutmoqda",
+    "nextUnanswered": "Keyingisi",
+    "chooseOrgTitle": "Korxona tanlanmagan",
+    "chooseOrg": "Murojaatlarni ko'rish uchun chapdagi ro'yxatdan korxonani tanlang",
     "chooseTitle": "Murojaat tanlanmagan",
     "choose": "Ko'rish uchun ro'yxatdan murojaatni tanlang",
     "loadError": "Ma'lumotni yuklab bo'lmadi",
@@ -9289,7 +9295,7 @@
     "requiredField": "«{name}» maydonini to'ldiring",
     "status": {
       "new": "Yangi",
-      "viewed": "Ko'rildi",
+      "viewed": "Javobsiz",
       "answered": "Javob berildi"
     }
   }
