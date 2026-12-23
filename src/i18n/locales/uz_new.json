@@ -1736,6 +1736,8 @@
     "newLink": "Yangi link",
     "linkWaitTurn": "Navbati kelganda link olinadi",
     "linkRejected": "Link berilmaydi: hujjatni rad etgan — HR qayta yuborişi kerak",
+    "linkDocExpired": "Link berilmaydi: imzolaş muddati ötgan. Hujjatni qoralamaga olib, qayta yuboring",
+    "linkDocDraft": "Link berilmaydi: hujjat qoralamada, hali kelişuvga yuborilmagan",
     "linkDocRejected": "Link berilmaydi: hujjat rad etilgan — HR qayta yuborişi kerak",
     "linkTimeLeft": "Imzolaş uçun qolgan vaqt:",
     "linkExpiredPublic": "Sizga berilgan link bilan imzolaş vaqti tugadi. Linkni sizga yuborgan xodimdan yoki HR bölimidan yangi link sörang.",
@@ -2222,7 +2224,9 @@
           "title": "Amallar",
           "resend": "Qayta kelişuvga yuboriş",
           "remove": "Öçiriş",
-          "soon": "Bu amal tez orada qöşiladi"
+          "soon": "Bu amal tez orada qöşiladi",
+          "resendShort": "Qayta yuboriş",
+          "selected": "Tanlangan"
         },
         "manage": {
           "inProgress": "Kelişuvda · {n}/{t}",
