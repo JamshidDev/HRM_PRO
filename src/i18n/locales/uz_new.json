@@ -9060,10 +9060,7 @@
       "titlePlaceholder": "“TemiryölInfratuzilma” AJ",
       "subtitleLabel": "Pastki qator: korxona nomi",
       "subtitlePlaceholder": "“Qarşi lokomotiv deposi” filiali",
-      "lines": {
-        "one": "Bitta qator",
-        "two": "Köpi bilan 2 qator"
-      },
+      "autoSize": "Uzun matn özi kiçrayadi",
       "tooLong": "Matn blankaga siğmadi, qisqartiring",
       "req": {
         "title": "Rasmga talablar",

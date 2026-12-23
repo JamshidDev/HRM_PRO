@@ -27,8 +27,8 @@
   const { t } = i18n.global
   const store = useDocumentBlankStore()
   const isImage = computed(() => store.form.mode === 'image')
-  // «Rasm yuklash» hozircha yopiq — o'rnida «Tez orada». Tayyor bo'lgach true qilinadi (kod to'liq ishlaydi).
-  const IMAGE_UPLOAD_READY = false
+  // «Rasm yuklash» ochiq. false qilinsa — o'rnida yana «Tez orada» chiqadi.
+  const IMAGE_UPLOAD_READY = true
   const imageSoon = computed(() => isImage.value && !IMAGE_UPLOAD_READY)
 
   // Ko'rinish oyna eniga moslanadi (telefonda ham sig'sin). Bo'lim o'lchanadi (qog'oz yashirin bo'lganda ham):
@@ -165,7 +165,7 @@
       </div>
 
       <!-- Jonli ko'rinish: hujjatdagidek oq qog'oz. Rasm rejimida rasm yo'q bo'lsa — shu joyning o'zi yuklash maydoni -->
-      <!-- Rasm yuklash hali tayyor emas: hamma narsa xira va bosilmaydi, yuklash maydoni ichida «Tez orada» -->
+      <!-- IMAGE_UPLOAD_READY = false bo'lsa: hamma narsa xira va bosilmaydi, yuklash maydoni ichida «Tez orada» -->
       <div>
         <section ref="sheetRef" :inert="imageSoon || undefined">
           <div class="be-label" :class="{ 'be-soon': imageSoon }">
@@ -300,7 +300,7 @@
         <section>
           <div class="be-label">
             <span>{{ $t('documentsMenu.blanks.titleLabel') }}</span>
-            <span class="be-label__hint">{{ $t('documentsMenu.blanks.lines.one') }}</span>
+            <span class="be-label__hint">{{ $t('documentsMenu.blanks.autoSize') }}</span>
           </div>
           <n-input
             ref="titleInput"
@@ -319,7 +319,7 @@
         <section>
           <div class="be-label">
             <span>{{ $t('documentsMenu.blanks.subtitleLabel') }}</span>
-            <span class="be-label__hint">{{ $t('documentsMenu.blanks.lines.two') }}</span>
+            <span class="be-label__hint">{{ $t('documentsMenu.blanks.autoSize') }}</span>
           </div>
           <n-input
             ref="subtitleInput"
@@ -361,7 +361,7 @@
 </template>
 
 <style scoped>
-  /* Maydon sarlavhasi: chapda nomi, o'ngda qisqa qoida (masalan «Ko'pi bilan 2 qator») */
+  /* Maydon sarlavhasi: chapda nomi, o'ngda qisqa izoh */
   .be-label {
     display: flex;
     align-items: baseline;

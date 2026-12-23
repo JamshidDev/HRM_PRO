@@ -8643,10 +8643,7 @@
       "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
       "subtitleLabel": "Нижняя строка: название организации",
       "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
-      "lines": {
-        "one": "Одна строка",
-        "two": "Не более 2 строк"
-      },
+      "autoSize": "Длинный текст уменьшится сам",
       "tooLong": "Текст не помещается в бланк, сократите",
       "req": {
         "title": "Требования к изображению",
