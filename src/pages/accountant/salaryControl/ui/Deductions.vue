@@ -6,6 +6,8 @@
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
   import { money, mln, chartTheme, tokenColor, normText } from '../helpers.js'
+  import { useTopN } from '../useTopN.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import { CHART } from '../explain.js'
   import { DataWaterfall20Regular, ReceiptMoney20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
@@ -16,6 +18,11 @@
   const { t } = i18n.global
   const store = useSalaryControlStore()
   const appStore = useAppStore()
+
+  // Ro'yxat hajmi (top N) — qat'iy 15 o'rniga sozlanadigan, maksimal chegara (cap) bilan.
+  const { topN, topOptions, topLimit } = useTopN(15)
+  // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   // Soliqdan tashqari ushlanmalar: bizning `ded` daromad solig'i (882), INPS (883 —
   // 882 ichida) va kartaga o'tkazma (885) ni ham saqlaydi — ularni CHIQARAMIZ. Qolgani
@@ -123,7 +130,7 @@
       })
       .filter((e) => e.o > 0)
       .sort((a, b) => b.r - a.r)
-      .slice(0, 15)
+      .slice(0, topLimit.value)
 
     return list.map((it, i) => {
       const pct = (it.r * 100).toFixed(1).replace('.', ',') + '%'
@@ -147,7 +154,7 @@
 </script>
 
 <template>
-  <ScSkeleton v-if="store.dashboardLoading" variant="chart2" chart-height="420px" />
+  <ScSkeleton v-if="store.dashboardLoading || !ready" variant="chart2" chart-height="420px" />
 
   <template v-else>
     <div class="sc-grid2">
@@ -162,6 +169,12 @@
         <EChart :option="wfOption" height="420px" />
       </Card>
       <Card :title="$t('salaryControl.deductions.share')" :sub="$t('salaryControl.deductions.shareSub')" :info="CHART.dsh.sub" :icon="ReceiptMoney20Regular">
+        <template #head>
+          <div class="sc-topsel">
+            <span class="sc-topsel-label">{{ $t('salaryControl.who.show') }}</span>
+            <n-select v-model:value="topN" size="small" :options="topOptions" class="sc-topsel-select" />
+          </div>
+        </template>
         <RankList :items="dshItems" :max="100" />
       </Card>
     </div>
@@ -174,6 +187,19 @@
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz). */
     grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     gap: 16px;
+  }
+  .sc-topsel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sc-topsel-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fig-text-secondary, #6b7280);
+  }
+  .sc-topsel-select {
+    width: 96px;
   }
   .sc-legend {
     display: flex;

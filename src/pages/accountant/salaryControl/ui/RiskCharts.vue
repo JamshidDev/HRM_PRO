@@ -5,6 +5,8 @@
   import { ref, computed, watch } from 'vue'
   import { useChartDefer } from '../useChartDefer.js'
   import { usePaged } from '../usePaged.js'
+  import { useTopN } from '../useTopN.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
   import { money, money2, mln, chartTheme, tokenColor, normText } from '../helpers.js'
@@ -22,6 +24,11 @@
   // DAS-16729 perf: grafiklarni ketma-ket (progressive) render — UI qotmaydi.
   const { defer, reset } = useChartDefer()
   watch(() => store.dashboardLoading, (l) => { if (!l) reset() }, { immediate: true })
+
+  // c14a/c14b top ro'yxat hajmi (top N) — qat'iy 12/15 o'rniga sozlanadigan, cap bilan.
+  const { topN, topOptions, topLimit } = useTopN(15)
+  // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   // —— Yordamchi: matnni qisqartirish ————————————————————————————————————
   const trunc = (s, n = 22) => {
@@ -46,9 +53,9 @@
     for (const [lav, set] of byLav) {
       if (set.size > 1) groups.push({ lav, oklads: [...set].sort((a, b) => a - b) })
     }
-    // eng ko'p tarqoq (oklad soni) yuqorida — top 12
+    // eng ko'p tarqoq (oklad soni) yuqorida — top N (sozlanadigan)
     groups.sort((a, b) => b.oklads.length - a.oklads.length)
-    return groups.slice(0, 12)
+    return groups.slice(0, topLimit.value)
   })
 
   const spreadOption = computed(() => {
@@ -120,7 +127,7 @@
       })
       .filter((e) => e.share > 0)
       .sort((a, b) => b.share - a.share)
-      .slice(0, 15)
+      .slice(0, topLimit.value)
       .reverse() // eng yuqori yuqorida (inverse category)
     return {
       grid: { top: 8, left: 4, right: 40, bottom: 4, containLabel: true },
@@ -303,13 +310,19 @@
 </script>
 
 <template>
-  <template v-if="store.dashboardLoading">
+  <template v-if="store.dashboardLoading || !ready">
     <ScSkeleton variant="chart2" chart-height="320px" />
     <ScSkeleton variant="chart" chart-height="300px" />
     <ScSkeleton variant="table" />
   </template>
 
   <template v-else>
+    <!-- top N tanlovi (c14a tarqoqlik + c14b ushlanma ulushi uchun) -->
+    <div class="sc-toptoolbar">
+      <span class="sc-topsel-label">{{ $t('salaryControl.who.show') }}</span>
+      <n-select v-model:value="topN" size="small" :options="topOptions" class="sc-topsel-select" />
+    </div>
+
     <!-- c14a + c14b -->
     <div class="sc-grid2">
       <Card :title="CHART.c14a.title" :sub="CHART.c14a.sub" :info="CHART.c14a.sub" :icon="DataBarHorizontal20Regular">
@@ -407,6 +420,20 @@
     /* DAS-16735: kontentga qarab stack (MacBook kabi tor kontent xavfsiz). */
     grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     gap: 16px;
+  }
+  .sc-toptoolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .sc-topsel-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fig-text-secondary, #6b7280);
+  }
+  .sc-topsel-select {
+    width: 96px;
   }
   .sc-filters {
     display: flex;

@@ -9,6 +9,7 @@
   import { money, mln, chartTheme, tokenColor, normText } from '../helpers.js'
   import { RULES, evalRules, loadLists, saveList, saveCap } from '../engine.js'
   import { usePaged } from '../usePaged.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import { SECTION, CHART } from '../explain.js'
   import { ClipboardTaskListLtr20Regular, DocumentBulletList20Regular, DataBarHorizontal20Regular, DocumentSearch20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
@@ -22,6 +23,8 @@
   const { t } = i18n.global
   const store = useSalaryControlStore()
   const appStore = useAppStore()
+  // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   // Natija → badge toni.
   const RES_TONE = { Asosli: 'green', 'Qo‘shimcha tekshirish': 'amber', Asossiz: 'red' }
@@ -237,7 +240,7 @@
 
 <template>
   <div class="flex flex-col gap-4">
-    <template v-if="store.dashboardLoading">
+    <template v-if="store.dashboardLoading || !ready">
       <ScSkeleton variant="kpi" :count="4" />
       <ScSkeleton variant="table" />
       <ScSkeleton variant="chart" chart-height="240px" />

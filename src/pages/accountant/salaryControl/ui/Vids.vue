@@ -2,8 +2,9 @@
   // «To'lov turlari (vidlar)» tab — vidlar tarkibi (horizontal bar), mukofot/
   // ishlangan vaqt (scatter) va mukofot foizi strip-plot (lavozim guruhlari).
   // Manba: store.vids + store.emps + store.scFindings. Maketning echarts ko'chirmasi.
-  import { computed, ref, h, onMounted, watch } from 'vue'
+  import { computed, ref, h, watch } from 'vue'
   import { useChartDefer } from '../useChartDefer.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
   import {
@@ -40,6 +41,8 @@
   // DAS-16729 perf: grafiklarni ketma-ket (progressive) render — UI qotmaydi.
   const { defer, reset } = useChartDefer()
   watch(() => store.dashboardLoading, (l) => { if (!l) reset() }, { immediate: true })
+  // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   const flagged = computed(() => new Set(store.scFindings.map((f) => f.fio)))
 
@@ -584,24 +587,11 @@
     ]
   })
 
-  // «Boshqa» guruhiga tushgan lavozimlar — mapping'ni to'ldirish uchun konsolga.
-  onMounted(() => {
-    const others = [
-      ...new Set(
-        store.emps
-          .filter((e) => positionGroup(e.lav) === 'Boshqa' && (e.v?.['011'] || 0) > 0)
-          .map((e) => e.lav)
-      )
-    ].filter(Boolean)
-    if (others.length) {
-      console.warn('[vids] "Boshqa" guruhidagi lavozimlar (mapping uchun):', others)
-    }
-  })
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <template v-if="store.dashboardLoading">
+    <template v-if="store.dashboardLoading || !ready">
       <ScSkeleton variant="chart2" chart-height="340px" />
       <ScSkeleton variant="chart" chart-height="360px" />
     </template>

@@ -2,10 +2,12 @@
   // «Kimga ko'p to'lanyapti» bo'limi — top hisoblangan/YTD, keskin o'sish, oklad↔jami
   // scatter, taqsimot histogrammasi va lavozim guruhlari oralig'i.
   // Manba: store.people, store.findings. Maket: oylik_nazorat_dashboard_5.html (267–360).
-  import { computed, ref, watch } from 'vue'
+  import { computed, watch } from 'vue'
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore, useAppStore, useAccountStore } from '@/store/modules/index.js'
   import { money, mln, mlnShort, positionGroup, chartTheme, tokenColor, normText } from '../helpers.js'
+  import { useTopN } from '../useTopN.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import { elapsedMonths } from '../engine.js'
   import { useChartDefer } from '../useChartDefer.js'
   import { CHART } from '../explain.js'
@@ -28,20 +30,11 @@
   const appStore = useAppStore()
   const accStore = useAccountStore()
 
-  // Reyting hajmi (top N) — qat'iy 15 o'rniga sozlanadigan. 'all' = barcha xodimlar.
-  const topN = ref(15)
-  const topOptions = computed(() => [
-    { label: '10', value: 10 },
-    { label: '15', value: 15 },
-    { label: '20', value: 20 },
-    { label: '50', value: 50 },
-    { label: '100', value: 100 },
-    { label: t('salaryControl.who.all'), value: 'all' }
-  ])
-  // Grafik/eksport uchun amaldagi chegara ('all' → butun ro'yxat).
-  const topLimit = computed(() =>
-    topN.value === 'all' ? store.people.length : Number(topN.value)
-  )
+  // Reyting hajmi (top N) — qat'iy 15 o'rniga sozlanadigan, maksimal chegara (cap)
+  // bilan. Cheksiz «Barchasi» olib tashlandi (butun ro'yxat render sahifani sekinlashtiradi).
+  const { topN, topOptions, topLimit } = useTopN(15)
+  // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   // Excel eksport — joriy filtr + tanlangan top N (ko'rsatkich: jami hisoblangan).
   const canExport = computed(() =>
@@ -49,7 +42,7 @@
   )
   const exportWho = () =>
     store._export('who', {
-      top: topN.value === 'all' ? undefined : Number(topN.value),
+      top: Number(topN.value),
       metric: 'tot'
     })
 
@@ -394,7 +387,7 @@
 
 <template>
   <div class="flex flex-col gap-4">
-    <template v-if="store.dashboardLoading">
+    <template v-if="store.dashboardLoading || !ready">
       <ScSkeleton variant="chart2" chart-height="340px" />
       <ScSkeleton variant="chart2" chart-height="340px" />
       <ScSkeleton variant="chart2" chart-height="340px" />

@@ -4,6 +4,7 @@
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore } from '@/store/modules/index.js'
   import { money } from '../helpers.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import { mhtfFot } from '../engine.js'
   import { SECTION } from '../explain.js'
   import { DocumentTable20Regular } from '@vicons/fluent'
@@ -12,6 +13,8 @@
 
   const { t } = i18n.global
   const store = useSalaryControlStore()
+  // Tab almashishda qotishni kamaytirish — render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   const rc = computed(() => store.rc || {})
 
@@ -65,7 +68,7 @@
 </script>
 
 <template>
-  <ScSkeleton v-if="store.dashboardLoading" variant="table" />
+  <ScSkeleton v-if="store.dashboardLoading || !ready" variant="table" />
   <Card v-else :title="$t('salaryControl.reports.title')" :sub="$t('salaryControl.reports.sub')" :info="SECTION.reports.info" :icon="DocumentTable20Regular">
     <p v-if="!hasReportSide" class="sc-note">
       {{ $t('salaryControl.reports.noExternal') }}
