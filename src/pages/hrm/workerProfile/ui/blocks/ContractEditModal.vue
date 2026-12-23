@@ -1,5 +1,5 @@
 <script setup>
-  import { Warning20Regular } from '@vicons/fluent'
+  import { Info20Regular } from '@vicons/fluent'
   import {
     useComponentStore,
     useContractEditStore,
@@ -41,7 +41,7 @@
   <ContractModal v-model:visible="store.visible" :title="$t(`${P}.title`)" :call-back="onSaved">
     <template #notice>
       <div class="edit-note">
-        <n-icon size="20" class="shrink-0 text-fig-text-red"><Warning20Regular /></n-icon>
+        <n-icon size="20" class="shrink-0 text-fig-text-brand"><Info20Regular /></n-icon>
         <div class="flex flex-col gap-1">
           <span class="font-medium">{{ $t(`${P}.noticeTitle`) }}</span>
           <span>{{ $t(store.staffEdit?.signed ? `${P}.signedHint` : `${P}.draftHint`) }}</span>
@@ -59,9 +59,9 @@
     display: flex;
     gap: 10px;
     padding: 12px;
-    border: 1px solid color-mix(in srgb, var(--fig-text-red) 35%, transparent);
+    border: 1px solid color-mix(in srgb, var(--fig-text-brand) 25%, transparent);
     border-radius: 12px;
-    background: color-mix(in srgb, var(--fig-text-red) 8%, transparent);
+    background: color-mix(in srgb, var(--fig-text-brand) 7%, transparent);
     font-size: 13px;
     line-height: 18px;
     color: var(--fig-text-primary);

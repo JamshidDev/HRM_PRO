@@ -1514,9 +1514,15 @@
         "saved": "Shartnoma tuzatildi. Uni Shartnomalar bo'limidan imzolashga yuboring."
       },
       "return": {
-        "hint": "Xodim adashib boshqa lavozimga o'tkazilgan bo'lsa, shartnomadagi lavozimiga qaytaring: {position}, {date} dan.",
+        "hint": "Lavozim xato o'zgartirilganmi?",
         "action": "Asosiy shartnomadagi lavozimga qaytarish",
-        "confirm": "Xodim {date} dan «{position}» lavozimida ishlayotgan bo'ladi. Undan keyingi o'tkazishlar mehnat faoliyatidan olinadi, ularning kelishuvi va buyrug'i bekor qilinadi. Ta'til, safar va ish grafigi shu lavozimga ko'chadi. Bu amalni ortga qaytarib bo'lmaydi.",
+        "confirm": "Xodim boshqa lavozimga adashib o'tkazilgan bo'lsa, uni shartnomadagi lavozimiga qaytaring.",
+        "since": "{date} dan",
+        "otherPosition": "Xodimning hozirgi lavozimi boshqa bo'lsa, qaytarmang — uni qo'shimcha kelishuv bilan o'sha lavozimga o'tkazing.",
+        "effectCareer": "Keyingi o'tkazishlar mehnat faoliyatidan olinadi",
+        "effectOrders": "Ularning kelishuvi va buyrug'i bekor qilinadi",
+        "effectLinked": "Ta'til, safar va ish grafigi shu lavozimga ko'chadi",
+        "irreversible": "Bu amalni ortga qaytarib bo'lmaydi",
         "submit": "Qaytarish"
       },
       "positionDate": "Lavozim sanasi",

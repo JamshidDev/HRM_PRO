@@ -45,12 +45,7 @@
   const returnTarget = computed(() =>
     !isContract.value && canWrite.value ? contract.value?.return_target : null
   )
-  const returnText = computed(() => ({
-    position: [returnTarget.value?.department_name, returnTarget.value?.position_name]
-      .filter(Boolean)
-      .join(' — '),
-    date: Utils.timeOnlyDate(returnTarget.value?.position_date)
-  }))
+  const RETURN_EFFECTS = ['effectCareer', 'effectOrders', 'effectLinked', 'irreversible']
   const returnVisible = ref(false)
   const returning = ref(false)
   const profileStore = useWorkerProfileStore()
@@ -178,7 +173,7 @@
       </n-button>
     </div>
     <div v-if="returnTarget" class="position-note position-note--danger">
-      <span class="position-note__text">{{ $t(`${P}.return.hint`, returnText) }}</span>
+      <span class="position-note__text">{{ $t(`${P}.return.hint`) }}</span>
       <n-button size="small" type="error" class="shrink-0" @click="returnVisible = true">
         <template #icon>
           <n-icon><ArrowUndo20Regular /></n-icon>
@@ -192,11 +187,23 @@
       type="warning"
       danger
       :title="$t(`${P}.return.action`)"
-      :message="$t(`${P}.return.confirm`, returnText)"
+      :message="$t(`${P}.return.confirm`)"
       :confirm-text="$t(`${P}.return.submit`)"
       :loading="returning"
       @confirm="onReturn"
-    />
+    >
+      <div class="return-target">
+        <span class="return-target__position">{{ returnTarget?.position_name }}</span>
+        <span class="return-target__meta">
+          {{ returnTarget?.department_name }} ·
+          {{ $t(`${P}.return.since`, { date: Utils.timeOnlyDate(returnTarget?.position_date) }) }}
+        </span>
+      </div>
+      <ul class="return-effects">
+        <li v-for="key in RETURN_EFFECTS" :key="key">{{ $t(`${P}.return.${key}`) }}</li>
+      </ul>
+      <p class="return-other">{{ $t(`${P}.return.otherPosition`) }}</p>
+    </UIConfirm>
     <ContractEditModal v-if="canEdit" />
   </UIFigBlock>
 </template>
@@ -252,9 +259,57 @@
   }
 
   .position-note__text {
-    flex: 1 1 240px;
+    flex: 1 1 160px;
     font-size: 12px;
     line-height: 16px;
+    color: var(--fig-text-primary);
+  }
+
+  .return-target {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--fig-bg-secondary);
+    text-align: left;
+  }
+
+  .return-target__position {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--fig-text-primary);
+  }
+
+  .return-target__meta {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--fig-text-secondary);
+  }
+
+  .return-effects {
+    margin: 12px 0 0;
+    padding-left: 18px;
+    list-style: disc;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: left;
+    color: var(--fig-text-secondary);
+
+    li:last-child {
+      color: var(--fig-text-red);
+    }
+  }
+
+  .return-other {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--fig-text-brand) 7%, transparent);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: left;
     color: var(--fig-text-primary);
   }
 

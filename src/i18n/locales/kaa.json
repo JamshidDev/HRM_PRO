@@ -1485,9 +1485,15 @@
         "saved": "Shártnama dúzetildi. Onı Shártnamalar bóliminen qol qoyıwǵa jiberiń."
       },
       "return": {
-        "hint": "Xızmetker qátelesip basqa lawazımǵa ótkerilgen bolsa, shártnamadaǵı lawazımına qaytarıń: {position}, {date} dan.",
+        "hint": "Lawazım qáte ózgertilgen be?",
         "action": "Tiykarǵı shártnamadaǵı lawazımǵa qaytarıw",
-        "confirm": "Xızmetker {date} dan «{position}» lawazımında islep atırǵan boladı. Onnan keyingi ótkeriwler miynet xızmetinen alınadı, olardıń kelisimi hám buyrıǵı biykar etiledi. Demalıs, sapar hám jumıs grafigi usı lawazımǵa kóshedi. Bul ámeldi artqa qaytarıp bolmaydı.",
+        "confirm": "Xızmetker basqa lawazımǵa qátelesip ótkerilgen bolsa, onı shártnamadaǵı lawazımına qaytarıń.",
+        "since": "{date} dan",
+        "otherPosition": "Xızmetkerdiń házirgi lawazımı basqa bolsa, qaytarmań — onı qosımsha kelisim menen sol lawazımǵa ótkeriń.",
+        "effectCareer": "Keyingi ótkeriwler miynet xızmetinen alınadı",
+        "effectOrders": "Olardıń kelisimi hám buyrıǵı biykar etiledi",
+        "effectLinked": "Demalıs, sapar hám jumıs grafigi usı lawazımǵa kóshedi",
+        "irreversible": "Bul ámeldi artqa qaytarıp bolmaydı",
         "submit": "Qaytarıw"
       },
       "positionDate": "Lawazım sánesi",

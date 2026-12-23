@@ -13,6 +13,7 @@
   import UIHelper from '@/utils/UIHelper.js'
   import i18n from '@/i18n/index.js'
   import PositionBlock from '../ui/blocks/PositionBlock.vue'
+  import PositionBlockSkeleton from '../ui/blocks/PositionBlockSkeleton.vue'
   import StajCards from '@/components/worker/ui/shared/StajCards.vue'
   import createForm from '@/pages/hrm/oldCareer/ui/createForm.vue'
   import { useServerCountdown } from '@/composables/useServerCountdown.js'
@@ -35,9 +36,16 @@
     if (v) careerStore.visible = false
   })
 
+  // Store'da oldingi xodim qolgan bo'lishi mumkin — faqat shu sahifadagi xodim ko'rsatiladi.
+  const profileReady = computed(() => store.data?.uuid === route.query.id)
+  const profileLoading = computed(() => !profileReady.value && store.loading)
+  const stajLoading = computed(
+    () => profileLoading.value || (careerStore.loading && !careerStore.unifiedList.length)
+  )
+
   // FXSH (shartnoma turi 2) — lavozim kartasi ko'rsatilmaydi, unda shtat yo'q
   const positions = computed(() =>
-    (store.positionList ?? []).filter((v) => v.contract?.type?.id !== 2)
+    profileReady.value ? (store.positionList ?? []).filter((v) => v.contract?.type?.id !== 2) : []
   )
 
   // Buyruqdan kelgan qatorni kim/qachon o'zgartirgani.
@@ -62,7 +70,12 @@
       : ''
 
   // Xodim darajasidagi stajlar — jadval ustida ikki kartada.
-  const stajCards = computed(() => buildStajCards(careerStore.unifiedList, store.data?.experience_date))
+  const stajCards = computed(() => 
+    buildStajCards(
+      careerStore.unifiedList,
+      profileReady.value ? store.data?.experience_date : null
+    )
+  )
 
   const onAdd = () => {
     careerStore.visibleType = true
@@ -116,7 +129,11 @@
 
 <template>
   <div class="flex flex-col gap-5 w-full">
-    <StajCards :cards="stajCards" />
+    <StajCards :cards="stajCards" :loading="stajLoading" />
+    <div v-if="profileLoading" class="grid grid-cols-1 xl:grid-cols-2 gap-4 w-full">
+      <PositionBlockSkeleton kind="contract" />
+      <PositionBlockSkeleton kind="current" />
+    </div>
     <div
       v-for="item in positions"
       :key="item.id"
@@ -133,7 +150,7 @@
         :actions="actions"
         :data="careerStore.unifiedList"
         :loading="careerStore.loading"
-        :per-page="careerStore.unifiedList.length || 1"
+        :per-page="careerStore.unifiedList.length || 4"
       >
         <template #empty><UIProfileEmpty /></template>
         <template #cell-from_date="{ row }">{{ Utils.timeOnlyDate(row.from_date) }}</template>

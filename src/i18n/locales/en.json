@@ -1498,9 +1498,15 @@
         "saved": "The contract has been corrected. Send it for signing from the Contracts section."
       },
       "return": {
-        "hint": "If the employee was moved to another position by mistake, return them to the contract position: {position}, from {date}.",
+        "hint": "Position changed by mistake?",
         "action": "Return to the main contract position",
-        "confirm": "The employee will hold the position “{position}” from {date}. Later transfers are removed from the work history, and their agreements and orders are cancelled. Leaves, trips and the work schedule move to this position. This cannot be undone.",
+        "confirm": "If the employee was moved to another position by mistake, return them to the contract position.",
+        "since": "from {date}",
+        "otherPosition": "If the employee now holds a different position, do not return them — transfer them to it with an additional agreement.",
+        "effectCareer": "Later transfers are removed from the work history",
+        "effectOrders": "Their agreements and orders are cancelled",
+        "effectLinked": "Leaves, trips and the work schedule move to this position",
+        "irreversible": "This cannot be undone",
         "submit": "Return"
       },
       "positionDate": "Position date",
