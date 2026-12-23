@@ -1480,6 +1480,35 @@
       "contractToDate": "Contract expiry",
       "contractIndefinite": "Indefinite",
       "contractToDateMissing": "Not specified",
+      "contractTitle": "Employment contract",
+      "currentTitle": "Current position",
+      "hireDate": "Hire date",
+      "currentDate": "Current position date",
+      "basis": "Basis document",
+      "command": "Order",
+      "basisAgreement": "Additional agreement",
+      "basisContract": "Employment contract",
+      "edit": {
+        "title": "Edit employment contract",
+        "draftHint": "After saving, the contract document is rebuilt as a draft. Send it for signing from the Contracts section.",
+        "signedHint": "After saving, the approved document returns to draft and earlier signatures are voided. Send it for signing again from the Contracts section.",
+        "noticeTitle": "This is not a new contract — you are correcting one that was drawn up with a mistake",
+        "cardHint": "If the contract has a mistake, edit it. After saving, its approved document returns to draft.",
+        "positionLocked": "The position was opened by an order. If you change the position fields, a new order is created too: once it is approved, the old hiring order is cancelled.",
+        "saved": "The contract has been corrected. Send it for signing from the Contracts section."
+      },
+      "return": {
+        "hint": "Position changed by mistake?",
+        "action": "Return to the main contract position",
+        "confirm": "If the employee was moved to another position by mistake, return them to the contract position.",
+        "since": "from {date}",
+        "otherPosition": "If the employee now holds a different position, do not return them — transfer them to it with an additional agreement.",
+        "effectCareer": "Later transfers are removed from the work history",
+        "effectOrders": "Their agreements and orders are cancelled",
+        "effectLinked": "Leaves, trips and the work schedule move to this position",
+        "irreversible": "This cannot be undone",
+        "submit": "Return"
+      },
       "positionDate": "Position date",
       "position": "Position",
       "title": "Position details"
@@ -3415,8 +3444,31 @@
     "form": {
       "name": "Holiday name",
       "holiday_date": "Holiday date",
-      "type": "Holiday type"
-    }
+      "type": "Holiday type",
+      "end_date": "End date (optional)",
+      "end_hint": "For a holiday of several days, one entry is created per day",
+      "name_ru": "Name (Russian)",
+      "name_en": "Name (English)"
+    },
+    "list": "Holiday list",
+    "legendPublic": "Public holiday",
+    "legendOff": "Additional day off",
+    "filterOff": "Additional",
+    "empty": "No holidays have been entered for {year} yet",
+    "days": "{n} days",
+    "deleteText": "“{name}” ({date}) will be deleted. Leave and schedule calculations will treat it as an ordinary day.",
+    "hintPublic": "Not counted as leave: the leave is extended by a day (Labour Code, Art. 221)",
+    "hintOff": "Counted as leave, but cannot be the return-to-work day",
+    "week": {
+      "1": "Mo",
+      "2": "Tu",
+      "3": "We",
+      "4": "Th",
+      "5": "Fr",
+      "6": "Sa",
+      "7": "Su"
+    },
+    "vacationExtended": "Leave extended by {n} day(s) for public holidays: {list}"
   },
   "holidayGreetingPage": {
     "name": "Holiday greetings",

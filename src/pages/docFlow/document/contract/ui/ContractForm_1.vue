@@ -69,6 +69,22 @@
     return ![2].includes(store.payload.type)
   })
 
+  // Profil kartasidan tahrir: shtatdagi xodim turlari, korxona rahbarlari va lavozim qulfi.
+  const typeOptions = computed(() => {
+    const ids = store.staffEdit?.type_ids
+    return ids
+      ? componentStore.contractTypeList.filter((v) => ids.includes(v.id))
+      : componentStore.contractTypeList
+  })
+  const directorOptions = computed(
+    () => store.staffEdit?.directors ?? componentStore.confirmationList
+  )
+  // Buyruq bilan ochilgan lavozim faqat yangi buyruq bilan birga o'zgaradi.
+  const positionLocked = computed(
+    () => store.staffEdit?.position_editable === false && !store.payload.command_status
+  )
+  const isFuture = (ts) => ts > Date.now()
+
   const fetchConfirmation = () => {
     if (componentStore.confirmationList.length > 0) return
     componentStore._confirmations()
@@ -114,6 +130,7 @@
   watch(
     () => store.payload.contract_date,
     (v) => {
+      if (store.staffEdit) return
       store.payload.position_date = v
       store.payload.command_date = v
     }
@@ -164,7 +181,7 @@
             v-model:value="store.payload.type"
             :disabled="Boolean(store.editId)"
             filterable
-            :options="componentStore.contractTypeList"
+            :options="typeOptions"
             label-field="name"
             value-field="id"
             :loading="componentStore.enumLoading"
@@ -177,7 +194,7 @@
             class="w-full"
             v-model:value="store.payload.contract_date"
             mode="day"
-            :is-date-disabled="isDateDisabled"
+            :is-date-disabled="store.staffEdit ? isFuture : isDateDisabled"
             :disabled="Boolean(store.editId)"
           />
         </UIFigField>
@@ -200,6 +217,7 @@
             class="w-full"
             v-model:value="store.payload.position_date"
             mode="day"
+            :disabled="positionLocked"
           />
         </UIFigField>
 
@@ -233,6 +251,7 @@
             path="vacation_main_day"
           >
             <n-input
+              :disabled="positionLocked"
               class="w-full"
               type="text"
               v-model:value="store.payload.vacation_main_day"
@@ -246,6 +265,7 @@
             path="additional_vacation_day"
           >
             <n-input
+              :disabled="positionLocked"
               class="w-full"
               type="text"
               v-model:value="store.payload.additional_vacation_day"
@@ -260,6 +280,7 @@
           <UIFigField editing :label="$t('documentPage.form.probation')" path="probation">
             <n-select
               v-model:value="store.payload.probation"
+              :disabled="positionLocked"
               filterable
               :options="componentStore.probationList"
               label-field="name"
@@ -296,7 +317,7 @@
           <n-select
             v-model:value="store.payload.director_id"
             placement="top-start"
-            :options="componentStore.confirmationList"
+            :options="directorOptions"
             filterable
             :filter="filterPerson"
             :loading="componentStore.confirmationLoading"

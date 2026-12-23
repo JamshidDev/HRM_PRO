@@ -1,4 +1,5 @@
 <script setup>
+  import VacationHolidayNote from './VacationHolidayNote.vue'
   import { UIDayPicker } from '@/components/index.js'
   import { useCommandFormStore } from '@/pages/docFlow/document/command/commandFormStore.js'
   import { Calculator24Regular, DismissCircle20Filled, Info20Filled } from '@vicons/fluent'
@@ -111,6 +112,9 @@
           store.form_46.result.period_to = new Date(v.period_to).getTime()
           store.form_46.result.work_day = new Date(v.work_day).getTime()
           store.form_46.result.to = new Date(v.to).getTime()
+          holidays.value = v.holidays ?? []
+          // Birinchi qism kiritilgan bo'lsa — sanalar faqat shu qism bo'yicha.
+          autoCalculateTo()
         }
       })
       .finally(() => {
@@ -142,24 +146,28 @@
       Number(store.form_46.result.all_day) - Number(store.form_46.half_one_day)
   })
 
+  // Sanalar serverda hisoblanadi — bayramlar ta'tilni uzaytiradi, ishga chiqish ish kuniga tushadi.
+  const holidays = ref([])
+  let datesRequest = 0
+  const loadDates = (params) => {
+    const request = ++datesRequest
+    return $ApiService.vacationService._vacationDates({ params }).then((res) => {
+      if (request !== datesRequest) return
+      const v = res.data.data
+      holidays.value = v.holidays
+      store.form_46.result.to = new Date(v.to).getTime()
+      store.form_46.result.work_day = new Date(v.work_day).getTime()
+    })
+  }
+
   const autoCalculateTo = () => {
-    if (store.form_46.from && store.form_46.half_one_day) {
-      const from = new Date(store.form_46.from)
-      const half_one_day = store.form_46.half_one_day
-      const to = new Date(from)
-      to.setDate(from.getDate() + half_one_day + 1)
-      store.form_46.result.to = new Date(to).getTime()
-      autoCalculateWorkDay()
-    }
+    const { from, half_one_day } = store.form_46
+    if (from && half_one_day) loadDates({ from: Utils.timeToZone(from), days: half_one_day })
   }
 
   const autoCalculateWorkDay = () => {
-    if (store.form_46.result.to) {
-      const to = new Date(store.form_46.result.to)
-      const work_day = new Date(to)
-      work_day.setDate(to.getDate() + 1)
-      store.form_46.result.work_day = new Date(work_day).getTime()
-    }
+    const to = Utils.timeToZone(store.form_46.result.to)
+    if (to) loadDates({ from: to, to })
   }
 
   defineExpose({
@@ -380,6 +388,7 @@
           />
         </n-form-item>
       </div>
+      <VacationHolidayNote class="col-span-12" :holidays="holidays" />
       <template v-if="store.form_46.half_two_base === 2">
         <div class="col-span-12 @xl:col-span-6 @4xl:col-span-3">
           <n-form-item

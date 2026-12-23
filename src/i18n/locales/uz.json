@@ -1496,6 +1496,35 @@
       "contractToDate": "Shartnoma muddati",
       "contractIndefinite": "Muddatsiz",
       "contractToDateMissing": "Kiritilmagan",
+      "contractTitle": "Mehnat shartnomasi",
+      "currentTitle": "Joriy lavozim",
+      "hireDate": "Ishga qabul sanasi",
+      "currentDate": "Joriy lavozim sanasi",
+      "basis": "Asos hujjat",
+      "command": "Buyruq",
+      "basisAgreement": "Qo'shimcha kelishuv",
+      "basisContract": "Mehnat shartnomasi",
+      "edit": {
+        "title": "Mehnat shartnomasini tahrirlash",
+        "draftHint": "Saqlangach, shartnoma hujjati qayta tuzilib, qoralamaga tushadi. Uni Shartnomalar bo'limidan imzolashga yuborasiz.",
+        "signedHint": "Saqlangach, tasdiqlangan hujjat qayta qoralamaga tushadi, oldingi imzolar bekor bo'ladi. Uni Shartnomalar bo'limidan qaytadan imzolashga yuborasiz.",
+        "noticeTitle": "Bu yangi shartnoma emas — ilgari xato tuzilgan shartnomani tuzatyapsiz",
+        "cardHint": "Shartnomada xatolik bo'lsa, tahrirlang. Saqlangach, uning tasdiqlangan hujjati qayta qoralamaga tushadi.",
+        "positionLocked": "Lavozim buyruq bilan ochilgan. Lavozim maydonlarini o'zgartirsangiz, yangi buyruq ham yaratiladi: u tasdiqlangach, eski qabul buyrug'i bekor qilinadi.",
+        "saved": "Shartnoma tuzatildi. Uni Shartnomalar bo'limidan imzolashga yuboring."
+      },
+      "return": {
+        "hint": "Lavozim xato o'zgartirilganmi?",
+        "action": "Asosiy shartnomadagi lavozimga qaytarish",
+        "confirm": "Xodim boshqa lavozimga adashib o'tkazilgan bo'lsa, uni shartnomadagi lavozimiga qaytaring.",
+        "since": "{date} dan",
+        "otherPosition": "Xodimning hozirgi lavozimi boshqa bo'lsa, qaytarmang — uni qo'shimcha kelishuv bilan o'sha lavozimga o'tkazing.",
+        "effectCareer": "Keyingi o'tkazishlar mehnat faoliyatidan olinadi",
+        "effectOrders": "Ularning kelishuvi va buyrug'i bekor qilinadi",
+        "effectLinked": "Ta'til, safar va ish grafigi shu lavozimga ko'chadi",
+        "irreversible": "Bu amalni ortga qaytarib bo'lmaydi",
+        "submit": "Qaytarish"
+      },
       "positionDate": "Lavozim sanasi",
       "position": "Lavozimi",
       "title": "Lavozim ma'lumotlari"
@@ -3435,8 +3464,31 @@
     "form": {
       "name": "Bayram nomi",
       "holiday_date": "Bayram sanasi",
-      "type": "Bayram turi"
-    }
+      "type": "Bayram turi",
+      "end_date": "Tugash sanasi (ixtiyoriy)",
+      "end_hint": "Bir necha kunlik bo'lsa — har kun uchun alohida yozuv yaratiladi",
+      "name_ru": "Nomi (ruscha)",
+      "name_en": "Nomi (inglizcha)"
+    },
+    "list": "Bayramlar ro'yxati",
+    "legendPublic": "Bayram",
+    "legendOff": "Qo'shimcha dam olish kuni",
+    "filterOff": "Qo'shimcha",
+    "empty": "{year}-yil uchun bayram kunlari hali kiritilmagan",
+    "days": "{n} kun",
+    "deleteText": "«{name}» ({date}) o'chiriladi. Ta'til va ish grafigi hisobida bu kun oddiy kun bo'lib qoladi.",
+    "hintPublic": "Ta'til kuniga kirmaydi: ta'til bir kunga uzayadi (MK 221-modda)",
+    "hintOff": "Ta'til ichida sanaladi, lekin ishga chiqish kuni bo'lmaydi",
+    "week": {
+      "1": "Du",
+      "2": "Se",
+      "3": "Ch",
+      "4": "Pa",
+      "5": "Ju",
+      "6": "Sh",
+      "7": "Ya"
+    },
+    "vacationExtended": "Bayram hisobiga ta'til {n} kunga uzaydi: {list}"
   },
   "holidayGreetingPage": {
     "name": "Bayramlar",

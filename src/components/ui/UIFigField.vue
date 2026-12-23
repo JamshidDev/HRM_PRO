@@ -42,6 +42,10 @@
       type: String,
       default: null
     },
+    rule: {
+      type: Object,
+      default: undefined
+    },
     required: {
       type: Boolean,
       default: false
@@ -62,6 +66,7 @@
         :show-label="false"
         :path="path"
         :rule-path="rulePath || undefined"
+        :rule="rule"
       >
         <slot />
       </n-form-item>

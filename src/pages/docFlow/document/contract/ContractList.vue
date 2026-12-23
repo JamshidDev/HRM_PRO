@@ -125,6 +125,8 @@
       label: t('content.edit'),
       key: Utils.ActionTypes.edit,
       icon: UIHelper.renderIcon(Edit20Regular),
+      // Ishlab turgan xodim shartnomasi faqat profil kartasidan tahrirlanadi.
+      visible: (row) => !row.in_use,
       disabled: (row) => !isDraftRow(row) || !accStore.checkPermission(accStore.pn.hrContractsWrite),
       action: onEdit
     },

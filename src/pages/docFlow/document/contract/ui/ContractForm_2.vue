@@ -9,6 +9,12 @@
   const store = useContractFormStore()
   const componentStore = useComponentStore()
 
+  // Buyruq bilan ochilgan lavozim profil kartasidan o'zgarmaydi — maydonlar faqat ko'rinadi.
+  const locked = computed(
+    () => store.staffEdit?.position_editable === false && !store.payload.command_status
+  )
+  const rule = (path) => (locked.value ? undefined : path)
+
   const onChangeDepartment = (v) => {
     store.payload.department_id = v
     componentStore.departmentPositionList = []
@@ -30,7 +36,7 @@
   }
 
   onMounted(() => {
-    componentStore._structures()
+    if (!store.staffEdit) componentStore._structures()
   })
 </script>
 
@@ -46,7 +52,10 @@
         :label="$t('documentPage.form.organization')"
         path="organization_id"
       >
+        <!-- Ishlab turgan xodimning korxonasi o'zgarmaydi. -->
+        <n-input v-if="store.staffEdit" disabled :value="store.payload.organization_id[0]?.name" />
         <UISelect
+          v-else
           :multiple="false"
           :auto-select="true"
           :checked-val="store.structureCheck"
@@ -64,10 +73,11 @@
         editing
         class="fig-grid__wide"
         :label="$t('documentPage.form.department')"
-        path="department_id"
+        :path="rule('department_id')"
       >
         <!-- own: HRAsistent faqat o'z bo'limlarini ko'radi; HR — butun korxona. -->
         <UIDepartmentSelect
+          :disabled="locked"
           :model-value="store.payload.department_id"
           @update:model-value="onChangeDepartment"
           :organization="store.payload.organization_id"
@@ -76,9 +86,9 @@
         />
       </UIFigField>
 
-      <UIFigField editing :label="$t('documentPage.form.position')" path="department_position_id">
+      <UIFigField editing :label="$t('documentPage.form.position')" :path="rule('department_position_id')">
         <n-select
-          :disabled="!Boolean(store.payload.department_id.length)"
+          :disabled="locked || !store.payload.department_id.length"
           v-model:value="store.payload.department_position_id"
           filterable
           :options="componentStore.departmentPositionList"
@@ -90,9 +100,10 @@
         />
       </UIFigField>
 
-      <UIFigField editing :label="$t('documentPage.form.group')" path="group">
+      <UIFigField editing :label="$t('documentPage.form.group')" :path="rule('group')">
         <n-select
           v-model:value="store.payload.group"
+          :disabled="locked"
           filterable
           :options="componentStore.groupList"
           label-field="name"
@@ -101,9 +112,10 @@
         />
       </UIFigField>
 
-      <UIFigField editing :label="$t('documentPage.form.rank')" path="rank">
+      <UIFigField editing :label="$t('documentPage.form.rank')" :path="rule('rank')">
         <n-select
           v-model:value="store.payload.rank"
+          :disabled="locked"
           filterable
           :options="componentStore.rankList"
           label-field="name"
@@ -116,7 +128,7 @@
       <UIFigField
         editing
         :label="$t('documentPage.form.rate')"
-        :path="store.payload.position_status && store.payload.type === 2 ? 'rate_no' : 'rate'"
+        :path="rule(store.payload.position_status && store.payload.type === 2 ? 'rate_no' : 'rate')"
       >
         <n-input-number
           :max="1"
@@ -127,15 +139,17 @@
           type="text"
           :allow-input="Utils.onlyAllowNumber"
           v-model:value="store.payload.rate"
+          :disabled="locked"
         />
       </UIFigField>
 
-      <UIFigField editing :label="$t('documentPage.form.salary')" path="salary">
+      <UIFigField editing :label="$t('documentPage.form.salary')" :path="rule('salary')">
         <n-input
           class="w-full"
           type="text"
           :allow-input="Utils.onlyAllowNumber"
           v-model:value="store.payload.salary"
+          :disabled="locked"
         >
           <template #suffix>
             {{ $t('content.sum') }}
