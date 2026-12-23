@@ -47,7 +47,12 @@
   const pin = computed(() => head.value.pin || accWorker.value?.pin || '')
 
   // O'ng yon karta: qisqa xulosa (rasm, F.I.O., lavozim, korxona, bo'lim, JSHSHIR, telefon)
-  const photo = computed(() => head.value.photos?.[0]?.photo || head.value.photo || accWorker.value?.photo)
+  // «Asosiy rasm» (current) olinadi; belgilanmagan bo'lsa, birinchisi
+  const photo = computed(() => {
+    const photos = head.value.photos ?? []
+    const main = photos.find((p) => Number(p.current) > 0) ?? photos[0]
+    return main?.photo || head.value.photo || accWorker.value?.photo
+  })
   const fullName = computed(() =>
     [head.value.last_name, head.value.first_name, head.value.middle_name].filter(Boolean).join(' ')
   )
