@@ -458,6 +458,8 @@ const commandStoreOptions = {
     workerLoading: false,
     // Xodim/pensioner so'rovlari navbat raqami (poyga himoyasi).
     workerReqId: 0,
+    // Ro'yxat so'rovi raqami — kech kelgan eski javob yangi qidiruv natijasini bosib ketmasin.
+    listReqId: 0,
     workerList: [],
     workerParams: {
       organization_id: null,
@@ -651,6 +653,7 @@ const commandStoreOptions = {
       this._index()
     },
     _index() {
+      const reqId = ++this.listReqId
       this.loading = true
       const params = {
         ...this.params,
@@ -660,11 +663,12 @@ const commandStoreOptions = {
       $ApiService.commandService
         ._index({ params })
         .then((res) => {
+          if (reqId !== this.listReqId) return
           this.list = res.data.data.data
           this.totalItems = res.data.data.total
         })
         .finally(() => {
-          this.loading = false
+          if (reqId === this.listReqId) this.loading = false
         })
     },
     _create(data) {
@@ -854,6 +858,8 @@ const commandStoreOptions = {
       $ApiService.commandService
         ._delete({ id: this.elementId })
         .then((res) => {
+          // Oxirgi sahifadagi yagona qator o'chirilsa — bo'sh sahifada qolmasin.
+          if (this.list.length === 1 && this.params.page > 1) this.params.page -= 1
           this._index()
         })
         .finally(() => {
