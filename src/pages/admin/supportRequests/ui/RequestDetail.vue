@@ -1,24 +1,40 @@
 <script setup>
-  import { ArrowDownload20Regular, ArrowLeft20Regular, ChatHelp24Regular, DocumentPdf20Regular } from '@vicons/fluent'
-  import { useSupportRequestStore } from '@/store/modules/index.js'
+  import {
+    ArrowDownload20Regular,
+    ArrowLeft20Regular,
+    ArrowRight20Regular,
+    BuildingMultiple24Regular,
+    ChatHelp24Regular,
+    DocumentPdf20Regular
+  } from '@vicons/fluent'
+  import { SUPPORT_STATUS, useAccountStore, useSupportRequestStore } from '@/store/modules/index.js'
   import { openSafeUrl } from '@/utils/sanitize.js'
   import Utils from '@/utils/Utils.js'
   import { formatFileSize } from '@/pages/chat/live-chat/ui/format.js'
   import StatusChip from './StatusChip.vue'
+  import LoadError from './LoadError.vue'
   import ReplyForm from './ReplyForm.vue'
   import WorkerAvatar from './WorkerAvatar.vue'
 
   defineProps({ canWrite: { type: Boolean, default: false } })
 
   const store = useSupportRequestStore()
+  const accStore = useAccountStore()
+  // AI tugmasi oxirgi xabar ustida turib qolmasin — pastda unga joy qoldiriladi.
+  const hasAi = computed(() => accStore.checkPermission(accStore.pn.ai))
 
-  // Ochilganda va javob yozilganda oxirgi xabar ko'rinsin.
+  // Ochilganda va javob yozilganda oxirgi xabar ko'rinsin. Fonda kelgan javob yuqorini o'qiyotganni pastga tortmaydi.
+  const NEAR_BOTTOM = 120
   const scrollRef = ref(null)
   watch(
     () => [store.detail?.id, store.detail?.replies?.length],
-    async () => {
+    async ([id], [oldId]) => {
+      const box = scrollRef.value
+      const near = !box || box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_BOTTOM
       await nextTick()
-      if (scrollRef.value) scrollRef.value.scrollTop = scrollRef.value.scrollHeight
+      // Ochilganda darhol, yangi javobda silliq tushadi.
+      if (scrollRef.value && (id !== oldId || near))
+        scrollRef.value.scrollTo({ top: scrollRef.value.scrollHeight, behavior: id === oldId ? 'smooth' : 'auto' })
     }
   )
 </script>
@@ -27,13 +43,25 @@
   <div class="min-h-0 flex-col">
     <div
       v-if="!store.selectedId"
-      class="request-stream flex h-full flex-col items-center justify-center gap-1 p-6 text-center"
+      class="request-stream h-full"
     >
-      <div class="mb-3 flex size-16 items-center justify-center rounded-full bg-brand-surface">
-        <n-icon size="30" class="text-primary"><ChatHelp24Regular /></n-icon>
+      <div
+        :key="String(store.orgPicked)"
+        class="support-fade flex h-full flex-col items-center justify-center gap-1 p-6 text-center"
+      >
+        <div class="mb-3 flex size-16 items-center justify-center rounded-full bg-brand-surface">
+          <n-icon size="30" class="text-primary">
+            <ChatHelp24Regular v-if="store.orgPicked" />
+            <BuildingMultiple24Regular v-else />
+          </n-icon>
+        </div>
+        <div class="text-base font-semibold text-textColor0">
+          {{ $t(store.orgPicked ? 'supportRequestsPage.chooseTitle' : 'supportRequestsPage.chooseOrgTitle') }}
+        </div>
+        <div class="max-w-[300px] text-sm text-textColor3">
+          {{ $t(store.orgPicked ? 'supportRequestsPage.choose' : 'supportRequestsPage.chooseOrg') }}
+        </div>
       </div>
-      <div class="text-base font-semibold text-textColor0">{{ $t('supportRequestsPage.chooseTitle') }}</div>
-      <div class="max-w-[300px] text-sm text-textColor3">{{ $t('supportRequestsPage.choose') }}</div>
     </div>
 
     <template v-else>
@@ -47,7 +75,7 @@
             <div class="truncate text-[15px] leading-5 font-semibold text-textColor0">
               {{ store.detail.worker?.name || $t('supportRequestsPage.unknownWorker') }}
             </div>
-            <div class="mt-0.5 truncate text-xs text-textColor3">
+            <div class="mt-0.5 truncate text-xs text-textColor3" :title="store.detail.organization?.name">
               {{ store.detail.organization?.name || $t('supportRequestsPage.noOrganization') }}
               <template v-if="store.detail.platform">
                 · {{ store.detail.platform }} {{ store.detail.app_version }}
@@ -55,6 +83,20 @@
             </div>
           </div>
           <StatusChip class="shrink-0" :status="store.detail.status" />
+          <!-- Javob yozilgach — ro'yxatga qaytmasdan keyingi javobsiz murojaatga. -->
+          <n-button
+            v-if="canWrite && store.detail.status === SUPPORT_STATUS.answered && store.nextUnanswered"
+            class="support-fade shrink-0"
+            type="primary"
+            secondary
+            icon-placement="right"
+            :aria-label="$t('supportRequestsPage.nextUnanswered')"
+            :title="store.nextUnanswered.worker || $t('supportRequestsPage.unknownWorker')"
+            @click="store.open(store.nextUnanswered.id)"
+          >
+            <template #icon><ArrowRight20Regular /></template>
+            <span class="hidden md:inline">{{ $t('supportRequestsPage.nextUnanswered') }}</span>
+          </n-button>
         </template>
         <template v-else-if="!store.detailError">
           <n-skeleton circle :width="40" :height="40" />
@@ -66,11 +108,8 @@
       </div>
 
       <div ref="scrollRef" class="request-stream min-h-0 flex-1 overflow-y-auto">
-        <div v-if="store.detailError" class="flex flex-col items-center gap-3 px-6 py-16">
-          <span class="text-sm text-textColor2">{{ $t('supportRequestsPage.loadError') }}</span>
-          <n-button size="small" @click="store._show()">{{ $t('content.retry') }}</n-button>
-        </div>
-        <div v-else class="flex flex-col gap-3 p-4">
+        <LoadError v-if="store.detailError" @retry="store._show()" />
+        <div v-else class="flex flex-col gap-3 p-4" :class="hasAi && 'pb-20'">
           <n-skeleton v-if="!store.detail" class="rounded-2xl!" height="88px" width="60%" />
           <template v-else>
             <div class="bubble self-start rounded-bl-md bg-[var(--chat-bubble-in-bg)]">
@@ -142,6 +181,7 @@
     background-size: 22px 22px;
   }
   .bubble {
+    animation: support-rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
     display: flex;
     max-width: min(80%, 640px);
     flex-direction: column;

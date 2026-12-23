@@ -1,11 +1,12 @@
 // Blanka matnlarining joylashuvi — BITTA hisob: oynadagi ko'rinish (`BlankPreview.vue`) ham, saqlanadigan PNG
 // (`blankRender.js`) ham shundan oladi, shuning uchun qatorlar doim bir xil bo'linadi.
-// Qisqa matn — maketdagi o'lchamda; uzun matn sig'maguncha keyingi (kichikroq / ko'proq qatorli) bosqich olinadi.
+// Qisqa matn eng katta o'lchamda; uzun matn sig'maguncha keyingi (kichikroq / ko'proq qatorli) bosqich olinadi.
 import { BLANK_LAYOUT as spec } from './blankLayouts.js'
 
 export const BLANK_FONT = "'BlankPoppins', 'Poppins', sans-serif"
 
-// Bosqichlar: [shrift, satr balandligi, ko'pi bilan qator]. Birinchisi — Figma maketidagi o'lcham.
+// Bosqichlar: [shrift, satr balandligi, ko'pi bilan qator]. Sarlavha 20px dan (Figma), korxona nomi 17px dan
+// boshlanadi (maketdagi 14px A4 varaqda juda mayda ko'rindi).
 const STEPS = {
   title: [
     [20, 29, 1],
@@ -16,6 +17,9 @@ const STEPS = {
     [10, 12, 2]
   ],
   subtitle: [
+    [17, 20, 1],
+    [16, 17, 2],
+    [15, 16, 2],
     [14, 15, 2],
     [13, 14, 3],
     [12, 13, 3],
@@ -26,7 +30,7 @@ const STEPS = {
 }
 
 // Pastki matn tubi: bir qatorli — maketdagi joyida, ko'p qatorli — chiziqqa (y = 80) tegmaydigan qilib yuqoriga o'sadi.
-const SUBTITLE_BOTTOM = { one: 68, many: 78 }
+const SUBTITLE_BOTTOM = { one: 72, many: 78 }
 // Bir qatorli sarlavha satri ichida bo'sh joy ko'p — maketda pastki matn ustiga 2px kiradi.
 const TITLE_OVERLAP = 2
 

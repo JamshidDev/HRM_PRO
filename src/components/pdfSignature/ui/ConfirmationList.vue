@@ -4,6 +4,7 @@
     Copy20Regular,
     Open20Regular,
     ArrowLeft20Filled,
+    ChevronDown16Filled,
     People20Regular,
     History20Regular
   } from '@vicons/fluent'
@@ -14,6 +15,7 @@
   import SectionHeader from '@/components/worker/ui/shared/SectionHeader.vue'
   import ChatCotent from '../chat/ChatCotent.vue'
   import SignerCard from './SignerCard.vue'
+  import SignerDock from './SignerDock.vue'
   import ApprovalHistory from './ApprovalHistory.vue'
   import { buildApprovalHistory, STATUS } from '../utils/approvalHistory.js'
   const { t } = i18.global
@@ -64,31 +66,29 @@
     c.type === 'd' &&
     pending(c) &&
     (store.confirmations || []).some((x) => x.type === 's' && x.status?.id !== STATUS.success)
-  // Rad etilgan hujjatda navbat yo'q — HR qayta yubormaguncha hamma kutadi.
-  const docRejected = computed(() => store.document?.document?.confirmation?.id === 4)
-  const isCurrent = (c) =>
-    !docRejected.value &&
-    isSequential.value &&
-    c.type === 's' &&
+  const docStatus = computed(() => store.document?.document?.confirmation?.id)
+  // Rad etilgan (4) hujjatda navbat yo'q — HR qayta yubormaguncha hamma kutadi; qoralama (6) hali hech kimga yuborilmagan.
+  const docRejected = computed(() => docStatus.value === 4)
+  const docPaused = computed(() => docRejected.value || docStatus.value === 6)
+  // Rahbar rad etgan hujjat butunlay yopiladi — navbat boshqa kelmaydi.
+  const docClosed = computed(
+    () =>
+      docRejected.value &&
+      (store.confirmations || []).some((c) => c.type === 'd' && c.status?.id === STATUS.rejected)
+  )
+  // Xodim navbatda turmaydi, lekin hujjat to'xtab turganda u ham kutadi.
+  const canTakeTurn = (c) =>
+    showRoute.value &&
     pending(c) &&
-    c.order === currentOrder.value
+    (['s', 'd'].includes(c.type) || (c.type === 'w' && docPaused.value))
   const isWaiting = (c) =>
-    (docRejected.value && ['s', 'd'].includes(c.type) && pending(c)) ||
-    directorWaiting(c) ||
-    (isSequential.value && c.type === 's' && pending(c) && c.order > currentOrder.value)
-  // «Navbat kutmoqda» chipi faqat keyingi navbatdagida — har kartada takrorlanmasin.
-  // Undan keyingilar faqat xira ko'rinadi (navbat raqami tugunda bor).
-  const nextOrder = computed(() => {
-    const list = signers.value
-      .filter((c) => pending(c) && c.order > currentOrder.value)
-      .map((c) => c.order)
-    return list.length ? Math.min(...list) : null
-  })
-  // Rad etilgan hujjatda chip umuman yo'q: navbat HR qayta yubormaguncha kelmaydi (holatni banner aytadi).
-  const showWaitChip = (c) =>
-    !docRejected.value && !(isSequential.value && c.type === 's' && c.order !== nextOrder.value)
+    canTakeTurn(c) &&
+    (docPaused.value ||
+      directorWaiting(c) ||
+      (isSequential.value && c.type === 's' && c.order > currentOrder.value))
+  // Navbati kelgan: ketma-ketda bitta bosqich, parallelda hamma, rahbar — kelishuvchilardan keyin.
+  const isCurrent = (c) => canTakeTurn(c) && !isWaiting(c)
   // Asl indeks saqlanadi — tarix (`history.bySigner`) shu indeks bo'yicha.
-  // Ro'yxat bo'limlarga bo'linadi; har bo'lim o'z timeline'i (oxirgi kartada ulovchi chiziq yo'q).
   const sections = computed(() => {
     const list = (store.confirmations || []).map((item, idx) => ({ item, idx }))
     const is = (t) => (r) => r.item.type === t
@@ -122,6 +122,80 @@
     return [{ key: 'all', rows: [...list.filter(is('d')), ...list.filter((r) => !is('d')(r))] }]
   })
 
+  // Bo'lim sarlavhasidagi hisob: imzolaganlar (tanishuvchida — tanishganlar) / jami.
+  const isDone = (c) =>
+    c.type === 'r' ? c.status?.id >= STATUS.read : c.status?.id === STATUS.success
+  const doneCount = (sec) => sec.rows.filter((r) => isDone(r.item)).length
+
+  // Ochilgan bo'limlar (boshida kelishuvchilar va rahbar, bir-biriga bog'liq emas). Sarlavhasiz ro'yxat (ariza) doim ochiq.
+  const DEFAULT_OPENED = ['signers', 'director']
+  const opened = ref(new Set(DEFAULT_OPENED))
+  const isOpen = (sec) => !sec.title || opened.value.has(sec.key)
+  const toggleSection = (sec) => {
+    const next = new Set(opened.value)
+    if (!next.delete(sec.key)) next.add(sec.key)
+    opened.value = next
+  }
+
+  // Tanlangan qator — amallari pastdagi dock'da. Boshida hech kim tanlanmagan, dock ham ko'rinmaydi.
+  const rowKey = (row) => row.item.id ?? row.idx
+  const pickedKey = ref(null)
+  const selectedRow = computed(
+    () =>
+      sections.value.flatMap((sec) => sec.rows).find((r) => rowKey(r) === pickedKey.value) ?? null
+  )
+  watch(
+    () => [store.model, store.document_id],
+    () => {
+      pickedKey.value = null
+      opened.value = new Set(DEFAULT_OPENED)
+    }
+  )
+
+  // Tanlov foni bitta: boshqa odam tanlansa, eski qatordan yangisiga siljib o'tadi.
+  const listEl = ref(null)
+  const marker = ref(null)
+  const markerMoving = ref(false)
+  const placeMarker = (move) => {
+    const el = listEl.value?.querySelector('.signer-row--selected')
+    if (!el) {
+      marker.value = null
+      return
+    }
+    const box = listEl.value.getBoundingClientRect()
+    const row = el.getBoundingClientRect()
+    const next = { top: row.top - box.top, height: row.height }
+    if (marker.value?.top === next.top && marker.value?.height === next.height) return
+    markerMoving.value = move && !!marker.value
+    marker.value = next
+  }
+  // Tanlangan odamning bo'limi yig'ilgan bo'lsa fon ko'rinmaydi.
+  const markerHidden = computed(() =>
+    sections.value.some((sec) => !isOpen(sec) && sec.rows.includes(selectedRow.value))
+  )
+  watch(
+    () => selectedRow.value && rowKey(selectedRow.value),
+    () => placeMarker(true),
+    { flush: 'post' }
+  )
+  // Ro'yxat balandligi o'zgarsa (bo'lim yig'ilishi, yangi ma'lumot) fon qatorga ergashadi — siljishsiz.
+  watch(
+    listEl,
+    (el, _, onCleanup) => {
+      marker.value = null
+      if (!el) return
+      const observer = new ResizeObserver(() => placeMarker(false))
+      observer.observe(el)
+      onCleanup(() => observer.disconnect())
+    },
+    { flush: 'post' }
+  )
+
+  // Muddati o'tgan hujjat (7) — navbati kelib, hali imzolamagan kelishuvchi / rahbarda qizil soat
+  // (xodim rahbardan keyin imzolaydi — kechikish uniki emas).
+  // BACKEND: har bir imzolovchining o'z muddati kelmaydi, shuning uchun necha kun o'tgani yozilmaydi.
+  const isOverdue = (c) => docStatus.value === 7 && isCurrent(c)
+
   // Marshrutli hujjatda link har imzolovchi kartasida (faqat HR), boshqalarda — faqat xodimda.
   const LINK_PERMS = {
     [Utils.documentModels.command]: accountStore.pn.hrCommandsWrite,
@@ -135,21 +209,22 @@
     return ['w', 's', 'd'].includes(item.type) && accountStore.checkPermission(perm)
   }
 
-  // Tasdiqlangan yoki rahbar rad etib yopgan hujjatga link berilmaydi — tugma bosilsa sababi aytiladi.
+  // Hujjat holati sabab link berilmaydigan hollar (tasdiqlangan, yopilgan, muddati o'tgan, qoralama).
   const linkBlockedReason = (item) => {
-    const docStatus = store.document?.document?.confirmation?.id
     const afterApproval = store.model === Utils.documentModels.documents && item.type === 'w'
-    if (docStatus === 3 && !afterApproval) return t('signature.linkDocApproved')
-    const directorRejected = (store.confirmations || []).some(
-      (c) => c.type === 'd' && c.status?.id === STATUS.rejected
-    )
-    if (docStatus === 4 && directorRejected) return t('signature.linkDocClosed')
+    if (docStatus.value === 3 && !afterApproval) return t('signature.linkDocApproved')
+    if (docClosed.value) return t('signature.linkDocClosed')
+    // Backend muddati o'tgan hujjatga link bermaydi; qoralama esa hali hech kimga yuborilmagan.
+    if (showRoute.value && docStatus.value === 7) return t('signature.linkDocExpired')
+    if (showRoute.value && docStatus.value === 6) return t('signature.linkDocDraft')
     return null
   }
 
   // Link tugmasi nofaol bo'lsa — sababi (tooltip). Null — faol.
   // Rad etgan kishi va rad etilgan hujjatdagi har kim: HR hujjatni qayta yubormaguncha link berilmaydi.
   const linkOffReason = (item) => {
+    const blocked = linkBlockedReason(item)
+    if (blocked) return blocked
     if (item.status?.id === STATUS.rejected) return t('signature.linkRejected')
     if (docRejected.value) return t('signature.linkDocRejected')
     if (isWaiting(item)) return t('signature.linkWaitTurn')
@@ -161,18 +236,41 @@
     isDocFlow.value &&
     !store.viewerLoading &&
     !!LINK_PERMS[store.model] &&
-    store.document?.document?.confirmation?.id !== 3 &&
+    docStatus.value !== 3 &&
     accountStore.checkPermission(LINK_PERMS[store.model]) &&
     ['w', 's', 'd', 'r'].includes(item.type)
   // Amallar funksiyasi keyingi bosqichda — hozircha xabar.
   const onSignerAction = () => $Toast.info(t('documentPage.signature.approval.signerMenu.soon'))
 
-  const generateLink = (v) => {
-    const reason = linkBlockedReason(v)
-    if (reason) {
-      $Alert.warning(reason)
-      return
+  // Dock faqat tanlangan odam uchun kamida bitta amal bo'lsa chiqadi (o'ziga yozib bo'lmaydi).
+  const dock = computed(() => {
+    const item = selectedRow.value?.item
+    if (!item || chatWith.value || activeTab.value !== 'signers') return null
+    const res = {
+      item,
+      canChat: !isSelf(item),
+      canLink: canLink(item),
+      canManage: canManage(item),
+      linkReason: linkOffReason(item)
     }
+    return res.canChat || res.canLink || res.canManage ? res : null
+  })
+  // Dock pastdan siljib chiqadi va tushadi: pastki qator animatsiya tugaguncha turadi.
+  const footerShown = ref(false)
+  watch(
+    () => !!dock.value,
+    (v) => v && (footerShown.value = true)
+  )
+  const onDockHidden = () => {
+    if (!dock.value) footerShown.value = false
+  }
+  // Dock joy egallagach, tanlangan odam uning ortida qolib ketmasin.
+  const onDockShown = () =>
+    listEl.value
+      ?.querySelector('.signer-row--selected')
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+
+  const generateLink = (v) => {
     store._generateLink({ confirmation_id: v.id, model: store.model })
   }
 
@@ -228,7 +326,7 @@
 </script>
 
 <template>
-  <SectionHeader full-height tight-body>
+  <SectionHeader full-height tight-body plain-footer>
     <template #header>
       <div class="slide-stage w-full min-w-0 overflow-x-clip">
         <Transition :name="slideName">
@@ -283,34 +381,62 @@
             </n-tab>
           </UITabs>
 
-          <div v-if="activeTab === 'signers'">
-            <!-- Bloklar (kelishuvchilar, rahbar, tanishuvchilar) sarlavhasiz — orasidagi bo'sh joy bilan ajraladi
-                 (rol har kartada yozilgan). Faqat «Xodimlar» sarlavhasi qoladi. -->
-            <section v-for="(sec, si) in sections" :key="sec.key" :class="si > 0 && 'mt-4'">
-              <div v-if="sec.key === 'workers'" class="mb-1.5 pl-1 text-[11px] font-semibold uppercase tracking-wide text-textColor2">
-                {{ sec.title }}
-              </div>
-              <div class="flex">
-                <div class="flex-1 min-w-0">
-                  <SignerCard
-                    v-for="(row, i) in sec.rows"
-                    :key="row.item.id ?? row.idx"
-                    :item="row.item"
-                    :is-last="i === sec.rows.length - 1"
-                    :is-self="isSelf(row.item)"
-                    :step="stepOf.get(row.item) ?? null"
-                    :current="isCurrent(row.item)"
-                    :waiting="isWaiting(row.item)"
-                    :wait-chip="showWaitChip(row.item)"
-                    :can-link="canLink(row.item)"
-                    :link-disabled="!!linkOffReason(row.item)"
-                    :link-reason="linkOffReason(row.item)"
-                    :link-loading="store.linkLoading"
-                    :can-manage="canManage(row.item)"
-                    @link="generateLink"
-                    @chat="onOpenChat"
-                    @action="onSignerAction"
-                  />
+          <div v-if="activeTab === 'signers'" ref="listEl" class="relative isolate">
+            <span
+              v-if="marker"
+              class="signer-marker"
+              :class="{ 'signer-marker--moving': markerMoving, 'opacity-0': markerHidden }"
+              :style="{ transform: `translateY(${marker.top}px)`, height: `${marker.height}px` }"
+              aria-hidden="true"
+            ></span>
+            <section
+              v-for="(sec, si) in sections"
+              :key="sec.key"
+              class="relative"
+              :class="si > 0 && 'mt-2'"
+            >
+              <!-- Bo'lim sarlavhasi: hisob va progress; bosilsa bo'lim yig'iladi / ochiladi -->
+              <button
+                v-if="sec.title"
+                type="button"
+                class="section-toggle flex w-full items-center gap-2 rounded-[10px] bg-surface-ground px-2.5 py-2 text-left cursor-pointer"
+                :aria-expanded="isOpen(sec)"
+                @click="toggleSection(sec)"
+              >
+                <span class="flex-1 min-w-0 truncate text-xs font-semibold text-textColor1">
+                  {{ sec.title }}
+                </span>
+                <span class="shrink-0 text-[11px] font-semibold tabular-nums text-textColor3">
+                  {{ doneCount(sec) }} / {{ sec.rows.length }}
+                </span>
+                <span class="section-bar shrink-0" aria-hidden="true">
+                  <i :style="{ width: `${(doneCount(sec) / sec.rows.length) * 100}%` }"></i>
+                </span>
+                <n-icon
+                  size="14"
+                  class="section-arrow shrink-0 text-textColor3"
+                  :class="!isOpen(sec) && '-rotate-90'"
+                >
+                  <ChevronDown16Filled />
+                </n-icon>
+              </button>
+              <div class="section-body" :class="!isOpen(sec) && 'section-body--closed'">
+                <div class="min-h-0 overflow-hidden" :inert="!isOpen(sec)">
+                  <div class="flex flex-col gap-0.5" :class="sec.title && 'pt-1'">
+                    <SignerCard
+                      v-for="row in sec.rows"
+                      :key="rowKey(row)"
+                      :item="row.item"
+                      :selected="row === selectedRow"
+                      :is-self="isSelf(row.item)"
+                      :step="stepOf.get(row.item) ?? null"
+                      :current="isCurrent(row.item)"
+                      :waiting="isWaiting(row.item)"
+                      :wait-text="!docClosed"
+                      :overdue="isOverdue(row.item)"
+                      @select="pickedKey = rowKey(row)"
+                    />
+                  </div>
                 </div>
               </div>
             </section>
@@ -409,10 +535,86 @@
         </div>
       </n-card>
     </n-modal>
+
+    <template v-if="footerShown" #footer>
+      <Transition name="dock" appear @after-enter="onDockShown" @after-leave="onDockHidden">
+        <!-- `-mx-4 -my-2`: pastki qatorning ichki chekinishini yopadi, yopiq holatda balandlik 0 bo'ladi -->
+        <div v-if="dock" class="dock-slide flex-1 min-w-0 -mx-4 -my-2">
+          <div class="min-h-0 overflow-hidden">
+            <SignerDock
+              :item="dock.item"
+              :can-chat="dock.canChat"
+              :can-link="dock.canLink"
+              :can-manage="dock.canManage"
+              :link-reason="dock.linkReason"
+              :link-loading="store.linkLoading"
+              @link="generateLink"
+              @chat="onOpenChat"
+              @action="onSignerAction"
+            />
+          </div>
+        </div>
+      </Transition>
+    </template>
   </SectionHeader>
 </template>
 
 <style scoped>
+  /* Tanlangan odam foni — qatorlar ostida siljiydi */
+  .signer-marker {
+    position: absolute;
+    inset: 0 0 auto;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--primary-color) 9%, var(--surface-section));
+    box-shadow: inset 0 0 0 1px var(--primary-color);
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+  }
+
+  .signer-marker--moving {
+    transition:
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.15s ease;
+  }
+
+  .section-toggle:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+  }
+
+  .section-bar {
+    width: 46px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--surface-line);
+    overflow: hidden;
+  }
+
+  .section-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--fig-icon-green);
+    transition: width 0.3s ease;
+  }
+
+  .section-arrow {
+    transition: rotate 0.2s ease;
+  }
+
+  /* Balandlik 0 ↔ kontent: `grid-template-rows` orqali silliq yig'iladi */
+  .section-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.22s ease;
+  }
+
+  .section-body--closed {
+    grid-template-rows: 0fr;
+  }
+
   /* Havola oynasidagi tugmalar orasidagi tik chiziq */
   .link-divider {
     flex-shrink: 0;
@@ -439,6 +641,23 @@
     min-width: 0;
   }
 
+  /* Dock panelning pastki chetidan ko'tariladi, ro'yxat shu bilan birga qisqaradi */
+  .dock-slide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+
+  .dock-enter-active,
+  .dock-leave-active {
+    transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dock-enter-from,
+  .dock-leave-to {
+    grid-template-rows: 0fr;
+  }
+
   .slide-forward-enter-active,
   .slide-forward-leave-active,
   .slide-back-enter-active,
@@ -457,6 +676,15 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .signer-marker,
+    .section-bar i,
+    .section-arrow,
+    .section-body {
+      transition: none;
+    }
+
+    .dock-enter-active,
+    .dock-leave-active,
     .slide-forward-enter-active,
     .slide-forward-leave-active,
     .slide-back-enter-active,

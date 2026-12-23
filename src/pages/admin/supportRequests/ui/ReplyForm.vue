@@ -27,14 +27,18 @@
     store.templatesVisible = true
   }
 
+  // Jonli chatdagidek: Enter — yuborish, Shift + Enter — yangi qator. Sensorli qurilmada Enter — yangi qator.
+  const isTouch = window.matchMedia?.('(pointer: coarse)').matches ?? false
   const onKeydown = (e) => {
-    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.isComposing) return
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return
+    if (isTouch && !e.ctrlKey && !e.metaKey) return
     e.preventDefault()
     store._reply()
   }
 </script>
 
 <template>
+  <!-- skip-format: ruscha / kirill javob ham yozilsin (umumiy formatlagich kirillni o'chiradi). -->
   <!-- Bir qatorli ixcham satr: matn ko'paysa yuqoriga o'sadi, tugmalar pastda qoladi. -->
   <div class="grid-foot items-end! py-[11px]">
     <n-popover
@@ -91,7 +95,7 @@
     <n-input
       ref="inputRef"
       v-model:value="text"
-      class="reply-input min-w-0 flex-1"
+      class="reply-input skip-format min-w-0 flex-1"
       type="textarea"
       :maxlength="MAX"
       :autosize="{ minRows: 1, maxRows: 8 }"
@@ -105,7 +109,7 @@
       circle
       :loading="sending"
       :disabled="!text.trim()"
-      :title="`${$t('content.send')} (Ctrl + Enter)`"
+      :title="`${$t('content.send')} (Enter)`"
       :aria-label="$t('content.send')"
       @click="store._reply()"
     >
