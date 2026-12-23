@@ -117,7 +117,14 @@
 <template>
   <div class="flex flex-col gap-5 w-full">
     <StajCards :cards="stajCards" />
-    <PositionBlock v-for="item in positions" :key="item.id" :item="item" />
+    <div
+      v-for="item in positions"
+      :key="item.id"
+      class="grid grid-cols-1 xl:grid-cols-2 gap-4 w-full"
+    >
+      <PositionBlock v-if="item.contract" :item="item" kind="contract" />
+      <PositionBlock :item="item" kind="current" />
+    </div>
 
     <UIProfileSection :title="$t('oldCareerPage.title')" :addable="canEditCareer" @add="onAdd">
       <UITable
