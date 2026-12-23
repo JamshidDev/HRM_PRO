@@ -82,7 +82,7 @@
       </UIUser>
     </template>
 
-    <!-- (qisqa nom) korxona nomi, to'liq nom tooltip'da; tagida bo'lim. -->
+    <!-- (qisqa nom) korxona nomi, to'liq nom tooltip'da; tagida eng yuqori bo'linma. -->
     <template #cell-organization="{ row }">
       <div class="flex flex-col min-w-0">
         <n-tooltip :disabled="!row?.organization?.full_name" placement="top-start">
@@ -94,7 +94,9 @@
           </template>
           {{ row?.organization?.full_name }}
         </n-tooltip>
-        <n-ellipsis class="text-xs text-textColor3">{{ row?.department }}</n-ellipsis>
+        <n-ellipsis class="text-xs text-textColor3">{{
+          row?.top_department ?? row?.department
+        }}</n-ellipsis>
       </div>
     </template>
 
@@ -111,12 +113,17 @@
           </n-icon>
           <n-ellipsis class="text-sm text-textColor2 leading-[1.2]">{{ row?.position }}</n-ellipsis>
         </div>
-        <n-ellipsis class="text-xs text-textColor3">{{ row?.contract_type }}</n-ellipsis>
+        <n-ellipsis class="text-xs text-textColor3">{{ row?.department }}</n-ellipsis>
       </div>
     </template>
 
     <template #cell-position_date="{ row }">
-      {{ Utils.timeOnlyDate(row?.position_date) }}
+      <div class="flex flex-col">
+        <span class="text-sm text-textColor2 leading-[1.2]">{{
+          Utils.timeOnlyDate(row?.position_date)
+        }}</span>
+        <n-ellipsis class="text-xs text-textColor3">{{ row?.contract_type }}</n-ellipsis>
+      </div>
     </template>
   </UITable>
 </template>

@@ -14,9 +14,12 @@
   // Hujjat sanasi: yaratishda sozlamadagi oyna, tahrirda o'zgarmaydi.
   const { isCommandDateDisabled } = useDocumentDateLimit('contracts')
   const store = useContractFormStore()
+  const isFuture = (ts) => ts > Date.now()
   const componentStore = useComponentStore()
+  // Buyruq bilan ochilgan lavozim o'zgartirilsa — buyruq yaratish majburiy.
+  const switchLocked = computed(() => Boolean(store.editId) || store.positionChanged())
   const confirmationList = ref([])
-  const financeList = ref([])
+  const ACCOUNTANT_KIND = 'accountant'
 
   const showVacationDay = computed(() => {
     return ![2].includes(store.payload.type)
@@ -56,7 +59,10 @@
               { class: 'text-xs font-medium text-fig-text-secondary leading-[1.2]' },
               Utils.shortFio(option.last_name, option.first_name, option.middle_name)
             ),
-            h('div', { class: 'text-xs text-primary leading-[1.2]' }, option.position)
+            h('div', { class: 'text-xs text-primary leading-[1.2]' }, [
+              option.position,
+              option.kind === ACCOUNTANT_KIND ? ` · ${option.kindName}` : null
+            ])
           ])
         ]
       )
@@ -93,19 +99,57 @@
     syncConfirmationEv()
   }
   const syncConfirmationEv = () => {
-    if (store.payload.finance_id === store.payload.director_id) store.payload.finance_id = null
-    const ids = [store.payload.finance_id, store.payload.director_id]
-    financeList.value = componentStore.confirmationList.filter(
+    confirmationList.value = componentStore.confirmationList.filter(
       (v) => v.id !== store.payload.director_id
     )
-    confirmationList.value = componentStore.confirmationList.filter((v) => !ids.includes(v.id))
-
-    onRemoveEv(store.payload.finance_id)
     onRemoveEv(store.payload.director_id)
+    ensureAccountant()
   }
+
+  // Buxgalter alohida tanlanmaydi — kelishuvchilar tarkibida; shablon talab qilsa majburiy (buyruqdagidek).
+  const accountantRequired = ref(false)
+  const accountantMissing = computed(() => {
+    if (!accountantRequired.value || !store.payload.command_status) return false
+    const ids = componentStore.confirmationList
+      .filter((v) => v.kind === ACCOUNTANT_KIND)
+      .map((v) => v.id)
+    return !store.sortableConfirmations.some((v) => ids.includes(v.id))
+  })
+  const accountantRule = {
+    trigger: 'change',
+    validator: () =>
+      !accountantMissing.value || new Error(t('documentPage.command.form.accountantRequired'))
+  }
+  // Yangi buyruqda korxona buxgalteri oldindan qo'shiladi.
+  const ensureAccountant = () => {
+    if (store.editId || !accountantMissing.value) return
+    const acc = confirmationList.value.find((v) => v.kind === ACCOUNTANT_KIND)
+    if (!acc || store.payload.confirmations.includes(acc.id)) return
+    store.payload.confirmations = [...store.payload.confirmations, acc.id]
+    fillSortableConfirmations()
+  }
+  watch(
+    () => [store.payload.command_type, store.payload.command_status],
+    async ([type, status]) => {
+      accountantRequired.value = false
+      if (!type || !status) return
+      const res = await $ApiService.commandService
+        ._accountantRequired({ params: { command_type: type } })
+        .catch(() => null)
+      if (store.payload.command_type !== type) return
+      accountantRequired.value = Boolean(res?.data?.data?.required)
+      ensureAccountant()
+    },
+    { immediate: true }
+  )
+
+  // Avval tanlanganlar o'z o'rnida qoladi, yangilari oxiriga qo'shiladi.
   const fillSortableConfirmations = () => {
-    store.sortableConfirmations = confirmationList.value
-      .filter((v) => store.payload.confirmations.includes(v.id))
+    const selected = store.payload.confirmations
+    const kept = store.sortableConfirmations.filter((v) => selected.includes(v.id))
+    const keptIds = kept.map((v) => v.id)
+    const added = confirmationList.value
+      .filter((v) => selected.includes(v.id) && !keptIds.includes(v.id))
       .map((v) => ({
         id: v.id,
         data: {
@@ -116,6 +160,7 @@
           position: v?.position || ''
         }
       }))
+    store.sortableConfirmations = [...kept, ...added]
   }
   const onRemoveEv = (id) => {
     store.sortableConfirmations = store.sortableConfirmations.filter((v) => v.id !== id)
@@ -125,6 +170,11 @@
   onMounted(() => {
     syncConfirmationEv()
   })
+  // Ro'yxat forma ochilgandan keyin yuklansa ham tanlovda chiqadi.
+  watch(
+    () => componentStore.confirmationList,
+    () => syncConfirmationEv()
+  )
 </script>
 
 <template>
@@ -136,11 +186,11 @@
         <!-- Tahrirda buyruq bilan rasmiylashtirish holati o'zgarmaydi. -->
         <div
           class="command-switch"
-          @click="!store.editId && (store.payload.command_status = !store.payload.command_status)"
+          @click="!switchLocked && (store.payload.command_status = !store.payload.command_status)"
         >
           <n-switch
             v-model:value="store.payload.command_status"
-            :disabled="Boolean(store.editId)"
+            :disabled="switchLocked"
             size="small"
             @click.stop
           />
@@ -185,7 +235,7 @@
             class="w-full"
             v-model:value="store.payload.command_date"
             mode="day"
-            :is-date-disabled="isCommandDateDisabled"
+            :is-date-disabled="store.staffEdit ? isFuture : isCommandDateDisabled"
             :disabled="Boolean(store.editId)"
           />
         </UIFigField>
@@ -289,29 +339,9 @@
         <UIFigField
           editing
           class="fig-grid__full"
-          :label="$t('documentPage.command.form.finance_id')"
-        >
-          <n-select
-            :disabled="!store.payload.director_id"
-            value-field="id"
-            label-field="last_name"
-            v-model:value="store.payload.finance_id"
-            :options="financeList"
-            filterable
-            :filter="filterPerson"
-            :loading="componentStore.confirmationLoading"
-            :render-label="renderLabel"
-            :render-tag="renderValue"
-            @update:value="syncConfirmationEv"
-            clearable
-          />
-        </UIFigField>
-
-        <UIFigField
-          editing
-          class="fig-grid__full"
           :label="$t('documentPage.command.form.confirm')"
-          path="director_id"
+          path="accountant"
+          :rule="accountantRule"
         >
           <n-select
             value-field="id"

@@ -118,7 +118,6 @@
     if (r.value.not_in_schedule) return t('vacationSchedule.docs.needSync', { n: r.value.not_in_schedule })
     if (r.value.over_limit) return t('vacationSchedule.docs.overLimit', { max: r.value.limit, n: r.value.workers })
     if (r.value.busy_departments?.length) return t('vacationSchedule.docs.needFree')
-    if (r.value.missing) return t('vacationSchedule.docs.needPlanned', { n: r.value.missing })
     if (!form.value.document_date) return t('vacationSchedule.docs.needDate')
     if (!form.value.director_id) return t('vacationSchedule.docs.needDirector')
     return ''

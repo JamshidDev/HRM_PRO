@@ -1,10 +1,23 @@
 <script setup>
   // Umumiy / uzluksiz staj kartalari (careerStaj.stajCards natijasi).
-  defineProps({ cards: { type: Array, default: () => [] } })
+  defineProps({
+    cards: { type: Array, default: () => [] },
+    loading: { type: Boolean, default: false }
+  })
 </script>
 
 <template>
-  <div v-if="cards.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+  <div v-if="loading" class="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-busy="true">
+    <div
+      v-for="i in 2"
+      :key="i"
+      class="flex h-[56px] flex-col justify-center gap-2 rounded-xl border border-surface-line bg-surface-section px-3"
+    >
+      <n-skeleton height="10px" width="30%" round />
+      <n-skeleton height="14px" width="20%" round />
+    </div>
+  </div>
+  <div v-else-if="cards.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
     <div
       v-for="c in cards"
       :key="c.key"

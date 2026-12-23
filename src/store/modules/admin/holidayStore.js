@@ -1,75 +1,65 @@
 import { defineStore } from 'pinia'
-import i18n from '@/i18n/index.js'
 import Utils from '@/utils/Utils.js'
-const { t } = i18n.global
+
+export const HOLIDAY_PUBLIC = 1
+
 export const useHolidayStore = defineStore('holidayStore', {
   state: () => ({
-    currentDate: null,
-    defaultDate: null,
     list: [],
     loading: false,
     saveLoading: false,
     deleteLoading: false,
+    deleteVisible: false,
     visible: false,
     visibleType: true,
     elementId: null,
-    totalItems: 0,
-    allPermissionList: [],
+    deleteItem: null,
+    year: new Date().getFullYear(),
     payload: {
       name: null,
+      name_ru: null,
+      name_en: null,
       holiday_date: null,
-      type: null
-    },
-    params: {
-      page: 1,
-      per_page: 15,
-      search: null,
-      month: null,
-      year: null
+      end_date: null,
+      type: HOLIDAY_PUBLIC
     }
   }),
+  getters: {
+    // «YYYY-MM-DD» → bayram: kalendar katakchasi uchun.
+    byDate: (state) => new Map(state.list.map((v) => [v.date, v]))
+  },
   actions: {
     _index() {
+      const year = this.year
       this.loading = true
       $ApiService.holidayService
-        ._index({ params: this.params })
+        ._index({ params: { year, page: 1, per_page: 100 } })
         .then((res) => {
-          this.list = res.data.data.data.map((v) => ({
-            ...v,
-            holiday_date: Utils.timeOnlyDate(v.holiday_date)
-          }))
-          this.totalItems = res.data.data.total
+          // Yil tez almashtirilsa, kechikkan javob yangisini bosib ketmasin.
+          if (year !== this.year) return
+          this.list = res.data.data.data.map((v) => ({ ...v, date: v.holiday_date.slice(0, 10) }))
         })
         .finally(() => {
-          this.loading = false
+          if (year === this.year) this.loading = false
         })
     },
-    _create() {
-      this.saveLoading = true
-      let data = {
-        ...this.payload,
-        holiday_date: Utils.timeToZone(this.payload.holiday_date)
-      }
-      $ApiService.holidayService
-        ._create({ data })
-        .then((res) => {
-          this.visible = false
-          this._index()
-        })
-        .finally(() => {
-          this.saveLoading = false
-        })
+    changeYear(step) {
+      this.year += step
+      this.list = []
+      this._index()
     },
-    _update() {
+    _save() {
       this.saveLoading = true
-      let data = {
-        ...this.payload,
-        holiday_date: Utils.timeToZone(this.payload.holiday_date)
-      }
-      $ApiService.holidayService
-        ._update({ data, id: this.elementId })
-        .then((res) => {
+      const { holiday_date, end_date, ...rest } = this.payload
+      const data = { ...rest, holiday_date: Utils.timeToZone(holiday_date) }
+      if (this.visibleType && end_date) data.end_date = Utils.timeToZone(end_date)
+      const request = this.visibleType
+        ? $ApiService.holidayService._create({ data })
+        : $ApiService.holidayService._update({ data, id: this.elementId })
+      request
+        .then(() => {
           this.visible = false
+          this.year = new Date(holiday_date).getFullYear()
           this._index()
         })
         .finally(() => {
@@ -79,22 +69,44 @@ export const useHolidayStore = defineStore('holidayStore', {
     _delete() {
       this.deleteLoading = true
       $ApiService.holidayService
-        ._delete({ id: this.elementId })
-        .then((res) => {
+        ._delete({ id: this.deleteItem.id })
+        .then(() => {
+          this.deleteVisible = false
           this._index()
         })
         .finally(() => {
           this.deleteLoading = false
         })
     },
-    openVisible(v) {
-      this.visible = v
-    },
-    resetForm() {
+    openCreate(date = null) {
       this.elementId = null
-      this.payload.name = null
-      this.payload.holiday_date = null
-      this.payload.type = null
+      this.payload = {
+        name: null,
+        name_ru: null,
+        name_en: null,
+        holiday_date: date ? new Date(`${date}T00:00:00`).getTime() : null,
+        end_date: null,
+        type: HOLIDAY_PUBLIC
+      }
+      this.visibleType = true
+      this.visible = true
+    },
+    openEdit(v) {
+      this.elementId = v.id
+      this.payload = {
+        name: v.name,
+        name_ru: v.name_ru,
+        name_en: v.name_en,
+        holiday_date: new Date(`${v.date}T00:00:00`).getTime(),
+        end_date: null,
+        type: v.type?.id
+      }
+      this.visibleType = false
+      this.visible = true
+    },
+    openDelete(v) {
+      this.deleteItem = v
+      this.deleteVisible = true
     }
   }
 })

@@ -1467,6 +1467,35 @@
       "contractToDate": "Shártnama múddeti",
       "contractIndefinite": "Múddetsiz",
       "contractToDateMissing": "Kiritilmegen",
+      "contractTitle": "Miynet shártnaması",
+      "currentTitle": "Házirgi lawazım",
+      "hireDate": "Jumısqa qabıl sánesi",
+      "currentDate": "Házirgi lawazım sánesi",
+      "basis": "Tiykar hújjet",
+      "command": "Buyrıq",
+      "basisAgreement": "Qosımsha kelisim",
+      "basisContract": "Miynet shártnaması",
+      "edit": {
+        "title": "Miynet shártnamasın redaktorlaw",
+        "draftHint": "Saqlanǵannan keyin shártnama hújjeti qayta dúzilip, qaralamaǵa túsedi. Onı Shártnamalar bóliminen qol qoyıwǵa jiberesiz.",
+        "signedHint": "Saqlanǵannan keyin tastıyıqlanǵan hújjet qayta qaralamaǵa túsedi, aldıńǵı qollar biykar boladı. Onı Shártnamalar bóliminen qaytadan qol qoyıwǵa jiberesiz.",
+        "noticeTitle": "Bul jańa shártnama emes — aldın qáte dúzilgen shártnamanı dúzetip atırsız",
+        "cardHint": "Shártnamada qátelik bolsa, redaktorlań. Saqlanǵannan keyin onıń tastıyıqlanǵan hújjeti qayta qaralamaǵa túsedi.",
+        "positionLocked": "Lawazım buyrıq penen ashılǵan. Lawazım maydanların ózgertseńiz, jańa buyrıq ta jaratıladı: ol tastıyıqlanǵannan keyin eski qabıllaw buyrıǵı biykar etiledi.",
+        "saved": "Shártnama dúzetildi. Onı Shártnamalar bóliminen qol qoyıwǵa jiberiń."
+      },
+      "return": {
+        "hint": "Lawazım qáte ózgertilgen be?",
+        "action": "Tiykarǵı shártnamadaǵı lawazımǵa qaytarıw",
+        "confirm": "Xızmetker basqa lawazımǵa qátelesip ótkerilgen bolsa, onı shártnamadaǵı lawazımına qaytarıń.",
+        "since": "{date} dan",
+        "otherPosition": "Xızmetkerdiń házirgi lawazımı basqa bolsa, qaytarmań — onı qosımsha kelisim menen sol lawazımǵa ótkeriń.",
+        "effectCareer": "Keyingi ótkeriwler miynet xızmetinen alınadı",
+        "effectOrders": "Olardıń kelisimi hám buyrıǵı biykar etiledi",
+        "effectLinked": "Demalıs, sapar hám jumıs grafigi usı lawazımǵa kóshedi",
+        "irreversible": "Bul ámeldi artqa qaytarıp bolmaydı",
+        "submit": "Qaytarıw"
+      },
       "positionDate": "Lawazım sánesi",
       "position": "Lawazımı",
       "title": "Lawazım maǵlıwmatları"
@@ -1707,6 +1736,8 @@
     "newLink": "Jańa silteme",
     "linkWaitTurn": "Gezegi kelgende silteme alınadı",
     "linkRejected": "Silteme berilmeydi: hújjetti biykar etken — HR qayta jiberiwi kerek",
+    "linkDocExpired": "Link berilmeydi: qol qoyıw múddeti ótken. Hújjetti qaralamaǵa alıp, qayta jiberiń",
+    "linkDocDraft": "Link berilmeydi: hújjet qaralamada, ele kelisiwge jiberilmegen",
     "linkDocRejected": "Silteme berilmeydi: hújjet biykar etilgen — HR qayta jiberiwi kerek",
     "linkTimeLeft": "Qol qoyıw ushın qalǵan waqıt:",
     "linkExpiredPublic": "Sizge berilgen silteme menen qol qoyıw waqtı tamamlandı. Siltemeni sizge jibergen xızmetkerden yamasa HR bóliminen jańa silteme sorań.",
@@ -2131,7 +2162,7 @@
         "progress": "{done} / {total} tastıyıqlandı",
         "you": "Siz",
         "actions": "Háreketler",
-        "signerMenu": {"title": "Háreketler", "resend": "Qaytadan kelisiwge jiberiw", "remove": "Óshiriw", "soon": "Bul háreket jaqın arada qosıladı"},
+        "signerMenu": {"title": "Háreketler", "resend": "Qaytadan kelisiwge jiberiw", "remove": "Óshiriw", "soon": "Bul háreket jaqın arada qosıladı", "resendShort": "Qayta jiberiw", "selected": "Tańlanǵan"},
         "manage": {"inProgress": "Kelisiwde · {n}/{t}", "waitSigners": "Kelisiwshiler qolı kútilmekte", "waitDirector": "Basshı qolı kútilmekte", "rejected": "Biykar etildi", "rejectedSub": "Dúzetip qaytadan jiberiń", "approved": "Tastıyıqlanǵan", "problem": "Múddeti ótken"},
         "chat": "Jazıw",
         "signedWithEri": "E-imzo menen tastıyıqlanǵan",
@@ -3301,8 +3332,31 @@
     "form": {
       "name": "Bayram atı",
       "holiday_date": "Bayram sánesi",
-      "type": "Bayram túri"
-    }
+      "type": "Bayram túri",
+      "end_date": "Tamamlanıw sánesi (ıqtıyarıy)",
+      "end_hint": "Bir neshe kúnlik bolsa — hár kún ushın bólek jazıw jaratıladı",
+      "name_ru": "Atı (russha)",
+      "name_en": "Atı (inglisshe)"
+    },
+    "list": "Bayramlar dizimi",
+    "legendPublic": "Bayram",
+    "legendOff": "Qosımsha dem alıs kúni",
+    "filterOff": "Qosımsha",
+    "empty": "{year}-jıl ushın bayram kúnleri ele kiritilmegen",
+    "days": "{n} kún",
+    "deleteText": "«{name}» ({date}) óshiriledi. Dem alıs hám jumıs grafigi esabında bul kún ápiwayı kún bolıp qaladı.",
+    "hintPublic": "Dem alıs kúnine kirmeydi: dem alıs bir kúnge uzayadı (MK 221-statya)",
+    "hintOff": "Dem alıs ishinde sanaladı, biraq jumısqa shıǵıw kúni bolmaydı",
+    "week": {
+      "1": "Dú",
+      "2": "Sh",
+      "3": "Sá",
+      "4": "Pi",
+      "5": "Ju",
+      "6": "Se",
+      "7": "Ek"
+    },
+    "vacationExtended": "Bayram esabınan dem alıs {n} kúnge uzaydı: {list}"
   },
   "holidayGreetingPage": {
     "name": "Bayramlar",
@@ -8629,10 +8683,7 @@
       "titlePlaceholder": "“Temiryo‘lInfratuzilma” AJ",
       "subtitleLabel": "Tómengi qatar: shólkem atı",
       "subtitlePlaceholder": "“Qarshi lokomotiv deposi” filiali",
-      "lines": {
-        "one": "Bir qatar",
-        "two": "Kóbi menen 2 qatar"
-      },
+      "autoSize": "Uzın tekst ózi kishireyedi",
       "tooLong": "Tekst blankaǵa sıymadı, qısqartıń",
       "req": {
         "title": "Súwretke talaplar",

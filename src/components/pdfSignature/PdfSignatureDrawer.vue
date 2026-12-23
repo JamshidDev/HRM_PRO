@@ -892,6 +892,7 @@
     () =>
       !isApplication.value &&
       !isMyDocs.value &&
+      !store.document?.document?.card_only &&
       store.permissions.canEdit &&
       (!isRouteDoc.value || accountStore.checkPermission(ROUTE_WRITE[store.model]))
   )
@@ -1021,7 +1022,7 @@
                 @select="onDownload"
               >
                 <n-button
-                  type="success"
+                  type="primary"
                   :loading="!!downloading"
                   :title="$t('documentPage.signature.download')"
                 >

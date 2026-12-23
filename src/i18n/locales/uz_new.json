@@ -1496,6 +1496,35 @@
       "contractToDate": "Şartnoma muddati",
       "contractIndefinite": "Muddatsiz",
       "contractToDateMissing": "Kiritilmagan",
+      "contractTitle": "Mehnat şartnomasi",
+      "currentTitle": "Joriy lavozim",
+      "hireDate": "Işga qabul sanasi",
+      "currentDate": "Joriy lavozim sanasi",
+      "basis": "Asos hujjat",
+      "command": "Buyruq",
+      "basisAgreement": "Qöşimça kelişuv",
+      "basisContract": "Mehnat şartnomasi",
+      "edit": {
+        "title": "Mehnat şartnomasini tahrirlaş",
+        "draftHint": "Saqlangaç, şartnoma hujjati qayta tuzilib, qoralamaga tuşadi. Uni Şartnomalar bölimidan imzolaşga yuborasiz.",
+        "signedHint": "Saqlangaç, tasdiqlangan hujjat qayta qoralamaga tuşadi, oldingi imzolar bekor böladi. Uni Şartnomalar bölimidan qaytadan imzolaşga yuborasiz.",
+        "noticeTitle": "Bu yangi şartnoma emas — ilgari xato tuzilgan şartnomani tuzatyapsiz",
+        "cardHint": "Şartnomada xatolik bölsa, tahrirlang. Saqlangaç, uning tasdiqlangan hujjati qayta qoralamaga tuşadi.",
+        "positionLocked": "Lavozim buyruq bilan oçilgan. Lavozim maydonlarini özgartirsangiz, yangi buyruq ham yaratiladi: u tasdiqlangaç, eski qabul buyruği bekor qilinadi.",
+        "saved": "Şartnoma tuzatildi. Uni Şartnomalar bölimidan imzolaşga yuboring."
+      },
+      "return": {
+        "hint": "Lavozim xato özgartirilganmi?",
+        "action": "Asosiy şartnomadagi lavozimga qaytariş",
+        "confirm": "Xodim boşqa lavozimga adaşib ötkazilgan bölsa, uni şartnomadagi lavozimiga qaytaring.",
+        "since": "{date} dan",
+        "otherPosition": "Xodimning hozirgi lavozimi boşqa bölsa, qaytarmang — uni qöşimça kelişuv bilan öşa lavozimga ötkazing.",
+        "effectCareer": "Keyingi ötkazişlar mehnat faoliyatidan olinadi",
+        "effectOrders": "Ularning kelişuvi va buyruği bekor qilinadi",
+        "effectLinked": "Ta'til, safar va iş grafigi şu lavozimga köçadi",
+        "irreversible": "Bu amalni ortga qaytarib bölmaydi",
+        "submit": "Qaytariş"
+      },
       "positionDate": "Lavozim sanasi",
       "position": "Lavozimi",
       "title": "Lavozim ma'lumotlari"
@@ -1736,6 +1765,8 @@
     "newLink": "Yangi link",
     "linkWaitTurn": "Navbati kelganda link olinadi",
     "linkRejected": "Link berilmaydi: hujjatni rad etgan — HR qayta yuborişi kerak",
+    "linkDocExpired": "Link berilmaydi: imzolaş muddati ötgan. Hujjatni qoralamaga olib, qayta yuboring",
+    "linkDocDraft": "Link berilmaydi: hujjat qoralamada, hali kelişuvga yuborilmagan",
     "linkDocRejected": "Link berilmaydi: hujjat rad etilgan — HR qayta yuborişi kerak",
     "linkTimeLeft": "Imzolaş uçun qolgan vaqt:",
     "linkExpiredPublic": "Sizga berilgan link bilan imzolaş vaqti tugadi. Linkni sizga yuborgan xodimdan yoki HR bölimidan yangi link sörang.",
@@ -2222,7 +2253,9 @@
           "title": "Amallar",
           "resend": "Qayta kelişuvga yuboriş",
           "remove": "Öçiriş",
-          "soon": "Bu amal tez orada qöşiladi"
+          "soon": "Bu amal tez orada qöşiladi",
+          "resendShort": "Qayta yuboriş",
+          "selected": "Tanlangan"
         },
         "manage": {
           "inProgress": "Kelişuvda · {n}/{t}",
@@ -3503,8 +3536,31 @@
     "form": {
       "name": "Bayram nomi",
       "holiday_date": "Bayram sanasi",
-      "type": "Bayram turi"
-    }
+      "type": "Bayram turi",
+      "end_date": "Tugaş sanasi (ixtiyoriy)",
+      "end_hint": "Bir neça kunlik bölsa — har kun uçun alohida yozuv yaratiladi",
+      "name_ru": "Nomi (rusça)",
+      "name_en": "Nomi (inglizça)"
+    },
+    "list": "Bayramlar röyxati",
+    "legendPublic": "Bayram",
+    "legendOff": "Qöşimça dam oliş kuni",
+    "filterOff": "Qöşimça",
+    "empty": "{year}-yil uçun bayram kunlari hali kiritilmagan",
+    "days": "{n} kun",
+    "deleteText": "«{name}» ({date}) öçiriladi. Ta'til va iş grafigi hisobida bu kun oddiy kun bölib qoladi.",
+    "hintPublic": "Ta'til kuniga kirmaydi: ta'til bir kunga uzayadi (MK 221-modda)",
+    "hintOff": "Ta'til içida sanaladi, lekin işga çiqiş kuni bölmaydi",
+    "week": {
+      "1": "Du",
+      "2": "Se",
+      "3": "Ç",
+      "4": "Pa",
+      "5": "Ju",
+      "6": "Ş",
+      "7": "Ya"
+    },
+    "vacationExtended": "Bayram hisobiga ta'til {n} kunga uzaydi: {list}"
   },
   "holidayGreetingPage": {
     "name": "Bayramlar",
@@ -4075,7 +4131,18 @@
       "open": "Oçiq arizalar",
       "onTime": "Muddatida",
       "dueSoon": "Muddati yaqin",
-      "whereTitle": "Kimda turibdi", "openShort": "oçiq", "overdueShort": "{n} ta ötgan", "noOpen": "Oçiq ariza yöq — hammasi muddatida hal qilingan", "resolvedInfo": "Oxirgi 30 kunda tasdiqlangan yoki rad etilgan arizalar soni. Muddat ariza HR'ga yuborilgan kundan hal qilingan kungaça hisoblanadi.", "lateInfo": "Hal qilinganlardan HR'ga yuborilganidan keyin {n} kundan köp vaqt ötib tasdiqlangan yoki rad etilganlari.", "last30Info": "Söngi 30 kunda tasdiqlangan yoki rad etilgan arizalar natijasi. «Öz vaqtida» — şulardan {n} kun içida hal qilinganlar uluşi. «Örtaça muddat» — HR'ga yuborilgandan hal qilingunça örtaça neça kun ketgani.", "info": {"on_time": "Muddat tugaşiga {soon} kundan köp qolgan: HR'ga yuborilganiga {from} kundan oşmagan.", "due_soon": "Muddat tugaşiga {soon} kun yoki kamroq qolgan: HR'ga yuborilganiga {from}–{n} kun bölgan. Tezroq hal qiliş kerak.", "overdue": "HR'ga yuborilganiga {n} kundan oşgan, lekin hali tasdiqlanmagan yoki rad etilmagan."},
+      "whereTitle": "Kimda turibdi",
+      "openShort": "oçiq",
+      "overdueShort": "{n} ta ötgan",
+      "noOpen": "Oçiq ariza yöq — hammasi muddatida hal qilingan",
+      "resolvedInfo": "Oxirgi 30 kunda tasdiqlangan yoki rad etilgan arizalar soni. Muddat ariza HR'ga yuborilgan kundan hal qilingan kungaça hisoblanadi.",
+      "lateInfo": "Hal qilinganlardan HR'ga yuborilganidan keyin {n} kundan köp vaqt ötib tasdiqlangan yoki rad etilganlari.",
+      "last30Info": "Sönggi 30 kunda tasdiqlangan yoki rad etilgan arizalar natijasi. «Öz vaqtida» — şulardan {n} kun içida hal qilinganlar uluşi. «Örtaça muddat» — HR'ga yuborilgandan hal qilingungaça örtaça neça kun ketgani.",
+      "info": {
+        "on_time": "Muddat tugaşiga {soon} kundan köp qolgan: HR'ga yuborilganiga {from} kundan oşmagan.",
+        "due_soon": "Muddat tugaşiga {soon} kun yoki kamroq qolgan: HR'ga yuborilganiga {from}–{n} kun bölgan. Tezroq hal qiliş kerak.",
+        "overdue": "HR'ga yuborilganiga {n} kundan oşgan, lekin hali tasdiqlanmagan yoki rad etilmagan."
+      },
       "whereHint": "Xodimga qaytarilgan vaqt muddatga kirmaydi",
       "last30": "Oxirgi 30 kunda hal qilingan",
       "onTimeRate": "Öz vaqtida",
@@ -4960,7 +5027,8 @@
       "used": "Foydalanilgan",
       "left": "Qolgan",
       "days": "Kun",
-      "noScheduleOrg": "Bu korxonada tanlangan yil uçun ta'tillar grafigi yöq", "oldFrom": "{period} ish yili uchun {n} kun"
+      "noScheduleOrg": "Bu korxonada tanlangan yil uçun ta'tillar grafigi yöq",
+      "oldFrom": "{period} iş yili uçun {n} kun"
     },
     "work": {
       "workers": "Xodimlar",
@@ -5021,9 +5089,9 @@
       "hireHint": "Davr işga kirgan sanadan ({date}) oldin boşlanmaydi",
       "monthRequired": "Ta'til oyini tanlang",
       "overlap": "Bu davr xodimning mavjud ta'til davri bilan kesişadi",
-      "zeroDays": "Ta'til kunlari 0 bo'lişi mumkin emas",
-      "addHint": "Eski davr — xodim oldingi ish yili uchun olmay qolgan ta'tili. Davr sanalarini kiriting (ish yili sanadan aniqlanadi) va ta'til shu grafik yilining qaysi oyida berilishini tanlang.",
-      "addSummary": "{workYear} ish yili uchun ta'til {month} da beriladi",
+      "zeroDays": "Ta'til kunlari 0 bölişi mumkin emas",
+      "addHint": "Eski davr — xodim oldingi iş yili uçun olmay qolgan ta'tili. Davr sanalarini kiriting (iş yili sanadan aniqlanadi) va ta'til şu grafik yilining qaysi oyida berilişini tanlang.",
+      "addSummary": "{workYear} iş yili uçun ta'til {month} da beriladi",
       "periodTo": "Davr tugaş sanasi"
     },
     "name": "Ta'tillar grafigi",
@@ -9015,10 +9083,7 @@
       "titlePlaceholder": "“TemiryölInfratuzilma” AJ",
       "subtitleLabel": "Pastki qator: korxona nomi",
       "subtitlePlaceholder": "“Qarşi lokomotiv deposi” filiali",
-      "lines": {
-        "one": "Bitta qator",
-        "two": "Köpi bilan 2 qator"
-      },
+      "autoSize": "Uzun matn özi kiçrayadi",
       "tooLong": "Matn blankaga siğmadi, qisqartiring",
       "req": {
         "title": "Rasmga talablar",
@@ -9465,6 +9530,10 @@
     "onlyFiles": "Faqat fayl yuborilgan",
     "empty": "Murojaat topilmadi",
     "organizations": "Korxonalar",
+    "waiting": "{n} kun kutmoqda",
+    "nextUnanswered": "Keyingisi",
+    "chooseOrgTitle": "Korxona tanlanmagan",
+    "chooseOrg": "Murojaatlarni köriş uçun çapdagi röyxatdan korxonani tanlang",
     "chooseTitle": "Murojaat tanlanmagan",
     "choose": "Köriş uçun röyxatdan murojaatni tanlang",
     "loadError": "Ma'lumotni yuklab bölmadi",
@@ -9479,7 +9548,7 @@
     "requiredField": "«{name}» maydonini töldiring",
     "status": {
       "new": "Yangi",
-      "viewed": "Körildi",
+      "viewed": "Javobsiz",
       "answered": "Javob berildi"
     }
   }

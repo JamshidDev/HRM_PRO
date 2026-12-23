@@ -4,7 +4,7 @@
    * uchun bitta. Buyruqlar modali (command/CommandForm.vue) qolipida: sarlavhada
    * to'liq ekran tugmasi, nom va amallar; qadamlar ostidagi qatorda.
    * Ochiq/yopiqligi sahifaning o'z store'ida (`v-model:visible`), sehrgar holati —
-   * `contractStore` da.
+   * `contractStore` da (profil kartasidagi tuzatishda — berilgan nusxada).
    */
   import {
     ArrowLeft16Regular,
@@ -15,7 +15,7 @@
     Save16Regular
   } from '@vicons/fluent'
   import { UIModal } from '@/components/index.js'
-  import { useContractStore } from '@/store/modules/index.js'
+  import { useContractFormStore } from './contractFormStore.js'
   import contractForm from './contractForm.vue'
   import ContractFormSteps from './ui/ContractFormSteps.vue'
 
@@ -33,7 +33,7 @@
 
   const visible = defineModel('visible', { type: Boolean, default: false })
 
-  const store = useContractStore()
+  const store = useContractFormStore()
   const formRef = ref(null)
 
   // Oxirgi qadam: FXSH (turi 2) da 1-qadam, boshqalarda 3-qadam — tugma «Saqlash» bo'ladi.
@@ -131,7 +131,12 @@
         </div>
       </div>
     </template>
-    <contractForm ref="formRef" :call-back="callBack" />
+    <div class="flex flex-col gap-3 h-full">
+      <slot v-if="store.activeTab !== 4" name="notice" />
+      <div class="flex-1 min-h-0">
+        <contractForm ref="formRef" :call-back="callBack" />
+      </div>
+    </div>
   </UIModal>
 </template>
 

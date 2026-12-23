@@ -193,7 +193,7 @@
     </template>
 
     <template #cell-confirmation="{ row }">
-      <UIStatus :status="confirmationChip(row)" :tone="isDraftRow(row) ? 'neutral' : null" />
+      <UIStatus :status="confirmationChip(row)" :tone="row?.is_cancelled ? 'red' : isDraftRow(row) ? 'neutral' : null" />
     </template>
 
     <template #cell-generate="{ row }">

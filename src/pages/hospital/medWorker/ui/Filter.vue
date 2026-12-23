@@ -20,17 +20,23 @@
     if (componentStore.allStructureList.length === 0) {
       componentStore._allStructures()
     }
+    if (componentStore.contractTypeList.length === 0) {
+      componentStore._enums()
+    }
   }
 
   const onClear = () => {
     store.params.organizations = []
     store.params.departments = []
+    store.params.contract_type = null
     filterEvent()
   }
 
   const filterCount = computed(
     () =>
-      Number(store.params.organizations.length > 0) + Number(store.params.departments.length > 0)
+      Number(store.params.organizations.length > 0) +
+      Number(store.params.departments.length > 0) +
+      Number(Boolean(store.params.contract_type))
   )
 </script>
 
@@ -75,7 +81,38 @@
             @update:model-value="filterEvent"
           />
         </div>
+        <div class="col-span-12 mt-3">
+          <label class="text-xs text-gray-500 mb-1 font-medium">{{
+            $t('workerPage.filter.contract_type')
+          }}</label>
+          <n-select
+            v-model:value="store.params.contract_type"
+            :options="componentStore.contractTypeList"
+            label-field="name"
+            value-field="id"
+            filterable
+            clearable
+            :loading="componentStore.enumLoading"
+            :virtual-scroll="false"
+            :menu-props="{ class: 'med-contract-type-menu' }"
+            @update:value="filterEvent"
+          />
+        </div>
       </div>
     </template>
   </UIPageFilter>
 </template>
+
+<style>
+  /* Menyu teleport qilinadi — scoped yetib bormaydi. Uzun yorliq keyingi qatorga tushadi. */
+  .med-contract-type-menu .n-base-select-option {
+    height: auto;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .med-contract-type-menu .n-base-select-option .n-base-select-option__content {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+</style>
