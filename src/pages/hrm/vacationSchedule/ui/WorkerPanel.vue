@@ -193,7 +193,7 @@
   )
   const step = (d) => {
     const r = work.value.workers[idx.value + d]
-    if (r) store.openWorker(r.worker.id)
+    if (r?.id > 0) store.openWorker(r.worker.id)
   }
 
   const person = computed(() => ({

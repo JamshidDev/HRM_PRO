@@ -31,15 +31,13 @@
   // Tashkilot daraxti: tanlangan korxonaning shu yildagi grafigi ochiladi.
   const orgCache = ref([])
   const orgModel = computed(() => {
-    const y = store.years.find((v) => v.id === store.activeId)
-    return y?.organization ? [{ id: y.organization.id, name: y.organization.name }] : []
+    const org = store.activeOrg
+    return org ? [{ id: org.id, name: org.name }] : []
   })
   const onChangeOrg = (v) => {
     const org = v?.[0]
     if (!org || org.id === store.activeOrgId) return
-    const found = store.years.find((y) => y.year === store.activeYear && y.organization?.id === org.id)
-    if (!found) return $Toast.warning(t('vacationSchedule.list.noScheduleOrg'))
-    store.selectYear(found.id)
+    store.openOrgYear(org, store.activeYear)
   }
   onMounted(() => {
     if (!componentStore.structureList.length) componentStore._structures()

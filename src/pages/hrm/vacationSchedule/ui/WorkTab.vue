@@ -127,6 +127,7 @@
               v-for="row in work.workers"
               :key="row.id"
               type="button"
+              :disabled="row.id < 0"
               class="flex items-center gap-2 rounded-xl px-2 py-2 text-left transition-colors"
               :class="
                 work.workerId === row.worker.id
