@@ -11,9 +11,15 @@
 
   const store = useComponentStore()
 
-  const activePhotoIndex = ref(0)
-
   const photos = computed(() => store.workerPreview?.worker?.photos || [])
+
+  // «Asosiy rasm» (current) ko'rsatiladi; belgilanmagan bo'lsa, birinchisi
+  const activePhotoIndex = computed(() =>
+    Math.max(
+      0,
+      photos.value.findIndex((p) => Number(p.current) > 0)
+    )
+  )
 
   const avatarSrc = computed(() => {
     return photos.value[activePhotoIndex.value]?.photo || store.workerPreview?.worker?.photo
