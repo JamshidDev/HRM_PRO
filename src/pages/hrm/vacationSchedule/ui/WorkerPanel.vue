@@ -72,7 +72,14 @@
   const canWrite = computed(
     () => accStore.checkPermission?.(accStore.pn.hrVacationScheduleWrite) ?? true
   )
-  const locked = computed(() => !period.value || period.value.locked || !canWrite.value)
+  // Bir grafik yiliga bitta davr: oyi qo'yilgan davr bo'lsa, boshqasi biriktirilmaydi.
+  const planned = computed(() => card.value?.periods.find((p) => p.period_from && p.month) ?? null)
+  const yearTaken = computed(
+    () => Boolean(planned.value && period.value && period.value.id !== planned.value.id && !period.value.month)
+  )
+  const locked = computed(
+    () => !period.value || period.value.locked || !canWrite.value || yearTaken.value
+  )
 
   // Davrlar: grafik qatorlari + oxirgi 2 ta o'tgan (buyruqlar bo'yicha) davr; qolganlari yashiriladi.
   const HISTORY_SHOWN = 2
@@ -91,32 +98,30 @@
   })
 
 
-  // Oylar: grafik yilining istalgan oyi (davrdan tashqarida ham); birinchi ish yilida 6 oygacha — faqat tavsiya (MK 227).
+  // Birinchi ish yili davri uchun 6 oy to'ladigan sana (MK 227); boshqa davrlarda — null.
+  const sixMonthDate = (periodFrom) => {
+    const hire = card.value?.worker?.hire_date?.slice(0, 10)
+    if (!hire || !periodFrom || periodFrom.slice(0, 10) >= addYears(hire, 1)) return null
+    return dayjs(hire).add(6, 'month').format('YYYY-MM-DD')
+  }
+  // Oy 6 oy to'lguncha tugaydi — faqat tavsiya, tanlash va saqlash to'silmaydi.
+  const isEarlyMonth = (six, y, m) =>
+    Boolean(six && dayjs(`${y}-${String(m).padStart(2, '0')}-01`).endOf('month').format('YYYY-MM-DD') < six)
+  // Tavsiya grafik yilida erta oy bo'lsagina ko'rsatiladi; erta oy tanlansa ajralib turadi.
+  const sixMonthTip = (periodFrom, month) => {
+    const y = card.value?.year
+    const six = sixMonthDate(periodFrom)
+    if (!y || !isEarlyMonth(six, y, 1)) return null
+    return { date: dmy(six), early: Boolean(month) && isEarlyMonth(six, y, month) }
+  }
+
+  // Oylar: grafik yilining istalgan oyi (davrdan tashqarida ham).
   const monthOptions = computed(() => {
     const y = card.value?.year
-    const p = period.value
-    if (!y || !p) return []
-    const hire = card.value.worker?.hire_date
-    const six = hire && p.kind === 1 && p.period_from === hire ? addMonths(hire, 6) : null
-    return MONTH_KEYS.map((k, i) => {
-      const m = i + 1
-      const end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)
-      return {
-        label: `${t(`month.${k}`)} ${y}`,
-        value: m,
-        early: Boolean(six && end < six)
-      }
-    })
+    if (!y || !period.value) return []
+    return MONTH_KEYS.map((k, i) => ({ label: `${t(`month.${k}`)} ${y}`, value: i + 1 }))
   })
-  // Tanlangan oy 6 oy to'lmasdan — rahbar hal qiladi, faqat ogohlantiramiz.
-  const monthEarly = computed(
-    () => monthOptions.value.find((o) => o.value === form.value?.month)?.early ?? false
-  )
-  function addMonths(d, n) {
-    const dt = new Date(`${d.slice(0, 10)}T00:00:00Z`)
-    dt.setUTCMonth(dt.getUTCMonth() + n)
-    return dt.toISOString().slice(0, 10)
-  }
+  const periodTip = computed(() => sixMonthTip(period.value?.period_from, form.value?.month))
 
   const SECOND = 'second_day'
   const nameOf = (id) =>
@@ -216,14 +221,20 @@
     const y = card.value?.year
     return y ? MONTH_KEYS.map((k, i) => ({ label: `${t(`month.${k}`)} ${y}`, value: i + 1 })) : []
   })
+  // Davr hali tanlanmagan bo'lsa — ishga kirgan sanadan boshlanadigan davr deb olinadi.
+  const addTip = computed(() =>
+    sixMonthTip(newFrom.value ?? card.value?.worker?.hire_date, newMonth.value)
+  )
   const adding = ref(false)
   const periodOptions = computed(() => [
     // «Boshqa davr» — birinchi.
-    { value: CUSTOM, label: t('vacationSchedule.work.customPeriod'), disabled: card.value?.locked || !canWrite.value },
+    { value: CUSTOM, label: t('vacationSchedule.work.customPeriod'), disabled: card.value?.locked || !canWrite.value || Boolean(planned.value) },
     // Davri o'chirilgan joriy qator tanlovda ko'rsatilmaydi.
     ...rows.value.filter((r) => r.period_from).map((r) => ({
       value: r.id,
       label: periodText(r.period_from, r.period_to),
+      // Grafikda yo'q o'tgan davr yil band bo'lsa qo'shilmaydi.
+      disabled: r.history && Boolean(planned.value),
       row: r
     }))
   ])
@@ -232,7 +243,7 @@
     !o.row && o.value !== CUSTOM
       ? h('span', {}, '')
       : o.value === CUSTOM
-      ? h('span', { class: 'flex items-center gap-1.5 text-primary' }, [
+      ? h('span', { class: ['flex items-center gap-1.5', o.disabled ? 'opacity-50' : 'text-primary'] }, [
           h(NIcon, { size: 16 }, () => h(Add20Regular)),
           o.label
         ])
@@ -334,7 +345,7 @@
     () => card.value,
     (c) => {
       const cur = c?.periods?.find((p) => p.kind === 1)
-      if (cur && !cur.period_from && !c.locked && canWrite.value) {
+      if (cur && !cur.period_from && !planned.value && !c.locked && canWrite.value) {
         custom.value = true
         newFrom.value = null
         newTo.value = null
@@ -422,6 +433,13 @@
             >
               {{ $t('vacationSchedule.work.hireHint', { date: dmy(hireDate) }) }}
             </span>
+            <span
+              v-if="custom && addTip"
+              class="text-xs"
+              :class="addTip.early ? 'text-fig-chip-amber-text' : 'text-fig-text-tertiary'"
+            >
+              {{ $t('vacationSchedule.work.firstYearHint', { date: addTip.date }) }}
+            </span>
             <span v-if="custom" class="text-xs text-fig-text-tertiary">{{ $t('vacationSchedule.work.addHint') }}</span>
             <span v-if="custom && newFrom && newMonth" class="text-sm font-medium text-primary">
               {{ $t('vacationSchedule.work.addSummary', { workYear: workYear(newFrom), month: addMonthOptions.find((o) => o.value === newMonth)?.label }) }}
@@ -430,6 +448,16 @@
               {{ $t('vacationSchedule.work.overlap') }}
             </span>
 
+
+            <span v-if="!custom && planned" class="text-xs" :class="yearTaken ? 'text-fig-chip-amber-text' : 'text-fig-text-tertiary'">
+              {{
+                $t('vacationSchedule.work.yearTaken', {
+                  year: card.year,
+                  period: periodText(planned.period_from, planned.period_to),
+                  month: $t(`month.${MONTH_KEYS[planned.month - 1]}`)
+                })
+              }}
+            </span>
 
             <!-- Tanlangan davr haqida: turi, hujjat holati, kunlar -->
             <div v-if="!custom && period" class="flex flex-wrap items-center gap-2">
@@ -460,8 +488,12 @@
                   <span v-if="tried && monthMissing" class="pl-1 text-xs text-fig-text-red">
                     {{ $t('vacationSchedule.work.monthRequired') }}
                   </span>
-                  <span v-if="monthEarly" class="pl-1 text-xs text-fig-chip-amber-text">
-                    {{ $t('vacationSchedule.work.firstYearHint') }}
+                  <span
+                    v-if="periodTip"
+                    class="pl-1 text-xs"
+                    :class="periodTip.early ? 'text-fig-chip-amber-text' : 'text-fig-text-tertiary'"
+                  >
+                    {{ $t('vacationSchedule.work.firstYearHint', { date: periodTip.date }) }}
                   </span>
                 </UIFigField>
 

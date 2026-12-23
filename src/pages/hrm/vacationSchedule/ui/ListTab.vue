@@ -43,7 +43,8 @@
   }
   onMounted(() => {
     if (!componentStore.structureList.length) componentStore._structures()
-    if (!grid.value.rows.length) return
+    // Birinchi yuklanish hali tugamagan yoki grafik yo'q; filtr natijasi bo'sh bo'lsa ham yangilanadi.
+    if (grid.value.loading || (!store.activeId && !grid.value.rows.length)) return
     if (store.activeId) store._gridSummary()
     store._gridRows()
   })
@@ -123,7 +124,7 @@
   // period_from store'da timestamp bo'lib keladi.
   const yearOf = (v) => new Date(v).getFullYear()
   const dayLabel = (n) => `${n} ${t('vacationSchedule.grid.dayUnit')}`
-  // Ro'yxatda faqat tanlangan ish yili davri; eski davrlar Xodim tabida.
+  // Ro'yxatda shu yilga biriktirilgan davr (biriktirilmagan bo'lsa — joriy davr).
   const totalDays = (row) => row.all_days
 </script>
 

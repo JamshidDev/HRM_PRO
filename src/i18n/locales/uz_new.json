@@ -5089,7 +5089,7 @@
       "periodFrom": "Davr boşlaniş sanasi",
       "usedDays": "Foydalanilgan",
       "historyHint": "Bu davr böyiça ta'til tasdiqlangan buyruqlar orqali berilgan — faqat köriş uçun.",
-      "firstYearHint": "Birinçi iş yilida 6 oy tölmagan — ta'til rahbar qarori bilan beriladi (MK 227-modda)",
+      "firstYearHint": "Tavsiya: birinçi iş yilida ta'til 6 oy işlagandan keyin, ya'ni {date} dan beriladi (MK 227-modda)", "yearTaken": "{year}-yil uçun {period} davri biriktirilgan ({month}). Boşqa davrni biriktiriş uçun avval uni öçiring.",
       "notEntered": "Kiritilmagan",
       "hireHint": "Davr işga kirgan sanadan ({date}) oldin boşlanmaydi",
       "monthRequired": "Ta'til oyini tanlang",

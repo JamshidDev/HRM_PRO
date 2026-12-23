@@ -496,6 +496,8 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           const periods = this.work.card.periods
           const pick =
             periods.find((p) => p.id === periodId) ||
+            // Shu yilga biriktirilgan davr.
+            periods.find((p) => p.period_from && p.month) ||
             periods.find((p) => p.kind === 1) ||
             periods[0]
           this.pickPeriod(pick)
@@ -556,6 +558,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         ._addPeriod({ id: this.activeId, workerId: this.work.workerId, data })
         .then((res) => {
           this._workCard(res.data.data.id)
+          this._workSummary()
           this._workWorkers()
         })
     },
@@ -564,6 +567,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         ._removePeriod({ id: this.activeId, rowId })
         .then(() => {
           this._workCard()
+          this._workSummary()
           this._workWorkers()
         })
     },
