@@ -3022,6 +3022,9 @@
     "continuousStaj": "Continuous experience: {v} (since {date})",
     "totalStajTitle": "Total experience",
     "continuousStajTitle": "Continuous experience",
+    "continuousTooBig": "Continuous experience exceeds total experience by {diff}. Recheck the continuous experience date and the work history periods.",
+    "continuousAdvice": "There is a break in the work history: {from} – {to}. We recommend setting the continuous experience date to {to}. If the employee worked or did military service in this period, add it to the work history.",
+    "continuousInexact": "Job dates within {from} – {to} are inexact (1 January, or the same start and end day). Correct them in the work history first, then recheck the continuous experience date.",
     "continuousSince": "since {date}",
     "afterCurrent": "Current job started on {date} — only periods up to this date can be added",
     "period": "From - to"

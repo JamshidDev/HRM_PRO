@@ -3045,6 +3045,9 @@
     "continuousStaj": "Uzluksiz ish staji: {v} ({date} dan)",
     "totalStajTitle": "Umumiy ish staji",
     "continuousStajTitle": "Uzluksiz ish staji",
+    "continuousTooBig": "Uzluksiz staj umumiy stajdan {diff} katta. Uzluksiz staj sanasini va mehnat faoliyatidagi davrlarni qayta tekshiring.",
+    "continuousAdvice": "Mehnat faoliyatida uzilish bor: {from} – {to}. Uzluksiz staj sanasini {to} qilib kiritish tavsiya etiladi. Agar xodim bu davrda ishlagan yoki harbiy xizmatda bo‘lgan bo‘lsa, uni mehnat faoliyatiga kiriting.",
+    "continuousInexact": "{from} – {to} oralig‘idagi ish joylarining sanasi aniq emas (1-yanvar yoki boshlanish va tugash bir kun). Avval ularni mehnat faoliyatida to‘g‘rilang, keyin uzluksiz staj sanasini tekshiring.",
     "continuousSince": "{date} dan",
     "afterCurrent": "Joriy ish joyi {date} dan boshlangan — faqat shu sanagacha bo'lgan davr kiritiladi",
     "period": "Qachondan-qachongacha"

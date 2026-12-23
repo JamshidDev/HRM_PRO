@@ -1,9 +1,11 @@
 <script setup>
+  import { ErrorCircle16Filled } from '@vicons/fluent'
   import { useWorkerProfileStore, useComponentStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import icons from '@/assets/icons'
   import { UIDayPicker, UIProfileButton, UIFigBlock, UIFigField } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
+  import { continuousWarning } from '@/utils/careerStaj.js'
 
   /** Figma "Shaxsiy ma'lumotlar" bloki (node 2586:200189) */
   const store = useWorkerProfileStore()
@@ -34,6 +36,22 @@
     const e = Utils.experienceSince(store.payload.experience_date)
     return e ? t('workerProfile.personal.experienceValue', { year: e.year, month: e.month }) : null
   })
+
+  // Uzluksiz staj sanasi mehnat faoliyatidagi davrlarga solishtiriladi — sana o'zgarishi bilan qayta hisoblanadi.
+  const careers = ref([])
+  watch(
+    () => store.data?.uuid,
+    (uuid) => {
+      careers.value = []
+      if (!uuid) return
+      $ApiService.olCareerService._unified({ params: { uuid } }).then((res) => {
+        if (store.data?.uuid === uuid) careers.value = res.data.data ?? []
+      })
+    },
+    { immediate: true }
+  )
+  const experienceAdvice = computed(() => continuousWarning(careers.value, store.payload.experience_date))
+
   const isFutureDate = (ts) => ts > Date.now()
 
   const onCancel = () => {
@@ -153,7 +171,17 @@
         >
           <template #value>
             <span class="flex items-center justify-between gap-2">
-              <span>{{ Utils.timeOnlyDate(store.payload.experience_date) || '—' }}</span>
+              <span class="flex items-center gap-1.5">
+                {{ Utils.timeOnlyDate(store.payload.experience_date) || '—' }}
+                <n-tooltip v-if="experienceAdvice" trigger="hover" :style="{ maxWidth: '320px' }">
+                  <template #trigger>
+                    <button type="button" class="flex cursor-help text-warning" :aria-label="experienceAdvice">
+                      <n-icon size="16"><ErrorCircle16Filled /></n-icon>
+                    </button>
+                  </template>
+                  {{ experienceAdvice }}
+                </n-tooltip>
+              </span>
               <span v-if="railwayExperience" class="text-xs text-textColor2 whitespace-nowrap">
                 {{ railwayExperience }}
               </span>
@@ -168,6 +196,10 @@
             />
             <span v-if="railwayExperience" class="pl-1 text-xs text-textColor2">
               {{ railwayExperience }}
+            </span>
+            <span v-if="experienceAdvice" class="flex items-start gap-1 pl-1 text-xs text-textColor2">
+              <n-icon size="14" class="mt-px shrink-0 text-warning"><ErrorCircle16Filled /></n-icon>
+              {{ experienceAdvice }}
             </span>
           </div>
         </UIFigField>
