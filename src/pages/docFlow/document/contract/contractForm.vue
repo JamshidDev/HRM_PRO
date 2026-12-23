@@ -1,12 +1,13 @@
 <script setup>
   import validationRules from '@/utils/validationRules.js'
-  import { useContractStore, useComponentStore } from '@/store/modules/index.js'
+  import { useComponentStore } from '@/store/modules/index.js'
+  import { useContractFormStore } from '@/pages/docFlow/document/contract/contractFormStore.js'
   import ContractForm_1 from '@/pages/docFlow/document/contract/ui/ContractForm_1.vue'
   import ContractForm_2 from '@/pages/docFlow/document/contract/ui/ContractForm_2.vue'
   import ContractForm_3 from '@/pages/docFlow/document/contract/ui/ContractForm_3.vue'
   import ContractForm_4 from '@/pages/docFlow/document/contract/ui/ContractForm_4.vue'
 
-  const store = useContractStore()
+  const store = useContractFormStore()
   const componentStore = useComponentStore()
   const formRef = ref(null)
 
@@ -24,7 +25,9 @@
         // yaratiladi (2-qadam bo'sh). Boshqa turlar avvalgidek 3-qadamda yaratadi.
         // Tahrir rejimida oxirgi qadam — saqlash o'rniga qayta yuborish modali.
         const last = (store.activeTab === 1 && store.payload.type === 2) || store.activeTab === 3
-        if (last && store.editId) {
+        if (last && store.staffEdit) {
+          store._updateDetails(props.callBack)
+        } else if (last && store.editId) {
           store._submitEdit()
         } else if (store.activeTab === 1 && store.payload.type === 2) {
           store.saveLoading = true

@@ -3,6 +3,21 @@ import Utils from '@/utils/Utils.js'
 import { loadLiveRouteSequential } from '@/utils/liveRouteMode.js'
 import { useComponentStore } from '@/store/modules/index.js'
 
+// Lavozim maydonlari — ular o'zgarsa, buyruq ham kerak.
+const POSITION_KEYS = [
+  'position_date',
+  'department_position_id',
+  'group',
+  'rank',
+  'rate',
+  'salary',
+  'probation',
+  'vacation_main_day',
+  'additional_vacation_day'
+]
+const positionSnapshot = (payload) =>
+  JSON.stringify(POSITION_KEYS.map((key) => String(payload[key] ?? '')))
+
 // Hujjat drawer'idagi «Ma'lumotlar» tabi alohida nusxa bilan ishlaydi — yaratish modaliga tegmaydi.
 const storeOptions = {
   state: () => ({
@@ -99,6 +114,8 @@ const storeOptions = {
     // Tahrir rejimi: shartnoma id, tiklangan buyruq turi va qayta yuborish modali.
     editId: null,
     editCommandType: null,
+    // Ishlab turgan xodim shartnomasi (profil kartasi): { type_ids, directors, position_editable, signed, position }.
+    staffEdit: null,
     resendVisible: false,
     resendRows: [],
     resendLoading: false
@@ -301,6 +318,56 @@ const storeOptions = {
         this.visible = true
       })
     },
+    // Profil kartasidan tuzatish: yangi shartnoma ustasi to'ldirilgan holda ochiladi.
+    async _openDetails(id) {
+      const res = await $ApiService.contractService._details({ id })
+      const { form_state, ...staff } = res.data.data
+      this.resetForm()
+      this.restoreFormState(form_state)
+      // Yangi shartnomadagidek buyruq ham sukut bo'yicha yaratiladi.
+      this.payload.command_status = true
+      this.staffEdit = { ...staff, position: positionSnapshot(this.payload) }
+      this.elementId = id
+      this.activeTab = 1
+      this.stepNumber = 1
+      this.visible = true
+    },
+    // Buyruq bilan ochilgan lavozim maydonlari o'zgarganmi.
+    positionChanged() {
+      return (
+        this.staffEdit?.position_editable === false &&
+        this.staffEdit.position !== positionSnapshot(this.payload)
+      )
+    },
+    _updateDetails(callback) {
+      this.saveLoading = true
+      const { command_status, command_type, command_date, ...body } = this.buildData()
+      $ApiService.contractService
+        ._updateDetails({
+          id: this.elementId,
+          data: {
+            ...body,
+            number: String(body.number).trim(),
+            rank: body.rank == null ? null : String(body.rank),
+            contract_to_date: body.type === 1 ? null : body.contract_to_date,
+            command_status: Boolean(command_status),
+            // Buyruqsiz saqlanganda buyruq maydonlari yuborilmaydi.
+            command_type: command_status ? command_type : undefined,
+            command_date: command_status ? command_date : undefined,
+            form_state: this.snapshotFormState()
+          }
+        })
+        .then(() => {
+          this.activeTab = 4
+          this.stepNumber = 4
+          callback?.()
+        })
+        // Xatoni interceptor ko'rsatadi.
+        .catch(() => {})
+        .finally(() => {
+          this.saveLoading = false
+        })
+    },
     // Oxirgi qadam: yakuniy imzolovchilar → qayta yuborish modali.
     _submitEdit() {
       this.saveLoading = true
@@ -348,6 +415,7 @@ const storeOptions = {
       this.departmentCheck = []
       this.oneByOne = false
       this.editId = null
+      this.staffEdit = null
       this.editCommandType = null
       const now = new Date().getTime()
       this.payload.pin = null

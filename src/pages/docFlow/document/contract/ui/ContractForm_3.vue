@@ -14,7 +14,10 @@
   // Hujjat sanasi: yaratishda sozlamadagi oyna, tahrirda o'zgarmaydi.
   const { isCommandDateDisabled } = useDocumentDateLimit('contracts')
   const store = useContractFormStore()
+  const isFuture = (ts) => ts > Date.now()
   const componentStore = useComponentStore()
+  // Buyruq bilan ochilgan lavozim o'zgartirilsa — buyruq yaratish majburiy.
+  const switchLocked = computed(() => Boolean(store.editId) || store.positionChanged())
   const confirmationList = ref([])
   const financeList = ref([])
 
@@ -125,6 +128,11 @@
   onMounted(() => {
     syncConfirmationEv()
   })
+  // Ro'yxat forma ochilgandan keyin yuklansa ham tanlovda chiqadi.
+  watch(
+    () => componentStore.confirmationList,
+    () => syncConfirmationEv()
+  )
 </script>
 
 <template>
@@ -136,11 +144,11 @@
         <!-- Tahrirda buyruq bilan rasmiylashtirish holati o'zgarmaydi. -->
         <div
           class="command-switch"
-          @click="!store.editId && (store.payload.command_status = !store.payload.command_status)"
+          @click="!switchLocked && (store.payload.command_status = !store.payload.command_status)"
         >
           <n-switch
             v-model:value="store.payload.command_status"
-            :disabled="Boolean(store.editId)"
+            :disabled="switchLocked"
             size="small"
             @click.stop
           />
@@ -185,7 +193,7 @@
             class="w-full"
             v-model:value="store.payload.command_date"
             mode="day"
-            :is-date-disabled="isCommandDateDisabled"
+            :is-date-disabled="store.staffEdit ? isFuture : isCommandDateDisabled"
             :disabled="Boolean(store.editId)"
           />
         </UIFigField>

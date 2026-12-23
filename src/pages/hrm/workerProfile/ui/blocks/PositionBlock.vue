@@ -2,9 +2,17 @@
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import icons from '@/assets/icons'
-  import { UIBadge, UIFigBlock, UIFigField } from '@/components/index.js'
+  import { ArrowUndo20Regular, Edit20Regular } from '@vicons/fluent'
+  import { UIBadge, UIConfirm, UIFigBlock, UIFigField } from '@/components/index.js'
+  import {
+    useAccountStore,
+    useContractEditStore,
+    useOldCareerStore,
+    useWorkerProfileStore
+  } from '@/store/modules/index.js'
+  import ContractEditModal from './ContractEditModal.vue'
 
-  /** Ishga qabul shartnomasi (`contract`) yoki joriy lavozim (`current`) — faqat ko'rish. */
+  /** Ishga qabul shartnomasi (`contract`) yoki joriy lavozim (`current`). */
   const props = defineProps({
     item: { type: Object, required: true },
     kind: { type: String, default: 'current' }
@@ -15,6 +23,51 @@
 
   const isContract = computed(() => props.kind === 'contract')
   const contract = computed(() => props.item.contract)
+  const accountStore = useAccountStore()
+  const editStore = useContractEditStore()
+  const opening = ref(false)
+  const onEdit = async () => {
+    opening.value = true
+    try {
+      await editStore._openDetails(contract.value.id)
+    } catch {
+      // Xatoni interceptor ko'rsatadi.
+    } finally {
+      opening.value = false
+    }
+  }
+  const canWrite = computed(() => accountStore.checkPermission(accountStore.pn.hrContractsWrite))
+  const canEdit = computed(
+    () => isContract.value && Boolean(contract.value?.can_edit) && canWrite.value
+  )
+
+  // Backend nishonni faqat shtat joyi mavjud va vakant bo'lsa beradi.
+  const returnTarget = computed(() =>
+    !isContract.value && canWrite.value ? contract.value?.return_target : null
+  )
+  const returnText = computed(() => ({
+    position: [returnTarget.value?.department_name, returnTarget.value?.position_name]
+      .filter(Boolean)
+      .join(' — '),
+    date: Utils.timeOnlyDate(returnTarget.value?.position_date)
+  }))
+  const returnVisible = ref(false)
+  const returning = ref(false)
+  const profileStore = useWorkerProfileStore()
+  const careerStore = useOldCareerStore()
+  const onReturn = async () => {
+    returning.value = true
+    try {
+      await $ApiService.contractService._returnPosition({ id: contract.value.id })
+      returnVisible.value = false
+      profileStore._index()
+      careerStore._unified()
+    } catch {
+      // Xatoni interceptor ko'rsatadi.
+    } finally {
+      returning.value = false
+    }
+  }
   const moved = computed(() => Boolean(props.item.origin?.moved))
 
   // Muddat yo'q: muayyan (6) shartnomada — kiritilmagan, boshqalarda — muddatsiz.
@@ -44,17 +97,6 @@
     moved.value ? props.item.origin.agreement?.electronic_number : contract.value?.electronic_number
   )
 
-  const command = computed(() => {
-    const c = props.item.origin?.command
-    return (c && docText(c.number, c.date)) || null
-  })
-
-  const badge = computed(() => {
-    if (isContract.value) return contract.value?.type?.name
-    if (!props.item.origin) return null
-    return t(moved.value ? `${P}.moved` : `${P}.unchanged`)
-  })
-
   const staffFields = computed(() => [
     { label: 'workerProfile.personal.positionGroup', value: props.item.group },
     { label: 'workerProfile.personal.positionRank', value: props.item.rank },
@@ -79,7 +121,6 @@
       : [
           { label: `${P}.currentDate`, value: Utils.timeOnlyDate(props.item.position_date) },
           { label: `${P}.basis`, value: basis.value, wide: true },
-          { label: `${P}.command`, value: command.value },
           { label: 'documentSettings.electronicNumber', value: electronicNumber.value },
           ...staffFields.value
         ]
@@ -93,10 +134,11 @@
     :icon="icons.figBriefcase"
     :watermark="false"
   >
-    <template v-if="badge" #trailing>
+    <template v-if="isContract" #trailing>
       <UIBadge
-        :label="badge"
-        :type="!isContract && moved ? Utils.colorTypes.success : Utils.colorTypes.info"
+        v-if="contract?.type?.name"
+        :label="contract.type.name"
+        :type="Utils.colorTypes.info"
         :show-icon="false"
       />
     </template>
@@ -118,6 +160,44 @@
         :value="field.value || null"
       />
     </div>
+
+    <div v-if="canEdit" class="position-note position-note--info">
+      <span class="position-note__text">{{ $t(`${P}.edit.cardHint`) }}</span>
+      <n-button
+        size="small"
+        secondary
+        type="primary"
+        class="shrink-0"
+        :loading="opening"
+        @click="onEdit"
+      >
+        <template #icon>
+          <n-icon><Edit20Regular /></n-icon>
+        </template>
+        {{ $t('content.edit') }}
+      </n-button>
+    </div>
+    <div v-if="returnTarget" class="position-note position-note--danger">
+      <span class="position-note__text">{{ $t(`${P}.return.hint`, returnText) }}</span>
+      <n-button size="small" type="error" class="shrink-0" @click="returnVisible = true">
+        <template #icon>
+          <n-icon><ArrowUndo20Regular /></n-icon>
+        </template>
+        {{ $t(`${P}.return.action`) }}
+      </n-button>
+    </div>
+
+    <UIConfirm
+      v-model:visible="returnVisible"
+      type="warning"
+      danger
+      :title="$t(`${P}.return.action`)"
+      :message="$t(`${P}.return.confirm`, returnText)"
+      :confirm-text="$t(`${P}.return.submit`)"
+      :loading="returning"
+      @confirm="onReturn"
+    />
+    <ContractEditModal v-if="canEdit" />
   </UIFigBlock>
 </template>
 
@@ -127,11 +207,13 @@
     border-radius: 20px;
 
     :deep(.fig-block__header) {
+      min-height: 32px;
       padding: 4px 12px;
       border-radius: 16px 16px 4px 4px;
     }
 
     :deep(.fig-block__body) {
+      flex: 1;
       gap: 8px;
       padding: 8px 12px;
     }
@@ -154,6 +236,36 @@
 
   .position-grid__wide {
     grid-column: span 2;
+  }
+
+  .position-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    width: 100%;
+    margin-top: auto;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+  }
+
+  .position-note__text {
+    flex: 1 1 240px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--fig-text-primary);
+  }
+
+  .position-note--info {
+    border-color: color-mix(in srgb, var(--fig-text-brand) 25%, transparent);
+    background: color-mix(in srgb, var(--fig-text-brand) 7%, transparent);
+  }
+
+  .position-note--danger {
+    border-color: color-mix(in srgb, var(--fig-text-red) 35%, transparent);
+    background: color-mix(in srgb, var(--fig-text-red) 8%, transparent);
   }
 
   @media (max-width: 976px) {

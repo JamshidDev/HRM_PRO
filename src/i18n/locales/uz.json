@@ -1504,8 +1504,21 @@
       "command": "Buyruq",
       "basisAgreement": "Qo'shimcha kelishuv",
       "basisContract": "Mehnat shartnomasi",
-      "unchanged": "Ishga qabul qilingan lavozimida",
-      "moved": "Boshqa lavozimga o'tgan",
+      "edit": {
+        "title": "Mehnat shartnomasini tahrirlash",
+        "draftHint": "Saqlangach, shartnoma hujjati qayta tuzilib, qoralamaga tushadi. Uni Shartnomalar bo'limidan imzolashga yuborasiz.",
+        "signedHint": "Saqlangach, tasdiqlangan hujjat qayta qoralamaga tushadi, oldingi imzolar bekor bo'ladi. Uni Shartnomalar bo'limidan qaytadan imzolashga yuborasiz.",
+        "noticeTitle": "Bu yangi shartnoma emas — ilgari xato tuzilgan shartnomani tuzatyapsiz",
+        "cardHint": "Shartnomada xatolik bo'lsa, tahrirlang. Saqlangach, uning tasdiqlangan hujjati qayta qoralamaga tushadi.",
+        "positionLocked": "Lavozim buyruq bilan ochilgan. Lavozim maydonlarini o'zgartirsangiz, yangi buyruq ham yaratiladi: u tasdiqlangach, eski qabul buyrug'i bekor qilinadi.",
+        "saved": "Shartnoma tuzatildi. Uni Shartnomalar bo'limidan imzolashga yuboring."
+      },
+      "return": {
+        "hint": "Xodim adashib boshqa lavozimga o'tkazilgan bo'lsa, shartnomadagi lavozimiga qaytaring: {position}, {date} dan.",
+        "action": "Asosiy shartnomadagi lavozimga qaytarish",
+        "confirm": "Xodim {date} dan «{position}» lavozimida ishlayotgan bo'ladi. Undan keyingi o'tkazishlar mehnat faoliyatidan olinadi, ularning kelishuvi va buyrug'i bekor qilinadi. Ta'til, safar va ish grafigi shu lavozimga ko'chadi. Bu amalni ortga qaytarib bo'lmaydi.",
+        "submit": "Qaytarish"
+      },
       "positionDate": "Lavozim sanasi",
       "position": "Lavozimi",
       "title": "Lavozim ma'lumotlari"

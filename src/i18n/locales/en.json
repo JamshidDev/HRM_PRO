@@ -1488,8 +1488,21 @@
       "command": "Order",
       "basisAgreement": "Additional agreement",
       "basisContract": "Employment contract",
-      "unchanged": "Same position since hire",
-      "moved": "Moved to another position",
+      "edit": {
+        "title": "Edit employment contract",
+        "draftHint": "After saving, the contract document is rebuilt as a draft. Send it for signing from the Contracts section.",
+        "signedHint": "After saving, the approved document returns to draft and earlier signatures are voided. Send it for signing again from the Contracts section.",
+        "noticeTitle": "This is not a new contract — you are correcting one that was drawn up with a mistake",
+        "cardHint": "If the contract has a mistake, edit it. After saving, its approved document returns to draft.",
+        "positionLocked": "The position was opened by an order. If you change the position fields, a new order is created too: once it is approved, the old hiring order is cancelled.",
+        "saved": "The contract has been corrected. Send it for signing from the Contracts section."
+      },
+      "return": {
+        "hint": "If the employee was moved to another position by mistake, return them to the contract position: {position}, from {date}.",
+        "action": "Return to the main contract position",
+        "confirm": "The employee will hold the position “{position}” from {date}. Later transfers are removed from the work history, and their agreements and orders are cancelled. Leaves, trips and the work schedule move to this position. This cannot be undone.",
+        "submit": "Return"
+      },
       "positionDate": "Position date",
       "position": "Position",
       "title": "Position details"

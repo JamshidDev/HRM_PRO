@@ -1475,8 +1475,21 @@
       "command": "Buyrıq",
       "basisAgreement": "Qosımsha kelisim",
       "basisContract": "Miynet shártnaması",
-      "unchanged": "Jumısqa qabıl etilgen lawazımında",
-      "moved": "Basqa lawazımǵa ótken",
+      "edit": {
+        "title": "Miynet shártnamasın redaktorlaw",
+        "draftHint": "Saqlanǵannan keyin shártnama hújjeti qayta dúzilip, qaralamaǵa túsedi. Onı Shártnamalar bóliminen qol qoyıwǵa jiberesiz.",
+        "signedHint": "Saqlanǵannan keyin tastıyıqlanǵan hújjet qayta qaralamaǵa túsedi, aldıńǵı qollar biykar boladı. Onı Shártnamalar bóliminen qaytadan qol qoyıwǵa jiberesiz.",
+        "noticeTitle": "Bul jańa shártnama emes — aldın qáte dúzilgen shártnamanı dúzetip atırsız",
+        "cardHint": "Shártnamada qátelik bolsa, redaktorlań. Saqlanǵannan keyin onıń tastıyıqlanǵan hújjeti qayta qaralamaǵa túsedi.",
+        "positionLocked": "Lawazım buyrıq penen ashılǵan. Lawazım maydanların ózgertseńiz, jańa buyrıq ta jaratıladı: ol tastıyıqlanǵannan keyin eski qabıllaw buyrıǵı biykar etiledi.",
+        "saved": "Shártnama dúzetildi. Onı Shártnamalar bóliminen qol qoyıwǵa jiberiń."
+      },
+      "return": {
+        "hint": "Xızmetker qátelesip basqa lawazımǵa ótkerilgen bolsa, shártnamadaǵı lawazımına qaytarıń: {position}, {date} dan.",
+        "action": "Tiykarǵı shártnamadaǵı lawazımǵa qaytarıw",
+        "confirm": "Xızmetker {date} dan «{position}» lawazımında islep atırǵan boladı. Onnan keyingi ótkeriwler miynet xızmetinen alınadı, olardıń kelisimi hám buyrıǵı biykar etiledi. Demalıs, sapar hám jumıs grafigi usı lawazımǵa kóshedi. Bul ámeldi artqa qaytarıp bolmaydı.",
+        "submit": "Qaytarıw"
+      },
       "positionDate": "Lawazım sánesi",
       "position": "Lawazımı",
       "title": "Lawazım maǵlıwmatları"

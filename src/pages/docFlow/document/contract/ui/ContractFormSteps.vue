@@ -1,6 +1,6 @@
 <script setup>
   import { UIFigSteps } from '@/components/index.js'
-  import { useContractStore } from '@/store/modules/index.js'
+  import { useContractFormStore } from '../contractFormStore.js'
   import i18n from '@/i18n/index.js'
 
   /**
@@ -9,7 +9,7 @@
    * shuning uchun forma bilan bir vaqtda o'zi yangilanadi.
    */
   const { t } = i18n.global
-  const store = useContractStore()
+  const store = useContractFormStore()
 
   const steps = computed(() => [
     { key: 'one', label: t('contractPage.step.stepOne') },

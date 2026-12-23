@@ -892,6 +892,7 @@
     () =>
       !isApplication.value &&
       !isMyDocs.value &&
+      !store.document?.document?.card_only &&
       store.permissions.canEdit &&
       (!isRouteDoc.value || accountStore.checkPermission(ROUTE_WRITE[store.model]))
   )

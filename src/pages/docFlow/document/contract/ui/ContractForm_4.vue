@@ -1,5 +1,8 @@
 <script setup>
   import icons from '@/assets/icons'
+  import { useContractFormStore } from '../contractFormStore.js'
+
+  const store = useContractFormStore()
 </script>
 
 <template>
@@ -11,7 +14,9 @@
       </n-icon>
     </span>
     <h3 class="text-base font-semibold text-fig-text-primary text-center">
-      {{ $t('contractPage.succeedText') }}
+      {{
+        $t(store.staffEdit ? 'workerProfile.position.edit.saved' : 'contractPage.succeedText')
+      }}
     </h3>
   </div>
 </template>
