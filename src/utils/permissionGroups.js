@@ -1391,6 +1391,26 @@ export const PERMISSION_GROUPS = [
       { prefix: 'integration-daily-attendance', label: 'integrationPerm.dailyAttendance' },
       { prefix: 'integration-1c-attendance', label: 'integrationPerm.oneCAttendance' },
       { prefix: 'integration-orders', label: 'integrationPerm.orders' },
+      {
+        prefix: 'integration-assistant-statistics',
+        label: 'integrationPerm.assistantStatistics'
+      },
+      {
+        prefix: 'integration-assistant-workers',
+        label: 'integrationPerm.assistantWorkers'
+      },
+      {
+        prefix: 'integration-assistant-vacations',
+        label: 'integrationPerm.assistantVacations'
+      },
+      {
+        prefix: 'integration-assistant-birthdays',
+        label: 'integrationPerm.assistantBirthdays'
+      },
+      {
+        prefix: 'integration-assistant-commands',
+        label: 'integrationPerm.assistantCommands'
+      },
       { prefix: 'integration-station-workers', label: 'integrationPerm.stationWorkers' },
       { prefix: 'integration-station-worker', label: 'integrationPerm.stationWorker' },
       { prefix: 'integration-station-resume', label: 'integrationPerm.stationResume' },

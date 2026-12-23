@@ -7914,6 +7914,11 @@
     "dailyAttendance": "Ежедневная посещаемость",
     "oneCAttendance": "1C: ежедневная посещаемость",
     "orders": "Приказы",
+    "assistantStatistics": "AI-помощник: общие цифры",
+    "assistantWorkers": "AI-помощник: сотрудники (ФИО, отдел, должность)",
+    "assistantVacations": "AI-помощник: отпуска",
+    "assistantBirthdays": "AI-помощник: дни рождения (без года)",
+    "assistantCommands": "AI-помощник: приказы (номер, дата, вид)",
     "businessTripsIncoming": "Прибывшие в командировку"
   },
   "kpiPage": {

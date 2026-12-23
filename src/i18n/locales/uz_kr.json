@@ -8587,6 +8587,11 @@
     "dailyAttendance": "Кунлик давомат",
     "oneCAttendance": "1C: кунлик давомат",
     "orders": "Буйруқлар",
+    "assistantStatistics": "AI ёрдамчи: умумий сонлар",
+    "assistantWorkers": "AI ёрдамчи: ходимлар (Ф.И.Ш, бўлим, лавозим)",
+    "assistantVacations": "AI ёрдамчи: таътиллар",
+    "assistantBirthdays": "AI ёрдамчи: туғилган кунлар (йилсиз)",
+    "assistantCommands": "AI ёрдамчи: буйруқлар (рақам, сана, тур)",
     "businessTripsIncoming": "Сафар билан келган ходимлар"
   },
   "examMonitoringPage": {

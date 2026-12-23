@@ -7962,6 +7962,11 @@
     "dailyAttendance": "Kunlik davomat",
     "oneCAttendance": "1C: kunlik davomat",
     "orders": "Buyruqlar",
+    "assistantStatistics": "AI yordamchi: umumiy sonlar",
+    "assistantWorkers": "AI yordamchi: xodimlar (F.I.Sh, bo'lim, lavozim)",
+    "assistantVacations": "AI yordamchi: ta'tillar",
+    "assistantBirthdays": "AI yordamchi: tug'ilgan kunlar (yilsiz)",
+    "assistantCommands": "AI yordamchi: buyruqlar (raqam, sana, tur)",
     "businessTripsIncoming": "Safar bilan kelgan xodimlar"
   },
   "kpiPage": {

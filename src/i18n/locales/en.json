@@ -7903,6 +7903,11 @@
     "dailyAttendance": "Daily attendance",
     "oneCAttendance": "1C: daily attendance",
     "orders": "Orders",
+    "assistantStatistics": "AI assistant: overall numbers",
+    "assistantWorkers": "AI assistant: employees (name, department, position)",
+    "assistantVacations": "AI assistant: vacations",
+    "assistantBirthdays": "AI assistant: birthdays (no year)",
+    "assistantCommands": "AI assistant: orders (number, date, type)",
     "businessTripsIncoming": "Incoming business-trip workers"
   },
   "kpiPage": {

@@ -7792,6 +7792,11 @@
     "dailyAttendance": "Kúnlik qatnasıq",
     "oneCAttendance": "1C: kúnlik qatnasıq",
     "orders": "Buyrıqlar",
+    "assistantStatistics": "AI járdemshi: ulıwma sanlar",
+    "assistantWorkers": "AI járdemshi: xızmetkerler (F.A.Á, bólim, lawazım)",
+    "assistantVacations": "AI járdemshi: dem alıslar",
+    "assistantBirthdays": "AI járdemshi: tuwılǵan kúnler (jılsız)",
+    "assistantCommands": "AI járdemshi: buyrıqlar (nomer, sáne, túr)",
     "businessTripsIncoming": "Sapar menen kelgen xızmetkerler"
   },
   "kpiPage": {
