@@ -9044,6 +9044,10 @@
     "onlyFiles": "File only",
     "empty": "No requests found",
     "organizations": "Organizations",
+    "waiting": "Waiting {n} d",
+    "nextUnanswered": "Next",
+    "chooseOrgTitle": "No organization selected",
+    "chooseOrg": "Select an organization on the left to see its requests",
     "chooseTitle": "No request selected",
     "choose": "Select a request from the list",
     "loadError": "Could not load the data",
@@ -9058,7 +9062,7 @@
     "requiredField": "Fill in the “{name}” field",
     "status": {
       "new": "New",
-      "viewed": "Viewed",
+      "viewed": "Unanswered",
       "answered": "Answered"
     }
   }

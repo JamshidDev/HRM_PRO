@@ -1,9 +1,18 @@
 <script setup>
   import dayjs from 'dayjs'
-  import { Attach16Regular, TextBulletListSquareEdit20Regular } from '@vicons/fluent'
+  import {
+    Attach16Regular,
+    BuildingMultiple20Regular,
+    Dismiss16Regular,
+    TextBulletListSquareEdit20Regular
+  } from '@vicons/fluent'
   import { NoDataPicture, UISearchInput, UISegmentTabs } from '@/components/index.js'
   import { SUPPORT_STATUS, useSupportRequestStore } from '@/store/modules/index.js'
+  import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
+  import LoadError from './LoadError.vue'
+  import OrganizationList from './OrganizationList.vue'
+  import SelectionBar from './SelectionBar.vue'
   import StatusChip from './StatusChip.vue'
   import WorkerAvatar from './WorkerAvatar.vue'
 
@@ -14,8 +23,8 @@
 
   const tabs = computed(() => [
     { id: 0, name: t('content.all') },
-    { id: SUPPORT_STATUS.new, name: t('supportRequestsPage.status.new') },
-    { id: SUPPORT_STATUS.viewed, name: t('supportRequestsPage.status.viewed') },
+    { id: SUPPORT_STATUS.new, name: t('supportRequestsPage.status.new'), badge: newTotal.value || undefined },
+    { id: SUPPORT_STATUS.viewed, name: t('supportRequestsPage.status.viewed'), badge: store.unansweredTotal || undefined },
     { id: SUPPORT_STATUS.answered, name: t('supportRequestsPage.status.answered') }
   ])
 
@@ -23,30 +32,40 @@
   const orgNames = computed(
     () => new Map(store.organizations.map((v) => [v.organization_id, orgName(v)]))
   )
-  const newTotal = computed(() => store.organizations.reduce((a, v) => a + v.new_count, 0))
 
-  // 0 — korxonasiz murojaatlar (backend shartnomasi), -1 — barchasi.
-  const ALL = -1
-  const orgOptions = computed(() => [
-    { value: ALL, label: t('supportRequestsPage.allOrganizations'), fresh: newTotal.value },
-    ...store.organizations.map((v) => ({
-      value: v.organization_id ?? 0,
-      label: orgName(v),
-      fresh: v.new_count
-    }))
-  ])
+  // Tor ekranda korxonalar ustuni o'rniga — xuddi shu ro'yxat popover'da.
+  const orgOpen = ref(false)
+  const selectedOrg = computed(() => {
+    const id = store.params.organization_id
+    if (id === null) return null
+    return store.organizations.find((v) => (v.organization_id ?? 0) === id) ?? { name: '', new_count: 0 }
+  })
 
-  const renderOrg = (o) =>
-    h('div', { class: 'flex items-center gap-2' }, [
-      h('span', { class: 'min-w-0 truncate' }, o.label),
-      o.fresh
-        ? h(
-            'span',
-            { class: 'shrink-0 rounded-full bg-primary px-1.5 text-[11px] leading-[18px] font-semibold text-white' },
-            o.fresh
-          )
-        : null
-    ])
+  // «Yangi» tabidagi son — tanlangan korxonaniki, «Barchasi»da umumiysi.
+  const newTotal = computed(
+    () => selectedOrg.value?.new_count ?? store.organizations.reduce((a, v) => a + v.new_count, 0)
+  )
+
+  const selectedIndex = computed(() => {
+    const i = store.list.findIndex((v) => v.id === store.selectedId)
+    return i < 0 ? null : i
+  })
+
+  // Yangi sahifa / filtr natijasi yuqoridan o'qiladi.
+  const scrollRef = ref(null)
+  watch(
+    () => store.listVersion,
+    () => scrollRef.value?.scrollTo({ top: 0 })
+  )
+
+  // «Keyingisi» bosilganda tanlangan qator ko'rinib tursin.
+  watch(
+    () => store.selectedId,
+    async () => {
+      await nextTick()
+      scrollRef.value?.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+  )
 
   // Bugun — soat, kecha — «Kecha», undan oldin — sana.
   const timeLabel = (value) => {
@@ -54,6 +73,18 @@
     if (d.isSame(dayjs(), 'day')) return d.format('HH:mm')
     if (d.isSame(dayjs().subtract(1, 'day'), 'day')) return t('liveChatPage.yesterday')
     return d.format('DD.MM.YYYY')
+  }
+
+  const oneOrg = computed(() => store.params.organization_id !== null)
+
+  // Javobsiz murojaat necha kundan beri kutyapti (to'liq sutka).
+  const waitDays = (v) =>
+    v.status === SUPPORT_STATUS.answered ? 0 : Math.max(0, dayjs().diff(v.created_at, 'day'))
+  const LATE_DAYS = 3
+  const waitClass = (v) => {
+    const days = waitDays(v)
+    if (!days) return 'text-textColor3'
+    return ['font-medium', days >= LATE_DAYS ? 'text-fig-text-red' : 'text-fig-chip-amber-text']
   }
 
   const onStatus = (id) => {
@@ -81,11 +112,6 @@
       <h1 class="m-0 truncate text-lg leading-6 font-semibold text-textColor0">
         {{ $t('supportRequestsPage.name') }}
       </h1>
-      <span
-        v-if="newTotal"
-        class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-white"
-        :title="$t('supportRequestsPage.status.new')"
-      >{{ newTotal }}</span>
       <n-tooltip v-if="canWrite" trigger="hover">
         <template #trigger>
           <n-button
@@ -104,31 +130,58 @@
     <div class="grid-tool">
       <UISearchInput
         v-model:value="store.params.search"
+        class="skip-format min-w-0 flex-1"
         :placeholder="$t('supportRequestsPage.search')"
         @update:value="onSearch"
       />
+      <n-popover
+        v-model:show="orgOpen"
+        trigger="click"
+        placement="bottom-end"
+        :show-arrow="false"
+        class="rounded-2xl! p-0!"
+      >
+        <template #trigger>
+          <n-button
+            class="size-9! shrink-0 xl:hidden!"
+            secondary
+            circle
+            :type="selectedOrg ? 'primary' : 'default'"
+            :title="$t('supportRequestsPage.organizations')"
+            :aria-label="$t('supportRequestsPage.organizations')"
+          >
+            <template #icon><n-icon size="20"><BuildingMultiple20Regular /></n-icon></template>
+          </n-button>
+        </template>
+        <div class="support-grid w-[320px] max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl">
+          <OrganizationList class="flex h-[min(480px,60vh)]" @pick="orgOpen = false" />
+        </div>
+      </n-popover>
     </div>
-    <!-- Tor ekranda korxonalar ustuni o'rniga tanlagich. -->
-    <div class="grid-tool xl:hidden!">
-      <n-select
-        :value="store.params.organization_id ?? ALL"
-        :options="orgOptions"
-        :render-label="renderOrg"
-        :loading="store.orgLoading"
+    <!-- Tanlangan korxona: faqat tanlanganda qator egallaydi. -->
+    <div v-if="selectedOrg" class="grid-tool xl:hidden!">
+      <n-icon size="18" class="shrink-0 text-primary"><BuildingMultiple20Regular /></n-icon>
+      <span class="min-w-0 flex-1 truncate text-[13px] font-medium text-textColor0" :title="orgName(selectedOrg)">{{
+        orgName(selectedOrg)
+      }}</span>
+      <n-button
+        class="-mr-1.5!"
+        quaternary
+        circle
+        size="small"
+        :title="$t('supportRequestsPage.allOrganizations')"
         :aria-label="$t('supportRequestsPage.allOrganizations')"
-        filterable
-        @update:value="(v) => store.selectOrganization(v === ALL ? null : v)"
-      />
+        @click="store.selectOrganization(null)"
+      >
+        <template #icon><Dismiss16Regular /></template>
+      </n-button>
     </div>
     <div class="grid-tool overflow-x-auto [scrollbar-width:none]">
       <UISegmentTabs :tabs="tabs" size="sm" :model-value="store.params.status" @update:model-value="onStatus" />
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto">
-      <div v-if="store.listError" class="flex flex-col items-center gap-3 px-6 py-16">
-        <span class="text-center text-sm text-textColor2">{{ $t('supportRequestsPage.loadError') }}</span>
-        <n-button size="small" @click="store._index()">{{ $t('content.retry') }}</n-button>
-      </div>
+    <div ref="scrollRef" class="min-h-0 flex-1 overflow-y-auto">
+      <LoadError v-if="store.listError" @retry="store._index()" />
       <template v-else-if="store.loading && !store.list.length">
         <div v-for="i in 6" :key="i" class="grid-item">
           <n-skeleton circle :width="40" :height="40" />
@@ -140,43 +193,73 @@
         </div>
       </template>
       <NoDataPicture v-else-if="!store.list.length" :title="$t('supportRequestsPage.empty')" hint="" />
-      <div v-else class="transition-opacity" :class="store.loading && 'opacity-60'">
-        <button
-          v-for="item in store.list"
-          :key="item.id"
-          type="button"
-          class="request-item grid-item grid-press"
-          :class="store.selectedId === item.id && 'is-selected'"
-          :aria-pressed="store.selectedId === item.id"
-          @click="store.open(item.id)"
+      <div v-else class="support-rows">
+        <SelectionBar :index="selectedIndex" />
+        <!-- Filtr almashsa ro'yxat qaytadan chiqadi; fonda kelgan yangi qator esa joyiga suriladi. -->
+        <TransitionGroup
+          :key="store.listVersion"
+          name="support-row"
+          tag="div"
+          appear
+          class="relative transition-opacity duration-200"
+          :class="store.loading && 'opacity-50'"
         >
-          <WorkerAvatar :name="item.worker" />
-          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span class="flex items-baseline gap-2">
-              <span
-                class="min-w-0 flex-1 truncate text-sm leading-5 text-textColor0"
-                :class="item.status === SUPPORT_STATUS.new ? 'font-semibold' : 'font-medium'"
-              >{{ item.worker || $t('supportRequestsPage.unknownWorker') }}</span>
-              <span class="shrink-0 text-xs text-textColor3 tabular-nums">{{ timeLabel(item.created_at) }}</span>
-            </span>
-            <span
-              class="truncate text-[13px] leading-[18px]"
-              :class="[
-                item.status === SUPPORT_STATUS.new ? 'text-textColor1' : 'text-textColor3',
-                !item.text && 'italic'
-              ]"
-            >{{ item.text || $t('supportRequestsPage.onlyFiles') }}</span>
-            <span class="flex h-5 items-center gap-2 text-xs text-textColor3">
-              <span class="min-w-0 flex-1 truncate">{{
-                orgNames.get(item.organization_id) || $t('supportRequestsPage.noOrganization')
-              }}</span>
-              <span v-if="item.files_count" class="flex shrink-0 items-center gap-0.5 tabular-nums">
-                <n-icon size="14"><Attach16Regular /></n-icon>{{ item.files_count }}
+          <button
+            v-for="(item, i) in store.list"
+            :key="item.id"
+            type="button"
+            class="request-item grid-item grid-press"
+            :class="store.selectedId === item.id && 'is-selected'"
+            :style="{ '--i': Math.min(i, 10) }"
+            :aria-pressed="store.selectedId === item.id"
+            @click="store.open(item.id)"
+          >
+            <WorkerAvatar :name="item.worker" />
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="flex items-baseline gap-2">
+                <span
+                  class="min-w-0 flex-1 truncate text-sm leading-5"
+                  :class="item.status === SUPPORT_STATUS.new ? 'font-semibold text-textColor0' : 'text-textColor1'"
+                >{{ item.worker || $t('supportRequestsPage.unknownWorker') }}</span>
+                <span
+                  class="shrink-0 text-xs tabular-nums"
+                  :class="waitClass(item)"
+                  :title="Utils.dateTimeShortLabel(item.created_at)"
+                >{{
+                  waitDays(item)
+                    ? $t('supportRequestsPage.waiting', { n: waitDays(item) })
+                    : timeLabel(item.created_at)
+                }}</span>
               </span>
-              <StatusChip class="shrink-0" :status="item.status" />
+              <!-- Bitta korxona tanlanganda uning nomi har qatorda takrorlanmaydi, o'rniga matn ikki qator. -->
+              <span class="flex items-end gap-2">
+                <span
+                  class="min-w-0 flex-1 text-[13px] leading-[18px]"
+                  :class="[
+                    oneOrg ? 'line-clamp-2 min-h-9 break-words' : 'truncate',
+                    item.status === SUPPORT_STATUS.new ? 'text-textColor1' : 'text-textColor3',
+                    !item.text && 'italic'
+                  ]"
+                >{{ item.text || $t('supportRequestsPage.onlyFiles') }}</span>
+                <span v-if="oneOrg" class="flex h-5 shrink-0 items-center gap-2 text-xs text-textColor3">
+                  <span v-if="item.files_count" class="flex items-center gap-0.5 tabular-nums">
+                    <n-icon size="14"><Attach16Regular /></n-icon>{{ item.files_count }}
+                  </span>
+                  <StatusChip :status="item.status" />
+                </span>
+              </span>
+              <span v-if="!oneOrg" class="flex h-5 items-center gap-2 text-xs text-textColor3">
+                <span class="min-w-0 flex-1 truncate">{{
+                  orgNames.get(item.organization_id) || $t('supportRequestsPage.noOrganization')
+                }}</span>
+                <span v-if="item.files_count" class="flex shrink-0 items-center gap-0.5 tabular-nums">
+                  <n-icon size="14"><Attach16Regular /></n-icon>{{ item.files_count }}
+                </span>
+                <StatusChip class="shrink-0" :status="item.status" />
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+        </TransitionGroup>
       </div>
     </div>
 

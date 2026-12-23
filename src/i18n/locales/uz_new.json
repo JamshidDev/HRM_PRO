@@ -9478,6 +9478,10 @@
     "onlyFiles": "Faqat fayl yuborilgan",
     "empty": "Murojaat topilmadi",
     "organizations": "Korxonalar",
+    "waiting": "{n} kun kutmoqda",
+    "nextUnanswered": "Keyingisi",
+    "chooseOrgTitle": "Korxona tanlanmagan",
+    "chooseOrg": "Murojaatlarni köriş uçun çapdagi röyxatdan korxonani tanlang",
     "chooseTitle": "Murojaat tanlanmagan",
     "choose": "Köriş uçun röyxatdan murojaatni tanlang",
     "loadError": "Ma'lumotni yuklab bölmadi",
@@ -9492,7 +9496,7 @@
     "requiredField": "«{name}» maydonini töldiring",
     "status": {
       "new": "Yangi",
-      "viewed": "Körildi",
+      "viewed": "Javobsiz",
       "answered": "Javob berildi"
     }
   }

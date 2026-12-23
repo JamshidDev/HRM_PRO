@@ -9244,6 +9244,10 @@
     "onlyFiles": "Faqat fayl yuborilgan",
     "empty": "Murojaat topilmadi",
     "organizations": "Korxonalar",
+    "waiting": "{n} kun kutmoqda",
+    "nextUnanswered": "Keyingisi",
+    "chooseOrgTitle": "Korxona tanlanmagan",
+    "chooseOrg": "Murojaatlarni ko'rish uchun chapdagi ro'yxatdan korxonani tanlang",
     "chooseTitle": "Murojaat tanlanmagan",
     "choose": "Ko'rish uchun ro'yxatdan murojaatni tanlang",
     "loadError": "Ma'lumotni yuklab bo'lmadi",
@@ -9258,7 +9262,7 @@
     "requiredField": "«{name}» maydonini to'ldiring",
     "status": {
       "new": "Yangi",
-      "viewed": "Ko'rildi",
+      "viewed": "Javobsiz",
       "answered": "Javob berildi"
     }
   }

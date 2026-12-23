@@ -1,5 +1,5 @@
 <script setup>
-  import { Add20Regular, Delete20Regular, Edit20Regular, TextBulletListSquareEdit20Regular } from '@vicons/fluent'
+  import { Add24Regular, Delete24Regular, Edit24Regular, TextBulletListSquareEdit20Regular } from '@vicons/fluent'
   import { UIDeleteConfirm, UIModal } from '@/components/index.js'
   import { useSupportRequestStore } from '@/store/modules/index.js'
   import i18n from '@/i18n/index.js'
@@ -57,9 +57,11 @@
   <UIModal
     v-model:visible="store.templatesVisible"
     :width="600"
+    height="min(85vh, 460px)"
+    compact
     :title="$t('supportRequestsPage.templates')"
   >
-    <n-form v-if="editing" ref="formRef" class="p-2" :model="form" :rules="rules">
+    <n-form v-if="editing" ref="formRef" class="skip-format" :model="form" :rules="rules">
       <n-form-item :label="$t('supportRequestsPage.templateTitle')" path="title">
         <n-input v-model:value="form.title" :maxlength="150" />
       </n-form-item>
@@ -68,7 +70,7 @@
           v-model:value="form.text"
           type="textarea"
           :maxlength="5000"
-          :autosize="{ minRows: 5, maxRows: 14 }"
+          :rows="9"
         />
       </n-form-item>
       <div class="grid grid-cols-2 gap-2">
@@ -81,37 +83,37 @@
       </div>
     </n-form>
 
-    <div v-else class="flex flex-col gap-4 p-2">
-      <n-spin :show="store.templatesLoading">
-        <div v-if="!store.templates.length" class="flex min-h-40 flex-col items-center justify-center gap-3 p-6">
+    <div v-else class="flex h-full flex-col gap-2">
+      <n-spin class="min-h-0 flex-1" content-class="h-full" :show="store.templatesLoading">
+        <div v-if="!store.templates.length" class="flex h-full flex-col items-center justify-center gap-3 p-6">
           <div class="flex size-14 items-center justify-center rounded-full bg-brand-surface">
             <n-icon size="26" class="text-primary"><TextBulletListSquareEdit20Regular /></n-icon>
           </div>
           <span class="text-center text-sm text-textColor3">{{ $t('supportRequestsPage.templatesEmpty') }}</span>
         </div>
-        <div v-else class="flex max-h-[55vh] flex-col gap-2 overflow-y-auto">
+        <div v-else class="flex h-full flex-col gap-2 overflow-y-auto">
           <div
             v-for="item in store.templates"
             :key="item.id"
-            class="flex shrink-0 items-start gap-3 rounded-2xl border border-surface-line/60 py-3 pr-2 pl-4"
+            class="flex shrink-0 items-center gap-3 rounded-xl border border-surface-line/70 bg-surface-ground/50 py-2.5 pr-2.5 pl-3 transition-colors hover:border-primary/40"
           >
-            <div class="min-w-0 flex-1 py-1">
+            <div class="min-w-0 flex-1">
               <div class="text-sm leading-5 font-semibold break-words text-textColor0">{{ item.title }}</div>
-              <div class="mt-1 line-clamp-3 text-[13px] leading-[18px] break-words whitespace-pre-wrap text-textColor3">{{ item.text }}</div>
+              <div class="mt-0.5 line-clamp-3 text-[13px] leading-[18px] break-words whitespace-pre-wrap text-textColor3">{{ item.text }}</div>
             </div>
-            <div class="flex shrink-0">
-              <n-button quaternary circle :aria-label="$t('content.edit')" @click="openForm(item)">
-                <template #icon><Edit20Regular /></template>
+            <div class="flex shrink-0 gap-1.5">
+              <n-button class="size-9! rounded-[10px]!" secondary type="primary" :title="$t('content.edit')" :aria-label="$t('content.edit')" @click="openForm(item)">
+                <template #icon><n-icon size="20" class="nk-bold-icon"><Edit24Regular /></n-icon></template>
               </n-button>
-              <n-button quaternary circle type="error" :aria-label="$t('content.delete')" @click="deleteItem = item">
-                <template #icon><Delete20Regular /></template>
+              <n-button class="size-9! rounded-[10px]!" secondary type="error" :title="$t('content.delete')" :aria-label="$t('content.delete')" @click="deleteItem = item">
+                <template #icon><n-icon size="20" class="nk-bold-icon"><Delete24Regular /></n-icon></template>
               </n-button>
             </div>
           </div>
         </div>
       </n-spin>
-      <n-button type="primary" size="large" block @click="openForm()">
-        <template #icon><Add20Regular /></template>
+      <n-button class="shrink-0" type="primary" size="large" block @click="openForm()">
+        <template #icon><n-icon size="20" class="nk-bold-icon"><Add24Regular /></n-icon></template>
         {{ $t('content.add') }}
       </n-button>
     </div>
