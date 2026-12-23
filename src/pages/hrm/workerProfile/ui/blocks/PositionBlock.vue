@@ -98,16 +98,20 @@
     { label: 'workerProfile.personal.positionRate', value: props.item.rate }
   ])
 
+  const title = computed(() => {
+    if (!isContract.value) return props.item.card_name || props.item.post_name || '—'
+    return contract.value?.number ? `№ ${contract.value.number}` : '—'
+  })
+
   const fields = computed(() =>
     isContract.value
       ? [
-          { label: `${P}.contractNumber`, value: contract.value?.number },
           { label: `${P}.contractDate`, value: Utils.timeOnlyDate(contract.value?.contract_date) },
-          { label: `${P}.contractToDate`, value: contractToDate.value },
           {
             label: `${P}.hireDate`,
             value: Utils.timeOnlyDate(props.item.origin?.hired_at ?? contract.value?.contract_date)
           },
+          { label: `${P}.contractToDate`, value: contractToDate.value },
           {
             label: 'documentSettings.electronicNumber',
             value: contract.value?.electronic_number
@@ -115,7 +119,7 @@
         ]
       : [
           { label: `${P}.currentDate`, value: Utils.timeOnlyDate(props.item.position_date) },
-          { label: `${P}.basis`, value: basis.value, wide: true },
+          { label: `${P}.basis`, value: basis.value },
           { label: 'documentSettings.electronicNumber', value: electronicNumber.value },
           ...staffFields.value
         ]
@@ -126,7 +130,7 @@
   <UIFigBlock
     class="position-block"
     :title="$t(isContract ? `${P}.contractTitle` : `${P}.currentTitle`)"
-    :icon="icons.figBriefcase"
+    :icon="isContract ? icons.figFile : icons.figBriefcase"
     :watermark="false"
   >
     <template v-if="isContract" #trailing>
@@ -138,18 +142,12 @@
       />
     </template>
 
-    <span
-      v-if="!isContract"
-      class="text-sm font-semibold leading-[18px] text-fig-text-primary"
-    >
-      {{ item.card_name || item.post_name }}
-    </span>
+    <span class="position-title">{{ title }}</span>
 
     <div class="position-grid" :class="isContract && 'position-grid--contract'">
       <UIFigField
         v-for="field in fields"
         :key="field.label"
-        :class="field.wide && 'position-grid__wide'"
         variant="plain"
         :label="$t(field.label)"
         :value="field.value || null"
@@ -160,8 +158,6 @@
       <span class="position-note__text">{{ $t(`${P}.edit.cardHint`) }}</span>
       <n-button
         size="small"
-        secondary
-        type="primary"
         class="shrink-0"
         :loading="opening"
         @click="onEdit"
@@ -172,13 +168,17 @@
         {{ $t('content.edit') }}
       </n-button>
     </div>
-    <div v-if="returnTarget" class="position-note position-note--danger">
-      <span class="position-note__text">{{ $t(`${P}.return.hint`) }}</span>
-      <n-button size="small" type="error" class="shrink-0" @click="returnVisible = true">
+    <div v-if="returnTarget" class="position-note position-note--info">
+      <span class="position-note__text">{{ $t(`${P}.return.hint`, { position: returnTarget.position_name }) }}</span>
+      <n-button
+        size="small"
+        class="shrink-0"
+        @click="returnVisible = true"
+      >
         <template #icon>
           <n-icon><ArrowUndo20Regular /></n-icon>
         </template>
-        {{ $t(`${P}.return.action`) }}
+        {{ $t(`${P}.return.button`) }}
       </n-button>
     </div>
 
@@ -199,6 +199,7 @@
           {{ $t(`${P}.return.since`, { date: Utils.timeOnlyDate(returnTarget?.position_date) }) }}
         </span>
       </div>
+      <p class="return-effects-title">{{ $t(`${P}.return.effectsTitle`) }}</p>
       <ul class="return-effects">
         <li v-for="key in RETURN_EFFECTS" :key="key">{{ $t(`${P}.return.${key}`) }}</li>
       </ul>
@@ -230,19 +231,27 @@
     }
   }
 
+  .position-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--fig-text-primary);
+  }
+
   .position-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px 12px;
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 10px 16px;
     width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--fig-bg-secondary);
   }
 
   .position-grid--contract {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .position-grid__wide {
-    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .position-note {
@@ -288,8 +297,17 @@
     color: var(--fig-text-secondary);
   }
 
-  .return-effects {
+  .return-effects-title {
     margin: 12px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: left;
+    color: var(--fig-text-primary);
+  }
+
+  .return-effects {
+    margin: 4px 0 0;
     padding-left: 18px;
     list-style: disc;
     font-size: 13px;
@@ -316,11 +334,6 @@
   .position-note--info {
     border-color: color-mix(in srgb, var(--fig-text-brand) 25%, transparent);
     background: color-mix(in srgb, var(--fig-text-brand) 7%, transparent);
-  }
-
-  .position-note--danger {
-    border-color: color-mix(in srgb, var(--fig-text-red) 35%, transparent);
-    background: color-mix(in srgb, var(--fig-text-red) 8%, transparent);
   }
 
   @media (max-width: 976px) {
