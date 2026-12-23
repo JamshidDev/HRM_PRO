@@ -3301,8 +3301,31 @@
     "form": {
       "name": "Bayram atı",
       "holiday_date": "Bayram sánesi",
-      "type": "Bayram túri"
-    }
+      "type": "Bayram túri",
+      "end_date": "Tamamlanıw sánesi (ıqtıyarıy)",
+      "end_hint": "Bir neshe kúnlik bolsa — hár kún ushın bólek jazıw jaratıladı",
+      "name_ru": "Atı (russha)",
+      "name_en": "Atı (inglisshe)"
+    },
+    "list": "Bayramlar dizimi",
+    "legendPublic": "Bayram",
+    "legendOff": "Qosımsha dem alıs kúni",
+    "filterOff": "Qosımsha",
+    "empty": "{year}-jıl ushın bayram kúnleri ele kiritilmegen",
+    "days": "{n} kún",
+    "deleteText": "«{name}» ({date}) óshiriledi. Dem alıs hám jumıs grafigi esabında bul kún ápiwayı kún bolıp qaladı.",
+    "hintPublic": "Dem alıs kúnine kirmeydi: dem alıs bir kúnge uzayadı (MK 221-statya)",
+    "hintOff": "Dem alıs ishinde sanaladı, biraq jumısqa shıǵıw kúni bolmaydı",
+    "week": {
+      "1": "Dú",
+      "2": "Sh",
+      "3": "Sá",
+      "4": "Pi",
+      "5": "Ju",
+      "6": "Se",
+      "7": "Ek"
+    },
+    "vacationExtended": "Bayram esabınan dem alıs {n} kúnge uzaydı: {list}"
   },
   "holidayGreetingPage": {
     "name": "Bayramlar",

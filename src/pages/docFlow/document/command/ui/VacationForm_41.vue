@@ -11,6 +11,7 @@
   } from '@vicons/fluent'
   import Utils from '../../../../../utils/Utils.js'
   import i18n from '@/i18n/index.js'
+  import VacationHolidayNote from './VacationHolidayNote.vue'
   import LastVacationItem from '@/pages/docFlow/document/command/ui/LastVacationItem.vue'
 
   const store = useCommandFormStore()
@@ -276,6 +277,7 @@
               <n-input class="w-full" type="text" v-model:value="item.result.all_day" />
             </n-form-item>
           </div>
+          <VacationHolidayNote class="col-span-12 mt-2" :holidays="item.result.holidays" />
         </div>
       </template>
       <template v-else>

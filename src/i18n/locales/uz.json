@@ -3433,8 +3433,31 @@
     "form": {
       "name": "Bayram nomi",
       "holiday_date": "Bayram sanasi",
-      "type": "Bayram turi"
-    }
+      "type": "Bayram turi",
+      "end_date": "Tugash sanasi (ixtiyoriy)",
+      "end_hint": "Bir necha kunlik bo'lsa — har kun uchun alohida yozuv yaratiladi",
+      "name_ru": "Nomi (ruscha)",
+      "name_en": "Nomi (inglizcha)"
+    },
+    "list": "Bayramlar ro'yxati",
+    "legendPublic": "Bayram",
+    "legendOff": "Qo'shimcha dam olish kuni",
+    "filterOff": "Qo'shimcha",
+    "empty": "{year}-yil uchun bayram kunlari hali kiritilmagan",
+    "days": "{n} kun",
+    "deleteText": "«{name}» ({date}) o'chiriladi. Ta'til va ish grafigi hisobida bu kun oddiy kun bo'lib qoladi.",
+    "hintPublic": "Ta'til kuniga kirmaydi: ta'til bir kunga uzayadi (MK 221-modda)",
+    "hintOff": "Ta'til ichida sanaladi, lekin ishga chiqish kuni bo'lmaydi",
+    "week": {
+      "1": "Du",
+      "2": "Se",
+      "3": "Ch",
+      "4": "Pa",
+      "5": "Ju",
+      "6": "Sh",
+      "7": "Ya"
+    },
+    "vacationExtended": "Bayram hisobiga ta'til {n} kunga uzaydi: {list}"
   },
   "holidayGreetingPage": {
     "name": "Bayramlar",

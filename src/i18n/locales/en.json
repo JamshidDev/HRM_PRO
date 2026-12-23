@@ -3413,8 +3413,31 @@
     "form": {
       "name": "Holiday name",
       "holiday_date": "Holiday date",
-      "type": "Holiday type"
-    }
+      "type": "Holiday type",
+      "end_date": "End date (optional)",
+      "end_hint": "For a holiday of several days, one entry is created per day",
+      "name_ru": "Name (Russian)",
+      "name_en": "Name (English)"
+    },
+    "list": "Holiday list",
+    "legendPublic": "Public holiday",
+    "legendOff": "Additional day off",
+    "filterOff": "Additional",
+    "empty": "No holidays have been entered for {year} yet",
+    "days": "{n} days",
+    "deleteText": "“{name}” ({date}) will be deleted. Leave and schedule calculations will treat it as an ordinary day.",
+    "hintPublic": "Not counted as leave: the leave is extended by a day (Labour Code, Art. 221)",
+    "hintOff": "Counted as leave, but cannot be the return-to-work day",
+    "week": {
+      "1": "Mo",
+      "2": "Tu",
+      "3": "We",
+      "4": "Th",
+      "5": "Fr",
+      "6": "Sa",
+      "7": "Su"
+    },
+    "vacationExtended": "Leave extended by {n} day(s) for public holidays: {list}"
   },
   "holidayGreetingPage": {
     "name": "Holiday greetings",
