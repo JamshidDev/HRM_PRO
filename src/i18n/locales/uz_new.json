@@ -3195,7 +3195,7 @@
     "commandIn": "Kiriş",
     "commandOut": "Çiqiş",
     "untilNow": "h.gaça",
-    "lockedHint": "Joriy iş joyi faqat buyruq orqali özgaradi",
+    "lockedHint": "Joriy iş joyi qöşimça kelişuv yoki buyruq orqali özgartiriladi",
     "manualRow": "Qölda kiritilgan",
     "notInStaj": "Stajga kirmaydi",
     "totalStaj": "Umumiy iş staji: {v}",

@@ -3122,7 +3122,7 @@
     "commandIn": "Kirish",
     "commandOut": "Chiqish",
     "untilNow": "h.gacha",
-    "lockedHint": "Joriy ish joyi faqat buyruq orqali o'zgaradi",
+    "lockedHint": "Joriy ish joyi qo'shimcha kelishuv yoki buyruq orqali o'zgartiriladi",
     "manualRow": "Qo'lda kiritilgan",
     "notInStaj": "Stajga kirmaydi",
     "totalStaj": "Umumiy ish staji: {v}",

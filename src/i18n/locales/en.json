@@ -3099,7 +3099,7 @@
     "commandIn": "In",
     "commandOut": "Out",
     "untilNow": "present",
-    "lockedHint": "The current job changes only by an order",
+    "lockedHint": "The current job is changed by an additional agreement or an order",
     "manualRow": "Entered manually",
     "notInStaj": "Not counted in experience",
     "totalStaj": "Total experience: {v}",
