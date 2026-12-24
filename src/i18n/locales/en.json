@@ -1494,6 +1494,10 @@
         "signedHint": "After saving, the approved document returns to draft and earlier signatures are voided. Send it for signing again from the Contracts section.",
         "noticeTitle": "This is not a new contract — you are correcting one that was drawn up with a mistake",
         "cardHint": "If the contract has a mistake, edit it. After saving, its approved document returns to draft.",
+        "manual": "Not in the staff list — enter manually",
+        "manualHint": "Turn on if the department or position the employee was hired to was later closed or renamed.",
+        "currentDate": "Date moved to the current position",
+        "currentDateHint": "The work history shows the earlier position until this date and the current one after it. If there is no additional agreement for the transfer, draw one up too.",
         "positionLocked": "The position was opened by an order. If you change the position fields, a new order is created too: once it is approved, the old hiring order is cancelled.",
         "saved": "The contract has been corrected. Send it for signing from the Contracts section."
       },

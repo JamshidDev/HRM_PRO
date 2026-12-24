@@ -7,6 +7,10 @@ import { useComponentStore } from '@/store/modules/index.js'
 const POSITION_KEYS = [
   'position_date',
   'department_position_id',
+  'manual_position',
+  'manual_department_name',
+  'manual_position_name',
+  'current_position_date',
   'group',
   'rank',
   'rate',
@@ -14,6 +18,13 @@ const POSITION_KEYS = [
   'probation',
   'vacation_main_day',
   'additional_vacation_day'
+]
+// Qo'lda yoziladigan eski bo'lim/lavozim — faqat profil kartasidan tuzatishda.
+const MANUAL_KEYS = [
+  'manual_position',
+  'manual_department_name',
+  'manual_position_name',
+  'current_position_date'
 ]
 const positionSnapshot = (payload) =>
   JSON.stringify(POSITION_KEYS.map((key) => String(payload[key] ?? '')))
@@ -181,6 +192,7 @@ const storeOptions = {
       delete data.pin
       // Eski saqlangan formalarda qolgan alohida buxgalter maydoni.
       delete data.finance_id
+      MANUAL_KEYS.forEach((key) => delete data[key])
       return data
     },
     _create(callback) {
@@ -341,6 +353,7 @@ const storeOptions = {
     },
     _updateDetails(callback) {
       this.saveLoading = true
+      const manual = Boolean(this.payload.manual_position)
       const { command_status, command_type, command_date, ...body } = this.buildData()
       $ApiService.contractService
         ._updateDetails({
@@ -348,6 +361,15 @@ const storeOptions = {
           data: {
             ...body,
             number: String(body.number).trim(),
+            manual_position: manual,
+            ...(manual && {
+              department_position_id: undefined,
+              manual_department_name: this.payload.manual_department_name?.trim(),
+              manual_position_name: this.payload.manual_position_name?.trim(),
+              current_position_date: this.staffEdit?.needs_current_date
+                ? Utils.timeToZone(this.payload.current_position_date)
+                : undefined
+            }),
             rank: body.rank == null ? null : String(body.rank),
             contract_to_date: body.type === 1 ? null : body.contract_to_date,
             command_status: Boolean(command_status),
@@ -417,6 +439,7 @@ const storeOptions = {
       this.editId = null
       this.staffEdit = null
       this.editCommandType = null
+      MANUAL_KEYS.forEach((key) => delete this.payload[key])
       const now = new Date().getTime()
       this.payload.pin = null
       this.payload.organization_id = []
