@@ -1312,6 +1312,7 @@ export const navigations = withRawIcons([
         permission: [
           appPermissions.documentExamplesRead,
           appPermissions.documentTemplatesRead,
+          appPermissions.documentBlanksRead,
           appPermissions.documentLimitsRead
         ]
       }
