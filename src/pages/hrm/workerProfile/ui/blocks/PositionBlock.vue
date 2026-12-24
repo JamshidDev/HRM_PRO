@@ -2,14 +2,9 @@
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import icons from '@/assets/icons'
-  import { ArrowUndo20Regular, Edit20Regular } from '@vicons/fluent'
-  import { UIBadge, UIConfirm, UIFigBlock, UIFigField } from '@/components/index.js'
-  import {
-    useAccountStore,
-    useContractEditStore,
-    useOldCareerStore,
-    useWorkerProfileStore
-  } from '@/store/modules/index.js'
+  import { Edit20Regular } from '@vicons/fluent'
+  import { UIBadge, UIFigBlock, UIFigField } from '@/components/index.js'
+  import { useAccountStore, useContractEditStore } from '@/store/modules/index.js'
   import ContractEditModal from './ContractEditModal.vue'
 
   /** Ishga qabul shartnomasi (`contract`) yoki joriy lavozim (`current`). */
@@ -41,28 +36,6 @@
     () => isContract.value && Boolean(contract.value?.can_edit) && canWrite.value
   )
 
-  // Backend nishonni faqat shtat joyi mavjud va vakant bo'lsa beradi.
-  const returnTarget = computed(() =>
-    !isContract.value && canWrite.value ? contract.value?.return_target : null
-  )
-  const RETURN_EFFECTS = ['effectCareer', 'effectOrders', 'effectLinked', 'irreversible']
-  const returnVisible = ref(false)
-  const returning = ref(false)
-  const profileStore = useWorkerProfileStore()
-  const careerStore = useOldCareerStore()
-  const onReturn = async () => {
-    returning.value = true
-    try {
-      await $ApiService.contractService._returnPosition({ id: contract.value.id })
-      returnVisible.value = false
-      profileStore._index()
-      careerStore._unified()
-    } catch {
-      // Xatoni interceptor ko'rsatadi.
-    } finally {
-      returning.value = false
-    }
-  }
   const moved = computed(() => Boolean(props.item.origin?.moved))
 
   // Muddat yo'q: muayyan (6) shartnomada — kiritilmagan, boshqalarda — muddatsiz.
@@ -168,43 +141,6 @@
         {{ $t('content.edit') }}
       </n-button>
     </div>
-    <div v-if="returnTarget" class="position-note position-note--info">
-      <span class="position-note__text">{{ $t(`${P}.return.hint`, { position: returnTarget.position_name }) }}</span>
-      <n-button
-        size="small"
-        class="shrink-0"
-        @click="returnVisible = true"
-      >
-        <template #icon>
-          <n-icon><ArrowUndo20Regular /></n-icon>
-        </template>
-        {{ $t(`${P}.return.button`) }}
-      </n-button>
-    </div>
-
-    <UIConfirm
-      v-model:visible="returnVisible"
-      type="warning"
-      danger
-      :title="$t(`${P}.return.action`)"
-      :message="$t(`${P}.return.confirm`)"
-      :confirm-text="$t(`${P}.return.submit`)"
-      :loading="returning"
-      @confirm="onReturn"
-    >
-      <div class="return-target">
-        <span class="return-target__position">{{ returnTarget?.position_name }}</span>
-        <span class="return-target__meta">
-          {{ returnTarget?.department_name }} ·
-          {{ $t(`${P}.return.since`, { date: Utils.timeOnlyDate(returnTarget?.position_date) }) }}
-        </span>
-      </div>
-      <p class="return-effects-title">{{ $t(`${P}.return.effectsTitle`) }}</p>
-      <ul class="return-effects">
-        <li v-for="key in RETURN_EFFECTS" :key="key">{{ $t(`${P}.return.${key}`) }}</li>
-      </ul>
-      <p class="return-other">{{ $t(`${P}.return.otherPosition`) }}</p>
-    </UIConfirm>
     <ContractEditModal v-if="canEdit" />
   </UIFigBlock>
 </template>
@@ -271,63 +207,6 @@
     flex: 1 1 160px;
     font-size: 12px;
     line-height: 16px;
-    color: var(--fig-text-primary);
-  }
-
-  .return-target {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: var(--fig-bg-secondary);
-    text-align: left;
-  }
-
-  .return-target__position {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-    color: var(--fig-text-primary);
-  }
-
-  .return-target__meta {
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--fig-text-secondary);
-  }
-
-  .return-effects-title {
-    margin: 12px 0 0;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 20px;
-    text-align: left;
-    color: var(--fig-text-primary);
-  }
-
-  .return-effects {
-    margin: 4px 0 0;
-    padding-left: 18px;
-    list-style: disc;
-    font-size: 13px;
-    line-height: 20px;
-    text-align: left;
-    color: var(--fig-text-secondary);
-
-    li:last-child {
-      color: var(--fig-text-red);
-    }
-  }
-
-  .return-other {
-    margin: 12px 0 0;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--fig-text-brand) 7%, transparent);
-    font-size: 13px;
-    line-height: 18px;
-    text-align: left;
     color: var(--fig-text-primary);
   }
 

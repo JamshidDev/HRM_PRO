@@ -1,0 +1,16 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 3l17 6v14c0 11-7 18-17 22C14 41 7 34 7 23V9z" fill="#8A4B1F"/>
+<path d="M24 5.800l14.500 5.100V23c0 9.300-5.800 15.400-14.500 19.100z" fill="#C97B3F"/>
+<path d="M24 5.800L9.500 10.900V23c0 9.300 5.800 15.400 14.500 19.100z" fill="#E09A5E"/>
+<polygon points="24,13 26.65,19.86 33.99,20.26 28.28,24.89 30.17,31.99 24,28 17.83,31.99 19.72,24.89 14.01,20.26 21.35,19.86" fill="#FFE9D2" stroke="#FFE9D2" stroke-width=".6" stroke-linejoin="round"/>
+<polygon points="24,23.5 24,13 26.65,19.86" fill="#F3C296"/>
+<polygon points="24,23.5 26.65,19.86 33.99,20.26" fill="#FFE9D2"/>
+<polygon points="24,23.5 33.99,20.26 28.28,24.89" fill="#F3C296"/>
+<polygon points="24,23.5 28.28,24.89 30.17,31.99" fill="#FFE9D2"/>
+<polygon points="24,23.5 30.17,31.99 24,28" fill="#F3C296"/>
+<polygon points="24,23.5 24,28 17.83,31.99" fill="#FFE9D2"/>
+<polygon points="24,23.5 17.83,31.99 19.72,24.89" fill="#F3C296"/>
+<polygon points="24,23.5 19.72,24.89 14.01,20.26" fill="#FFE9D2"/>
+<polygon points="24,23.5 14.01,20.26 21.35,19.86" fill="#F3C296"/>
+<polygon points="24,23.5 21.35,19.86 24,13" fill="#FFE9D2"/>
+</svg>

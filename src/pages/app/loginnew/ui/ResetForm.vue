@@ -69,8 +69,8 @@
       </n-button>
     </div>
 
-    <div class="mb-8">
-      <h3 class="font-grotesk text-[30px] font-bold leading-tight text-login-ink">
+    <div class="mb-4">
+      <h3 class="font-grotesk text-2xl font-bold leading-tight text-login-ink">
         {{ $t('loginPage.resetPassword.title') }}
       </h3>
       <p class="text-login-body mt-2 leading-snug">

@@ -7,6 +7,7 @@
   import VerifiedIcon from '@/assets/icons/verifiedIcon.svg'
   import HeaderBg from '@/assets/icons/profile-preview-header.svg?url'
   import SectionHeader from './shared/SectionHeader.vue'
+  import WorkerMedals from '../WorkerMedals.vue'
   import WorkerStatsGrid from './shared/WorkerStatsGrid.vue'
 
   const store = useComponentStore()
@@ -60,6 +61,7 @@
             <span class="md:text-2xl font-bold text-textColor0 md:truncate">
               {{ Utils.combineFullName(store.workerPreview?.worker) }}
             </span>
+            <WorkerMedals :awards="store.workerPreview?.worker?.incentives" :max="4" :size="44" />
             <!-- TODO: backend real active/inactive field qo'shilganda ulanadi -->
             <span class="shrink-0 active-employee-badge">
               <UIBadge

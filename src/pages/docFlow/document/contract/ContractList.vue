@@ -134,6 +134,8 @@
       label: t('content.delete'),
       key: Utils.ActionTypes.delete,
       icon: UIHelper.renderIcon(Delete20Regular),
+      // Ishlab turgan xodim shartnomasi o'chirilmaydi.
+      visible: (row) => !row.in_use,
       action: onDelete
     }
   ])
