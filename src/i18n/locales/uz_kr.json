@@ -2283,6 +2283,23 @@
       "orgType": "Ташкилот тури",
       "to_organization": "Ташкилот номи"
     },
+    "form_87": {
+      "target_organization": "Ёрдам олувчи корхона",
+      "target_department": "Ёрдам олувчи бўлинма",
+      "target_department_ph": "Танланмаса — бутун корхона",
+      "recipient_name": "Ёрдам олувчи номи",
+      "recipient_name_ph": "Бўлинма, филиал ёки ташкилот номи",
+      "write_manually": "Рўйхатда йўқми? Қўлда ёзинг",
+      "pick_from_list": "Рўйхатдан танлаш",
+      "from": "Бошланиш санаси",
+      "to": "Тугаш санаси",
+      "period_invalid": "Тугаш санаси бошланиш санасидан олдин бўлмасин",
+      "supervisor": "Назорат учун масъул раҳбар",
+      "basis_document": "Асос ҳужжати номи",
+      "basis_document_ph": "Масалан: Xizmat xati",
+      "reference_date": "Асос ҳужжати санаси",
+      "reference_number": "Асос ҳужжати рақами"
+    },
     "form_86": {
       "court_name": "Суднинг тўлиқ номи",
       "court_name_placeholder": "Масалан: Fuqarolik ishlari bo‘yicha Mirobod tumanlararo sudi",

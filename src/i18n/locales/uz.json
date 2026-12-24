@@ -2401,6 +2401,23 @@
       "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_87": {
+      "target_organization": "Yordam oluvchi korxona",
+      "target_department": "Yordam oluvchi bo‘linma",
+      "target_department_ph": "Tanlanmasa — butun korxona",
+      "recipient_name": "Yordam oluvchi nomi",
+      "recipient_name_ph": "Bo‘linma, filial yoki tashkilot nomi",
+      "write_manually": "Ro‘yxatda yo‘qmi? Qo‘lda yozing",
+      "pick_from_list": "Ro‘yxatdan tanlash",
+      "from": "Boshlanish sanasi",
+      "to": "Tugash sanasi",
+      "period_invalid": "Tugash sanasi boshlanish sanasidan oldin bo‘lmasin",
+      "supervisor": "Nazorat uchun mas’ul rahbar",
+      "basis_document": "Asos hujjati nomi",
+      "basis_document_ph": "Masalan: Xizmat xati",
+      "reference_date": "Asos hujjati sanasi",
+      "reference_number": "Asos hujjati raqami"
+    },
     "form_86": {
       "court_name": "Sudning to‘liq nomi",
       "court_name_placeholder": "Masalan: Fuqarolik ishlari bo‘yicha Mirobod tumanlararo sudi",

@@ -2474,6 +2474,23 @@
       "base_default_84": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_87": {
+      "target_organization": "Yordam oluvçi korxona",
+      "target_department": "Yordam oluvçi bölinma",
+      "target_department_ph": "Tanlanmasa — butun korxona",
+      "recipient_name": "Yordam oluvçi nomi",
+      "recipient_name_ph": "Bölinma, filial yoki taşkilot nomi",
+      "write_manually": "Röyxatda yöqmi? Qölda yozing",
+      "pick_from_list": "Röyxatdan tanlaş",
+      "from": "Boşlaniş sanasi",
+      "to": "Tugaş sanasi",
+      "period_invalid": "Tugaş sanasi boşlaniş sanasidan oldin bölmasin",
+      "supervisor": "Nazorat uçun mas’ul rahbar",
+      "basis_document": "Asos hujjati nomi",
+      "basis_document_ph": "Masalan: Xizmat xati",
+      "reference_date": "Asos hujjati sanasi",
+      "reference_number": "Asos hujjati raqami"
+    },
     "form_86": {
       "court_name": "Sudning töliq nomi",
       "court_name_placeholder": "Masalan: Fuqarolik işlari böyiça Mirobod tumanlararo sudi",

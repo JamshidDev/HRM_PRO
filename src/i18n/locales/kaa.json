@@ -2372,6 +2372,23 @@
       "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_87": {
+      "target_organization": "Járdem alıwshı kárxana",
+      "target_department": "Járdem alıwshı bólimshe",
+      "target_department_ph": "Tańlanbasa — pútkil kárxana",
+      "recipient_name": "Járdem alıwshınıń atı",
+      "recipient_name_ph": "Bólimshe, filial yaki shólkem atı",
+      "write_manually": "Dizimde joq pa? Qolda jazıń",
+      "pick_from_list": "Dizimnen tańlaw",
+      "from": "Baslanıw sánesi",
+      "to": "Tamamlanıw sánesi",
+      "period_invalid": "Tamamlanıw sánesi baslanıw sánesinen aldın bolmasın",
+      "supervisor": "Qadaǵalaw ushın juwapker basshı",
+      "basis_document": "Tiykar hújjet atı",
+      "basis_document_ph": "Mısalı: Xizmat xati",
+      "reference_date": "Tiykar hújjet sánesi",
+      "reference_number": "Tiykar hújjet nomeri"
+    },
     "form_86": {
       "court_name": "Sudtıń tolıq atı",
       "court_name_placeholder": "Mısalı: Fuqarolik ishlari bo‘yicha Mirobod tumanlararo sudi",

@@ -1632,6 +1632,17 @@ export default {
     reference_number: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
     head_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
   },
+  // 87 — Amaliy yordam ko'rsatish.
+  form_87: {
+    target_organization_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    recipient_name: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    from: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    to: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    basis_document: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    reference_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    reference_number: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    supervisor_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
+  },
   // 80 — FXSH bekor qilish.
   form_80: {
     civil_contract_number: { required: true, message: t(`rules.requiredField`), trigger: triggerEvents },

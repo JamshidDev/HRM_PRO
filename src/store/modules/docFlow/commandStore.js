@@ -122,6 +122,7 @@ const FORM_STATE_KEYS = [
   'form_79',
   'form_82',
   'form_86',
+  'form_87',
   'form_83',
   'form_84',
   'form_85',
@@ -397,6 +398,20 @@ const commandStoreOptions = {
       reference_number: null,
       head_position_id: null,
       head_option: null
+    },
+    // 87 — Amaliy yordam; `recipient_manual` — yordam oluvchi nomi qo'lda yoziladi.
+    form_87: {
+      recipient_manual: false,
+      target_organization_id: null,
+      target_department_id: null,
+      recipient_name: null,
+      from: null,
+      to: null,
+      basis_document: null,
+      reference_date: null,
+      reference_number: null,
+      supervisor_position_id: null,
+      supervisor_option: null
     },
     // 80 — FXSH bekor qilish; `hr_option` — mas'ul xodim yorlig'i (tahrirda tiklash uchun).
     form_80: {
@@ -1068,6 +1083,20 @@ const commandStoreOptions = {
         reference_number: null,
         head_position_id: null,
         head_option: null
+      }
+
+      this.form_87 = {
+        recipient_manual: false,
+        target_organization_id: null,
+        target_department_id: null,
+        recipient_name: null,
+        from: null,
+        to: null,
+        basis_document: null,
+        reference_date: null,
+        reference_number: null,
+        supervisor_position_id: null,
+        supervisor_option: null
       }
 
       this.form_83 = {

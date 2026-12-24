@@ -2387,6 +2387,23 @@
       "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_87": {
+      "target_organization": "Организация, получающая помощь",
+      "target_department": "Подразделение, получающее помощь",
+      "target_department_ph": "Не выбрано — вся организация",
+      "recipient_name": "Кому оказывается помощь",
+      "recipient_name_ph": "Название подразделения, филиала или организации",
+      "write_manually": "Нет в списке? Введите вручную",
+      "pick_from_list": "Выбрать из списка",
+      "from": "Дата начала",
+      "to": "Дата окончания",
+      "period_invalid": "Дата окончания не может быть раньше даты начала",
+      "supervisor": "Ответственный за контроль",
+      "basis_document": "Название документа-основания",
+      "basis_document_ph": "Например: Xizmat xati",
+      "reference_date": "Дата документа-основания",
+      "reference_number": "Номер документа-основания"
+    },
     "form_86": {
       "court_name": "Полное наименование суда",
       "court_name_placeholder": "Например: Fuqarolik ishlari bo‘yicha Mirobod tumanlararo sudi",
