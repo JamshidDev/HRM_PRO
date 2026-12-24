@@ -54,6 +54,9 @@ export const appPermissions = {
   documentTemplates: 'document-templates',
   documentTemplatesRead: 'document-templates-read',
   documentTemplatesWrite: 'document-templates-write',
+  // Korxona blankalari («Hujjatlar → Blankalar»)
+  documentBlanksRead: 'document-blanks-read',
+  documentBlanksWrite: 'document-blanks-write',
   documentExamples: 'document-examples',
   documentExamplesRead: 'document-examples-read',
   documentExamplesWrite: 'document-examples-write',

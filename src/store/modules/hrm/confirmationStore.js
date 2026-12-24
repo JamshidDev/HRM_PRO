@@ -6,6 +6,8 @@ export const useConfirmationStore = defineStore('confirmationStore', {
   state: () => ({
     list: [],
     loading: false,
+    // Ro'yxat so'rovi raqami — kech kelgan eski javob yangi qidiruv natijasini bosib ketmasin.
+    listReqId: 0,
     saveLoading: false,
     deleteLoading: false,
     visible: false,
@@ -34,6 +36,7 @@ export const useConfirmationStore = defineStore('confirmationStore', {
   }),
   actions: {
     _index() {
+      const reqId = ++this.listReqId
       this.loading = true
       const params = {
         ...this.params,
@@ -43,12 +46,13 @@ export const useConfirmationStore = defineStore('confirmationStore', {
       $ApiService.confirmationService
         ._index({ params })
         .then((res) => {
+          if (reqId !== this.listReqId) return
           this.list = res.data.data.data
           this.totalItems = res.data.data.total
           this.missing = res.data.data.missing || []
         })
         .finally(() => {
-          this.loading = false
+          if (reqId === this.listReqId) this.loading = false
         })
     },
     _create() {

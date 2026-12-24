@@ -7,6 +7,8 @@ export const useUserStore = defineStore('user', {
   state: () => ({
     list: [],
     loading: false,
+    // Ro'yxat so'rovi raqami — kech kelgan eski javob yangi qidiruv natijasini bosib ketmasin.
+    listReqId: 0,
     exportLoading: false,
     saveLoading: false,
     deleteLoading: false,
@@ -120,6 +122,7 @@ export const useUserStore = defineStore('user', {
         })
     },
     _index() {
+      const reqId = ++this.listReqId
       this.loading = true
       const params = {
         ...this.params,
@@ -128,11 +131,12 @@ export const useUserStore = defineStore('user', {
       $ApiService.userService
         ._index({ params })
         .then((res) => {
+          if (reqId !== this.listReqId) return
           this.list = res.data.data.data
           this.totalItems = res.data.data.total
         })
         .finally(() => {
-          this.loading = false
+          if (reqId === this.listReqId) this.loading = false
         })
     },
     // E-IMZO ozodligi switch'i — muvaffaqiyatda qator joyida yangilanadi.
