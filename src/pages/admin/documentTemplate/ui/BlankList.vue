@@ -17,8 +17,7 @@
   const accStore = useAccountStore()
   const componentStore = useComponentStore()
 
-  // BACKEND: alohida `document-blanks-write` ruxsati yo'q — hozircha shablon yozish ruxsati bilan.
-  const canWrite = computed(() => accStore.checkPermission(accStore.pn.documentTemplatesWrite))
+  const canWrite = computed(() => accStore.checkPermission(accStore.pn.documentBlanksWrite))
 
   const statusOptions = computed(() => [
     { value: 'filled', label: t('documentsMenu.blanks.status.filled') },

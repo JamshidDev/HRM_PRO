@@ -127,8 +127,8 @@
     c.type === 'r' ? c.status?.id >= STATUS.read : c.status?.id === STATUS.success
   const doneCount = (sec) => sec.rows.filter((r) => isDone(r.item)).length
 
-  // Ochilgan bo'limlar (boshida kelishuvchilar va rahbar, bir-biriga bog'liq emas). Sarlavhasiz ro'yxat (ariza) doim ochiq.
-  const DEFAULT_OPENED = ['signers', 'director']
+  // Ochilgan bo'limlar (boshida kelishuvchilar, rahbar va xodimlar, bir-biriga bog'liq emas). Sarlavhasiz ro'yxat (ariza) doim ochiq.
+  const DEFAULT_OPENED = ['signers', 'director', 'workers']
   const opened = ref(new Set(DEFAULT_OPENED))
   const isOpen = (sec) => !sec.title || opened.value.has(sec.key)
   const toggleSection = (sec) => {
