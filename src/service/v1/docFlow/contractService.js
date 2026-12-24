@@ -32,10 +32,6 @@ const _update = async (payload) => {
 const _details = async (payload) => {
   return await axios.get(`v1/hr/contracts/${payload.id}/details`)
 }
-// Adashib o'tkazilgan xodimni shartnomadagi lavozimga qaytarish.
-const _returnPosition = async (payload) => {
-  return await axios.post(`v1/hr/contracts/${payload.id}/return-position`)
-}
 const _updateDetails = async (payload) => {
   return await axios.put(`v1/hr/contracts/${payload.id}/details`, payload.data)
 }
@@ -49,6 +45,5 @@ export default {
   _signersPreview,
   _update,
   _details,
-  _returnPosition,
   _updateDetails
 }

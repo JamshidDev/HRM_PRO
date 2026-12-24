@@ -1519,20 +1519,6 @@
         "positionLocked": "Lavozim buyruq bilan ochilgan. Lavozim maydonlarini o'zgartirsangiz, yangi buyruq ham yaratiladi: u tasdiqlangach, eski qabul buyrug'i bekor qilinadi.",
         "saved": "Shartnoma tuzatildi. Uni Shartnomalar bo'limidan imzolashga yuboring."
       },
-      "return": {
-        "hint": "Xodimni mehnat shartnomasidagi «{position}» lavozimiga qaytarish mumkin.",
-        "button": "Qaytish",
-        "action": "Asosiy shartnomadagi lavozimga qaytarish",
-        "confirm": "Xodim aslida shartnomadagi lavozimida ishlab kelayotgan bo'lsa, uni shu lavozimga qaytaring.",
-        "since": "{date} dan",
-        "effectsTitle": "Qaytarsangiz nima bo'ladi:",
-        "otherPosition": "Xodim hozir boshqa lavozimda ishlayaptimi? Unda qaytarmang: qo'shimcha kelishuv tuzib, o'sha lavozimga o'tkazing.",
-        "effectCareer": "Keyingi lavozimlari mehnat faoliyatidan olib tashlanadi",
-        "effectOrders": "O'sha lavozimlarga o'tkazgan kelishuv va buyruqlar bekor bo'ladi",
-        "effectLinked": "Ta'tili, safari va ish grafigi saqlanib, shu lavozimga o'tadi",
-        "irreversible": "Bu amalni keyin ortga qaytarib bo'lmaydi",
-        "submit": "Qaytarish"
-      },
       "positionDate": "Lavozim sanasi",
       "position": "Lavozimi",
       "title": "Lavozim ma'lumotlari"

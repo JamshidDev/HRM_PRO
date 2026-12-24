@@ -1490,20 +1490,6 @@
         "positionLocked": "Lawazım buyrıq penen ashılǵan. Lawazım maydanların ózgertseńiz, jańa buyrıq ta jaratıladı: ol tastıyıqlanǵannan keyin eski qabıllaw buyrıǵı biykar etiledi.",
         "saved": "Shártnama dúzetildi. Onı Shártnamalar bóliminen qol qoyıwǵa jiberiń."
       },
-      "return": {
-        "hint": "Xızmetkerdi miynet shártnamasındaǵı «{position}» lawazımına qaytarıw múmkin.",
-        "button": "Qaytıw",
-        "action": "Tiykarǵı shártnamadaǵı lawazımǵa qaytarıw",
-        "confirm": "Xızmetker haqıyqatında shártnamadaǵı lawazımında islep kiyatırǵan bolsa, onı usı lawazımǵa qaytarıń.",
-        "since": "{date} dan",
-        "effectsTitle": "Qaytarsańız ne boladı:",
-        "otherPosition": "Xızmetker házir basqa lawazımda islep atır ma? Onda qaytarmań: qosımsha kelisim dúzip, sol lawazımǵa ótkeriń.",
-        "effectCareer": "Keyingi lawazımları miynet xızmetinen alıp taslanadı",
-        "effectOrders": "Sol lawazımlarǵa ótkergen kelisim hám buyrıqlar biykar boladı",
-        "effectLinked": "Demalısı, saparı hám jumıs grafigi saqlanıp, usı lawazımǵa ótedi",
-        "irreversible": "Bul ámeldi keyin artqa qaytarıp bolmaydı",
-        "submit": "Qaytarıw"
-      },
       "positionDate": "Lawazım sánesi",
       "position": "Lawazımı",
       "title": "Lawazım maǵlıwmatları"

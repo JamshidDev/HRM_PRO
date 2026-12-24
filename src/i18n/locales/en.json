@@ -1503,20 +1503,6 @@
         "positionLocked": "The position was opened by an order. If you change the position fields, a new order is created too: once it is approved, the old hiring order is cancelled.",
         "saved": "The contract has been corrected. Send it for signing from the Contracts section."
       },
-      "return": {
-        "hint": "The employee can be returned to the position in the employment contract: “{position}”.",
-        "button": "Return",
-        "action": "Return to the main contract position",
-        "confirm": "If the employee has actually been working in the contract position, return them to it.",
-        "since": "from {date}",
-        "effectsTitle": "What happens after the return:",
-        "otherPosition": "Is the employee working in a different position now? Then do not return them: make an additional agreement and transfer them to it.",
-        "effectCareer": "Later positions are removed from the work history",
-        "effectOrders": "The agreements and orders that moved the employee there are cancelled",
-        "effectLinked": "Leaves, trips and the work schedule are kept and move to this position",
-        "irreversible": "This cannot be undone later",
-        "submit": "Return"
-      },
       "positionDate": "Position date",
       "position": "Position",
       "title": "Position details"
