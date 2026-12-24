@@ -1623,6 +1623,15 @@ export default {
     day_off_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
     base: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents }
   },
+  // 86 — Sudda ishtirok etish (MK 282).
+  form_86: {
+    court_name: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    court_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    court_time: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    reference_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    reference_number: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    head_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
+  },
   // 80 — FXSH bekor qilish.
   form_80: {
     civil_contract_number: { required: true, message: t(`rules.requiredField`), trigger: triggerEvents },

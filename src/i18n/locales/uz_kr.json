@@ -2283,6 +2283,15 @@
       "orgType": "Ташкилот тури",
       "to_organization": "Ташкилот номи"
     },
+    "form_86": {
+      "court_name": "Суднинг тўлиқ номи",
+      "court_name_placeholder": "Масалан: Fuqarolik ishlari bo‘yicha Mirobod tumanlararo sudi",
+      "court_date": "Суд мажлиси санаси",
+      "court_time": "Суд мажлиси соати",
+      "reference_date": "Чақирув қоғози санаси",
+      "reference_number": "Чақирув қоғози рақами",
+      "head": "Таркибий бўлинма раҳбари"
+    },
     "form_80": {
       "civil_contract_number": "Шартнома рақами",
       "civil_contract_date": "Шартнома тузилган сана",

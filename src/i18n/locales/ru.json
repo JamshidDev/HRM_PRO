@@ -2387,6 +2387,15 @@
       "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_86": {
+      "court_name": "Полное наименование суда",
+      "court_name_placeholder": "Например: Fuqarolik ishlari bo‘yicha Mirobod tumanlararo sudi",
+      "court_date": "Дата судебного заседания",
+      "court_time": "Время судебного заседания",
+      "reference_date": "Дата повестки",
+      "reference_number": "Номер повестки",
+      "head": "Руководитель структурного подразделения"
+    },
     "form_82": {
       "day_off_date": "День отдыха",
       "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."

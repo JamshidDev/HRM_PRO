@@ -121,6 +121,7 @@ const FORM_STATE_KEYS = [
   'form_76',
   'form_79',
   'form_82',
+  'form_86',
   'form_83',
   'form_84',
   'form_85',
@@ -386,6 +387,16 @@ const commandStoreOptions = {
     form_82: {
       day_off_date: null,
       base: null
+    },
+    // 86 — Sudda ishtirok etish (MK 282); `head_option` — rahbar yorlig'i (tahrirda tiklash uchun).
+    form_86: {
+      court_name: null,
+      court_date: null,
+      court_time: null,
+      reference_date: null,
+      reference_number: null,
+      head_position_id: null,
+      head_option: null
     },
     // 80 — FXSH bekor qilish; `hr_option` — mas'ul xodim yorlig'i (tahrirda tiklash uchun).
     form_80: {
@@ -1048,6 +1059,16 @@ const commandStoreOptions = {
       }
 
       this.form_82 = { day_off_date: null, base: null }
+
+      this.form_86 = {
+        court_name: null,
+        court_date: null,
+        court_time: null,
+        reference_date: null,
+        reference_number: null,
+        head_position_id: null,
+        head_option: null
+      }
 
       this.form_83 = {
         from: null,

@@ -2372,6 +2372,15 @@
       "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_86": {
+      "court_name": "Sudtıń tolıq atı",
+      "court_name_placeholder": "Mısalı: Fuqarolik ishlari bo‘yicha Mirobod tumanlararo sudi",
+      "court_date": "Sud májilisi sánesi",
+      "court_time": "Sud májilisi saatı",
+      "reference_date": "Shaqırıw qaǵazı sánesi",
+      "reference_number": "Shaqırıw qaǵazı nomeri",
+      "head": "Strukturalıq bólimshe baslıǵı"
+    },
     "form_82": {
       "day_off_date": "Dem alıw kúni",
       "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovchi hujjatlar."

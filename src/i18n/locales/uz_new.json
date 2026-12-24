@@ -2474,6 +2474,15 @@
       "base_default_84": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_86": {
+      "court_name": "Sudning töliq nomi",
+      "court_name_placeholder": "Masalan: Fuqarolik işlari böyiça Mirobod tumanlararo sudi",
+      "court_date": "Sud majlisi sanasi",
+      "court_time": "Sud majlisi soati",
+      "reference_date": "Çaqiruv qoğozi sanasi",
+      "reference_number": "Çaqiruv qoğozi raqami",
+      "head": "Tarkibiy bölinma rahbari"
+    },
     "form_82": {
       "day_off_date": "Dam oliş kuni",
       "base_default": "Xodimning arizasi, farzandining nogironlik holatini tasdiqlovçi hujjatlar."
