@@ -13,7 +13,14 @@
   const formRef = ref(null)
   const captchaRef = ref(null)
   const captchaError = ref(false)
-  const captchaEnabled = ref(true)
+  // Oxirgi ma'lum holat eslab qolinadi — tabga qaytganda captcha qatori chiqib-yo'qolib, karta sakramasin.
+  const CAPTCHA_OFF_KEY = 'login-captcha-off'
+  const captchaEnabled = ref(localStorage.getItem(CAPTCHA_OFF_KEY) !== '1')
+  const onCaptchaEnabled = (val) => {
+    captchaEnabled.value = val
+    if (val) localStorage.removeItem(CAPTCHA_OFF_KEY)
+    else localStorage.setItem(CAPTCHA_OFF_KEY, '1')
+  }
 
   const onCaptchaAnswer = (val) => {
     store.captchaAnswer = val
@@ -76,6 +83,7 @@
       ref="formRef"
       :rules="validationRules.login"
       :model="store"
+      :show-require-mark="false"
       class="flex flex-col login-new__form-compact"
       @submit="onFormSubmit"
     >
@@ -138,12 +146,12 @@
           ref="captchaRef"
           @update:answer="onCaptchaAnswer"
           @update:key="onCaptchaKey"
-          @update:enabled="(v) => (captchaEnabled = v)"
+          @update:enabled="onCaptchaEnabled"
           @submit="onSubmit"
         />
       </n-form-item>
 
-      <div class="grid mt-4 lg:mt-16">
+      <div class="grid mt-4 lg:mt-8">
         <n-button
           attr-type="submit"
           class="login-new__submit h-[48px]! lg:h-[52px]! rounded-[10px]! overflow-hidden! font-semibold!"
@@ -158,9 +166,9 @@
 
         <!-- Mobil ilovani yuklab olish — faqat mobile'da (desktop'da hero panelda ko'rsatiladi) -->
         <div v-if="appStore.appConfig.signatureLogin" class="mt-3 lg:hidden">
-          <p class="text-login-body text-sm font-medium text-center mb-2">
+          <div class="text-login-body text-sm font-medium text-center pb-2">
             {{ $t('content.downloadApp') }}
-          </p>
+          </div>
           <StoreLinks />
         </div>
       </div>

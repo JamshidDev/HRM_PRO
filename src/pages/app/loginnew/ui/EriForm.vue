@@ -31,7 +31,7 @@
 
 <template>
   <div class="w-full">
-    <div class="pt-2 space-y-3">
+    <div class="pt-2 flex flex-col gap-3">
       <p class="text-login-body text-[13px] leading-relaxed">
         {{ $t('loginPage.eri.moduleRequired') }}
       </p>

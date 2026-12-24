@@ -17,6 +17,8 @@ import TwoFactorForm from './ui/TwoFactorForm.vue'
 import ResetForm from './ui/ResetForm.vue'
 import ExpiredForm from './ui/ExpiredForm.vue'
 import StoreLinks from './ui/StoreLinks.vue'
+import { Key24Regular, QrCode24Regular, Signature24Regular } from '@vicons/fluent'
+import FlipLogo from '@/components/effects/FlipLogo.vue'
 import SeasonEffect from './ui/SeasonEffect.vue'
 import OfferModal from '@/components/OfferModal.vue'
 import SsoRedirectOverlay from './ui/SsoRedirectOverlay.vue'
@@ -29,7 +31,6 @@ import loginPatternBottomUrl from '@/assets/images/svg/pattern-bottom.png?url'
 // Yangi yil 2027 banneri (oldingi: content/banner.png)
 import banner from '@/assets/images/home/banner-new-year.webp?url'
 import BannerFireworks from '@/components/effects/BannerFireworks.vue'
-import FlipLogo from '@/components/effects/FlipLogo.vue'
 
 
 const appStore = useAppStore()
@@ -77,11 +78,11 @@ const tabs = { password: 'password', eri: 'eri', qr: 'qr' }
 const tab = ref(tabs.password)
 const tabList = computed(() =>
   [
-    { key: tabs.password, label: i18n.global.t('loginPage.tabs.password') },
+    { key: tabs.password, icon: Key24Regular, label: i18n.global.t('loginPage.tabs.password') },
     appStore.appConfig.signatureLogin
-      ? { key: tabs.eri, label: i18n.global.t('loginPage.tabs.eri') }
+      ? { key: tabs.eri, icon: Signature24Regular, label: i18n.global.t('loginPage.tabs.eri') }
       : null,
-    { key: tabs.qr, label: i18n.global.t('loginPage.tabs.qr') }
+    { key: tabs.qr, icon: QrCode24Regular, label: i18n.global.t('loginPage.tabs.qr') }
   ].filter(Boolean)
 )
 
@@ -131,26 +132,23 @@ const measureBase = async () => {
   if (h) baseHeight.value = h
 }
 
-let resizeTimer = null
-const onResize = () => {
-  clearTimeout(resizeTimer)
-  resizeTimer = setTimeout(measureBase, 150)
-}
+// Captcha, shrift yoki oyna o'lchami o'zgarsa — darhol qayta o'lchanadi.
+const paneObserver = new ResizeObserver(() => measureBase())
+watch(paneRef, (el, old) => {
+  if (old) paneObserver.unobserve(old)
+  if (el) paneObserver.observe(el)
+})
 
 onMounted(() => {
   // Login sahifasida eski sessiya socket'i kerak emas — qayta kirishda «chiqarildingiz» chiqmasin.
   useSocketStore().disconnect()
   void measureBase()
-  // Captcha rasmi/shriftlar kech yuklansa balandlik o'zgaradi — qayta o'lchaymiz.
-  setTimeout(measureBase, 600)
-  window.addEventListener('resize', onResize)
 })
 
 watch([tab, step], measureBase)
 
 onBeforeUnmount(() => {
-  clearTimeout(resizeTimer)
-  window.removeEventListener('resize', onResize)
+  paneObserver.disconnect()
   qrStore.close()
   // Login qilmay ortga qaytildi — eski sessiya socket'i qayta ulanadi.
   const socketStore = useSocketStore()
@@ -235,26 +233,27 @@ const onDone = () => {
     class="login-new min-h-screen w-full flex items-stretch text-login-ink bg-login-page gap-4 lg:gap-8"
   >
     <!-- Left brand / hero panel -->
-    <div class="login-new__hero relative hidden lg:flex flex-col overflow-hidden p-12 xl:px-14">
+    <div class="login-new__hero relative hidden lg:flex flex-col overflow-hidden px-12 py-6 xl:px-14 [@media(max-height:760px)]:py-3">
       <div
         class="login-new__hero-pattern absolute inset-0 pointer-events-none"
         :style="{ '--login-hero-pattern': `url(${loginPatternUrl})` }" aria-hidden="true"
       ></div>
       <SeasonEffect :season="useAppSetting.loginSeason" />
 
-      <div class="relative z-10 flex-1 flex flex-col items-center justify-center text-center max-w-[560px] mx-auto">
-        <!-- Logotip: vaqti-vaqti bilan 3D aylanadi, Yangi yilda Qorbobo qalpoqchasi bilan (bosh sahifadagi bilan bir xil) -->
-        <FlipLogo :height="80" class="mb-6 login-new__fade-in" />
+      <div class="relative z-10 w-full flex-1 flex flex-col items-center justify-center text-center max-w-[560px] mx-auto">
+        <!-- Logotip: vaqti-vaqti bilan 3D aylanadi -->
+        <FlipLogo :height="80" class="login-new__fade-in" />
         <h1
-          class="login-new__shiny-text login-new__fade-in login-new__fade-in-delay-1 font-grotesk text-4xl xl:text-[46px] font-bold text-login-ink leading-[1.15]"
+          class="login-new__shiny-text login-new__fade-in login-new__fade-in-delay-1 font-grotesk text-4xl xl:text-[42px] font-bold text-login-ink leading-[1.15] pt-5"
         >
-          {{ $t('loginPage.description.subtitle') }}
+          HRM PRO
         </h1>
-        <p
-          class="login-new__fade-in login-new__fade-in-delay-2 text-login-body text-[15px] leading-[1.65] mt-4 max-w-[480px]"
-        >
-          {{ $t('loginPage.description.text') }}
-        </p>
+        <div class="login-new__fade-in login-new__fade-in-delay-2 text-login-body text-base pt-1.5">
+          {{ $t('loginPage.tagline') }}
+        </div>
+        <div class="login-new__fade-in login-new__fade-in-delay-2 text-login-body text-[13px] font-medium pt-1">
+          {{ $t('loginPage.company') }}
+        </div>
         <!-- Yangi yil banneri + ustida salyut (canvas, bosishga xalaqit bermaydi) -->
         <div
           class="login-new__fade-in login-new__fade-in-delay-2 relative w-full max-w-[1020px] mt-6 rounded-2xl overflow-hidden shadow-md"
@@ -265,13 +264,8 @@ const onDone = () => {
       </div>
 
       <!-- Mobil ilovani yuklab olish — hero pastida (faqat desktop) -->
-      <div v-if="appStore.appConfig.signatureLogin" class="relative z-10 flex flex-col items-center text-center">
-        <p class="text-login-body text-xs font-medium mb-2.5">
-          {{ $t('content.downloadApp') }}
-        </p>
-        <div class="max-w-[340px]">
-          <StoreLinks />
-        </div>
+      <div v-if="appStore.appConfig.signatureLogin" class="relative z-10 flex flex-col items-center pt-6">
+        <StoreLinks qr />
       </div>
     </div>
 
@@ -294,10 +288,18 @@ const onDone = () => {
                bo'lishi shart, aks holda absolyut joylashgan elementlar tab qatori
                va forma chegarasidan chiqib ketadi. -->
           <div class="absolute top-6 left-6 sm:left-9 z-20 flex lg:hidden items-center gap-3">
-            <img :src="useAppSetting.appLogoUrl" alt=" " class="h-10 object-center" />
+            <img src="/logo-new.png" alt="" class="h-9 w-auto" />
             <span class="form-title text-xl font-bold uppercase">
               {{ $t('loginPage.description.title') }}
             </span>
+          </div>
+
+          <!-- Desktopda chapda salomlashuv — boshqaruvlar bilan bir qatorda -->
+          <div
+            v-if="step === steps.login && !showAppChooser"
+            class="absolute top-6 left-9 z-20 hidden lg:flex items-center h-9 text-[22px] font-bold text-login-ink"
+          >
+            {{ $t('loginPage.name') }}
           </div>
 
           <!-- Maketda (node 2646:184433) boshqaruvlar orasi 12px.
@@ -311,7 +313,7 @@ const onDone = () => {
           <div class="relative z-10 w-full login-new__fade-in login-new__fade-in-delay-1">
             <!-- Telefonda tashqi tizimdan kelinganda — avval HR Rail ilovasi tavsiya qilinadi -->
             <div v-if="ssoChecking" class="h-[360px]"></div>
-            <AppChooser v-else-if="showAppChooser" class="mt-10 lg:mt-9" @browser="appChooserDismissed = true" />
+            <AppChooser v-else-if="showAppChooser" class="mt-10 lg:mt-14" @browser="appChooserDismissed = true" />
             <template v-else>
             <!-- Kirish usuli: Login / ERI / QR-kod.
                  ⚠️ Tab qatori BARCHA qadamlarda ko'rinadi (2FA / parol tiklashda ham):
@@ -319,17 +321,21 @@ const onDone = () => {
                  qilinganda tepada bo'sh oraliq qolardi. Ko'rinib turgani ham qulay —
                  parol tiklashdan tab bosib chiqib ketish mumkin. -->
             <div
-              class="login-new__tabs mb-5 lg:mt-9 grid gap-1 p-1 rounded-xl"
+              class="login-new__tabs mb-6 lg:mt-14 grid gap-1 p-1 rounded-xl"
+              role="tablist"
               :style="{ gridTemplateColumns: `repeat(${tabList.length}, minmax(0, 1fr))` }"
             >
               <button
                 v-for="t in tabList"
                 :key="t.key"
                 type="button"
-                class="login-new__tab h-9 rounded-lg text-[13px] font-semibold transition-colors"
+                role="tab"
+                :aria-selected="tab === t.key"
+                class="login-new__tab h-10 flex items-center justify-center gap-2 rounded-lg text-[13px] font-semibold transition-colors"
                 :class="tab === t.key ? 'login-new__tab--active' : ''"
                 @click="selectTab(t.key)"
               >
+                <n-icon :size="18" :component="t.icon" />
                 {{ t.label }}
               </button>
             </div>
@@ -377,9 +383,9 @@ const onDone = () => {
           </div>
 
           <!-- Mualliflik huquqi -->
-          <p class="relative z-10 w-full mt-4 px-2 text-center text-xs text-login-foot">
+          <div class="relative z-10 w-full pt-5 px-2 text-center text-xs text-login-body opacity-80">
             {{ $t('loginPage.copyright') }}
-          </p>
+          </div>
         </div>
       </div>
     </div>
@@ -421,12 +427,12 @@ const onDone = () => {
 [data-theme='dark'] .login-new__shiny-text {
   background-image: linear-gradient(
     100deg,
-    rgba(255, 255, 255, 0.35) 0%,
-    rgba(255, 255, 255, 0.35) 35%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.72) 35%,
     #ffffff 47%,
     #ffffff 53%,
-    rgba(255, 255, 255, 0.35) 65%,
-    rgba(255, 255, 255, 0.35) 100%
+    rgba(255, 255, 255, 0.72) 65%,
+    rgba(255, 255, 255, 0.72) 100%
   );
 }
 
@@ -534,6 +540,15 @@ const onDone = () => {
   background-color: var(--login-form-bg);
   color: var(--login-ink);
   box-shadow: var(--shadow-sm);
+}
+
+.login-new__tab--active .n-icon {
+  color: var(--login-link);
+}
+
+/* Qorong'i rejimda faol tab yo'lakchadan yorqinroq turadi */
+[data-theme='dark'] .login-new__tab--active {
+  background-color: color-mix(in srgb, var(--login-ink) 16%, var(--login-form-bg));
 }
 
 .login-new__card {
@@ -662,17 +677,6 @@ const onDone = () => {
   background-color: color-mix(in srgb, var(--login-link) 14%, var(--login-form-bg)) !important;
   border-color: var(--login-link) !important;
   color: var(--login-eimzo-ink) !important;
-}
-
-.login-new__store-card {
-  transition:
-    border-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.login-new__store-card:hover {
-  border-color: var(--color-primary, #0177d7) !important;
-  transform: translateY(-1px);
 }
 
 .login-new input:-webkit-autofill,

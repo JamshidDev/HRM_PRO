@@ -657,6 +657,8 @@
   },
   "loginPage": {
     "copyright": "© DASUTY. All rights reserved. Developed by \"DAS UTY\" LLC.",
+    "tagline": "A single ERP system for enterprise management",
+    "company": "«Uzbekistan Railways» JSC",
     "clearSnow": "Clear the snow",
     "name": "Welcome",
     "title": "Login",
