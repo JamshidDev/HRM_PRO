@@ -124,6 +124,7 @@ const FORM_STATE_KEYS = [
   'form_86',
   'form_87',
   'form_88',
+  'form_89',
   'form_83',
   'form_84',
   'form_85',
@@ -423,6 +424,20 @@ const commandStoreOptions = {
       head_option: null,
       supervisor_position_id: null,
       supervisor_option: null
+    },
+    // 89 — Ta'tilning foydalanilmagan qismi; `vacation_id: 0` — ro'yxatda yo'q, qo'lda.
+    form_89: {
+      vacation_id: null,
+      reason: null,
+      leftover_total: null,
+      all_day: null,
+      from: null,
+      to: null,
+      work_day: null,
+      period_from: null,
+      period_to: null,
+      reference_number: null,
+      reference_date: null
     },
     // 80 — FXSH bekor qilish; `hr_option` — mas'ul xodim yorlig'i (tahrirda tiklash uchun).
     form_80: {
@@ -1108,6 +1123,20 @@ const commandStoreOptions = {
         reference_number: null,
         supervisor_position_id: null,
         supervisor_option: null
+      }
+
+      this.form_89 = {
+        vacation_id: null,
+        reason: null,
+        leftover_total: null,
+        all_day: null,
+        from: null,
+        to: null,
+        work_day: null,
+        period_from: null,
+        period_to: null,
+        reference_number: null,
+        reference_date: null
       }
 
       this.form_88 = {
