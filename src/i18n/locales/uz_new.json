@@ -1510,6 +1510,10 @@
         "signedHint": "Saqlangaç, tasdiqlangan hujjat qayta qoralamaga tuşadi, oldingi imzolar bekor böladi. Uni Şartnomalar bölimidan qaytadan imzolaşga yuborasiz.",
         "noticeTitle": "Bu yangi şartnoma emas — ilgari xato tuzilgan şartnomani tuzatyapsiz",
         "cardHint": "Şartnomada xatolik bölsa, tahrirlang. Saqlangaç, uning tasdiqlangan hujjati qayta qoralamaga tuşadi.",
+        "manual": "Ştatda yöq — qölda yozaman",
+        "manualHint": "Xodim işga kirgan bölim va lavozim keyinçalik tugatilgan yoki nomi özgargan bölsa, yoqing.",
+        "currentDate": "Hozirgi lavozimiga ötgan sana",
+        "currentDateHint": "Mehnat faoliyatida şu sanagaça eski lavozim, keyin hozirgisi körinadi. Ötiş uçun qöşimça kelişuv bölmasa, uni ham rasmiylaştiring.",
         "positionLocked": "Lavozim buyruq bilan oçilgan. Lavozim maydonlarini özgartirsangiz, yangi buyruq ham yaratiladi: u tasdiqlangaç, eski qabul buyruği bekor qilinadi.",
         "saved": "Şartnoma tuzatildi. Uni Şartnomalar bölimidan imzolaşga yuboring."
       },

@@ -18,6 +18,8 @@ export const useTurnstileHikCentralWorkerStore = defineStore('turnstileHikCentra
   state: () => ({
     list: [],
     loading: false,
+    // Ro'yxat so'rovi raqami — kech kelgan eski javob yangi qidiruv natijasini bosib ketmasin.
+    listReqId: 0,
     accessLevels: [],
     accessLevelsLoading: false,
     // Boshqa korxonalar bergan guruhlar — formada qulf, backend o'zi saqlaydi.
@@ -192,6 +194,7 @@ export const useTurnstileHikCentralWorkerStore = defineStore('turnstileHikCentra
         })
     },
     _index() {
+      const reqId = ++this.listReqId
       this.loading = true
       const params = {
         ...this.params,
@@ -204,6 +207,7 @@ export const useTurnstileHikCentralWorkerStore = defineStore('turnstileHikCentra
       $ApiService.turnstileHikCentralWorkerService
         ._index({ params })
         .then((res) => {
+          if (reqId !== this.listReqId) return
           const type = {
             1: 'warning',
             2: 'success',
@@ -221,7 +225,7 @@ export const useTurnstileHikCentralWorkerStore = defineStore('turnstileHikCentra
           this.totalItems = res.data.data.total
         })
         .finally(() => {
-          this.loading = false
+          if (reqId === this.listReqId) this.loading = false
         })
     },
     async _updateFace() {

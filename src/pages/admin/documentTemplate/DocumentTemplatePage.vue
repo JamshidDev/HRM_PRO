@@ -46,11 +46,10 @@
         name: t('documentTemplate.tabTemplates'),
         pn: accStore.pn.documentTemplatesRead
       },
-      // BACKEND: alohida `document-blanks-read` ruxsati yo'q — hozircha shablon ruxsati bilan.
       {
         id: 'blanks',
         name: t('documentsMenu.tabs.blanks'),
-        pn: accStore.pn.documentTemplatesRead
+        pn: accStore.pn.documentBlanksRead
       },
       {
         id: 'settings',

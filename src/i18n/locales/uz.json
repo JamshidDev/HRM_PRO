@@ -1510,6 +1510,10 @@
         "signedHint": "Saqlangach, tasdiqlangan hujjat qayta qoralamaga tushadi, oldingi imzolar bekor bo'ladi. Uni Shartnomalar bo'limidan qaytadan imzolashga yuborasiz.",
         "noticeTitle": "Bu yangi shartnoma emas — ilgari xato tuzilgan shartnomani tuzatyapsiz",
         "cardHint": "Shartnomada xatolik bo'lsa, tahrirlang. Saqlangach, uning tasdiqlangan hujjati qayta qoralamaga tushadi.",
+        "manual": "Shtatda yo'q — qo'lda yozaman",
+        "manualHint": "Xodim ishga kirgan bo'lim va lavozim keyinchalik tugatilgan yoki nomi o'zgargan bo'lsa, yoqing.",
+        "currentDate": "Hozirgi lavozimiga o'tgan sana",
+        "currentDateHint": "Mehnat faoliyatida shu sanagacha eski lavozim, keyin hozirgisi ko'rinadi. O'tish uchun qo'shimcha kelishuv bo'lmasa, uni ham rasmiylashtiring.",
         "positionLocked": "Lavozim buyruq bilan ochilgan. Lavozim maydonlarini o'zgartirsangiz, yangi buyruq ham yaratiladi: u tasdiqlangach, eski qabul buyrug'i bekor qilinadi.",
         "saved": "Shartnoma tuzatildi. Uni Shartnomalar bo'limidan imzolashga yuboring."
       },

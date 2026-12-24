@@ -87,7 +87,8 @@
     careerStore.visibleType = false
     careerStore.elementId = row.id
     careerStore.payload.from_date = new Date(row.from_date).getTime()
-    careerStore.payload.to_date = new Date(row.to_date).getTime()
+    careerStore.payload.to_date = row.to_date ? new Date(row.to_date).getTime() : null
+    careerStore.nameOnly = !!row.locked
     careerStore.payload.post_name = row.post_name
     careerStore.visible = true
   }
@@ -103,7 +104,8 @@
       key: Utils.ActionTypes.edit,
       icon: UIHelper.renderIcon(Edit24Regular),
       action: onEdit,
-      visible: (row) => !row.locked && canEditCareer.value
+      // Joriy ish joyida faqat lavozim nomi tahrirlanadi.
+      visible: () => canEditCareer.value
     },
     {
       label: t('content.delete'),
@@ -124,6 +126,7 @@
   onBeforeUnmount(() => {
     careerStore.unified = false
     careerStore.currentStart = null
+    careerStore.nameOnly = false
   })
 </script>
 
