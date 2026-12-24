@@ -1084,6 +1084,24 @@ export default {
       message: t(`rules.requiredField`),
       trigger: triggerEvents
     },
+    manual_department_name: {
+      required: true,
+      whitespace: true,
+      message: t(`rules.requiredField`),
+      trigger: triggerEvents
+    },
+    manual_position_name: {
+      required: true,
+      whitespace: true,
+      message: t(`rules.requiredField`),
+      trigger: triggerEvents
+    },
+    current_position_date: {
+      type: 'number',
+      required: true,
+      message: t(`rules.requiredField`),
+      trigger: triggerEvents
+    },
     department_position_id: {
       type: 'number',
       required: true,

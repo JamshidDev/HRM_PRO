@@ -13,13 +13,18 @@
   <UIFigBlock
     class="position-skeleton"
     :title="$t(kind === 'contract' ? `${P}.contractTitle` : `${P}.currentTitle`)"
-    :icon="icons.figBriefcase"
+    :icon="kind === 'contract' ? icons.figFile : icons.figBriefcase"
     :watermark="false"
     aria-busy="true"
   >
-    <n-skeleton v-if="kind === 'current'" height="14px" width="70%" round />
-    <div class="grid w-full grid-cols-3 gap-x-3 gap-y-2">
-      <div v-for="i in 6" :key="i" class="flex h-[38px] flex-col justify-center gap-2">
+    <div class="flex h-[22px] w-full items-center">
+      <n-skeleton height="14px" :width="kind === 'contract' ? '20%' : '70%'" round />
+    </div>
+    <div
+      class="position-skeleton__grid grid w-full gap-x-4 gap-y-2.5 rounded-xl px-3 py-2.5"
+      :class="kind === 'contract' ? 'grid-cols-2' : 'grid-cols-3'"
+    >
+      <div v-for="i in kind === 'contract' ? 4 : 6" :key="i" class="flex h-9 flex-col justify-center gap-2">
         <n-skeleton height="10px" width="55%" round />
         <n-skeleton height="12px" width="75%" round />
       </div>
@@ -29,6 +34,10 @@
 </template>
 
 <style lang="scss" scoped>
+  .position-skeleton__grid {
+    background: var(--fig-bg-secondary);
+  }
+
   .position-skeleton {
     height: 100%;
     border-radius: 20px;

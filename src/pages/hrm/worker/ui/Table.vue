@@ -21,6 +21,7 @@
   import EyeIcon from '@/assets/icons/eyeAlt.svg'
   import PenSquareIcon from '@/assets/icons/penSquareAlt.svg'
   import AppsCell from './AppsCell.vue'
+  import WorkerMedals from '@/components/worker/WorkerMedals.vue'
 
   const { t } = i18n.global
 
@@ -70,6 +71,9 @@
     })
   }
 
+  // BACKEND: `worker.awards: [{ award_id, name, date }]` ro'yxatda hali yo'q — docs/api/worker-awards.md
+  const awardsOf = (row) => row?.worker?.awards
+
   const changePage = (v) => {
     store.params.page = v.page
     store.params.per_page = v.per_page
@@ -84,7 +88,8 @@
     {
       key: 'worker',
       title: t('content.worker'),
-      minWidth: 280
+      width: 320,
+      minWidth: 240
     },
     {
       key: 'department.name',
@@ -306,18 +311,24 @@
     @toggle-all="exportStore.toggleAll"
   >
     <template #cell-worker="{ row }">
-      <UIUser
-        @onClickFullName="onPreview(row)"
-        :short="false"
-        :highlight="store.searchHighlight"
-        :data="{
-          photo: row?.worker.photo,
-          firstName: row?.worker.first_name,
-          middleName: row?.worker.middle_name,
-          lastName: row?.worker.last_name,
-          position: row?.type?.name
-        }"
-      />
+      <!-- Medal avatar burchagida (avatar 40px, ism 48px dan boshlanadi) -->
+      <div class="relative w-full">
+        <UIUser
+          @onClickFullName="onPreview(row)"
+          :short="false"
+          :highlight="store.searchHighlight"
+          :data="{
+            photo: row?.worker.photo,
+            firstName: row?.worker.first_name,
+            middleName: row?.worker.middle_name,
+            lastName: row?.worker.last_name,
+            position: row?.type?.name
+          }"
+        />
+        <span class="absolute z-[1] left-[24px] bottom-[-4px] flex">
+          <WorkerMedals :awards="awardsOf(row)" :size="22" />
+        </span>
+      </div>
     </template>
 
     <!-- Qidiruv mosligi sariq bilan (Tashkilotlar kabi) -->

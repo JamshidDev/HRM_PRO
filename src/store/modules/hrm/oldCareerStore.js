@@ -11,6 +11,8 @@ export const useOldCareerStore = defineStore('oldCareerStore', {
     visible: false,
     visibleType: true,
     elementId: null,
+    // Joriy ish joyi: formada faqat lavozim nomi.
+    nameOnly: false,
     totalItems: 0,
     allRegionList: [],
     allLoading: false,
@@ -101,7 +103,7 @@ export const useOldCareerStore = defineStore('oldCareerStore', {
         ...this.payload,
         uuid: this.uuid,
         from_date: Utils.timeToZone(this.payload.from_date),
-        to_date: Utils.timeToZone(this.payload.to_date),
+        to_date: this.nameOnly ? null : Utils.timeToZone(this.payload.to_date),
         sort: 1
       }
       $ApiService.olCareerService
@@ -138,6 +140,7 @@ export const useOldCareerStore = defineStore('oldCareerStore', {
       this.visible = data
     },
     resetForm() {
+      this.nameOnly = false
       this.elementId = null
       this.payload.sort = null
       this.payload.from_date = null

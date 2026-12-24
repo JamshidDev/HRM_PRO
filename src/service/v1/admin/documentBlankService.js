@@ -1,7 +1,7 @@
 import axios from '@/service/index.js'
 
 // Korxona blankalari (buyruq `${photo}`). Kontrakt: docs/api/document-blanks.md (DAS-20328, Jamshid bilan DM 14.12).
-// BACKEND: dev / prod'da hali yo'q (14.12 da 404) — yo'llar yoki maydonlar boshqacha chiqsa, faqat shu fayl va store o'zgaradi.
+// Ruxsatlar: `document-blanks-read` (ro'yxat), `document-blanks-write` (saqlash, standartga qaytarish).
 
 // Korxonalar ro'yxati + har birining blankasi: page, per_page, search, organizations (vergul bilan), status (filled | empty).
 const _index = async (payload) => {

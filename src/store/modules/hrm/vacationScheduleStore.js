@@ -123,6 +123,8 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     activeId: null,
     // Tanlangan yil (grafigi bo'lmasa ham saqlanadi).
     year: null,
+    // Grafigi yo'q yilda tanlangan korxona: { id, name }.
+    org: null,
     years: [],
     yearsLoading: false,
     // Ro'yxat tabi (grafik qatorlari).
@@ -147,7 +149,10 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         .filter((v) => v.year === year && v.organization)
         .map((v) => ({ label: v.organization.name, value: v.id }))
     },
-    activeOrgId: (state) => state.years.find((v) => v.id === state.activeId)?.organization?.id ?? null,
+    activeOrg: (state) => state.years.find((v) => v.id === state.activeId)?.organization ?? state.org,
+    activeOrgId() {
+      return this.activeOrg?.id ?? null
+    },
     activeYear: (state) => state.year ?? state.years.find((v) => v.id === state.activeId)?.year ?? null
   },
   actions: {
@@ -265,18 +270,49 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           this.yearsLoading = false
         })
     },
-    // Yil bo'yicha grafik: avval foydalanuvchi korxonasiniki, bo'lmasa shu yilning birinchisi.
+    ownOrgId() {
+      return useAccountStore().account?.organization?.id ?? null
+    },
+    // Yil bo'yicha grafik: avval tanlangan (bo'lmasa o'z) korxonaniki, bo'lmasa shu yilning birinchisi.
     pickGrafik(year) {
       const list = this.years.filter((v) => v.year === year)
-      const orgId = useAccountStore().account?.organization?.id
+      const orgId = this.activeOrgId ?? this.ownOrgId()
       return (list.find((v) => v.organization?.id === orgId) ?? list[0])?.id ?? null
     },
     selectYearValue(year) {
       if (year === this.activeYear) return
-      this.year = year
-      // Yozish huquqi bo'lsa korxona grafigi yaratiladi/yangi xodimlar qo'shiladi.
-      if (this.canWrite()) return this._ensure(year)
-      this.selectYear(this.pickGrafik(year))
+      const org = this.activeOrg ?? useAccountStore().account?.organization
+      return this.openOrgYear(org, year)
+    },
+    // Korxona+yil grafigini ochadi; yil almashsa ham korxona o'zgarmaydi.
+    async openOrgYear(org, year) {
+      const own = !org || org.id === this.ownOrgId()
+      // O'z korxonasida grafik yaratiladi/yangi xodimlar qo'shiladi.
+      if (own && this.canWrite()) return this._ensure(year)
+      this.yearsLoading = true
+      try {
+        const found = await this._findGrafik(org?.id, year)
+        // Boshqa korxona grafigi ham hozirgi shtat bilan to'ldiriladi.
+        if (found && this.canWrite()) await $ApiService.vacationScheduleService._sync({ id: found.id })
+        this.year = year
+        // Grafik bo'lmasa ham korxona xodimlari bo'sh grafik bilan chiqadi.
+        this.org = found ? null : org
+        this.selectYear(found?.id ?? null)
+      } finally {
+        this.yearsLoading = false
+      }
+    },
+    // Ro'yxatning birinchi 50 tasiga kirmagan grafik alohida so'raladi.
+    async _findGrafik(orgId, year) {
+      const same = (v) => v.year === year && v.organization?.id === orgId
+      const cached = this.years.find(same)
+      if (cached || !orgId) return cached ?? null
+      const res = await $ApiService.vacationScheduleService._index({
+        params: { page: 1, per_page: 1, year, organizations: `${orgId}` }
+      })
+      const found = res.data.data.data.find(same) ?? null
+      if (found) this.years = [...this.years, found].sort((a, b) => b.year - a.year)
+      return found
     },
     canWrite() {
       const acc = useAccountStore()
@@ -296,6 +332,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       return $ApiService.vacationScheduleService
         ._ensure({ data: { year } })
         .then((res) => this._years(res.data.data.id))
+        .then(() => this._findGrafik(this.ownOrgId(), year))
         .catch(() => this.selectYear(this.pickGrafik(year)))
         .finally(() => {
           this.yearsLoading = false
@@ -472,9 +509,9 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           if (yid !== this.activeId) return
           this.work.workers = res.data.data.data
           this.work.total = res.data.data.total
-          if (!this.work.workerId && this.work.workers.length) {
-            this.openWorker(this.work.workers[0].worker.id)
-          }
+          // Grafik qatori yo'q xodim (manfiy id) kartasi ochilmaydi.
+          const first = this.work.workers.find((r) => r.id > 0)
+          if (!this.work.workerId && first) this.openWorker(first.worker.id)
         })
         .finally(() => {
           if (yid === this.activeId) this.work.loading = false
@@ -496,6 +533,8 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           const periods = this.work.card.periods
           const pick =
             periods.find((p) => p.id === periodId) ||
+            // Shu yilga biriktirilgan davr.
+            periods.find((p) => p.period_from && p.month) ||
             periods.find((p) => p.kind === 1) ||
             periods[0]
           this.pickPeriod(pick)
@@ -556,6 +595,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         ._addPeriod({ id: this.activeId, workerId: this.work.workerId, data })
         .then((res) => {
           this._workCard(res.data.data.id)
+          this._workSummary()
           this._workWorkers()
         })
     },
@@ -564,6 +604,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         ._removePeriod({ id: this.activeId, rowId })
         .then(() => {
           this._workCard()
+          this._workSummary()
           this._workWorkers()
         })
     },
@@ -576,7 +617,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       // Grafik yo'q bo'lsa — korxona xodimlari, ma'lumotlari bo'sh.
       const svc = $ApiService.vacationScheduleService
       const id = this.grid.id
-      return (id ? svc._rows({ id, params }) : svc._staff({ params }))
+      return (id ? svc._rows({ id, params }) : svc._staff({ params: { ...params, organization_id: this.activeOrgId ?? undefined } }))
         .then((res) => {
           if (id !== this.grid.id) return
           // Boshqa sahifada qilingan, hali saqlanmagan o'zgarishlar ham ko'rinadi.

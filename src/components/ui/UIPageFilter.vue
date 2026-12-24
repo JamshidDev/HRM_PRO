@@ -104,6 +104,7 @@
 
   const emits = defineEmits(['onAdd', 'onSearch', 'onClear', 'show'])
 
+  // Matn o'zgarganda yoki Enter bosilganda qidiriladi: strelka, Shift kabi tugmalar so'rov yubormaydi.
   let timeout = null
   const searchEvent = () => {
     clearTimeout(timeout)
@@ -206,8 +207,8 @@
           v-model:value="searchModel"
           type="text"
           :placeholder="placeholder || $t('content.search')"
-          :on-keyup="searchEvent"
-          @paste="searchEvent"
+          @update:value="searchEvent"
+          @keyup.enter="searchEvent"
         >
           <template #prefix>
             <img class="ui-page-search-icon" :src="searchIcon" alt="" />
