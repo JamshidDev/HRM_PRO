@@ -265,7 +265,7 @@ const onDone = () => {
 
       <!-- Mobil ilovani yuklab olish — hero pastida (faqat desktop) -->
       <div v-if="appStore.appConfig.signatureLogin" class="relative z-10 flex flex-col items-center pt-6">
-        <StoreLinks qr />
+        <StoreLinks class="w-full max-w-[340px]" />
       </div>
     </div>
 
