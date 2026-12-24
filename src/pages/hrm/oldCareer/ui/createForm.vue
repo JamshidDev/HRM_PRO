@@ -69,7 +69,7 @@
 <template>
   <div style="height: calc(100vh - 120px)" class="overflow-y-auto">
     <n-form ref="formRef" :rules="rules" :model="store.payload">
-      <n-form-item v-if="!store.nameOnly" :label="$t(`oldCareerPage.form.from_date`)" path="from_date">
+      <n-form-item :label="$t(`oldCareerPage.form.from_date`)" path="from_date">
         <UIDayPicker
           class="w-full"
           v-model:value="store.payload.from_date"
@@ -79,7 +79,7 @@
           @update:value="onFromDateChange"
         />
       </n-form-item>
-      <n-form-item v-if="!store.nameOnly" :label="$t(`oldCareerPage.form.to_date`)" path="to_date">
+      <n-form-item :label="$t(`oldCareerPage.form.to_date`)" path="to_date">
         <UIDayPicker
           class="w-full"
           v-model:value="store.payload.to_date"

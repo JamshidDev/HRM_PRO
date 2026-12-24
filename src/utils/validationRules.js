@@ -1623,6 +1623,52 @@ export default {
     day_off_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
     base: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents }
   },
+  // 86 — Sudda ishtirok etish (MK 282).
+  form_86: {
+    court_name: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    court_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    court_time: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    reference_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    reference_number: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    head_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
+  },
+  // 87 — Amaliy yordam ko'rsatish.
+  form_87: {
+    target_organization_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    recipient_name: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    from: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    to: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    basis_document: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    reference_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    reference_number: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    supervisor_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
+  },
+  // 88 — Tungi smena: umumiy maydonlar va xodim qatori.
+  form_88: {
+    hr_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    head_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    supervisor_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
+  },
+  form_88_row: {
+    start_time: { required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    end_time: { required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    from: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    to: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
+  },
+  // 89 — Ta'tilning foydalanilmay qolgan qismi.
+  form_89: {
+    vacation_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    reason: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    leftover_total: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    all_day: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    from: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    to: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    work_day: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    period_from: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    period_to: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    reference_date: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    reference_number: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents }
+  },
   // 80 — FXSH bekor qilish.
   form_80: {
     civil_contract_number: { required: true, message: t(`rules.requiredField`), trigger: triggerEvents },

@@ -16,7 +16,7 @@
     <a
       :href="appStoreUrl"
       target="_blank"
-      class="login-new__store-card store-badge flex items-center justify-center gap-2 px-3 h-[46px] rounded-[9px] border"
+      class="store-badge flex items-center justify-center gap-2 px-3 h-[46px] rounded-[9px] border"
     >
       <n-icon size="22">
         <AppStore24Filled />
@@ -29,7 +29,7 @@
     <a
       target="_blank"
       :href="playMarketUrl"
-      class="login-new__store-card store-badge flex items-center justify-center gap-2 px-3 h-[46px] rounded-[9px] border"
+      class="store-badge flex items-center justify-center gap-2 px-3 h-[46px] rounded-[9px] border"
     >
       <img class="h-[18px]" :src="playMarketSvg" alt="" />
       <span class="flex flex-col items-start leading-tight text-left">
@@ -45,5 +45,13 @@
     background-color: var(--login-badge-bg);
     border-color: var(--login-badge-border);
     color: #ffffff;
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .store-badge:hover {
+    border-color: var(--login-link);
+    transform: translateY(-1px);
   }
 </style>

@@ -27,12 +27,12 @@
       </n-button>
     </div>
 
-    <div class="mb-8">
+    <div class="mb-4">
       <div class="expired-mark mb-4">
         <n-icon size="26"><LockClosed24Regular /></n-icon>
       </div>
 
-      <h3 class="font-grotesk text-[30px] font-bold leading-tight text-login-ink">
+      <h3 class="font-grotesk text-2xl font-bold leading-tight text-login-ink">
         {{ $t('loginPage.passwordExpired.title') }}
       </h3>
 
