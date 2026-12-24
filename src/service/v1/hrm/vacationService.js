@@ -17,6 +17,11 @@ const _vacationDates = async (payload) => {
   return await axios.get(`/v1/hr/vacations/dates`, { params: payload.params })
 }
 
+// Xodimning ta'tillari va foydalanilmagan kunlari (89-buyruq).
+const _vacationLeftovers = async (payload) => {
+  return await axios.get(`/v1/hr/vacations/leftovers`, { params: payload.params })
+}
+
 const _reasonTypes = async (payload) => {
   return await axios.get(`/v1/hr/enums/reason-types`, { params: payload.params })
 }
@@ -33,6 +38,7 @@ const _lastOne = async (payload) => {
 export default {
   _vacationCalculate,
   _vacationDates,
+  _vacationLeftovers,
   _reasonTypes,
   _baseTypes,
   _index,

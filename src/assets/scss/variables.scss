@@ -328,15 +328,15 @@
   --scrollbar-thumb: #ffffff40;
 
   // login sahifasi (Claude Design "Login Page") ranglari
-  --login-page-bg: #0b1220;
+  --login-page-bg: var(--surface-ground);
   --snow-color: #ffffff;
   --snow-edge: rgba(150, 190, 255, 0.35);
   --snow-cap-top: #f4f8ff;
   --snow-cap-bottom: #c9d8ee;
   --snow-cap-shadow: rgba(0, 0, 0, 0.45);
   --snow-wind: rgba(255, 255, 255, 0.5);
-  --login-form-bg: #10182a;
-  --login-form-border: rgba(255, 255, 255, 0.06);
+  --login-form-bg: var(--surface-section);
+  --login-form-border: var(--surface-line);
   --login-ink: #ffffff;
   --login-body: rgba(255, 255, 255, 0.6);
   --login-label: rgba(255, 255, 255, 0.8);

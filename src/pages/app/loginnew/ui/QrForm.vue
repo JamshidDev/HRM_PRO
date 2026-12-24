@@ -13,15 +13,15 @@
 <template>
   <div class="w-full">
     <!-- QR maydoni -->
-    <div class="flex justify-center mt-6">
+    <div class="flex justify-center mt-1">
       <div
-        class="relative w-[216px] h-[216px] rounded-2xl bg-white flex items-center justify-center border border-login-border overflow-hidden"
+        class="relative w-[204px] h-[204px] rounded-2xl bg-white flex items-center justify-center border border-login-border overflow-hidden"
       >
         <img
           v-if="store.image"
           :src="store.image"
           alt="QR"
-          class="w-[200px] h-[200px] transition-opacity duration-200"
+          class="w-[188px] h-[188px] transition-opacity duration-200"
           :class="store.status === 'connecting' ? 'opacity-0' : 'opacity-100'"
         />
 
@@ -80,7 +80,7 @@
     </div>
 
     <!-- Tushuntirish — QR qutisi tagida -->
-    <p class="pt-6 text-center text-login-body text-[13px] leading-relaxed px-3">
+    <p class="pt-3 text-center text-login-body text-[13px] leading-relaxed px-3">
       {{ $t('loginPage.qr.description') }}
     </p>
   </div>
