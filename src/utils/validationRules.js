@@ -1643,6 +1643,18 @@ export default {
     reference_number: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents },
     supervisor_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
   },
+  // 88 — Tungi smena: umumiy maydonlar va xodim qatori.
+  form_88: {
+    hr_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    head_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    supervisor_position_id: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
+  },
+  form_88_row: {
+    start_time: { required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    end_time: { required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    from: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] },
+    to: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: [...triggerEvents, 'change'] }
+  },
   // 80 — FXSH bekor qilish.
   form_80: {
     civil_contract_number: { required: true, message: t(`rules.requiredField`), trigger: triggerEvents },

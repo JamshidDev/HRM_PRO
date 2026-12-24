@@ -2401,6 +2401,25 @@
       "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_88": {
+      "reminder_title": "Tungi ishga jalb qilishdan oldin tekshiring",
+      "reminder_minor": "18 yoshga to‘lmagan xodimlarni tungi ishga jalb qilish taqiqlanadi (MK 417-m.)",
+      "reminder_consent": "Homiladorlar, 14 yoshgacha (nogironligi bo‘lsa 16 yoshgacha) bolasi borlar va nogironligi bo‘lgan xodimlar — faqat o‘z roziligi bilan (MK 396, 428-m.)",
+      "reminder_medical": "Homiladorlar va 3 yoshgacha bolasi bor ayollarga tibbiy xulosa ham kerak (MK 396-m.)",
+      "workers": "Smena vaqti va ishlash davri",
+      "no_workers": "Yuqoridagi maydondan xodimlarni tanlang",
+      "start_time": "Smena boshlanishi",
+      "end_time": "Smena tugashi",
+      "from": "Ishlash davri boshi",
+      "to": "Ishlash davri oxiri",
+      "next_day": "ertasi kuni",
+      "same_time": "Boshlanish va tugash vaqti bir xil bo‘lmasin",
+      "period_invalid": "Davr oxiri boshidan oldin bo‘lmasin",
+      "apply_all": "Hammaga qo‘llash",
+      "hr": "Kadrlar bo‘limi mas’uli",
+      "head": "Mas’ul tarkibiy bo‘linma rahbari",
+      "supervisor": "Nazorat uchun mas’ul rahbar"
+    },
     "form_87": {
       "target_organization": "Yordam oluvchi korxona",
       "target_department": "Yordam oluvchi bo‘linma",

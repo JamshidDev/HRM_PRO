@@ -123,6 +123,7 @@ const FORM_STATE_KEYS = [
   'form_82',
   'form_86',
   'form_87',
+  'form_88',
   'form_83',
   'form_84',
   'form_85',
@@ -410,6 +411,16 @@ const commandStoreOptions = {
       basis_document: null,
       reference_date: null,
       reference_number: null,
+      supervisor_position_id: null,
+      supervisor_option: null
+    },
+    // 88 — Tungi smena; `rows` — har xodimning smena vaqti va davri.
+    form_88: {
+      rows: [],
+      hr_position_id: null,
+      hr_option: null,
+      head_position_id: null,
+      head_option: null,
       supervisor_position_id: null,
       supervisor_option: null
     },
@@ -1095,6 +1106,16 @@ const commandStoreOptions = {
         basis_document: null,
         reference_date: null,
         reference_number: null,
+        supervisor_position_id: null,
+        supervisor_option: null
+      }
+
+      this.form_88 = {
+        rows: [],
+        hr_position_id: null,
+        hr_option: null,
+        head_position_id: null,
+        head_option: null,
         supervisor_position_id: null,
         supervisor_option: null
       }

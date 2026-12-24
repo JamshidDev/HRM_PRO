@@ -2372,6 +2372,25 @@
       "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_88": {
+      "reminder_title": "Túngi jumısqa tartıwdan aldın tekseriń",
+      "reminder_minor": "18 jasqa tolmaǵan xızmetkerlerdi túngi jumısqa tartıw qadaǵan etiledi (MK 417-st.)",
+      "reminder_consent": "Hámiledarlar, 14 jasqa shekemgi (mayıplıǵı bolsa 16 jasqa shekemgi) balası barlar hám mayıplıǵı bar xızmetkerler — tek óz razılıǵı menen (MK 396, 428-st.)",
+      "reminder_medical": "Hámiledarlar hám 3 jasqa shekemgi balası bar hayallarǵa medicinalıq juwmaq ta kerek (MK 396-st.)",
+      "workers": "Smena waqtı hám islew dáwiri",
+      "no_workers": "Joqarıdaǵı maydannan xızmetkerlerdi tańlań",
+      "start_time": "Smena baslanıwı",
+      "end_time": "Smena tamamlanıwı",
+      "from": "Islew dáwiri bası",
+      "to": "Islew dáwiri aqırı",
+      "next_day": "erteńine",
+      "same_time": "Baslanıw hám tamamlanıw waqtı birdey bolmasın",
+      "period_invalid": "Dáwir aqırı basınan aldın bolmasın",
+      "apply_all": "Hámmege qollanıw",
+      "hr": "Kadrlar bólimi juwapkeri",
+      "head": "Juwapker strukturalıq bólimshe baslıǵı",
+      "supervisor": "Qadaǵalaw ushın juwapker basshı"
+    },
     "form_87": {
       "target_organization": "Járdem alıwshı kárxana",
       "target_department": "Járdem alıwshı bólimshe",

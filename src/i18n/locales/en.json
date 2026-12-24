@@ -2385,6 +2385,25 @@
       "base_default_84": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bo‘linma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_88": {
+      "reminder_title": "Check before assigning night work",
+      "reminder_minor": "Night work is prohibited for employees under 18 (LC Art. 417)",
+      "reminder_consent": "Pregnant employees, those with a child under 14 (under 16 if disabled) and employees with disabilities — only with their consent (LC Art. 396, 428)",
+      "reminder_medical": "Pregnant employees and women with a child under 3 also need a medical certificate (LC Art. 396)",
+      "workers": "Shift time and work period",
+      "no_workers": "Select employees in the field above",
+      "start_time": "Shift start",
+      "end_time": "Shift end",
+      "from": "Period start",
+      "to": "Period end",
+      "next_day": "next day",
+      "same_time": "Start and end time must differ",
+      "period_invalid": "Period end cannot be earlier than its start",
+      "apply_all": "Apply to all",
+      "hr": "HR officer in charge",
+      "head": "Responsible department head",
+      "supervisor": "Supervisor in charge of control"
+    },
     "form_87": {
       "target_organization": "Organization receiving assistance",
       "target_department": "Department receiving assistance",

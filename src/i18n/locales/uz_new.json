@@ -2474,6 +2474,25 @@
       "base_default_84": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma roziligi",
       "base_default_85": "Tarkibiy bölinma rahbarining bildirgisi, xodimning yozma roziligi"
     },
+    "form_88": {
+      "reminder_title": "Tungi işga jalb qilişdan oldin tekşiring",
+      "reminder_minor": "18 yoşga tölmagan xodimlarni tungi işga jalb qiliş taqiqlanadi (MK 417-m.)",
+      "reminder_consent": "Homiladorlar, 14 yoşgaça (nogironligi bölsa 16 yoşgaça) bolasi borlar va nogironligi bölgan xodimlar — faqat öz roziligi bilan (MK 396, 428-m.)",
+      "reminder_medical": "Homiladorlar va 3 yoşgaça bolasi bor ayollarga tibbiy xulosa ham kerak (MK 396-m.)",
+      "workers": "Smena vaqti va işlaş davri",
+      "no_workers": "Yuqoridagi maydondan xodimlarni tanlang",
+      "start_time": "Smena boşlanişi",
+      "end_time": "Smena tugaşi",
+      "from": "Işlaş davri boşi",
+      "to": "Işlaş davri oxiri",
+      "next_day": "ertasi kuni",
+      "same_time": "Boşlaniş va tugaş vaqti bir xil bölmasin",
+      "period_invalid": "Davr oxiri boşidan oldin bölmasin",
+      "apply_all": "Hammaga qöllaş",
+      "hr": "Kadrlar bölimi mas’uli",
+      "head": "Mas’ul tarkibiy bölinma rahbari",
+      "supervisor": "Nazorat uçun mas’ul rahbar"
+    },
     "form_87": {
       "target_organization": "Yordam oluvçi korxona",
       "target_department": "Yordam oluvçi bölinma",

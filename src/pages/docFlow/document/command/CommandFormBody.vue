@@ -38,6 +38,7 @@
   import CommandForm_82 from './ui/CommandForm_82.vue'
   import CommandForm_86 from './ui/CommandForm_86.vue'
   import CommandForm_87 from './ui/CommandForm_87.vue'
+  import CommandForm_88 from './ui/CommandForm_88.vue'
   import CommandForm_ExtraDuty from './ui/CommandForm_ExtraDuty.vue'
   import CommandForm_80 from './ui/CommandForm_80.vue'
   import CommandForm_26 from './ui/CommandForm_26.vue'
@@ -150,6 +151,7 @@
   const commandForm_82 = ref(null)
   const commandForm_86 = ref(null)
   const commandForm_87 = ref(null)
+  const commandForm_88 = ref(null)
   // 83–85 — qo'shimcha ish (bitta umumiy forma).
   const EXTRA_DUTY_TYPES = [83, 84, 85]
   const commandFormExtraDuty = ref(null)
@@ -419,6 +421,8 @@
             validate = await commandForm_86.value?.onSubmit(mainData)
           } else if (store.payload.command_type === 87) {
             validate = await commandForm_87.value?.onSubmit(mainData)
+          } else if (store.payload.command_type === 88) {
+            validate = await commandForm_88.value?.onSubmit(mainData)
           } else if (EXTRA_DUTY_TYPES.includes(store.payload.command_type)) {
             validate = await commandFormExtraDuty.value?.onSubmit(mainData)
           } else if (store.payload.command_type === 80) {
@@ -478,6 +482,8 @@
       commandForm_86.value?.validateForm()
     } else if (store.payload.command_type === 87) {
       commandForm_87.value?.validateForm()
+    } else if (store.payload.command_type === 88) {
+      commandForm_88.value?.validateForm()
     } else if (EXTRA_DUTY_TYPES.includes(store.payload.command_type)) {
       commandFormExtraDuty.value?.validateForm()
     } else if (store.payload.command_type === 80) {
@@ -1174,6 +1180,9 @@
           </template>
           <template v-else-if="store.payload.command_type === 87">
             <CommandForm_87 ref="commandForm_87" />
+          </template>
+          <template v-else-if="store.payload.command_type === 88">
+            <CommandForm_88 ref="commandForm_88" />
           </template>
           <template v-else-if="EXTRA_DUTY_TYPES.includes(store.payload.command_type)">
             <CommandForm_ExtraDuty
