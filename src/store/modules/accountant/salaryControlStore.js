@@ -18,11 +18,14 @@ const DASHBOARD_TABS = ['rules', 'who', 'vids', 'deductions', 'reports', 'employ
 const summaryCache = new Map()
 const risksCache = new Map()
 const dashCache = new Map()
+// C2: Umumiy+Xavflar tahlili SERVER'да hisoblanadi (/analytics) — fan-out YO'Q.
+const analyticsCache = new Map()
 // Race guard: har «kind» uchun oxirgi so'rov id'si — kech kelgan eski javob
 // yangi tab/filtr holatini bosib ketmasin.
 let summaryReq = 0
 let risksReq = 0
 let dashReq = 0
+let analyticsReq = 0
 // Oxirgi DERIVE qilingan filtr kaliti — tab almashishda (kalit o'zgarmaganda) og'ir
 // derivatsiya + state reassign QAYTA bajarilmasin (aks holda keep-alive grafiklar
 // qayta render bo'lib, har tabda qotish jamg'ariladi).
@@ -34,6 +37,7 @@ onScopeReset(() => {
   summaryCache.clear()
   risksCache.clear()
   dashCache.clear()
+  analyticsCache.clear()
   derivedKey = null
 })
 
@@ -82,7 +86,13 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     // asosiy thread qotmasin). _deriveDashboard to'ldiradi.
     people: [],
     scFindings: [],
-    scRisks: { cards: [], registry: [], derived: {} }
+    scRisks: { cards: [], registry: [], derived: {} },
+    // C2: Umumiy+Xavflar uchun SERVER'да hisoblangan tahlil (/analytics) — fan-out o'rniga.
+    // scStats — SummaryCards boy KPI skalyarlari; scCharts — RiskCharts 3 grafik agregati.
+    scStats: null,
+    scCharts: { spread: [], shareTop: [], hoursHist: [] },
+    analyticsLoading: false,
+    analyticsError: false
   }),
   getters: {
     emps: (s) => s.dashboard.emps ?? [],
@@ -100,7 +110,8 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         registry: []
       },
     dashKpi: (s) => s.dashboard.kpi ?? {},
-    dashNorm: (s) => s.dashboard.norm ?? null
+    // C2: Xavflar tabida dashboard yuklanmaydi — norm /analytics'dan (s.norm) keladi.
+    dashNorm: (s) => s.dashboard.norm ?? s.norm ?? null
     // people / scFindings / scRisks — endi STATE (Web Worker'da hisoblanadi,
     // _deriveDashboard orqali). Sinxron getter emas — UI qotmaydi.
   },
@@ -244,6 +255,47 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         })
         .finally(() => {
           if (reqId === risksReq) this.risksLoading = false
+        })
+    },
+
+    // C2: «Umumiy» + «Xavflar» tahlili — SERVER'да (/analytics). 77K xodim YUKLANMAYDI:
+    // stats (boy KPI), findings (Overview), risks {cards,registry} (RiskMap/RiskCharts reestr),
+    // charts {spread,shareTop,hoursHist} (RiskCharts grafiklari) tayyor keladi.
+    _analytics() {
+      if (!this._canRead()) return
+      const key = this._key()
+      if (analyticsCache.has(key)) {
+        const d = analyticsCache.get(key)
+        this.scStats = d.stats ?? null
+        this.scFindings = markRaw(d.findings ?? [])
+        this.scRisks = markRaw(d.risks ?? { cards: [], registry: [] })
+        this.scCharts = markRaw(d.charts ?? { spread: [], shareTop: [], hoursHist: [] })
+        this.norm = d.norm ?? this.norm
+        this.analyticsError = false
+        this.analyticsLoading = false
+        return
+      }
+      const reqId = ++analyticsReq
+      this.analyticsLoading = true
+      this.analyticsError = false
+      $ApiService.salaryControlService
+        ._salaryControlAnalytics({ params: this._params() })
+        .then(({ data }) => {
+          const d = data.data ?? {}
+          analyticsCache.set(key, d)
+          if (reqId === analyticsReq && key === this._key()) {
+            this.scStats = d.stats ?? null
+            this.scFindings = markRaw(d.findings ?? [])
+            this.scRisks = markRaw(d.risks ?? { cards: [], registry: [] })
+            this.scCharts = markRaw(d.charts ?? { spread: [], shareTop: [], hoursHist: [] })
+            this.norm = d.norm ?? this.norm
+          }
+        })
+        .catch(() => {
+          if (reqId === analyticsReq) this.analyticsError = true
+        })
+        .finally(() => {
+          if (reqId === analyticsReq) this.analyticsLoading = false
         })
     },
 
@@ -435,12 +487,13 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     //   boshqa  → dashboard
     _loadForTab(tab) {
       if (tab === 'summary') {
+        // C2: Umumiy — KPI (summary) + boy tahlil (/analytics) SERVER'да. Fan-out YO'Q.
         this._summary()
         this._prevSummary()
-        this._dashboard()
+        this._analytics()
       } else if (tab === 'risks') {
-        this._risks()
-        this._dashboard()
+        // C2: Xavflar — risk/charts/registry SERVER'да (/analytics). Fan-out YO'Q.
+        this._analytics()
       } else if (DASHBOARD_TABS.includes(tab)) {
         this._dashboard()
       }

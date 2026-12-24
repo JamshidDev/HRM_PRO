@@ -101,8 +101,8 @@
     }))
   })
 
-  // GIBRID: risk xaritasi (audit) tanlangan OY bo'yicha — ma'lumot bor-yo'qligi ham oylikdan.
-  const hasData = computed(() => store.empsMonth.length > 0)
+  // C2: ma'lumot bor-yo'qligi SERVER tahlilidan (scRisks.cards) — empsMonth endi yuklanmaydi.
+  const hasData = computed(() => (store.scRisks?.cards?.length || 0) > 0)
 
   // «Hisoblash usuli» — kartaga bosilganda ochiladi (qaysi risklar ochiq).
   const openMethods = ref(new Set())
@@ -154,7 +154,7 @@
 
 <template>
   <!-- Yuklanish: kontent shaklidagi skeleton (spinner emas). -->
-  <template v-if="store.deriveLoading || !ready">
+  <template v-if="store.analyticsLoading || !ready">
     <ScSkeleton variant="kpi" :count="4" />
     <ScSkeleton variant="cards" :count="6" />
   </template>

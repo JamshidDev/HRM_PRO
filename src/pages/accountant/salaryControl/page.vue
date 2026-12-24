@@ -132,13 +132,15 @@
   // Faol tab yuklamasi yiqilganmi — ErrorState (qayta urinish).
   const viewError = computed(() => {
     const v = activeTab.value
-    if (v === 'summary') return store.summaryError && !store.summaryLoading
-    if (v === 'risks')
+    // C2: Umumiy+Xavflar /analytics'dan; summary tabi uchun summary endpoint ham bor.
+    if (v === 'summary')
       return (
-        (store.risksError || store.dashboardError) &&
-        !store.risksLoading &&
-        !store.dashboardLoading
+        store.summaryError &&
+        store.analyticsError &&
+        !store.summaryLoading &&
+        !store.analyticsLoading
       )
+    if (v === 'risks') return store.analyticsError && !store.analyticsLoading
     return store.dashboardError && !store.dashboardLoading
   })
 

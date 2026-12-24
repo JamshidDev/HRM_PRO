@@ -183,7 +183,7 @@
 </script>
 
 <template>
-  <template v-if="store.deriveLoading || !ready">
+  <template v-if="store.analyticsLoading || !ready">
     <ScSkeleton variant="chart" chart-height="380px" />
     <ScSkeleton variant="table" />
   </template>

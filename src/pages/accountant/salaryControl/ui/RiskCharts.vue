@@ -10,7 +10,6 @@
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
   import { money, money2, mln, chartTheme, tokenColor, normText } from '../helpers.js'
-  import { totalWithheld } from '../engine.js'
   import { CHART } from '../explain.js'
   import { DataBarHorizontal20Regular, Money20Regular, Clock20Regular, DocumentSearch20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
@@ -23,7 +22,7 @@
 
   // DAS-16729 perf: grafiklarni ketma-ket (progressive) render — UI qotmaydi.
   const { defer, reset } = useChartDefer()
-  watch(() => store.deriveLoading, (l) => { if (!l) reset() }, { immediate: true })
+  watch(() => store.analyticsLoading, (l) => { if (!l) reset() }, { immediate: true })
 
   // c14a/c14b top ro'yxat hajmi (top N) — qat'iy 12/15 o'rniga sozlanadigan, cap bilan.
   const { topN, topOptions, topLimit } = useTopN(15)
@@ -39,24 +38,10 @@
   // ————————————————————————————————————————————————————————————————————
   // c14a — Risk 4: bir xil lavozim, turlicha oklad (scatter)
   // ————————————————————————————————————————————————————————————————————
-  const spreadGroups = computed(() => {
-    const byLav = new Map()
-    for (const e of store.empsMonth ?? []) {
-      const lav = e.lav || ''
-      const ok = Math.round(Number(e.ok) || 0)
-      if (!ok) continue
-      if (!byLav.has(lav)) byLav.set(lav, new Set())
-      byLav.get(lav).add(ok)
-    }
-    // faqat >1 xil oklad bo'lgan lavozimlar
-    const groups = []
-    for (const [lav, set] of byLav) {
-      if (set.size > 1) groups.push({ lav, oklads: [...set].sort((a, b) => a - b) })
-    }
-    // eng ko'p tarqoq (oklad soni) yuqorida — top N (sozlanadigan)
-    groups.sort((a, b) => b.oklads.length - a.oklads.length)
-    return groups.slice(0, topLimit.value)
-  })
+  // C2: SERVER'да hisoblangan (store.scCharts.spread) — [{lav, oklads:[]}] eng tarqoq tartibда.
+  const spreadGroups = computed(() =>
+    (store.scCharts?.spread ?? []).slice(0, topLimit.value)
+  )
 
   const spreadOption = computed(() => {
     appStore.isDark
@@ -118,15 +103,8 @@
   const shareOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
-    const list = (store.empsMonth ?? [])
-      .map((e) => {
-        const tot = Number(e.tot) || 0
-        const ded = totalWithheld(e)
-        const share = tot > 0 ? ded / tot : 0
-        return { fio: e.fio || '', share, ded }
-      })
-      .filter((e) => e.share > 0)
-      .sort((a, b) => b.share - a.share)
+    // C2: SERVER'да (store.scCharts.shareTop) — [{fio, share, ded}] ulush bo'yicha top.
+    const list = (store.scCharts?.shareTop ?? [])
       .slice(0, topLimit.value)
       .reverse() // eng yuqori yuqorida (inverse category)
     return {
@@ -187,18 +165,15 @@
   // c14c — Risk 9: ishlangan soatlar taqsimoti (histogram)
   // ————————————————————————————————————————————————————————————————————
   // Ishlangan soat ma'lumoti yo'q (tabel ulanmagan) — bo'sh o'qlar o'rniga «Ma'lumot topilmadi»
-  const hoursEmpty = computed(() => !(store.empsMonth ?? []).some((e) => Math.round(Number(e.t) || 0) > 0))
+  const hoursEmpty = computed(() => !(store.scCharts?.hoursHist ?? []).length)
 
   const hoursOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
     const norm = Number(store.dashNorm) || 0
+    // C2: SERVER'да (store.scCharts.hoursHist) — [{h, c}] soat gistogrammasi.
     const hist = {}
-    for (const e of store.empsMonth ?? []) {
-      const h = Math.round(Number(e.t) || 0)
-      if (h <= 0) continue
-      hist[h] = (hist[h] || 0) + 1
-    }
+    for (const { h, c } of store.scCharts?.hoursHist ?? []) hist[h] = c
     const keys = Object.keys(hist)
       .map(Number)
       .sort((a, b) => a - b)
@@ -310,7 +285,7 @@
 </script>
 
 <template>
-  <template v-if="store.deriveLoading || !ready">
+  <template v-if="store.analyticsLoading || !ready">
     <ScSkeleton variant="chart2" chart-height="320px" />
     <ScSkeleton variant="chart" chart-height="300px" />
     <ScSkeleton variant="table" />
