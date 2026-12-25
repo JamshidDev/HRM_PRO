@@ -311,7 +311,7 @@
     @toggle-all="exportStore.toggleAll"
   >
     <template #cell-worker="{ row }">
-      <!-- Medal avatar burchagida (avatar 40px, ism 48px dan boshlanadi) -->
+      <!-- Medallar avatar pastida, o'ng burchakdan chapga (avatar 40px, ism 48px dan boshlanadi) -->
       <div class="relative w-full">
         <UIUser
           @onClickFullName="onPreview(row)"
@@ -325,8 +325,10 @@
             position: row?.type?.name
           }"
         />
-        <span class="absolute z-[1] left-[24px] bottom-[-4px] flex">
-          <WorkerMedals :awards="awardsOf(row)" :size="22" />
+        <span class="absolute z-[1] left-0 w-[43px] bottom-[-3px] flex justify-end pointer-events-none">
+          <span class="flex pointer-events-auto">
+            <WorkerMedals :awards="awardsOf(row)" />
+          </span>
         </span>
       </div>
     </template>

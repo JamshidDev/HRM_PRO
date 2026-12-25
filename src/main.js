@@ -18,6 +18,11 @@ import { ignoreFormValidationRejections } from '@/utils/formValidationRejection.
 import { RecycleScroller } from 'vue3-virtual-scroller'
 import 'vue3-virtual-scroller/dist/vue3-virtual-scroller.css'
 import UITabs from '@/components/ui/UITabs.js'
+import { dropIdleSession, watchIdleSession } from '@/features/sessionEnded/sessionEnded.js'
+
+// 8 soat ishlatilmagan seans: router'dan oldin, sahifa ochilib ulgurmasin.
+dropIdleSession()
+watchIdleSession()
 
 const app = createApp(App)
 

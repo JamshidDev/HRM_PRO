@@ -61,7 +61,6 @@
             <span class="md:text-2xl font-bold text-textColor0 md:truncate">
               {{ Utils.combineFullName(store.workerPreview?.worker) }}
             </span>
-            <WorkerMedals :awards="store.workerPreview?.worker?.incentives" :max="4" :size="44" />
             <!-- TODO: backend real active/inactive field qo'shilganda ulanadi -->
             <span class="shrink-0 active-employee-badge">
               <UIBadge
@@ -87,6 +86,15 @@
             <span>{{ store.workerPreview?.department?.name }}</span>
           </div>
         </div>
+
+        <!-- key: boshqa xodim ma'lumoti kelganda medallar tushish effekti qaytadan boshlanadi -->
+        <WorkerMedals
+          :key="store.workerPreview?.worker?.id"
+          :awards="store.workerPreview?.worker?.incentives"
+          large
+          :max="4"
+          class="relative z-10 md:mr-4"
+        />
       </div>
     </template>
 
