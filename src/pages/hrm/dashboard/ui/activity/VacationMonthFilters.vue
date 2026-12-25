@@ -9,7 +9,16 @@
   })
   const emit = defineEmits(['type'])
 
-  const types = computed(() => props.data?.types || [])
+  // Qidiruvda tanlangan tur topilmasa ham «0» bilan ko'rinib turadi — filtr yoqilgani bilinsin.
+  const names = new Map()
+  const types = computed(() => {
+    const list = props.data?.types || []
+    list.forEach((x) => names.set(x.id, x.name))
+    if (!props.data || !names.has(props.type) || list.some((x) => x.id === props.type)) return list
+    return [...list, { id: props.type, name: names.get(props.type), count: 0 }].sort(
+      (a, b) => a.id - b.id
+    )
+  })
   const all = computed(() => types.value.reduce((s, x) => s + x.count, 0))
   const chipClass = (on) =>
     on

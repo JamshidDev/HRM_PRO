@@ -5,7 +5,7 @@
   import { AppPaths } from '@/utils/index.js'
   import i18n from '@/i18n/index.js'
   import { formatCount } from './utils.js'
-  import { periodInfo, rangeText, spanText, STATE_CLASS, TYPE_TOKENS } from './vacationMonth.js'
+  import { dateText, periodInfo, spanText, STATE_CLASS, TYPE_TOKENS } from './vacationMonth.js'
 
   const props = defineProps({
     data: { type: Object, default: null },
@@ -26,13 +26,14 @@
     { key: 'department', title: t('content.department'), minWidth: 95, ellipsis: true },
     { key: 'type', title: t('dashboardPage.vacationMonth.type'), minWidth: 165 },
     { key: 'state', title: t('dashboardPage.vacationMonth.state'), width: 135 },
-    { key: 'period', title: t('dashboardPage.vacationMonth.period'), width: 175 },
+    { key: 'period', title: t('dashboardPage.vacationMonth.period'), width: 190 },
     { key: 'days', title: t('dashboardPage.vacationMonth.duration'), width: 105, align: 'center' }
   ])
   const rows = computed(() =>
     (props.data?.items || []).map((r) => ({
       ...r,
-      range: rangeText(r.from, r.to),
+      fromText: dateText(r.from),
+      toText: dateText(r.to),
       span: spanText(r.from, r.to),
       ...periodInfo(r, props.data.today)
     }))
@@ -115,18 +116,25 @@
       </span>
     </template>
     <template #cell-period="{ row }">
-      <div class="flex flex-col gap-0.5 whitespace-nowrap">
-        <span class="text-[13px] leading-[18px] tabular-nums text-fig-text-primary">{{ row.range }}</span>
-        <span class="flex items-center gap-2 text-[12px] leading-4 text-fig-text-tertiary">
-          <span class="h-1 w-12 shrink-0 overflow-hidden rounded-full bg-fig-bg-tertiary" aria-hidden="true">
-            <span
-              class="block h-full rounded-full"
-              :class="STATE_CLASS[row.state].bar"
-              :style="{ width: `${row.percent}%` }"
-            />
-          </span>
-          {{ row.note }}
+      <!-- Boshlanish va tugash sanasi ustma-ust; chapdagi chiziq — o'tgan qismi. -->
+      <div class="flex items-center gap-2 whitespace-nowrap">
+        <span
+          class="h-8 w-1 shrink-0 overflow-hidden rounded-full bg-fig-bg-tertiary"
+          aria-hidden="true"
+        >
+          <span
+            class="block w-full rounded-full"
+            :class="STATE_CLASS[row.state].bar"
+            :style="{ height: `${row.percent}%` }"
+          />
         </span>
+        <span
+          class="flex flex-col text-[13px] leading-[18px] tabular-nums text-fig-text-primary"
+        >
+          <span>{{ row.fromText }}</span>
+          <span>{{ row.toText }}</span>
+        </span>
+        <span class="text-[12px] leading-4 text-fig-text-tertiary">{{ row.note }}</span>
       </div>
     </template>
     <template #cell-days="{ row }">

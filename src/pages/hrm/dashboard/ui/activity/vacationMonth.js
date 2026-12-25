@@ -31,11 +31,8 @@ export const STATE_CLASS = {
 const utc = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))
 export const dayGap = (a, b) => Math.round((utc(b) - utc(a)) / DAY_MS)
 
-const dm = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}`
-const dmy = (d) => `${dm(d)}.${d.slice(0, 4)}`
-/** «07.12 – 31.12.2026»; yillar farq qilsa ikkalasi ham to'liq. */
-export const rangeText = (from, to) =>
-  `${from.slice(0, 4) === to.slice(0, 4) ? dm(from) : dmy(from)} – ${dmy(to)}`
+/** «2026-12-07» → «07.12.2026». */
+export const dateText = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`
 
 /** Muddat chizig'i foizi va izohi («22 kun qoldi», «Ertaga», «10 kun oldin»). */
 export const periodInfo = ({ from, to, state }, today) => {
