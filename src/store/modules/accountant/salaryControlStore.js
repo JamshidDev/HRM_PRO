@@ -95,6 +95,8 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     // scStats — SummaryCards boy KPI skalyarlari; scCharts — RiskCharts 3 grafik agregati.
     scStats: null,
     scCharts: { spread: [], shareTop: [], hoursHist: [] },
+    // «Uşlanmalar» — soliqdan tashqari ushlanma top-50 (server /analytics'dan).
+    scDeductions: [],
     analyticsLoading: false,
     analyticsError: false,
     // Xodimlar jadvali (/people) — server-side birlashtirilgan ro'yxat yuklanishi.
@@ -277,6 +279,7 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         this.scFindings = markRaw(d.findings ?? [])
         this.scRisks = markRaw(d.risks ?? { cards: [], registry: [] })
         this.scCharts = markRaw(d.charts ?? { spread: [], shareTop: [], hoursHist: [] })
+        this.scDeductions = markRaw(d.deductions ?? [])
         this.norm = d.norm ?? this.norm
         this.analyticsError = false
         this.analyticsLoading = false
@@ -295,6 +298,7 @@ export const useSalaryControlStore = defineStore('salaryControl', {
             this.scFindings = markRaw(d.findings ?? [])
             this.scRisks = markRaw(d.risks ?? { cards: [], registry: [] })
             this.scCharts = markRaw(d.charts ?? { spread: [], shareTop: [], hoursHist: [] })
+            this.scDeductions = markRaw(d.deductions ?? [])
             this.norm = d.norm ?? this.norm
           }
         })
@@ -530,9 +534,9 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         this._summary()
         this._prevSummary()
         this._analytics()
-      } else if (tab === 'risks' || tab === 'reports') {
-        // C2: Xavflar + Hisobotlar — SERVER /analytics'dan (fan-out YO'Q). Hisobotlar vedomost
-        // tomoni scStats (tot/fot/tax/inps)'dan; tashqi NDFL-4/5/INPS hali ulanmagan.
+      } else if (tab === 'risks' || tab === 'reports' || tab === 'deductions') {
+        // C2: Xavflar + Hisobotlar + Uşlanmalar — SERVER /analytics'dan (fan-out YO'Q). Hisobotlar
+        // vedomost = scStats; Uşlanmalar waterfall = scStats (tot/card) + top-50 = scDeductions.
         this._analytics()
       } else if (tab === 'employees' || tab === 'who') {
         // Xodimlar + «Kimga köp» — JSHSHIR bo'yicha birlashtirilgan ro'yxat SERVER'да (/people),

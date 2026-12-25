@@ -30,15 +30,13 @@
   const TAX_DED = new Set(['882', '883', '885'])
   const otherDedEntries = (ded) =>
     Object.entries(ded || {}).filter(([k, v]) => !TAX_DED.has(k) && Number(v) > 0)
-  const nonTaxDed = (e) =>
-    otherDedEntries(e.ded).reduce((a, [, v]) => a + (Number(v) || 0), 0)
 
   // —— Grafik 1: Hisoblangandan kartagacha (waterfall) ——————————————————
   const wfOption = computed(() => {
     appStore.isDark
     const th = chartTheme()
-    const tot = Number(store.dashKpi.tot) || 0
-    const card = Number(store.dashKpi.card) || 0
+    const tot = Number(store.scStats?.tot) || 0
+    const card = Number(store.scStats?.card) || 0
     const drop = Math.max(0, tot - card)
 
     const cats = [
@@ -121,16 +119,10 @@
   }
 
   // DAS-21161: gorizontal ECharts bar o'rniga RankList (to'liq F.I.O., ulush o'ngda, 100% = to'liq bar).
+  // C2: ro'yxat SERVER /analytics'dan (scDeductions: top-50 soliqdan tashqari ulush + breakdown) —
+  // per-xodim fan-out O'RNIGA. Client faqat topLimit'gacha kesadi + tooltip tuzadi.
   const dshItems = computed(() => {
-    const list = (store.emps || [])
-      .map((e) => {
-        const o = nonTaxDed(e)
-        const tot = Number(e.tot) || 0
-        return { fio: e.fio || '', o, tot, ded: e.ded || {}, r: tot ? o / tot : 0 }
-      })
-      .filter((e) => e.o > 0)
-      .sort((a, b) => b.r - a.r)
-      .slice(0, topLimit.value)
+    const list = (store.scDeductions || []).slice(0, topLimit.value)
 
     return list.map((it, i) => {
       const pct = (it.r * 100).toFixed(1).replace('.', ',') + '%'
@@ -154,7 +146,7 @@
 </script>
 
 <template>
-  <ScSkeleton v-if="store.dashboardLoading || !ready" variant="chart2" chart-height="420px" />
+  <ScSkeleton v-if="store.analyticsLoading || !ready" variant="chart2" chart-height="420px" />
 
   <template v-else>
     <div class="sc-grid2">
@@ -176,7 +168,7 @@
           </div>
         </template>
         <!-- Per-xodim ro'yxat — derive tugaguncha skeleton (waterfall agregat darhol ko'rinadi). -->
-        <ScSkeleton v-if="store.deriveLoading" variant="chart" chart-height="360px" />
+        <ScSkeleton v-if="store.analyticsLoading" variant="chart" chart-height="360px" />
         <RankList v-else :items="dshItems" :max="100" />
       </Card>
     </div>
