@@ -51,6 +51,7 @@ export const DashboardTab = {
   GENERAL: 'general',
   MOVEMENT: 'movement',
   ATTENDANCE: 'attendance',
+  STRUCTURE: 'structure',
   AUDIT: 'audit'
 }
 

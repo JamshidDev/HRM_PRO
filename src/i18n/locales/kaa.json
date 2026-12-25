@@ -3629,7 +3629,36 @@
     "tabs": {
       "general": "Ulıwma",
       "movement": "Kadrlar háreketi",
-      "attendance": "Qatnasıq hám dem alıs"
+      "attendance": "Qatnasıq hám dem alıs",
+      "structure": "Shólkem teregi"
+    },
+    "orgTree": {
+      "beta": "Sınaw rejiminde, ayırım qátelikler bolıwı múmkin",
+      "cards": "Kartalar",
+      "fullscreen": "Tolıq ekran",
+      "exitFullscreen": "Tolıq ekrannan shıǵıw",
+      "boxes": "Bloklar",
+      "spread": "Jayılǵan",
+      "flow": "Aǵım",
+      "circles": "Sheńberler",
+      "full": "Tolıq",
+      "back": "Artqa",
+      "path": "Jaylasıw",
+      "search": "Kárxana yamasa bólim izlew",
+      "sameLevel": "Eń tómengi dáreje. Usı dárejedegi basqalar:",
+      "branch": "Tómengi kárxanaları bar kárxana",
+      "org": "Kárxana",
+      "dept": "Bólim",
+      "orgs": "Kárxanalar sanı",
+      "depts": "Bólimler sanı",
+      "workers": "Xızmetkerler sanı",
+      "allOrgs": "Barlıq kárxanalar",
+      "zoomIn": "Úlkeytiw",
+      "zoomOut": "Kishireytiw",
+      "fit": "Hámmesin kórsetiw",
+      "download": "PDF júklep alıw",
+      "pdfError": "PDF tayarlap bolmadı. Qayta urınıp kóriń",
+      "loadError": "Terekti júklep bolmadı"
     },
     "vacation": {
       "statusTitle": "Dem alıs jaǵdayı: túrleri kesiminde"
