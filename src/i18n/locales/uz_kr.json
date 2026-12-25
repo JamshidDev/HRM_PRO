@@ -3541,6 +3541,32 @@
       },
       "awayTitle": "Ишда эмас"
     },
+    "vacationMonth": {
+      "title": "Таътилга чиққанлар",
+      "prevMonth": "Олдинги ой",
+      "nextMonth": "Кейинги ой",
+      "summary": "та таътил · {workers} ходим · таътилда {active} · режалаштирилган {planned} · тугаган {finished}",
+      "type": "Таътил тури",
+      "state": "Ҳолати",
+      "period": "Муддати",
+      "duration": "Давомийлиги",
+      "states": {
+        "active": "Таътилда",
+        "planned": "Режалаштирилган",
+        "finished": "Тугаган"
+      },
+      "tomorrow": "Эртага",
+      "inDays": "{n} кундан кейин",
+      "yesterday": "Кеча",
+      "daysAgo": "{n} кун олдин",
+      "endsToday": "Бугун тугайди",
+      "daysLeft": "{n} кун қолди",
+      "years": "{n} йил",
+      "months": "{n} ой",
+      "days": "{n} кун",
+      "dayUnit": "кун",
+      "showAll": "Барчасини кўриш ({n})"
+    },
     "sickLeave": {
       "open": "Очиқ варақалар",
       "expiring": "Муддати тугаяпти",

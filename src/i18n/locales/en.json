@@ -3791,6 +3791,32 @@
       },
       "awayTitle": "Away"
     },
+    "vacationMonth": {
+      "title": "Employees on leave by month",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "summary": "leaves · {workers} employees · on leave {active} · planned {planned} · finished {finished}",
+      "type": "Leave type",
+      "state": "Status",
+      "period": "Period",
+      "duration": "Duration",
+      "states": {
+        "active": "On leave",
+        "planned": "Planned",
+        "finished": "Finished"
+      },
+      "tomorrow": "Tomorrow",
+      "inDays": "In {n} days",
+      "yesterday": "Yesterday",
+      "daysAgo": "{n} days ago",
+      "endsToday": "Ends today",
+      "daysLeft": "{n} days left",
+      "years": "{n} yr",
+      "months": "{n} mo",
+      "days": "{n} d",
+      "dayUnit": "days",
+      "showAll": "Show all ({n})"
+    },
     "sickLeave": {
       "open": "Open sick leaves",
       "expiring": "Expiring soon",

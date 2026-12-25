@@ -95,6 +95,11 @@ const _orgRating = async (payload) => {
   return await axios.get(`/v1/hr/dashboard/org-rating`, { params: payload?.params })
 }
 
+// Oyda ta'tilga chiqqanlar: month=YYYY-MM, type=1..8, search, page.
+const _vacationMonth = async (payload) => {
+  return await axios.get(`/v1/hr/dashboard/vacations`, { params: payload?.params })
+}
+
 // Korxonalar faolligi (oy): month=YYYY-MM + organizations.
 const _activity = async (payload) => {
   return await axios.get(`/v1/hr/dashboard/activity`, { params: payload?.params })
@@ -152,5 +157,6 @@ export default {
   _indexThree,
   _workerDisabilityDetail,
   _relativeDisabilityDetail,
+  _vacationMonth,
   _sickLeaves
 }

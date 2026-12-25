@@ -3799,6 +3799,32 @@
       },
       "awayTitle": "Не на работе"
     },
+    "vacationMonth": {
+      "title": "Ушедшие в отпуск",
+      "prevMonth": "Предыдущий месяц",
+      "nextMonth": "Следующий месяц",
+      "summary": "отпусков · сотрудников: {workers} · в отпуске: {active} · запланировано: {planned} · завершено: {finished}",
+      "type": "Вид отпуска",
+      "state": "Статус",
+      "period": "Период",
+      "duration": "Длительность",
+      "states": {
+        "active": "В отпуске",
+        "planned": "Запланирован",
+        "finished": "Завершён"
+      },
+      "tomorrow": "Завтра",
+      "inDays": "Через {n} дн.",
+      "yesterday": "Вчера",
+      "daysAgo": "{n} дн. назад",
+      "endsToday": "Заканчивается сегодня",
+      "daysLeft": "Осталось {n} дн.",
+      "years": "{n} г.",
+      "months": "{n} мес.",
+      "days": "{n} дн.",
+      "dayUnit": "дн.",
+      "showAll": "Показать все ({n})"
+    },
     "sickLeave": {
       "open": "Открытые листки",
       "expiring": "Срок истекает",

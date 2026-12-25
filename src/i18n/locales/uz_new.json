@@ -3883,6 +3883,32 @@
       },
       "awayTitle": "Işda emas"
     },
+    "vacationMonth": {
+      "title": "Ta'tilga çiqqanlar",
+      "prevMonth": "Oldingi oy",
+      "nextMonth": "Keyingi oy",
+      "summary": "ta ta'til · {workers} xodim · ta'tilda {active} · rejalaştirilgan {planned} · tugagan {finished}",
+      "type": "Ta'til turi",
+      "state": "Holati",
+      "period": "Muddati",
+      "duration": "Davomiyligi",
+      "states": {
+        "active": "Ta'tilda",
+        "planned": "Rejalaştirilgan",
+        "finished": "Tugagan"
+      },
+      "tomorrow": "Ertaga",
+      "inDays": "{n} kundan keyin",
+      "yesterday": "Keça",
+      "daysAgo": "{n} kun oldin",
+      "endsToday": "Bugun tugaydi",
+      "daysLeft": "{n} kun qoldi",
+      "years": "{n} yil",
+      "months": "{n} oy",
+      "days": "{n} kun",
+      "dayUnit": "kun",
+      "showAll": "Barçasini köriş ({n})"
+    },
     "sickLeave": {
       "open": "Oçiq varaqalar",
       "expiring": "Muddati tugayapti",
