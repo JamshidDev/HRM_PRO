@@ -3208,7 +3208,6 @@
     "days": "{n} kun",
     "deadlineLeft": "Mehnat faoliyatini tahrirlaş {date} gaça ruxsat etilgan. Qolgan vaqt:",
     "deadlineOver": "Mehnat faoliyatini tahrirlaş muddati tugadi",
-    "continuousSince": "{date} dan",
     "edited": "Özgartirilgan",
     "command": "Asoslovçi buyruq",
     "commandIn": "Kiriş",
@@ -3224,6 +3223,7 @@
     "continuousTooBig": "Uzluksiz staj umumiy stajdan {diff} katta. Uzluksiz staj sanasini va mehnat faoliyatidagi davrlarni qayta tekşiring.",
     "continuousAdvice": "Mehnat faoliyatida uziliş bor: {from} – {to}. Uzluksiz staj sanasini {to} qilib kiritiş tavsiya etiladi. Agar xodim bu davrda işlagan yoki harbiy xizmatda bölgan bölsa, uni mehnat faoliyatiga kiriting.",
     "continuousInexact": "{from} – {to} oraliğidagi iş joylarining sanasi aniq emas (1-yanvar yoki boşlaniş va tugaş bir kun). Avval ularni mehnat faoliyatida töğrilang, keyin uzluksiz staj sanasini tekşiring.",
+    "continuousSince": "{date} dan",
     "afterCurrent": "Joriy iş joyi {date} dan boşlangan — faqat şu sanagaça bölgan davr kiritiladi",
     "period": "Qaçondan-qaçongaça"
   },
