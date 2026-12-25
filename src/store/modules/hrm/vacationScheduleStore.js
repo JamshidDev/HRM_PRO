@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import i18n from '@/i18n/index.js'
 import { Utils } from '@utils'
 import { useAccountStore } from '@/store/modules/app/accountStore.js'
+import { showAlert } from '@/components/notify/alertDialog.js'
 
 const { t } = i18n.global
 
@@ -43,15 +44,32 @@ const initialWork = () => ({
   workers: [],
   total: 0,
   loading: false,
-  params: { page: 1, per_page: 30, search: null, state: 'all' },
+  params: { page: 1, per_page: 30, search: null, state: 'all', month: null },
   workerId: null,
+  // Tanlangan xodimning ro'yxatdagi oxirgi o'rni — filtr sabab ro'yxatdan chiqsa ham «Keyingi» ishlaydi.
+  lastIdx: 0,
   card: null,
   cardLoading: false,
   periodId: null,
   // Tanlangan davr formasi: { month, main_day, additional: { [id]: kun }, rest_day }.
   form: null,
+  // Formaning saqlangan holati (o'zgarishni aniqlash uchun) va saqlashga tayyorligi.
+  saved: '',
+  canSave: false,
   saving: false
 })
+
+// Forma holati solishtirish uchun: 0 kunli qo'shimchalar hisobga olinmaydi.
+const formKey = (f) =>
+  f
+    ? JSON.stringify([
+        f.month || null,
+        Number(f.main_day) || 0,
+        Object.entries(f.additional)
+          .filter(([, v]) => Number(v) > 0)
+          .sort(([a], [b]) => a.localeCompare(b))
+      ])
+    : ''
 
 // Bo'linma hujjati formasi.
 const initialDocForm = () => ({
@@ -121,6 +139,8 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     tab: 'docs',
     // Tanlangan grafik (yil); tablar shu grafik bo'yicha ishlaydi.
     activeId: null,
+    // Yil almashganda yangi yilga o'tadigan tanlov va filtrlar.
+    keep: null,
     // Tanlangan yil (grafigi bo'lmasa ham saqlanadi).
     year: null,
     // Grafigi yo'q yilda tanlangan korxona: { id, name }.
@@ -153,6 +173,8 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     activeOrgId() {
       return this.activeOrg?.id ?? null
     },
+    workDirty: (state) => Boolean(state.work.form) && formKey(state.work.form) !== state.work.saved,
+    workIdx: (state) => state.work.workers.findIndex((r) => r.worker.id === state.work.workerId),
     activeYear: (state) => state.year ?? state.years.find((v) => v.id === state.activeId)?.year ?? null
   },
   actions: {
@@ -282,7 +304,14 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     selectYearValue(year) {
       if (year === this.activeYear) return
       const org = this.activeOrg ?? useAccountStore().account?.organization
-      return this.openOrgYear(org, year)
+      // Korxona o'sha-o'sha: tanlangan xodim, bo'lim va filtrlar yangi yilda ham qoladi.
+      const { workerId, department_id, lastIdx, params } = this.work
+      const page = params.state === 'all' && !params.month ? params.page : 1
+      this.keep = {
+        work: { workerId, department_id, lastIdx, params: { ...params, page } },
+        gridParams: { ...this.grid.params, page: 1 }
+      }
+      return this.openOrgYear(org, year).finally(() => (this.keep = null))
     },
     // Korxona+yil grafigini ochadi; yil almashsa ham korxona o'zgarmaydi.
     async openOrgYear(org, year) {
@@ -339,15 +368,20 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         })
     },
     selectYear(id) {
+      const keep = this.keep
+      this.keep = null
       this.activeId = id
       this.docs = initialDocs()
       if (id) this._docs()
       if (id) this.year = this.years.find((v) => v.id === id)?.year ?? this.year
       this.grid = initialGrid()
       this.grid.id = id
+      if (keep) this.grid.params = keep.gridParams
       // Yil almashganda Ishlash ro'yxati darhol yuklanish holatida (bo'sh «Ma'lumot yo'q» chaqnamasin).
-      this.work = { ...initialWork(), loading: Boolean(id) }
+      this.work = { ...initialWork(), ...keep?.work, loading: Boolean(id) }
       if (!id) return this._gridRows()
+      // Xodim bu yil grafigida bo'lmasa — ro'yxatdagi birinchisi ochiladi.
+      if (this.work.workerId) this._workCard().catch(() => this.openFirstWorker())
       this._gridSummary()
       this._gridRows()
     },
@@ -495,7 +529,9 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
     _workWorkers() {
       if (!this.activeId) return
-      this.work.loading = true
+      const work = this.work
+      const seq = (work.seq = (work.seq ?? 0) + 1)
+      work.loading = true
       const params = Object.fromEntries(
         Object.entries({ ...this.work.params, department_id: this.work.department_id }).filter(
           ([, v]) => v !== null && v !== '' && v !== 'all'
@@ -505,21 +541,98 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       return $ApiService.vacationScheduleService
         ._rows({ id: yid, params })
         .then((res) => {
-          // Eski yil javobi kech kelsa — tashlanadi.
-          if (yid !== this.activeId) return
+          // Eski yil yoki eski qidiruv javobi kech kelsa — tashlanadi.
+          if (yid !== this.activeId || work !== this.work || seq !== work.seq) return
           this.work.workers = res.data.data.data
           this.work.total = res.data.data.total
-          // Grafik qatori yo'q xodim (manfiy id) kartasi ochilmaydi.
-          const first = this.work.workers.find((r) => r.id > 0)
-          if (!this.work.workerId && first) this.openWorker(first.worker.id)
+          if (this.workIdx >= 0) this.work.lastIdx = this.workIdx
+          if (!this.work.workerId) this.openFirstWorker()
         })
         .finally(() => {
-          if (yid === this.activeId) this.work.loading = false
+          if (seq === work.seq) work.loading = false
         })
+    },
+    // Grafik qatori yo'q xodim (manfiy id) kartasi ochilmaydi.
+    openFirstWorker() {
+      const first = this.work.workers.find((r) => r.id > 0)
+      if (first) this.openWorker(first.worker.id)
+      else this.work.workerId = null
     },
     openWorker(workerId, periodId = null) {
       this.work.workerId = workerId
+      if (this.workIdx >= 0) this.work.lastIdx = this.workIdx
       return this._workCard(periodId)
+    },
+    // Saqlanmagan o'zgarish bo'lsa so'raladi: true — davom etish mumkin, false — joyida qolish.
+    leaveWorker() {
+      if (!this.workDirty) return Promise.resolve(true)
+      const discard = () => this.pickPeriod(this.currentPeriod())
+      return new Promise((resolve) => {
+        const opts = {
+          type: 'warning',
+          title: t('alertDialog.unsaved.title'),
+          message: t('vacationSchedule.work.unsavedText'),
+          onClose: () => resolve(false)
+        }
+        const leave = () => {
+          discard()
+          resolve(true)
+        }
+        // Forma to'liq bo'lmasa saqlab bo'lmaydi — faqat tashlab ketish taklif qilinadi.
+        const added = showAlert(
+          this.work.canSave
+            ? {
+                ...opts,
+                cancelText: t('vacationSchedule.work.discard'),
+                cancelType: 'error',
+                confirmText: t('content.save'),
+                onCancel: leave,
+                onConfirm: () => this._savePeriod().then(() => resolve(true))
+              }
+            : { ...opts, confirmText: t('vacationSchedule.work.discard'), danger: true, onConfirm: leave }
+        )
+        if (!added) resolve(false)
+      })
+    },
+    async pickWorker(workerId) {
+      if (workerId === this.work.workerId || !(await this.leaveWorker())) return
+      return this.openWorker(workerId)
+    },
+    // Oldingi (-1) / keyingi (1) xodim; sahifa tugasa qo'shni sahifa yuklanadi. Boshqa xodim bo'lmasa — false.
+    async stepWorker(d) {
+      const w = this.work
+      const found = this.workIdx
+      let i = found >= 0 ? found + d : d > 0 ? w.lastIdx : w.lastIdx - 1
+      while (w.workers[i] && w.workers[i].id < 0) i += d
+      if (!w.workers[i]) {
+        const more = d > 0 ? w.params.page * w.params.per_page < w.total : w.params.page > 1
+        if (!more) return false
+        w.params.page += d
+        await this._workWorkers()
+        const list = w.workers.filter((r) => r.id > 0)
+        const row = d > 0 ? list[0] : list[list.length - 1]
+        if (!row) return false
+        this.openWorker(row.worker.id)
+        return true
+      }
+      this.openWorker(w.workers[i].worker.id)
+      return true
+    },
+    // «Ro'yxat»dagi xodim shu filtr va sahifa bilan «Xodim» tabida ochiladi.
+    async openFromList(row) {
+      if (!this.activeId || !(row.id > 0) || !(await this.leaveWorker())) return
+      const { page, per_page, search, state, month, department_id } = this.grid.params
+      this.work = {
+        ...initialWork(),
+        department_id,
+        params: { page, per_page, search, state, month }
+      }
+      this.work.workerId = row.worker.id
+      this.work.lastIdx = Math.max(0, this.grid.rows.findIndex((r) => r.id === row.id))
+      this._workSummary()
+      this._workWorkers()
+      this._workCard()
+      this.tab = 'work'
     },
     _workCard(periodId = null) {
       this.work.cardLoading = true
@@ -543,6 +656,12 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           if (yid === this.activeId && wid === this.work.workerId) this.work.cardLoading = false
         })
     },
+    currentPeriod() {
+      return (
+        this.work.card?.periods.find((x) => x.id === this.work.periodId) ||
+        (this.work.virtual?.id === this.work.periodId ? this.work.virtual : null)
+      )
+    },
     pickPeriod(p) {
       this.work.periodId = p?.id ?? null
       // Buyruqlar bo'yicha o'tgan davr — grafikda hali yo'q, saqlanganda qo'shiladi.
@@ -555,13 +674,13 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
             additional: Object.fromEntries((p.additional || []).map((a) => [String(a.id), a.value]))
           }
         : null
+      this.work.saved = formKey(this.work.form)
     },
-    _savePeriod() {
+    // next — saqlangach darhol keyingi xodim ochiladi.
+    _savePeriod({ next = false } = {}) {
       const f = this.work.form
-      const p =
-        this.work.card?.periods.find((x) => x.id === this.work.periodId) ||
-        (this.work.virtual?.id === this.work.periodId ? this.work.virtual : null)
-      if (!f || !p) return
+      const p = this.currentPeriod()
+      if (!f || !p) return Promise.resolve()
       const data = { month: f.month ?? null }
       // Barcha davr turlari bir xil: asosiy + qo'shimcha kunlar.
       data.main_day = Number(f.main_day) || 0
@@ -581,10 +700,13 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         : Promise.resolve(p.id)
       return rowId
         .then((rid) => svc._savePeriod({ id: this.activeId, rowId: rid, data }).then(() => rid))
-        .then((rid) => {
-          this._workCard(rid)
+        .then(async (rid) => {
           this._workSummary()
-          this._workWorkers()
+          if (next) {
+            await this._workWorkers()
+            if (await this.stepWorker(1)) return
+          } else this._workWorkers()
+          await this._workCard(rid)
         })
         .finally(() => {
           this.work.saving = false

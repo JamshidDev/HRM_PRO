@@ -119,7 +119,7 @@
   const monthOptions = computed(() => {
     const y = card.value?.year
     if (!y || !period.value) return []
-    return MONTH_KEYS.map((k, i) => ({ label: `${t(`month.${k}`)} ${y}`, value: i + 1 }))
+    return MONTH_KEYS.map((k, i) => ({ label: t(`month.${k}`), value: i + 1 }))
   })
   const periodTip = computed(() => sixMonthTip(period.value?.period_from, form.value?.month))
 
@@ -139,6 +139,8 @@
   const setVal = (id, v) => {
     form.value.additional[id] = v == null ? 0 : Math.max(0, Math.trunc(v))
   }
+  // Maydonga kirilganda «0» belgilanadi — ustidan darhol yoziladi.
+  const selectAll = (e) => e?.target?.select?.()
   const socialErr = (id) => val(id) > 0 && val(id) < SOCIAL_MIN
 
   const sumAdds = computed(() =>
@@ -165,12 +167,14 @@
   // Ta'til oyi majburiy; xato «Saqlash» bosilgandan keyin ko'rsatiladi.
   const tried = ref(false)
   const monthMissing = computed(() => !form.value?.month)
-  const onSave = () => {
+  const onSave = (next) => {
     tried.value = true
     if (monthMissing.value) return
     tried.value = false
-    store._savePeriod()
+    savingNext.value = next
+    store._savePeriod({ next })
   }
+  const savingNext = ref(false)
   watch(
     () => work.value.periodId,
     (id) => {
@@ -185,15 +189,26 @@
       SOCIAL.some((id) => socialErr(id)) ||
       total.value <= 0
   )
+  watchEffect(() => {
+    work.value.canSave = !locked.value && !invalid.value && !monthMissing.value
+  })
 
 
-  // Oldingi / keyingi xodim — joriy sahifa ichida.
-  const idx = computed(() =>
-    work.value.workers.findIndex((r) => r.worker.id === work.value.workerId)
-  )
-  const step = (d) => {
-    const r = work.value.workers[idx.value + d]
-    if (r?.id > 0) store.openWorker(r.worker.id)
+  // Oldingi / keyingi xodim — sahifalar orasida ham o'tadi.
+  const pos = computed(() => (store.workIdx >= 0 ? store.workIdx : work.value.lastIdx))
+  const canPrev = computed(() => pos.value > 0 || work.value.params.page > 1)
+  const canNext = computed(() => {
+    const { page, per_page } = work.value.params
+    const last = work.value.workers.length - (store.workIdx >= 0 ? 1 : 0)
+    return pos.value < last || page * per_page < work.value.total
+  })
+  const step = async (d) => {
+    if (await store.leaveWorker()) store.stepWorker(d)
+  }
+  // Shu oyga (tanlangan bo'lim bo'yicha) rejalashtirilgan xodimlar soni.
+  const monthLoad = (m) => work.value.summary?.months?.[m - 1] ?? 0
+  const pickMonth = (m) => {
+    form.value.month = form.value.month === m ? null : m
   }
 
   const person = computed(() => ({
@@ -264,7 +279,8 @@
   const removable = computed(
     () => Boolean(period.value?.period_from) && !period.value.locked && canWrite.value
   )
-  const onPickPeriod = (v) => {
+  const onPickPeriod = async (v) => {
+    if (!(await store.leaveWorker())) return
     if (v === CUSTOM) {
       custom.value = true
       newFrom.value = null
@@ -332,9 +348,9 @@
       adding.value = false
     }
   }
-  // Boshqa xodimga o'tilsa — qo'shish formasi yopiladi.
+  // Boshqa xodim yoki yilga o'tilsa — qo'shish formasi yopiladi.
   watch(
-    () => work.value.workerId,
+    () => [work.value.workerId, store.activeId],
     () => {
       custom.value = false
       histSel.value = null
@@ -449,7 +465,7 @@
             </span>
 
 
-            <span v-if="!custom && planned" class="text-xs" :class="yearTaken ? 'text-fig-chip-amber-text' : 'text-fig-text-tertiary'">
+            <span v-if="!custom && yearTaken" class="text-xs text-fig-chip-amber-text">
               {{
                 $t('vacationSchedule.work.yearTaken', {
                   year: card.year,
@@ -459,8 +475,8 @@
               }}
             </span>
 
-            <!-- Tanlangan davr haqida: turi, hujjat holati, kunlar -->
-            <div v-if="!custom && period" class="flex flex-wrap items-center gap-2">
+            <!-- Kunlar yig'indisi: keng ekranda o'ng ustunda bor, bu yerda faqat torroq ekranda -->
+            <div v-if="!custom && period" class="flex flex-wrap items-center gap-2 2xl:hidden">
               <UIBadge
                 :show-icon="false"
                 :type="Utils.colorTypes.secondary"
@@ -475,16 +491,34 @@
 
             <template v-if="!custom && period && form">
               <!-- Asosiy maydonlar: yorliq tepada, maydon to'liq kenglikda (UIFigField) -->
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <UIFigField :label="$t('vacationSchedule.grid.vacationMonth')" editing required>
-                  <n-select
-                    v-model:value="form.month"
-                    clearable
-                    :disabled="locked"
-                    :status="tried && monthMissing ? 'error' : undefined"
-                    :options="monthOptions"
-                    :placeholder="$t('vacationSchedule.grid.month')"
-                  />
+              <div class="grid grid-cols-1 gap-3">
+                <UIFigField :label="`${$t('vacationSchedule.grid.vacationMonth')} · ${card.year}`" editing required>
+                  <!-- Oy bir bosishda tanlanadi; o'ngdagi son — shu oyga rejalashtirilgan xodimlar -->
+                  <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
+                    <button
+                      v-for="m in monthOptions"
+                      :key="m.value"
+                      type="button"
+                      :disabled="locked"
+                      :aria-pressed="form.month === m.value"
+                      :title="$t('vacationSchedule.work.monthLoad', { n: monthLoad(m.value) })"
+                      class="flex h-9 items-center justify-between gap-1 rounded-lg border px-2.5 text-sm transition-colors disabled:cursor-not-allowed"
+                      :class="[
+                        form.month === m.value
+                          ? 'border-fig-text-brand bg-fig-bg-brand-surface font-semibold text-fig-text-brand'
+                          : tried && monthMissing
+                            ? 'border-fig-br-error bg-fig-block text-fig-text-primary'
+                            : 'border-fig-br-disable bg-fig-block text-fig-text-primary enabled:hover:bg-fig-bg-tertiary',
+                        locked && form.month !== m.value ? 'opacity-50' : ''
+                      ]"
+                      @click="pickMonth(m.value)"
+                    >
+                      <span class="truncate">{{ m.label }}</span>
+                      <span v-if="monthLoad(m.value)" class="text-xs text-fig-text-tertiary tabular-nums">
+                        {{ monthLoad(m.value) }}
+                      </span>
+                    </button>
+                  </div>
                   <span v-if="tried && monthMissing" class="pl-1 text-xs text-fig-text-red">
                     {{ $t('vacationSchedule.work.monthRequired') }}
                   </span>
@@ -497,10 +531,26 @@
                   </span>
                 </UIFigField>
 
-                <UIFigField :label="$t('vacationSchedule.grid.mainDay')" editing>
+                <div class="flex items-center gap-3 rounded-xl border border-fig-br-disable bg-fig-block px-3 py-2">
+                  <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="text-sm leading-5 font-medium text-fig-text-primary">
+                      {{ $t('vacationSchedule.grid.mainDay') }}
+                    </span>
+                    <span v-if="total <= 0" class="text-xs leading-4 text-fig-text-red">
+                      {{ $t('vacationSchedule.work.zeroDays') }}
+                    </span>
+                    <span
+                      v-else
+                      class="text-xs leading-4"
+                      :class="mainShort ? 'text-fig-chip-amber-text' : 'text-fig-text-tertiary'"
+                    >
+                      {{ $t('vacationSchedule.work.min21') }}
+                    </span>
+                  </span>
                   <n-input-number
                     v-model:value="form.main_day"
-                    class="w-full"
+                    class="w-[110px]! shrink-0"
+                    @focus="selectAll"
                     :min="0"
                     :max="56"
                     :show-button="false"
@@ -509,10 +559,7 @@
                   >
                     <template #suffix>{{ $t('vacationSchedule.grid.dayUnit') }}</template>
                   </n-input-number>
-                  <span v-if="total <= 0" class="pl-1 text-xs text-fig-text-red">
-                    {{ $t('vacationSchedule.work.zeroDays') }}
-                  </span>
-                </UIFigField>
+                </div>
               </div>
 
                 <!-- Guruh sarlavhasi: nomi chapda, izoh o'ngda -->
@@ -540,7 +587,7 @@
                       :max="56"
                       :show-button="false"
                       :disabled="locked"
-                      :status="undefined"
+                      @focus="selectAll"
                       @update:value="(v) => setVal(id, v)"
                     >
                       <template #suffix>{{ $t('vacationSchedule.grid.dayUnit') }}</template>
@@ -581,6 +628,7 @@
                       :show-button="false"
                       :disabled="locked"
                       :status="socialErr(id) ? 'error' : undefined"
+                      @focus="selectAll"
                       @update:value="(v) => setVal(id, v)"
                     >
                       <template #suffix>{{ $t('vacationSchedule.grid.dayUnit') }}</template>
@@ -591,15 +639,14 @@
 
             <!-- Amallar: kartaning pastida qotib turadi -->
             <div
-              v-if="!custom"
               class="sticky bottom-0 z-[1] -mx-3 -mb-3 flex items-center gap-2 rounded-b-2xl border-t border-fig-br-disable bg-fig-bg-secondary px-3 py-3"
             >
-              <n-button :disabled="idx <= 0" @click="step(-1)">
+              <n-button :disabled="!canPrev || work.loading" @click="step(-1)">
                 <template #icon><n-icon><ChevronLeft20Regular /></n-icon></template>
                 {{ $t('vacationSchedule.work.prev') }}
               </n-button>
               <n-button
-                :disabled="idx < 0 || idx >= work.workers.length - 1"
+                :disabled="!canNext || work.loading"
                 icon-placement="right"
                 @click="step(1)"
               >
@@ -608,12 +655,21 @@
               </n-button>
               <span class="flex-1"></span>
               <n-button
-                type="primary"
-                :disabled="locked || invalid"
-                :loading="work.saving"
-                @click="onSave"
+                v-if="!custom"
+                :disabled="locked || invalid || (work.saving && savingNext)"
+                :loading="work.saving && !savingNext"
+                @click="onSave(false)"
               >
                 {{ $t('content.save') }}
+              </n-button>
+              <n-button
+                v-if="!custom && canNext"
+                type="primary"
+                :disabled="locked || invalid || (work.saving && !savingNext)"
+                :loading="work.saving && savingNext"
+                @click="onSave(true)"
+              >
+                {{ $t('vacationSchedule.work.saveNext') }}
               </n-button>
             </div>
           </SchedulePanel>
