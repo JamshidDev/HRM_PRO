@@ -8,7 +8,9 @@
   import { UIBadge, UIFigField, UIUser } from '@components'
   import {
     Add20Regular,
+    ArrowRight20Regular,
     CalendarLtr20Regular,
+    CheckmarkCircle20Filled,
     ChevronLeft20Regular,
     ChevronRight20Regular,
     Delete20Regular,
@@ -167,6 +169,7 @@
   // Ta'til oyi majburiy; xato «Saqlash» bosilgandan keyin ko'rsatiladi.
   const tried = ref(false)
   const monthMissing = computed(() => !form.value?.month)
+  const savingNext = ref(false)
   const onSave = (next) => {
     tried.value = true
     if (monthMissing.value) return
@@ -174,7 +177,6 @@
     savingNext.value = next
     store._savePeriod({ next })
   }
-  const savingNext = ref(false)
   watch(
     () => work.value.periodId,
     (id) => {
@@ -205,8 +207,6 @@
   const step = async (d) => {
     if (await store.leaveWorker()) store.stepWorker(d)
   }
-  // Shu oyga (tanlangan bo'lim bo'yicha) rejalashtirilgan xodimlar soni.
-  const monthLoad = (m) => work.value.summary?.months?.[m - 1] ?? 0
   const pickMonth = (m) => {
     form.value.month = form.value.month === m ? null : m
   }
@@ -493,7 +493,7 @@
               <!-- Asosiy maydonlar: yorliq tepada, maydon to'liq kenglikda (UIFigField) -->
               <div class="grid grid-cols-1 gap-3">
                 <UIFigField :label="`${$t('vacationSchedule.grid.vacationMonth')} · ${card.year}`" editing required>
-                  <!-- Oy bir bosishda tanlanadi; o'ngdagi son — shu oyga rejalashtirilgan xodimlar -->
+                  <!-- Oy bir bosishda tanlanadi -->
                   <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
                     <button
                       v-for="m in monthOptions"
@@ -501,7 +501,6 @@
                       type="button"
                       :disabled="locked"
                       :aria-pressed="form.month === m.value"
-                      :title="$t('vacationSchedule.work.monthLoad', { n: monthLoad(m.value) })"
                       class="flex h-9 items-center justify-between gap-1 rounded-lg border px-2.5 text-sm transition-colors disabled:cursor-not-allowed"
                       :class="[
                         form.month === m.value
@@ -514,9 +513,7 @@
                       @click="pickMonth(m.value)"
                     >
                       <span class="truncate">{{ m.label }}</span>
-                      <span v-if="monthLoad(m.value)" class="text-xs text-fig-text-tertiary tabular-nums">
-                        {{ monthLoad(m.value) }}
-                      </span>
+                      <n-icon v-if="form.month === m.value" class="shrink-0" :size="18"><CheckmarkCircle20Filled /></n-icon>
                     </button>
                   </div>
                   <span v-if="tried && monthMissing" class="pl-1 text-xs text-fig-text-red">
@@ -639,7 +636,7 @@
 
             <!-- Amallar: kartaning pastida qotib turadi -->
             <div
-              class="sticky bottom-0 z-[1] -mx-3 -mb-3 flex items-center gap-2 rounded-b-2xl border-t border-fig-br-disable bg-fig-bg-secondary px-3 py-3"
+              class="sticky bottom-0 z-[1] -mx-3 -mb-3 flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-fig-br-disable bg-fig-bg-secondary px-3 py-3"
             >
               <n-button :disabled="!canPrev || work.loading" @click="step(-1)">
                 <template #icon><n-icon><ChevronLeft20Regular /></n-icon></template>
@@ -654,23 +651,26 @@
                 {{ $t('vacationSchedule.work.next') }}
               </n-button>
               <span class="flex-1"></span>
-              <n-button
-                v-if="!custom"
-                :disabled="locked || invalid || (work.saving && savingNext)"
-                :loading="work.saving && !savingNext"
-                @click="onSave(false)"
-              >
-                {{ $t('content.save') }}
-              </n-button>
-              <n-button
-                v-if="!custom && canNext"
-                type="primary"
-                :disabled="locked || invalid || (work.saving && !savingNext)"
-                :loading="work.saving && savingNext"
-                @click="onSave(true)"
-              >
-                {{ $t('vacationSchedule.work.saveNext') }}
-              </n-button>
+              <template v-if="!custom">
+                <n-button
+                  :disabled="locked || invalid || (work.saving && savingNext)"
+                  :loading="work.saving && !savingNext"
+                  @click="onSave(false)"
+                >
+                  {{ $t('content.save') }}
+                </n-button>
+                <n-button
+                  v-if="canNext"
+                  type="primary"
+                  icon-placement="right"
+                  :disabled="locked || invalid || (work.saving && !savingNext)"
+                  :loading="work.saving && savingNext"
+                  @click="onSave(true)"
+                >
+                  <template #icon><n-icon><ArrowRight20Regular /></n-icon></template>
+                  {{ $t('vacationSchedule.work.saveNext') }}
+                </n-button>
+              </template>
             </div>
           </SchedulePanel>
         </div>
