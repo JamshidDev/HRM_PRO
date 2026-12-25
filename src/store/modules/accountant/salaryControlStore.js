@@ -533,9 +533,9 @@ export const useSalaryControlStore = defineStore('salaryControl', {
       } else if (tab === 'risks') {
         // C2: Xavflar — risk/charts/registry SERVER'да (/analytics). Fan-out YO'Q.
         this._analytics()
-      } else if (tab === 'employees') {
-        // Xodimlar — butun ro'yxat SERVER'да birlashtirilgan (/people), bitta so'rov (33-sahifa
-        // fan-out O'RNIGA). /analytics — ⚠ belgisi (scFindings) va norm uchun (kesh — tez).
+      } else if (tab === 'employees' || tab === 'who') {
+        // Xodimlar + «Kimga köp» — JSHSHIR bo'yicha birlashtirilgan ro'yxat SERVER'да (/people),
+        // bitta so'rov (33-sahifa fan-out O'RNIGA). /analytics — ⚠ belgisi (scFindings)+norm.
         this._people()
         this._analytics()
       } else if (DASHBOARD_TABS.includes(tab)) {
