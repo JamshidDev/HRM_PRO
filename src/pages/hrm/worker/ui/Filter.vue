@@ -14,6 +14,8 @@
     Options16Regular,
     History20Regular
   } from '@vicons/fluent'
+  import i18n from '@/i18n/index.js'
+  import { NTag } from 'naive-ui'
   import Utils from '@/utils/Utils.js'
   import { AppPaths, appPermissions, useDebounce } from '@/utils/index.js'
   import contractIcon from '@/assets/icons/contract.svg?url'
@@ -118,9 +120,48 @@
     { key: 'work', label: 'workerPage.filter.groups.work' },
     { key: 'personal', label: 'workerPage.filter.groups.personal' },
     { key: 'address', label: 'workerPage.filter.groups.address' },
-    { key: 'education', label: 'createWorkerPage.form.education' }
+    { key: 'education', label: 'createWorkerPage.form.education' },
+    { key: 'commands', label: 'workerPage.filter.groups.commands' }
   ]
   const activeGroup = ref('work')
+
+  const AWARD_TYPES = [
+    'order',
+    'medal',
+    'badge',
+    'title',
+    'railway',
+    'certificate',
+    'gratitude',
+    'money',
+    'gift',
+    'other'
+  ]
+  const DISCIPLINARY_TYPES = ['reprimand', 'fine', 'other']
+  const awardOptions = computed(() =>
+    AWARD_TYPES.map((v) => ({ value: v, label: i18n.global.t(`workerPage.filter.awardTypes.${v}`) }))
+  )
+  // Jazo 1 yil amal qiladi — amaldagi va muddati tugaganlari alohida tanlanadi.
+  const disciplinaryOptions = computed(() =>
+    ['active', 'expired'].map((status) => ({
+      type: 'group',
+      key: status,
+      label: i18n.global.t(`workerPage.filter.disciplinaryStatus.${status}`),
+      children: DISCIPLINARY_TYPES.map((v) => ({
+        value: `${status}-${v}`,
+        label: i18n.global.t(`workerPage.filter.disciplinaryTypes.${v}`)
+      }))
+    }))
+  )
+  // Tegda holat ham ko'rinsin: «Hayfsan · Amaldagi jazolar».
+  const renderDisciplinaryTag = ({ option, handleClose }) => {
+    const [status] = option.value.split('-')
+    return h(
+      NTag,
+      { closable: true, size: 'small', bordered: false, onClose: handleClose, onMousedown: (e) => e.preventDefault() },
+      () => `${option.label} · ${i18n.global.t(`workerPage.filter.disciplinaryStatus.${status}`)}`
+    )
+  }
 
   // Tanlangan filtrlar soni guruhlar bo'yicha: guruh yonida va «Filterlar» tugmasida ko'rinadi.
   const groupCounts = computed(() => {
@@ -151,7 +192,8 @@
         p.language_certificates.length,
         p.cefr_levels.length,
         p.company_funded_education
-      )
+      ),
+      commands: count(p.awards.length, p.disciplinaries.length)
     }
   })
 
@@ -177,6 +219,8 @@
     store.params.academic_titles = []
     store.params.language_certificates = []
     store.params.cefr_levels = []
+    store.params.awards = []
+    store.params.disciplinaries = []
     store.params.country_id = null
     store.params.region_id = null
     store.params.city_id = null
@@ -758,6 +802,33 @@
               </span>
               {{ $t('workerProfile.fundedEducation.filter') }}
             </UIToggleTag>
+          </div>
+          <div v-show="activeGroup === 'commands'" class="worker-filter-fields">
+            <div class="worker-filter-wide">
+              <label>{{ $t('workerPage.filter.awards') }}</label>
+              <n-select
+                :menu-props="{ class: 'worker-filter-menu' }"
+                v-model:value="store.params.awards"
+                multiple
+                filterable
+                clearable
+                :options="awardOptions"
+                @update:value="filterEvent"
+              />
+            </div>
+            <div class="worker-filter-wide">
+              <label>{{ $t('workerPage.filter.disciplinaries') }}</label>
+              <n-select
+                :menu-props="{ class: 'worker-filter-menu' }"
+                v-model:value="store.params.disciplinaries"
+                multiple
+                filterable
+                clearable
+                :options="disciplinaryOptions"
+                :render-tag="renderDisciplinaryTag"
+                @update:value="filterEvent"
+              />
+            </div>
           </div>
         </div>
       </div>

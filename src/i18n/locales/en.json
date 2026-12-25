@@ -1278,7 +1278,30 @@
     },
     "name": "Employees",
     "filter": {
-      "groups": { "work": "Workplace", "personal": "Personal", "address": "Address" },
+      "groups": { "work": "Workplace", "personal": "Personal", "address": "Address", "commands": "Orders" },
+      "awards": "Awards",
+      "awardTypes": {
+        "order": "Order",
+        "medal": "Medal",
+        "badge": "Badge",
+        "title": "Honorary title",
+        "railway": "Honorary railway worker",
+        "certificate": "Certificate of honour",
+        "gratitude": "Letter of gratitude",
+        "money": "Cash bonus",
+        "gift": "Valuable gift",
+        "other": "Other"
+      },
+      "disciplinaries": "Disciplinary actions",
+      "disciplinaryTypes": {
+        "reprimand": "Reprimand",
+        "fine": "Fine",
+        "other": "Other"
+      },
+      "disciplinaryStatus": {
+        "active": "Active",
+        "expired": "Expired"
+      },
       "languageCertificate": "Language certificate",
       "cefrLevel": "Language level",
       "contract": "Contract creation",

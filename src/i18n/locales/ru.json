@@ -1280,7 +1280,30 @@
     },
     "name": "Сотрудники",
     "filter": {
-      "groups": { "work": "Работа", "personal": "Личные", "address": "Адрес" },
+      "groups": { "work": "Работа", "personal": "Личные", "address": "Адрес", "commands": "Приказы" },
+      "awards": "Поощрения",
+      "awardTypes": {
+        "order": "Орден",
+        "medal": "Медаль",
+        "badge": "Нагрудный знак",
+        "title": "Почётное звание",
+        "railway": "Почётный железнодорожник",
+        "certificate": "Почётная грамота",
+        "gratitude": "Благодарность",
+        "money": "Денежная премия",
+        "gift": "Ценный подарок",
+        "other": "Другое"
+      },
+      "disciplinaries": "Взыскания",
+      "disciplinaryTypes": {
+        "reprimand": "Выговор",
+        "fine": "Штраф",
+        "other": "Другое"
+      },
+      "disciplinaryStatus": {
+        "active": "Действующие взыскания",
+        "expired": "Взыскания с истёкшим сроком"
+      },
       "languageCertificate": "Языковой сертификат",
       "cefrLevel": "Уровень языка",
       "contract": "Заключение договора",

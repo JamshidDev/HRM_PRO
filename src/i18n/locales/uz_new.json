@@ -1293,7 +1293,30 @@
     },
     "name": "Xodimlar",
     "filter": {
-      "groups": { "work": "Iş joyi", "personal": "Şaxsiy", "address": "Manzil" },
+      "groups": { "work": "Iş joyi", "personal": "Şaxsiy", "address": "Manzil", "commands": "Buyruqlar" },
+      "awards": "Mukofotlar",
+      "awardTypes": {
+        "order": "Orden",
+        "medal": "Medal",
+        "badge": "Kökrak nişoni",
+        "title": "Faxriy unvon",
+        "railway": "Faxriy temiryölçi",
+        "certificate": "Faxriy yorliq",
+        "gratitude": "Taşakkurnoma",
+        "money": "Pul mukofoti",
+        "gift": "Qimmatbaho sovğa",
+        "other": "Boşqa"
+      },
+      "disciplinaries": "Jazolar",
+      "disciplinaryTypes": {
+        "reprimand": "Hayfsan",
+        "fine": "Jarima",
+        "other": "Boşqa"
+      },
+      "disciplinaryStatus": {
+        "active": "Amaldagi jazolar",
+        "expired": "Muddati tugagan jazolar"
+      },
       "languageCertificate": "Til sertifikati",
       "cefrLevel": "Til darajasi",
       "contract": "Şartnoma tuziş",

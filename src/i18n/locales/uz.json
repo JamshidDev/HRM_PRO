@@ -1293,7 +1293,30 @@
     },
     "name": "Xodimlar",
     "filter": {
-      "groups": { "work": "Ish joyi", "personal": "Shaxsiy", "address": "Manzil" },
+      "groups": { "work": "Ish joyi", "personal": "Shaxsiy", "address": "Manzil", "commands": "Buyruqlar" },
+      "awards": "Mukofotlar",
+      "awardTypes": {
+        "order": "Orden",
+        "medal": "Medal",
+        "badge": "Ko'krak nishoni",
+        "title": "Faxriy unvon",
+        "railway": "Faxriy temiryo'lchi",
+        "certificate": "Faxriy yorliq",
+        "gratitude": "Tashakkurnoma",
+        "money": "Pul mukofoti",
+        "gift": "Qimmatbaho sovg'a",
+        "other": "Boshqa"
+      },
+      "disciplinaries": "Jazolar",
+      "disciplinaryTypes": {
+        "reprimand": "Hayfsan",
+        "fine": "Jarima",
+        "other": "Boshqa"
+      },
+      "disciplinaryStatus": {
+        "active": "Amaldagi jazolar",
+        "expired": "Muddati tugagan jazolar"
+      },
       "languageCertificate": "Til sertifikati",
       "cefrLevel": "Til darajasi",
       "contract": "Shartnoma tuzish",

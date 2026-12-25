@@ -1197,7 +1197,30 @@
     },
     "name": "Ходимлар",
     "filter": {
-      "groups": { "work": "Иш жойи", "personal": "Шахсий", "address": "Манзил" },
+      "groups": { "work": "Иш жойи", "personal": "Шахсий", "address": "Манзил", "commands": "Буйруқлар" },
+      "awards": "Мукофотлар",
+      "awardTypes": {
+        "order": "Орден",
+        "medal": "Медаль",
+        "badge": "Кўкрак нишони",
+        "title": "Фахрий унвон",
+        "railway": "Фахрий темирйўлчи",
+        "certificate": "Фахрий ёрлиқ",
+        "gratitude": "Ташаккурнома",
+        "money": "Пул мукофоти",
+        "gift": "Қимматбаҳо совға",
+        "other": "Бошқа"
+      },
+      "disciplinaries": "Жазолар",
+      "disciplinaryTypes": {
+        "reprimand": "Ҳайфсан",
+        "fine": "Жарима",
+        "other": "Бошқа"
+      },
+      "disciplinaryStatus": {
+        "active": "Амалдаги жазолар",
+        "expired": "Муддати тугаган жазолар"
+      },
       "languageCertificate": "Тил сертификати",
       "cefrLevel": "Тил даражаси",
       "contract": "Шартнома тузиш",
