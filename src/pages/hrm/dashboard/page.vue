@@ -1,5 +1,5 @@
 <script setup>
-  import { UIPageContent, UISegmentTabs } from '@/components/index.js'
+  import { UIChip, UIPageContent, UISegmentTabs } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
   import { useAccountStore, useDashboardStore } from '@/store/modules/index.js'
   import FigKpiCard from './ui/fig/FigKpiCard.vue'
@@ -10,6 +10,7 @@
   import AuditDetailFilter from './ui/audit/AuditDetailFilter.vue'
   import DashboardSkeleton from './ui/DashboardSkeleton.vue'
   import ActivityTab from './ui/activity/ActivityTab.vue'
+  import OrgTreeTab from './ui/orgTree/OrgTreeTab.vue'
 
   import { DashboardTab, tabCards } from './constants.js'
 
@@ -29,12 +30,19 @@
   const canViewAudit = computed(() => accStore.checkPermission(accStore.pn.hrDashboardAudit))
   const isAudit = computed(() => store.activeTab === DashboardTab.AUDIT && canViewAudit.value)
 
+  const isStructure = computed(
+    () => store.activeTab === DashboardTab.STRUCTURE && canViewDashboard.value
+  )
+
   // Audit — alohida ko'rish ruxsati; bo'lmasa tab umuman chizilmaydi.
   const tabList = computed(() =>
     [
       { id: DashboardTab.GENERAL, name: t('dashboardPage.tabs.general') },
       { id: DashboardTab.MOVEMENT, name: t('dashboardPage.tabs.movement') },
       { id: DashboardTab.ATTENDANCE, name: t('dashboardPage.tabs.attendance') },
+      canViewDashboard.value
+        ? { id: DashboardTab.STRUCTURE, name: t('dashboardPage.tabs.structure') }
+        : null,
       canViewAudit.value
         ? { id: DashboardTab.AUDIT, name: t('dashboardPage.audit.tabAudit') }
         : null
@@ -121,8 +129,10 @@
     // Ko'rsatilayotgan ma'lumot tozalangan filtrga mos bo'lishi uchun qayta yuklanadi.
     // Audit tabida `AuditTab` qayta mount bo'lib `_getAuditCounts()` ni o'zi chaqiradi
     // (kontent `v-if` bilan almashadi, ya'ni har safar yangidan mount bo'ladi).
-    // Audit va Kadrlar harakati boblari o'z ma'lumotini o'zi yuklaydi.
-    if (tab !== DashboardTab.AUDIT && tab !== DashboardTab.MOVEMENT) store._dashboard()
+    // Audit, Kadrlar harakati va Tashkilot daraxti boblari o'z ma'lumotini o'zi yuklaydi.
+    if (![DashboardTab.AUDIT, DashboardTab.MOVEMENT, DashboardTab.STRUCTURE].includes(tab)) {
+      store._dashboard()
+    }
   }
 </script>
 
@@ -136,16 +146,26 @@
       ref="topBarRef"
       class="dash-top-bar flex items-center justify-between gap-3 flex-wrap pl-4 pr-7 pb-3"
     >
-      <UISegmentTabs
-        :tabs="tabList"
-        :model-value="store.activeTab"
-        @update:model-value="onTabSelect"
-      />
+      <!-- Telefonda boblar sig'maydi: ustma-ust tushmasin, qator yonga suriladi. -->
+      <div class="max-w-full overflow-x-auto" style="scrollbar-width: none">
+        <UISegmentTabs
+          class="!w-max !max-w-none"
+          :tabs="tabList"
+          :model-value="store.activeTab"
+          @update:model-value="onTabSelect"
+        />
+      </div>
 
       <!-- Barcha boshqaruvlar shu qatorda: audit qidiruvi faqat audit tabida chiqadi. -->
       <div class="flex items-center gap-3 flex-wrap w-full sm:w-auto">
         <AuditDetailFilter v-if="isAudit" />
-        <Filter />
+        <!-- Daraxt bobining o'z qidiruvi bor, tashkilot filtri unga ta'sir qilmaydi. -->
+        <Filter v-if="!isStructure" />
+        <!-- Bob hali sinovda. Tayyor bo'lgach shu blok olib tashlanadi. -->
+        <div v-else class="flex items-center gap-2 text-[13px] leading-[18px] text-textColor2">
+          <UIChip tone="amber" :label="$t('content.langBeta')" />
+          {{ $t('dashboardPage.orgTree.beta') }}
+        </div>
       </div>
     </div>
 
@@ -155,9 +175,15 @@
       style="overflow-y: auto; scrollbar-gutter: stable"
       :style="contentHeight ? { height: contentHeight } : null"
     >
+      <!-- Tashkilot daraxti: ma'lumot dashboard ochiq turguncha saqlanadi (qayta yuklanmaydi). -->
+      <KeepAlive>
+        <OrgTreeTab v-if="isStructure" />
+      </KeepAlive>
+
       <!-- Audit bobi — o'z jadvali va pagination'i bilan, o'lchangan konteyner
            balandligini to'liq egallaydi. -->
-      <template v-if="store.activeTab === DashboardTab.AUDIT">
+      <template v-if="isStructure" />
+      <template v-else-if="store.activeTab === DashboardTab.AUDIT">
         <!-- `!h-full` global `.ui-page-content { height: 100dvh }` ni bosib o'tadi:
              jadval o'lchangan konteyner balandligini to'liq egallaydi va uning
              pagination footeri eng pastda turadi — sahifa scroll qilinmaydi. -->

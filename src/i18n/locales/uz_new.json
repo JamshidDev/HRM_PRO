@@ -1293,7 +1293,12 @@
     },
     "name": "Xodimlar",
     "filter": {
-      "groups": { "work": "Iş joyi", "personal": "Şaxsiy", "address": "Manzil", "commands": "Buyruqlar" },
+      "groups": {
+        "work": "Iş joyi",
+        "personal": "Şaxsiy",
+        "address": "Manzil",
+        "commands": "Buyruqlar"
+      },
       "awards": "Mukofotlar",
       "awardTypes": {
         "order": "Orden",
@@ -3859,7 +3864,36 @@
     "tabs": {
       "general": "Umumiy",
       "movement": "Kadrlar harakati",
-      "attendance": "Davomat va ta'til"
+      "attendance": "Davomat va ta'til",
+      "structure": "Taşkilot daraxti"
+    },
+    "orgTree": {
+      "beta": "Sinov rejimida, ayrim xatoliklar bölişi mumkin",
+      "cards": "Kartalar",
+      "fullscreen": "Töliq ekran",
+      "exitFullscreen": "Töliq ekrandan çiqiş",
+      "boxes": "Bloklar",
+      "spread": "Yoyilgan",
+      "flow": "Oqim",
+      "circles": "Doiralar",
+      "full": "Töliq",
+      "back": "Orqaga",
+      "path": "Joylaşuv",
+      "search": "Korxona yoki bölim qidiriş",
+      "sameLevel": "Eng quyi daraja. Şu darajadagi boşqalar:",
+      "branch": "Quyi korxonalari bor korxona",
+      "org": "Korxona",
+      "dept": "Bölim",
+      "orgs": "Korxonalar soni",
+      "depts": "Bölimlar soni",
+      "workers": "Xodimlar soni",
+      "allOrgs": "Barça korxonalar",
+      "zoomIn": "Kattalaştiriş",
+      "zoomOut": "Kiçiklaştiriş",
+      "fit": "Hammasini körsatiş",
+      "download": "PDF yuklab oliş",
+      "pdfError": "PDF tayyorlab bölmadi. Qayta urinib köring",
+      "loadError": "Daraxtni yuklab bölmadi"
     },
     "vacation": {
       "statusTitle": "Ta'til holati: turlari kesimida"

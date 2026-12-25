@@ -3787,7 +3787,36 @@
     "tabs": {
       "general": "Umumiy",
       "movement": "Kadrlar harakati",
-      "attendance": "Davomat va ta'til"
+      "attendance": "Davomat va ta'til",
+      "structure": "Tashkilot daraxti"
+    },
+    "orgTree": {
+      "beta": "Sinov rejimida, ayrim xatoliklar bo'lishi mumkin",
+      "cards": "Kartalar",
+      "fullscreen": "To'liq ekran",
+      "exitFullscreen": "To'liq ekrandan chiqish",
+      "boxes": "Bloklar",
+      "spread": "Yoyilgan",
+      "flow": "Oqim",
+      "circles": "Doiralar",
+      "full": "To'liq",
+      "back": "Orqaga",
+      "path": "Joylashuv",
+      "search": "Korxona yoki bo'lim qidirish",
+      "sameLevel": "Eng quyi daraja. Shu darajadagi boshqalar:",
+      "branch": "Quyi korxonalari bor korxona",
+      "org": "Korxona",
+      "dept": "Bo'lim",
+      "orgs": "Korxonalar soni",
+      "depts": "Bo'limlar soni",
+      "workers": "Xodimlar soni",
+      "allOrgs": "Barcha korxonalar",
+      "zoomIn": "Kattalashtirish",
+      "zoomOut": "Kichiklashtirish",
+      "fit": "Hammasini ko'rsatish",
+      "download": "PDF yuklab olish",
+      "pdfError": "PDF tayyorlab bo'lmadi. Qayta urinib ko'ring",
+      "loadError": "Daraxtni yuklab bo'lmadi"
     },
     "vacation": {
       "statusTitle": "Ta'til holati: turlari kesimida"

@@ -3767,7 +3767,36 @@
     "tabs": {
       "general": "Overview",
       "movement": "Staff movement",
-      "attendance": "Attendance & leave"
+      "attendance": "Attendance & leave",
+      "structure": "Organization tree"
+    },
+    "orgTree": {
+      "beta": "In testing, some errors are possible",
+      "cards": "Cards",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "boxes": "Boxes",
+      "spread": "Radial",
+      "flow": "Flow",
+      "circles": "Circles",
+      "full": "Full tree",
+      "back": "Back",
+      "path": "Location",
+      "search": "Search organization or department",
+      "sameLevel": "Lowest level. Others on this level:",
+      "branch": "Organization with sub-organizations",
+      "org": "Organization",
+      "dept": "Department",
+      "orgs": "Number of organizations",
+      "depts": "Number of departments",
+      "workers": "Number of employees",
+      "allOrgs": "All organizations",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Show all",
+      "download": "Download PDF",
+      "pdfError": "Could not prepare the PDF. Please try again",
+      "loadError": "Could not load the tree"
     },
     "vacation": {
       "statusTitle": "Leave status: by type"
