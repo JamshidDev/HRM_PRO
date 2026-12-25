@@ -87,7 +87,14 @@
           </div>
         </div>
 
-        <WorkerMedals :awards="store.workerPreview?.worker?.incentives" large :max="4" class="relative z-10 md:mr-4" />
+        <!-- key: boshqa xodim ma'lumoti kelganda medallar tushish effekti qaytadan boshlanadi -->
+        <WorkerMedals
+          :key="store.workerPreview?.worker?.id"
+          :awards="store.workerPreview?.worker?.incentives"
+          large
+          :max="4"
+          class="relative z-10 md:mr-4"
+        />
       </div>
     </template>
 

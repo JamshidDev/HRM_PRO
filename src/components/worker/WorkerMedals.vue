@@ -26,7 +26,7 @@
     <n-tooltip v-for="(medal, idx) in shown" :key="idx" trigger="hover" placement="bottom">
       <template #trigger>
         <span class="inline-flex">
-          <MedalFlip :medal="medal" :size="size" />
+          <MedalFlip :medal="medal" :size="size" enter :delay="idx * 130" />
         </span>
       </template>
       <div class="flex flex-col max-w-[260px] leading-[1.3]">
