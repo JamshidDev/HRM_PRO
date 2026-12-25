@@ -1293,6 +1293,32 @@
     },
     "name": "Xodimlar",
     "filter": {
+      "groups": { "work": "Ish joyi", "personal": "Shaxsiy", "address": "Manzil", "commands": "Buyruqlar" },
+      "awards": "Mukofotlar",
+      "awardTypes": {
+        "order": "Orden",
+        "medal": "Medal",
+        "badge": "Ko'krak nishoni",
+        "title": "Faxriy unvon",
+        "railway": "Faxriy temiryo'lchi",
+        "certificate": "Faxriy yorliq",
+        "gratitude": "Tashakkurnoma",
+        "money": "Pul mukofoti",
+        "gift": "Qimmatbaho sovg'a",
+        "other": "Boshqa"
+      },
+      "disciplinaries": "Jazolar",
+      "disciplinaryTypes": {
+        "reprimand": "Hayfsan",
+        "fine": "Jarima",
+        "other": "Boshqa"
+      },
+      "disciplinaryStatus": {
+        "active": "Amaldagi jazolar",
+        "expired": "Muddati tugagan jazolar"
+      },
+      "languageCertificate": "Til sertifikati",
+      "cefrLevel": "Til darajasi",
       "contract": "Shartnoma tuzish",
       "organization": "Korxonalar",
       "birthday": "Tug'ilgan oy",
@@ -3812,12 +3838,13 @@
       "awayTitle": "Ishda emas"
     },
     "vacationMonth": {
+      "empty": "Bu oyda ta'tilga chiqqan xodim yo'q",
+      "emptyHint": "Boshqa oyni tanlab ko'ring",
+      "notFound": "Xodim topilmadi",
+      "notFoundHint": "Qidiruv so'zini yoki oyni o'zgartirib ko'ring",
+      "failed": "Ma'lumot yuklanmadi",
+      "failedHint": "Oyni qayta tanlang yoki sahifani yangilang",
       "title": "Ta'tilga chiqqanlar",
-      "prevMonth": "Oldingi oy",
-      "nextMonth": "Keyingi oy",
-      "prevYear": "Oldingi yil",
-      "nextYear": "Keyingi yil",
-      "thisMonth": "Joriy oyga qaytish",
       "type": "Ta'til turi",
       "state": "Holati",
       "period": "Muddati",
@@ -9286,6 +9313,10 @@
     "seconds": "soniya"
   },
   "dayPicker": {
+    "prevMonth": "Oldingi oy",
+    "prevYear": "Oldingi yil",
+    "nextYear": "Keyingi yil",
+    "currentMonth": "Joriy oy",
     "placeholder": "Sanani tanlang",
     "period": "Davr tanlash",
     "pickDay": "Kun tanlash",

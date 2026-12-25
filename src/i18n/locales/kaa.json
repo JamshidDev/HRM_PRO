@@ -1264,6 +1264,32 @@
     },
     "name": "Xızmetkerler",
     "filter": {
+      "groups": { "work": "Jumıs ornı", "personal": "Jeke", "address": "Mánzil", "commands": "Buyrıqlar" },
+      "awards": "Sıylıqlar",
+      "awardTypes": {
+        "order": "Orden",
+        "medal": "Medal",
+        "badge": "Kókirek belgisi",
+        "title": "Húrmetli ataq",
+        "railway": "Húrmetli temirjolshı",
+        "certificate": "Húrmet jarlıǵı",
+        "gratitude": "Alǵısnama",
+        "money": "Pul sıylıǵı",
+        "gift": "Qımbat bahalı sawǵa",
+        "other": "Basqa"
+      },
+      "disciplinaries": "Jazalar",
+      "disciplinaryTypes": {
+        "reprimand": "Sógis",
+        "fine": "Járiyma",
+        "other": "Basqa"
+      },
+      "disciplinaryStatus": {
+        "active": "Ámeldegi jazalar",
+        "expired": "Múddeti ótken jazalar"
+      },
+      "languageCertificate": "Til sertifikatı",
+      "cefrLevel": "Til dárejesi",
       "contract": "Shártnama dúziw",
       "organization": "Kárxanalar",
       "birthday": "Tuwılǵan ay",

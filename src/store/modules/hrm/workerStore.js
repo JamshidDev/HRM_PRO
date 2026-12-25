@@ -7,6 +7,8 @@ export const useWorkerStore = defineStore('workerStore', {
     loading: false,
     // Ro'yxat so'rovi raqami — kech kelgan eski javob yangi qidiruv natijasini bosib ketmasin.
     listReqId: 0,
+    // Oxirgi so'rov parametrlari — o'zgarmagan filtr serverga qayta yuborilmaydi.
+    listKey: null,
     // Joriy ro'yxatni keltirgan qidiruv so'zi — jadvalda moslik sariq bilan belgilanadi
     searchHighlight: '',
     saveLoading: false,
@@ -36,6 +38,12 @@ export const useWorkerStore = defineStore('workerStore', {
       sex: null,
       nationalities: [],
       educations: [],
+      academic_degrees: [],
+      academic_titles: [],
+      language_certificates: [],
+      cefr_levels: [],
+      awards: [],
+      disciplinaries: [],
       country_id: null,
       region_id: null,
       city_id: null,
@@ -147,6 +155,7 @@ export const useWorkerStore = defineStore('workerStore', {
       const reqId = ++this.listReqId
       this.loading = true
       let params = this._params()
+      this.listKey = JSON.stringify(params)
       $ApiService.workerService
         ._index({ params })
         .then((res) => {
@@ -155,9 +164,17 @@ export const useWorkerStore = defineStore('workerStore', {
           this.totalItems = res.data.data.total
           this.searchHighlight = params.search || ''
         })
+        .catch((err) => {
+          if (reqId === this.listReqId) this.listKey = null
+          throw err
+        })
         .finally(() => {
           if (reqId === this.listReqId) this.loading = false
         })
+    },
+    // Filtr o'zgarganda: parametrlar oxirgi so'rovdagidek bo'lsa so'rov ketmaydi.
+    _indexIfChanged() {
+      if (JSON.stringify(this._params()) !== this.listKey) this._index()
     },
     _show() {
       this.loading = true
@@ -258,6 +275,12 @@ export const useWorkerStore = defineStore('workerStore', {
         organizations: this.params.organizations.map((v) => v.id).toString() || undefined,
         nationalities: this.params.nationalities?.toString() || undefined,
         educations: this.params.educations?.toString() || undefined,
+        academic_degrees: this.params.academic_degrees.toString() || undefined,
+        academic_titles: this.params.academic_titles.toString() || undefined,
+        language_certificates: this.params.language_certificates.toString() || undefined,
+        cefr_levels: this.params.cefr_levels.toString() || undefined,
+        awards: this.params.awards.toString() || undefined,
+        disciplinaries: this.params.disciplinaries.toString() || undefined,
         departments: this.params.departments.toString() || undefined,
         positions: this.params.positions.toString() || undefined,
         ages: undefined,

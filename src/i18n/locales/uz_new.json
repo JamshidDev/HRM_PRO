@@ -1293,6 +1293,32 @@
     },
     "name": "Xodimlar",
     "filter": {
+      "groups": { "work": "Iş joyi", "personal": "Şaxsiy", "address": "Manzil", "commands": "Buyruqlar" },
+      "awards": "Mukofotlar",
+      "awardTypes": {
+        "order": "Orden",
+        "medal": "Medal",
+        "badge": "Kökrak nişoni",
+        "title": "Faxriy unvon",
+        "railway": "Faxriy temiryölçi",
+        "certificate": "Faxriy yorliq",
+        "gratitude": "Taşakkurnoma",
+        "money": "Pul mukofoti",
+        "gift": "Qimmatbaho sovğa",
+        "other": "Boşqa"
+      },
+      "disciplinaries": "Jazolar",
+      "disciplinaryTypes": {
+        "reprimand": "Hayfsan",
+        "fine": "Jarima",
+        "other": "Boşqa"
+      },
+      "disciplinaryStatus": {
+        "active": "Amaldagi jazolar",
+        "expired": "Muddati tugagan jazolar"
+      },
+      "languageCertificate": "Til sertifikati",
+      "cefrLevel": "Til darajasi",
       "contract": "Şartnoma tuziş",
       "organization": "Korxonalar",
       "birthday": "Tuğilgan oy",
@@ -3884,12 +3910,13 @@
       "awayTitle": "Işda emas"
     },
     "vacationMonth": {
+      "empty": "Bu oyda ta'tilga çiqqan xodim yöq",
+      "emptyHint": "Boşqa oyni tanlab köring",
+      "notFound": "Xodim topilmadi",
+      "notFoundHint": "Qidiruv sözini yoki oyni özgartirib köring",
+      "failed": "Ma'lumot yuklanmadi",
+      "failedHint": "Oyni qayta tanlang yoki sahifani yangilang",
       "title": "Ta'tilga çiqqanlar",
-      "prevMonth": "Oldingi oy",
-      "nextMonth": "Keyingi oy",
-      "prevYear": "Oldingi yil",
-      "nextYear": "Keyingi yil",
-      "thisMonth": "Joriy oyga qaytiş",
       "type": "Ta'til turi",
       "state": "Holati",
       "period": "Muddati",
@@ -9530,6 +9557,10 @@
     "seconds": "soniya"
   },
   "dayPicker": {
+    "prevMonth": "Oldingi oy",
+    "prevYear": "Oldingi yil",
+    "nextYear": "Keyingi yil",
+    "currentMonth": "Joriy oy",
     "placeholder": "Sanani tanlang",
     "period": "Davr tanlaş",
     "pickDay": "Kun tanlaş",

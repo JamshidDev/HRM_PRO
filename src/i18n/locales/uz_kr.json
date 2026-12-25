@@ -1197,6 +1197,32 @@
     },
     "name": "Ходимлар",
     "filter": {
+      "groups": { "work": "Иш жойи", "personal": "Шахсий", "address": "Манзил", "commands": "Буйруқлар" },
+      "awards": "Мукофотлар",
+      "awardTypes": {
+        "order": "Орден",
+        "medal": "Медаль",
+        "badge": "Кўкрак нишони",
+        "title": "Фахрий унвон",
+        "railway": "Фахрий темирйўлчи",
+        "certificate": "Фахрий ёрлиқ",
+        "gratitude": "Ташаккурнома",
+        "money": "Пул мукофоти",
+        "gift": "Қимматбаҳо совға",
+        "other": "Бошқа"
+      },
+      "disciplinaries": "Жазолар",
+      "disciplinaryTypes": {
+        "reprimand": "Ҳайфсан",
+        "fine": "Жарима",
+        "other": "Бошқа"
+      },
+      "disciplinaryStatus": {
+        "active": "Амалдаги жазолар",
+        "expired": "Муддати тугаган жазолар"
+      },
+      "languageCertificate": "Тил сертификати",
+      "cefrLevel": "Тил даражаси",
       "contract": "Шартнома тузиш",
       "organization": "Корхоналар",
       "birthday": "Туғилган ой",
@@ -3542,12 +3568,13 @@
       "awayTitle": "Ишда эмас"
     },
     "vacationMonth": {
+      "empty": "Бу ойда таътилга чиққан ходим йўқ",
+      "emptyHint": "Бошқа ойни танлаб кўринг",
+      "notFound": "Ходим топилмади",
+      "notFoundHint": "Қидирув сўзини ёки ойни ўзгартириб кўринг",
+      "failed": "Маълумот юкланмади",
+      "failedHint": "Ойни қайта танланг ёки саҳифани янгиланг",
       "title": "Таътилга чиққанлар",
-      "prevMonth": "Олдинги ой",
-      "nextMonth": "Кейинги ой",
-      "prevYear": "Олдинги йил",
-      "nextYear": "Кейинги йил",
-      "thisMonth": "Жорий ойга қайтиш",
       "type": "Таътил тури",
       "state": "Ҳолати",
       "period": "Муддати",
@@ -8796,6 +8823,10 @@
     "seconds": "сония"
   },
   "dayPicker": {
+    "prevMonth": "Олдинги ой",
+    "prevYear": "Олдинги йил",
+    "nextYear": "Кейинги йил",
+    "currentMonth": "Жорий ой",
     "placeholder": "Санани танланг",
     "period": "Давр танлаш",
     "pickDay": "Кун танлаш",
