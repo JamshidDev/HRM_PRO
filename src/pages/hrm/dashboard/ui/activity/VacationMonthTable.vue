@@ -1,6 +1,7 @@
 <script setup>
   // Ta'tilga chiqqan xodimlar jadvali — karta va «Batafsil» oynasi uchun bitta.
   import { UITable, UIUser } from '@/components/index.js'
+  import { CalendarCancel20Regular, ErrorCircle20Regular, Search20Regular } from '@vicons/fluent'
   import { AppPaths } from '@/utils/index.js'
   import i18n from '@/i18n/index.js'
   import { formatCount } from './utils.js'
@@ -37,6 +38,13 @@
     }))
   )
 
+  // Bo'sh holat: yuklanmadi / qidiruv topmadi / bu oyda ta'til yo'q.
+  const empty = computed(() => {
+    if (!props.data) return { key: 'failed', icon: ErrorCircle20Regular }
+    if (props.highlight) return { key: 'notFound', icon: Search20Regular }
+    return { key: 'empty', icon: CalendarCancel20Regular }
+  })
+
   const openProfile = (row) => {
     emit('leave')
     router.push({ path: `${AppPaths.Hrm}${AppPaths.WorkerProfile}`, query: { id: row.uuid } })
@@ -55,6 +63,23 @@
     :bottom-gap="0"
     @change-page="$emit('change-page', $event)"
   >
+    <template #empty>
+      <div
+        class="flex h-full w-full flex-col items-center justify-center gap-1 rounded-xl bg-fig-bg-secondary px-4 py-6 text-center"
+      >
+        <span
+          class="mb-1 flex size-10 items-center justify-center rounded-full bg-fig-bg-tertiary text-fig-text-tertiary"
+        >
+          <n-icon :size="20" :component="empty.icon" />
+        </span>
+        <span class="text-[14px] leading-5 font-semibold text-fig-text-secondary">
+          {{ $t(`dashboardPage.vacationMonth.${empty.key}`) }}
+        </span>
+        <span class="text-[12px] leading-4 text-fig-text-tertiary">
+          {{ $t(`dashboardPage.vacationMonth.${empty.key}Hint`) }}
+        </span>
+      </div>
+    </template>
     <template #cell-worker="{ row }">
       <UIUser
         :short="false"
