@@ -1,8 +1,8 @@
 <script setup>
   // Ta'tillar grafigi: tanlangan yil bo'yicha «Hujjatlar», «Ro'yxat» va «Xodim» tablari.
-  import { NoDataPicture, UIPageContent, UIPageFilter } from '@components'
+  import { NoDataPicture, UIPageContent } from '@components'
   import { useAccountStore, useVacationScheduleStore } from '@stores'
-  import { DocsTab, ListTab, ScheduleSwitch, WorkTab } from './ui'
+  import { DocsTab, ListTab, ScheduleSwitch, WorkFilter, WorkTab } from './ui'
 
   const store = useVacationScheduleStore()
   const accStore = useAccountStore()
@@ -43,9 +43,7 @@
           <DocsTab />
         </div>
         <div v-else-if="store.tab === 'work' && !store.yearsLoading && !store.activeId" key="empty" class="vs-tab">
-          <UIPageFilter :show-search-input="false" :show-add-button="false" :show-filter-button="false">
-            <template #filterBefore><div class="vs-switch-gap" /></template>
-          </UIPageFilter>
+          <WorkFilter />
           <NoDataPicture :title="$t('vacationSchedule.empty')" :hint="$t('vacationSchedule.emptyHint')" />
         </div>
         <div v-else-if="store.tab === 'list'" key="list" class="vs-tab">
@@ -104,6 +102,11 @@
 
   .vs-page :deep(.ui-filter-bar .n-input .n-input-wrapper) {
     align-items: center;
+  }
+
+  /* Belgilar matni oddiy qalinlikda. */
+  .vs-page :deep(.vs-badge *) {
+    font-weight: 400;
   }
 
   .vs-slide-left-enter-active,
