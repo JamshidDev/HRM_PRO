@@ -1197,6 +1197,9 @@
     },
     "name": "Ходимлар",
     "filter": {
+      "groups": { "work": "Иш жойи", "personal": "Шахсий", "address": "Манзил" },
+      "languageCertificate": "Тил сертификати",
+      "cefrLevel": "Тил даражаси",
       "contract": "Шартнома тузиш",
       "organization": "Корхоналар",
       "birthday": "Туғилган ой",

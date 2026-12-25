@@ -3,7 +3,7 @@
   import reportIcon from '@/assets/icons/reportIcon.svg?url'
   import exportIcon from '@/assets/icons/export.svg?url'
 
-  // «Hisobot olish» ↔ yashil «Yuklash | ×» — BITTA quti o'zgaradi: rangi binafshadan yashilga
+  // «Hisobot olish» ↔ yashil «Yuklash | ×» — BITTA quti o'zgaradi: oddiy fondan yashilga
   // (500ms) o'tadi, kengligi yangi kontentga moslashadi, ichidagi yozuv esa sirpanib almashadi.
   // Ikki xil tugmani ustma-ust qo'yish xira «dog'» berardi — shuning uchun bitta quti.
   const props = defineProps({
@@ -73,9 +73,7 @@
 </template>
 
 <style scoped>
-  /* Asos — yashil; ustida binafsha gradient qatlami. Faol bo'lganda qatlam so'nadi —
-     rang aynan shu qutining o'zida silliq o'tadi (gradient'ni to'g'ridan-to'g'ri
-     animatsiya qilib bo'lmaydi). Balandlik yonidagi tugmalarniki (34px). */
+  /* Oddiy (neytral) quti; faol bo'lganda yashilga silliq o'tadi. */
   .report-morph {
     position: relative;
     isolation: isolate;
@@ -83,20 +81,28 @@
     height: 34px;
     border-radius: 8px;
     overflow: hidden;
-    color: #fff;
-    background: var(--success-color);
-    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--textColor1);
+    background: var(--surface-section);
+    transition:
+      width 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.3s ease,
+      background-color 0.5s ease;
   }
-  .report-morph::before {
+  /* Chegara `border` emas: ichki kenglik o'lchovi buzilmasin. */
+  .report-morph::after {
     content: '';
     position: absolute;
     inset: 0;
-    z-index: -1;
-    background: linear-gradient(135deg, #6a5cf5, #4b3df0);
-    transition: opacity 0.5s ease;
+    border: 1px solid var(--surface-line);
+    border-radius: inherit;
+    pointer-events: none;
   }
-  .report-morph.is-active::before {
-    opacity: 0;
+  .report-morph.is-active {
+    color: #fff;
+    background: var(--success-color);
+  }
+  .report-morph.is-active::after {
+    display: none;
   }
 
   /* `flex: 0 0 auto` shart: aks holda ichki qator quti kengligiga qisilib, o'lchov ham
@@ -132,10 +138,16 @@
   .report-morph__btn img {
     width: 16px;
     height: 16px;
+    filter: brightness(0);
+    opacity: 0.75;
+  }
+  .is-active .report-morph__btn img,
+  :global([data-theme='dark'] .report-morph__btn img) {
     filter: brightness(0) invert(1);
+    opacity: 1;
   }
   .report-morph__btn:hover:not(:disabled) {
-    background: rgb(255 255 255 / 12%);
+    background: color-mix(in srgb, currentcolor 10%, transparent);
   }
   .report-morph__btn:disabled {
     opacity: 0.5;
@@ -162,7 +174,7 @@
   }
   .report-morph__btn:focus-visible,
   .report-morph__close:focus-visible {
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 85%);
+    box-shadow: inset 0 0 0 2px currentcolor;
   }
 
   .report-morph__badge {
@@ -237,7 +249,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .report-morph,
-    .report-morph::before,
     .report-content-enter-active,
     .report-content-leave-active {
       transition: none;

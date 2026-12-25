@@ -1293,6 +1293,9 @@
     },
     "name": "Xodimlar",
     "filter": {
+      "groups": { "work": "Ish joyi", "personal": "Shaxsiy", "address": "Manzil" },
+      "languageCertificate": "Til sertifikati",
+      "cefrLevel": "Til darajasi",
       "contract": "Shartnoma tuzish",
       "organization": "Korxonalar",
       "birthday": "Tug'ilgan oy",

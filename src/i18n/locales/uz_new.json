@@ -1293,6 +1293,9 @@
     },
     "name": "Xodimlar",
     "filter": {
+      "groups": { "work": "Iş joyi", "personal": "Şaxsiy", "address": "Manzil" },
+      "languageCertificate": "Til sertifikati",
+      "cefrLevel": "Til darajasi",
       "contract": "Şartnoma tuziş",
       "organization": "Korxonalar",
       "birthday": "Tuğilgan oy",

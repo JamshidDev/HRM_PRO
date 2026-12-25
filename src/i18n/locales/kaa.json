@@ -1264,6 +1264,9 @@
     },
     "name": "Xızmetkerler",
     "filter": {
+      "groups": { "work": "Jumıs ornı", "personal": "Jeke", "address": "Mánzil" },
+      "languageCertificate": "Til sertifikatı",
+      "cefrLevel": "Til dárejesi",
       "contract": "Shártnama dúziw",
       "organization": "Kárxanalar",
       "birthday": "Tuwılǵan ay",

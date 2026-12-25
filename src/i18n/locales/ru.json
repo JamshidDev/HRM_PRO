@@ -1280,6 +1280,9 @@
     },
     "name": "Сотрудники",
     "filter": {
+      "groups": { "work": "Работа", "personal": "Личные", "address": "Адрес" },
+      "languageCertificate": "Языковой сертификат",
+      "cefrLevel": "Уровень языка",
       "contract": "Заключение договора",
       "organization": "Организации",
       "birthday": "Месяц рождения",

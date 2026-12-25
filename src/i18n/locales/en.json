@@ -1278,6 +1278,9 @@
     },
     "name": "Employees",
     "filter": {
+      "groups": { "work": "Workplace", "personal": "Personal", "address": "Address" },
+      "languageCertificate": "Language certificate",
+      "cefrLevel": "Language level",
       "contract": "Contract creation",
       "organization": "Organizations",
       "birthday": "Birth month",
