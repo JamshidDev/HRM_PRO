@@ -54,6 +54,12 @@
     grid.value.params.month = grid.value.params.month === m ? null : m
     reload()
   }
+  // Ko'rsatkich kartasi — shu holat bo'yicha filtr; qayta bosilsa hammasi.
+  const onStatCard = (key) => {
+    const state = key === 'total' || grid.value.params.state === key ? 'all' : key
+    grid.value.params.state = state
+    reload()
+  }
   const onChangePage = ({ page, per_page }) => {
     grid.value.params.page = page
     grid.value.params.per_page = per_page
@@ -218,10 +224,19 @@
     <div class="schedule-panel bg-surface-section p-1">
       <div class="flex flex-col rounded-2xl bg-fig-bg-secondary">
         <div class="grid grid-cols-2 gap-1.5 p-1.5 lg:grid-cols-4">
-          <div
+          <button
             v-for="s in stats"
             :key="s.key"
-            class="flex items-center gap-2.5 rounded-xl border border-surface-line bg-surface-section px-3 py-2"
+            type="button"
+            :disabled="!store.activeId"
+            :aria-pressed="grid.params.state === s.key"
+            class="flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors"
+            :class="
+              grid.params.state === s.key
+                ? 'border-fig-text-brand bg-fig-bg-brand-surface'
+                : 'border-surface-line bg-surface-section enabled:hover:bg-fig-bg-tertiary'
+            "
+            @click="onStatCard(s.key)"
           >
             <span class="flex size-7 shrink-0 items-center justify-center rounded-lg leading-none" :class="tints[s.tint]">
               <n-icon :size="18"><component :is="s.icon" /></n-icon>
@@ -232,7 +247,7 @@
                 {{ s.value ?? '—' }}
               </span>
             </div>
-          </div>
+          </button>
         </div>
         <div class="h-px bg-fig-br-disable"></div>
         <div class="grid grid-cols-6 gap-1 p-1.5 lg:grid-cols-12">
@@ -266,6 +281,7 @@
         :total="grid.total"
         storage-key="hrm-vacation-schedule-list"
         @change-page="onChangePage"
+        @row-click="store.openFromList"
       >
         <template #cell-worker="{ row }">
           <UIUser
