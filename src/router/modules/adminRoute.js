@@ -216,6 +216,14 @@ export const adminRoutes = [
     }
   },
   {
+    path: Utils.routePathMaker(AppPaths.DeadlineNotices),
+    name: AppPaths.DeadlineNotices.substring(1),
+    component: () => import('@/pages/admin/deadlineNotices/DeadlineNoticesPage.vue'),
+    meta: {
+      layout: AppLayouts.main
+    }
+  },
+  {
     path: Utils.routePathMaker(AppPaths.SeasonalThemes),
     name: AppPaths.SeasonalThemes.substring(1),
     component: () => import('@/pages/admin/seasonalThemes/SeasonalThemesPage.vue'),

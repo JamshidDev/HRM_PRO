@@ -14,6 +14,7 @@
     suspiciousByCat
   } from '../helpers.js'
   import { CHART, SECTION } from '../explain.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import Card from './Card.vue'
   import RankList from './RankList.vue'
   import { UISegmentTabs } from '@/components/index.js'
@@ -22,6 +23,8 @@
 
   const { t } = i18n.global
   const store = useSalaryControlStore()
+  // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   const SEV = ['Yuqori', 'O‘rta', 'Past']
   const SEV_TOKEN = { Yuqori: '--fig-icon-red', 'O‘rta': '--fig-icon-orange', Past: '--fig-icon-amber' }
@@ -180,7 +183,7 @@
 </script>
 
 <template>
-  <template v-if="store.dashboardLoading">
+  <template v-if="store.analyticsLoading || !ready">
     <ScSkeleton variant="chart" chart-height="380px" />
     <ScSkeleton variant="table" />
   </template>

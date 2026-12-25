@@ -8,12 +8,7 @@
     UIElectronicNumber
   } from '@/components/index.js'
   import { useAccountStore, useCommandStore } from '@/store/modules/index.js'
-  import {
-    Delete20Regular,
-    Edit32Regular,
-    Eye16Regular,
-    DocumentEdit20Regular
-  } from '@vicons/fluent'
+  import { Delete20Regular, Edit32Regular, Eye16Regular } from '@vicons/fluent'
   import {
     useDocumentDraft,
     isDraftRow,
@@ -30,22 +25,15 @@
   const store = useCommandStore()
   const accStore = useAccountStore()
 
-  const emits = defineEmits(['openOffice', 'openEditorV2'])
+  const emits = defineEmits(['openOffice'])
 
   const onOpenFile = (v) => {
     emits('openOffice', v)
   }
 
-  // Tahrirlash v2 — docx-editor.dev muharriri. Tasdiqlangan (SUCCESS) hujjat
-  // tahrirlanmaydi; backend ham imzo qo'yilgan bo'lsa rad etadi.
-  // Bekor qilingan buyruq DB'da hamon SUCCESS — `is_cancelled` ham tahrirni yopadi.
+  // Bekor qilingan buyruq DB'da hamon SUCCESS — `is_cancelled` ham tasdiqlangan hisoblanadi.
   const isApproved = (row) => row?.confirmation?.id === 3 || row?.is_cancelled
   const isOwner = computed(() => accStore.account?.id === OWNER_USER_ID)
-
-  const onEditV2 = (row) => {
-    if (!accStore.checkAction(accStore.pn.hrCommandsWrite)) return
-    emits('openEditorV2', row.id)
-  }
 
   // PDF'ni backend yaratadi; qolgan `${…}` backendda bo'sh satrga aylanadi.
   const onView = (row) => {
@@ -163,17 +151,6 @@
         !accStore.checkPermission(accStore.pn.hrCommandsWrite)
     },
     {
-      label: t('docxEditor.title'),
-      key: Utils.ActionTypes.editV2,
-      icon: UIHelper.renderIcon(DocumentEdit20Regular),
-      disabled: (row) =>
-        isApproved(row) ||
-        row?.is_legacy ||
-        !isDraftRow(row) ||
-        !accStore.checkPermission(accStore.pn.hrCommandsWrite),
-      action: onEditV2
-    },
-    {
       label: t('content.delete'),
       key: Utils.ActionTypes.delete,
       icon: UIHelper.renderIcon(Delete20Regular),
@@ -261,7 +238,9 @@
       <UIStatus
         :status="confirmationChip(row)"
         fig
-        :tone="row?.is_cancelled ? 'red' : row?.is_legacy ? 'brand' : isDraftRow(row) ? 'neutral' : null"
+        :tone="
+          row?.is_cancelled ? 'red' : row?.is_legacy ? 'brand' : isDraftRow(row) ? 'neutral' : null
+        "
       />
     </template>
 

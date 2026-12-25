@@ -378,7 +378,10 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       this.grid.id = id
       if (keep) this.grid.params = keep.gridParams
       // Yil almashganda Ishlash ro'yxati darhol yuklanish holatida (bo'sh «Ma'lumot yo'q» chaqnamasin).
-      this.work = { ...initialWork(), ...keep?.work, loading: Boolean(id) }
+      // Yangi forma kelguncha eskisi (yuklanish holatida) turadi — sahifa sakramaydi.
+      const { card, form, saved, periodId } = this.work
+      const shown = id && card ? { card, form, saved, periodId, cardLoading: true } : {}
+      this.work = { ...initialWork(), ...shown, ...keep?.work, loading: Boolean(id) }
       if (!id) return this._gridRows()
       // Xodim bu yil grafigida bo'lmasa — ro'yxatdagi birinchisi ochiladi.
       if (this.work.workerId) this._workCard().catch(() => this.openFirstWorker())
@@ -508,13 +511,25 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
 
     // ---- Ishlash tabi ----
+    // «Grafik qilinmagan» xodimda oy bo'lmaydi — oy filtri tozalanadi.
+    setWorkState(state) {
+      this.work.params.state = state
+      if (state === 'unfilled') this.work.params.month = null
+      return this.reloadWork()
+    },
+    reloadWork() {
+      this.work.params.page = 1
+      this.work.lastIdx = 0
+      return this._workWorkers().then(() => {
+        // Filtrdan chiqib qolgan xodim formasi qolmasin; saqlanmagan o'zgarish bo'lsa — tegilmaydi.
+        if (this.work.loading || this.workIdx >= 0 || this.workDirty) return
+        this.openFirstWorker()
+      })
+    },
     setWorkDepartment(id) {
       this.work.department_id = id
-      this.work.params.page = 1
-      this.work.workerId = null
-      this.work.card = null
       this._workSummary()
-      return this._workWorkers()
+      return this.reloadWork()
     },
     _workSummary() {
       if (!this.activeId) return
@@ -528,7 +543,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         })
     },
     _workWorkers() {
-      if (!this.activeId) return
+      if (!this.activeId) return Promise.resolve()
       const work = this.work
       const seq = (work.seq = (work.seq ?? 0) + 1)
       work.loading = true
@@ -549,14 +564,21 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           if (!this.work.workerId) this.openFirstWorker()
         })
         .finally(() => {
-          if (seq === work.seq) work.loading = false
+          if (seq !== work.seq) return
+          work.loading = false
+          if (!work.workerId) work.cardLoading = false
         })
     },
     // Grafik qatori yo'q xodim (manfiy id) kartasi ochilmaydi.
     openFirstWorker() {
       const first = this.work.workers.find((r) => r.id > 0)
       if (first) this.openWorker(first.worker.id)
-      else this.work.workerId = null
+      else {
+        this.work.workerId = null
+        this.work.card = null
+        this.pickPeriod(null)
+        this.work.cardLoading = false
+      }
     },
     openWorker(workerId, periodId = null) {
       this.work.workerId = workerId

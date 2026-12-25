@@ -62,16 +62,19 @@
         />
       </span>
     </template>
-    <div class="flex flex-wrap items-start gap-4 max-w-[480px]">
-      <div
-        v-for="(medal, idx) in medals"
-        :key="idx"
-        class="w-[104px] flex flex-col items-center gap-2 text-center leading-[1.3]"
-      >
-        <MedalFlip :medal="medal" :size="120" />
-        <span class="text-xs text-textColor2">{{ medal.name }}</span>
-        <span v-if="medal.date" class="text-xs text-textColor3">{{ Utils.timeOnlyDate(medal.date) }}</span>
-        <span v-if="medal.credit" class="text-[10px] text-textColor3">{{ medal.credit }}</span>
+    <!-- Balandligi ekran yarmidan kam: yuqoriga yoki pastga ochilganda ham doim sig'adi -->
+    <div class="flex flex-col gap-1.5 w-[180px] max-h-[min(240px,42vh)] overflow-y-auto overflow-x-hidden">
+      <div v-for="(medal, idx) in medals" :key="idx" class="flex items-center gap-2 shrink-0">
+        <span class="w-8 shrink-0 flex justify-center">
+          <MedalFlip :medal="medal" :size="38" />
+        </span>
+        <div class="flex flex-col min-w-0 leading-[1.25]">
+          <span class="text-[10px] text-textColor2 line-clamp-3" :title="medal.name">{{ medal.name }}</span>
+          <span v-if="medal.date" class="text-[9px] text-textColor3">{{ Utils.timeOnlyDate(medal.date) }}</span>
+          <span v-if="medal.credit" class="text-[8px] text-textColor3 truncate" :title="medal.credit">
+            {{ medal.credit }}
+          </span>
+        </div>
       </div>
     </div>
   </n-popover>

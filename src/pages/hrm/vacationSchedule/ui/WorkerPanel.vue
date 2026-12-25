@@ -5,10 +5,12 @@
   import { NIcon } from 'naive-ui'
   import dayjs from 'dayjs'
   import { useAccountStore, useComponentStore, useVacationScheduleStore } from '@stores'
-  import { UIBadge, UIFigField, UIUser } from '@components'
+  import { UIBadge, UIFigField } from '@components'
   import {
     Add20Regular,
+    ArrowRight20Regular,
     CalendarLtr20Regular,
+    CheckmarkCircle20Filled,
     ChevronLeft20Regular,
     ChevronRight20Regular,
     Delete20Regular,
@@ -158,15 +160,25 @@
   const mainShort = computed(() => (Number(form.value?.main_day) || 0) < 21)
   const used = computed(() => period.value?.used ?? 0)
   const left = computed(() => Math.max(0, total.value - used.value))
-  const legalPct = computed(() => Math.min(100, Math.round((legal.value / LEGAL_CAP) * 100)))
-  const legalStatus = computed(() =>
-    legal.value > LEGAL_CAP ? 'error' : legal.value > 50 ? 'warning' : 'info'
-  )
+  const leftPct = computed(() => (total.value ? Math.round((left.value / total.value) * 100) : 0))
+  const days = (n) => `${n} ${t('vacationSchedule.grid.dayUnit')}`
+  // Jami kunlar nimadan yig'ilgani; 0 kunli qo'shimchalar ko'rsatilmaydi.
+  const dayRows = computed(() => {
+    const social = SOCIAL.reduce((s, id) => s + val(id), 0)
+    return [
+      { key: 'main', label: t('vacationSchedule.grid.mainDay'), value: days(Number(form.value?.main_day) || 0) },
+      { key: 'adds', label: t('vacationSchedule.work.additionalDays'), n: sumAdds.value - social },
+      { key: 'social', label: t('vacationSchedule.work.socialDays'), n: social }
+    ]
+      .filter((r) => r.n === undefined || r.n > 0)
+      .map((r) => (r.n === undefined ? r : { ...r, value: `+ ${days(r.n)}` }))
+  })
   // Ishlayotganda pulga faqat tarmoq kelishuvi va staj qo'shimchasi; bo'shatilganda — barcha qolgan kunlar.
   const payable = computed(() => Math.min(left.value, PAYABLE.reduce((s, id) => s + val(id), 0)))
   // Ta'til oyi majburiy; xato «Saqlash» bosilgandan keyin ko'rsatiladi.
   const tried = ref(false)
   const monthMissing = computed(() => !form.value?.month)
+  const savingNext = ref(false)
   const onSave = (next) => {
     tried.value = true
     if (monthMissing.value) return
@@ -174,7 +186,6 @@
     savingNext.value = next
     store._savePeriod({ next })
   }
-  const savingNext = ref(false)
   watch(
     () => work.value.periodId,
     (id) => {
@@ -205,19 +216,28 @@
   const step = async (d) => {
     if (await store.leaveWorker()) store.stepWorker(d)
   }
-  // Shu oyga (tanlangan bo'lim bo'yicha) rejalashtirilgan xodimlar soni.
-  const monthLoad = (m) => work.value.summary?.months?.[m - 1] ?? 0
   const pickMonth = (m) => {
     form.value.month = form.value.month === m ? null : m
   }
 
-  const person = computed(() => ({
-    photo: card.value?.worker?.photo,
-    firstName: card.value?.worker?.first_name ?? '',
-    middleName: card.value?.worker?.middle_name ?? '',
-    lastName: card.value?.worker?.last_name ?? '',
-    position: card.value?.worker?.position
-  }))
+  const fullName = computed(() => {
+    const w = card.value?.worker
+    return [w?.last_name, w?.first_name, w?.middle_name].filter(Boolean).join(' ')
+  })
+  const facts = computed(() => {
+    const w = card.value?.worker
+    return [
+      { label: t('content.department'), value: w?.department },
+      { label: t('vacationSchedule.form.table_number'), value: w?.table_number },
+      { label: t('vacationSchedule.work.hired'), value: dmy(w?.hire_date) },
+      { label: t('vacationSchedule.work.contract'), value: w?.contract_type },
+      { label: t('vacationSchedule.work.contractNumber'), value: w?.contract_number }
+    ]
+  })
+  const compRows = computed(() => [
+    { label: t('vacationSchedule.work.compWorking'), hint: t('vacationSchedule.work.compWorkingHint'), value: payable.value },
+    { label: t('vacationSchedule.work.compDismissed'), hint: t('vacationSchedule.work.compDismissedHint'), value: left.value }
+  ])
   // «2026-06-01» → «Iyun 2026».
   const monthLabel = (d) =>
     `${t(`month.${MONTH_KEYS[Number(d.slice(5, 7)) - 1]}`)} ${d.slice(0, 4)}`
@@ -478,11 +498,13 @@
             <!-- Kunlar yig'indisi: keng ekranda o'ng ustunda bor, bu yerda faqat torroq ekranda -->
             <div v-if="!custom && period" class="flex flex-wrap items-center gap-2 2xl:hidden">
               <UIBadge
+                class="vs-badge"
                 :show-icon="false"
                 :type="Utils.colorTypes.secondary"
                 :label="`${$t('vacationSchedule.work.entitled')}: ${total} ${$t('vacationSchedule.grid.dayUnit')}`"
               />
               <UIBadge
+                class="vs-badge"
                 :show-icon="false"
                 :type="Utils.colorTypes.info"
                 :label="`${$t('vacationSchedule.work.left')}: ${left} ${$t('vacationSchedule.grid.dayUnit')}`"
@@ -493,7 +515,7 @@
               <!-- Asosiy maydonlar: yorliq tepada, maydon to'liq kenglikda (UIFigField) -->
               <div class="grid grid-cols-1 gap-3">
                 <UIFigField :label="`${$t('vacationSchedule.grid.vacationMonth')} · ${card.year}`" editing required>
-                  <!-- Oy bir bosishda tanlanadi; o'ngdagi son — shu oyga rejalashtirilgan xodimlar -->
+                  <!-- Oy bir bosishda tanlanadi -->
                   <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
                     <button
                       v-for="m in monthOptions"
@@ -501,7 +523,6 @@
                       type="button"
                       :disabled="locked"
                       :aria-pressed="form.month === m.value"
-                      :title="$t('vacationSchedule.work.monthLoad', { n: monthLoad(m.value) })"
                       class="flex h-9 items-center justify-between gap-1 rounded-lg border px-2.5 text-sm transition-colors disabled:cursor-not-allowed"
                       :class="[
                         form.month === m.value
@@ -514,9 +535,7 @@
                       @click="pickMonth(m.value)"
                     >
                       <span class="truncate">{{ m.label }}</span>
-                      <span v-if="monthLoad(m.value)" class="text-xs text-fig-text-tertiary tabular-nums">
-                        {{ monthLoad(m.value) }}
-                      </span>
+                      <n-icon v-if="form.month === m.value" class="shrink-0" :size="18"><CheckmarkCircle20Filled /></n-icon>
                     </button>
                   </div>
                   <span v-if="tried && monthMissing" class="pl-1 text-xs text-fig-text-red">
@@ -639,7 +658,7 @@
 
             <!-- Amallar: kartaning pastida qotib turadi -->
             <div
-              class="sticky bottom-0 z-[1] -mx-3 -mb-3 flex items-center gap-2 rounded-b-2xl border-t border-fig-br-disable bg-fig-bg-secondary px-3 py-3"
+              class="sticky bottom-0 z-[1] -mx-3 -mb-3 flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-fig-br-disable bg-fig-bg-secondary px-3 py-3"
             >
               <n-button :disabled="!canPrev || work.loading" @click="step(-1)">
                 <template #icon><n-icon><ChevronLeft20Regular /></n-icon></template>
@@ -654,55 +673,54 @@
                 {{ $t('vacationSchedule.work.next') }}
               </n-button>
               <span class="flex-1"></span>
-              <n-button
-                v-if="!custom"
-                :disabled="locked || invalid || (work.saving && savingNext)"
-                :loading="work.saving && !savingNext"
-                @click="onSave(false)"
-              >
-                {{ $t('content.save') }}
-              </n-button>
-              <n-button
-                v-if="!custom && canNext"
-                type="primary"
-                :disabled="locked || invalid || (work.saving && !savingNext)"
-                :loading="work.saving && savingNext"
-                @click="onSave(true)"
-              >
-                {{ $t('vacationSchedule.work.saveNext') }}
-              </n-button>
+              <template v-if="!custom">
+                <n-button
+                  :disabled="locked || invalid || (work.saving && savingNext)"
+                  :loading="work.saving && !savingNext"
+                  @click="onSave(false)"
+                >
+                  {{ $t('content.save') }}
+                </n-button>
+                <n-button
+                  v-if="canNext"
+                  type="primary"
+                  icon-placement="right"
+                  :disabled="locked || invalid || (work.saving && !savingNext)"
+                  :loading="work.saving && savingNext"
+                  @click="onSave(true)"
+                >
+                  <template #icon><n-icon><ArrowRight20Regular /></n-icon></template>
+                  {{ $t('vacationSchedule.work.saveNext') }}
+                </n-button>
+              </template>
             </div>
           </SchedulePanel>
         </div>
 
-        <!-- O'ng ustun: xodim, kunlar, kompensatsiya -->
-        <div class="flex flex-col gap-4">
+        <!-- O'ng ustun: xodim, kunlar hisobi, kompensatsiya -->
+        <div class="flex min-w-0 flex-col gap-4">
           <SchedulePanel :title="$t('vacationSchedule.work.worker')" :icon="Person20Regular" inner-class="gap-3 p-3">
-            <UIUser :data="person" :short="false" />
-            <div class="h-px w-full bg-fig-br-disable"></div>
-            <UIFigField
-              variant="plain"
-              :label="$t('vacationSchedule.form.table_number')"
-              :value="card.worker?.table_number"
-            >
-              <template v-if="!card.worker?.table_number" #value>
-                <UIBadge
-                  :show-icon="false"
-                  :type="Utils.colorTypes.secondary"
-                  :label="$t('vacationSchedule.work.notEntered')"
-                />
-              </template>
-            </UIFigField>
-            <UIFigField
-              variant="plain"
-              :label="$t('vacationSchedule.work.hired')"
-              :value="dmy(card.worker?.hire_date)"
-            />
-            <UIFigField
-              variant="plain"
-              :label="$t('vacationSchedule.work.contract')"
-              :value="card.worker?.contract_type"
-            />
+            <div class="flex items-center gap-3">
+              <n-avatar :size="44" round class="shrink-0" :src="card.worker?.photo || Utils.noAvailableImage" :fallback-src="Utils.noAvailableImage" object-fit="cover" />
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-sm leading-[18px] font-semibold text-fig-text-primary">{{ fullName }}</span>
+                <n-ellipsis class="text-xs leading-4 text-fig-text-secondary">{{ card.worker?.position }}</n-ellipsis>
+              </div>
+            </div>
+            <dl class="flex flex-col divide-y divide-fig-br-disable border-t border-fig-br-disable">
+              <div v-for="f in facts" :key="f.label" class="flex items-start justify-between gap-4 py-2 last:pb-0">
+                <dt class="shrink-0 text-xs leading-5 text-fig-text-secondary">{{ f.label }}</dt>
+                <dd v-if="f.value" class="min-w-0 text-right text-sm leading-5 break-words text-fig-text-primary">
+                  {{ f.value }}
+                </dd>
+                <dd
+                  v-else
+                  class="shrink-0 rounded-full bg-fig-block px-2 text-[11px] leading-5 text-fig-text-tertiary"
+                >
+                  {{ $t('vacationSchedule.work.notEntered') }}
+                </dd>
+              </div>
+            </dl>
           </SchedulePanel>
 
           <SchedulePanel
@@ -710,47 +728,66 @@
             :title="$t('vacationSchedule.work.days')"
             :icon="CalendarLtr20Regular"
             tint="green"
-            inner-class="gap-2 p-3 text-sm"
+            inner-class="gap-3 p-3"
           >
-              <div class="flex justify-between text-xs text-fig-text-secondary">
-                <span>{{ $t('vacationSchedule.work.legal') }}</span>
-                <span class="font-semibold tabular-nums" :class="legal > LEGAL_CAP ? 'text-fig-text-red' : 'text-fig-text-primary'">
-                  {{ legal }} / {{ LEGAL_CAP }}
+            <!-- Asosiy javob: nechta kun qolgan -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-end justify-between gap-3">
+                <span class="flex flex-col">
+                  <span class="text-xs text-fig-text-secondary">{{ $t('vacationSchedule.work.leftDays') }}</span>
+                  <span class="text-2xl leading-8 font-semibold text-fig-text-brand tabular-nums">{{ days(left) }}</span>
+                </span>
+                <span class="pb-1 text-xs text-fig-text-secondary tabular-nums">
+                  {{ $t('vacationSchedule.work.usedOf', { used, total }) }}
                 </span>
               </div>
-              <n-progress
-                type="line"
-                :percentage="legalPct"
-                :status="legalStatus"
-                :show-indicator="false"
-                :height="4"
-              />
-              <span v-if="legal > LEGAL_CAP" class="text-xs text-fig-text-red">
-                {{ $t('vacationSchedule.work.overCap', { n: legal - LEGAL_CAP }) }}
-              </span>
-              <div class="flex justify-between text-fig-text-primary">
-                <span>{{ $t('vacationSchedule.work.totalRight') }}</span>
-                <span class="font-semibold tabular-nums">{{ total }}</span>
+              <n-progress type="line" :percentage="leftPct" :show-indicator="false" :height="6" />
+            </div>
+
+            <dl class="flex flex-col gap-1.5 border-t border-fig-br-disable pt-3 text-sm">
+              <div v-for="r in dayRows" :key="r.key" class="flex justify-between gap-3">
+                <dt class="text-fig-text-secondary">{{ r.label }}</dt>
+                <dd class="shrink-0 text-fig-text-primary tabular-nums">{{ r.value }}</dd>
               </div>
-              <div class="flex justify-between text-fig-text-secondary">
-                <span>{{ $t('vacationSchedule.work.used') }}</span>
-                <span class="tabular-nums">− {{ used }}</span>
+              <div class="flex justify-between gap-3 border-t border-fig-br-disable pt-1.5 font-semibold text-fig-text-primary">
+                <dt>{{ $t('vacationSchedule.work.totalRight') }}</dt>
+                <dd class="shrink-0 tabular-nums">{{ days(total) }}</dd>
               </div>
+            </dl>
+
+            <!-- Foydalanilgan kunlar qaysi buyruqlar bo'yicha berilgan -->
+            <div v-if="period.commands?.length" class="flex flex-col gap-1.5">
+              <span class="text-xs text-fig-text-secondary">{{ $t('vacationSchedule.work.usedBy') }}</span>
               <div
                 v-for="c in period.commands"
                 :key="c.command_id"
-                class="flex justify-between pl-3 text-xs text-fig-text-tertiary"
+                class="flex items-center justify-between gap-3 rounded-lg bg-fig-block px-2.5 py-1.5"
               >
-                <span>№{{ c.number }} · {{ periodText(c.from, c.to) }}</span>
-                <span class="tabular-nums">− {{ c.days }}</span>
+                <span class="flex min-w-0 flex-col">
+                  <span class="truncate text-xs font-medium text-fig-text-primary">№ {{ c.number }}</span>
+                  <span class="text-xs text-fig-text-tertiary tabular-nums">{{ periodText(c.from, c.to) }}</span>
+                </span>
+                <span class="shrink-0 text-xs font-medium text-fig-text-primary tabular-nums">{{ days(c.days) }}</span>
               </div>
-              <div class="h-px w-full bg-fig-br-disable"></div>
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-fig-text-primary">{{ $t('vacationSchedule.work.left') }}</span>
-              <span class="text-base font-semibold text-fig-text-brand tabular-nums">
-                {{ left }} {{ $t('vacationSchedule.grid.dayUnit') }}
-              </span>
             </div>
+
+            <!-- Chegara: oshsa — xato, yaqinlashsa — ogohlantirish rangi -->
+            <span
+              class="rounded-lg px-2.5 py-1.5 text-xs"
+              :class="
+                legal > LEGAL_CAP
+                  ? 'bg-fig-red-100 text-fig-text-red'
+                  : legal > 50
+                    ? 'bg-fig-amber-100 text-fig-chip-amber-text'
+                    : 'bg-fig-block text-fig-text-secondary'
+              "
+            >
+              {{
+                legal > LEGAL_CAP
+                  ? $t('vacationSchedule.work.overCap', { n: legal - LEGAL_CAP })
+                  : $t('vacationSchedule.work.capInfo', { n: legal, max: LEGAL_CAP })
+              }}
+            </span>
           </SchedulePanel>
 
           <SchedulePanel
@@ -758,18 +795,18 @@
             :title="$t('vacationSchedule.work.compensation')"
             :icon="Money20Regular"
             tint="amber"
-            inner-class="gap-2 p-3 text-sm"
+            inner-class="gap-3 p-3"
           >
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-fig-text-secondary">{{ $t('vacationSchedule.work.compWorking') }}</span>
-              <span class="font-semibold text-fig-text-primary tabular-nums">
-                {{ payable }} {{ $t('vacationSchedule.grid.dayUnit') }}
+            <div v-for="c in compRows" :key="c.label" class="flex items-center justify-between gap-3">
+              <span class="flex min-w-0 flex-col">
+                <span class="text-sm leading-5 font-medium text-fig-text-primary">{{ c.label }}</span>
+                <span class="text-xs leading-4 text-fig-text-tertiary">{{ c.hint }}</span>
               </span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-fig-text-secondary">{{ $t('vacationSchedule.work.compDismissed') }}</span>
-              <span class="font-semibold text-fig-text-primary tabular-nums">
-                {{ left }} {{ $t('vacationSchedule.grid.dayUnit') }}
+              <span
+                class="shrink-0 text-sm font-semibold tabular-nums"
+                :class="c.value ? 'text-fig-text-primary' : 'text-fig-text-tertiary'"
+              >
+                {{ days(c.value) }}
               </span>
             </div>
           </SchedulePanel>
