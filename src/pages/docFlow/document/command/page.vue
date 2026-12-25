@@ -1,16 +1,7 @@
 <script setup>
   import { useRoute } from 'vue-router'
-  import {
-    useAccountStore,
-    useCommandStore,
-    useComponentStore,
-    useDocxEditorStore
-  } from '@/store/modules/index.js'
-  import {
-    UIOfficeApp,
-    UIPageContent,
-    UIDocxEditorDrawer
-  } from '@/components/index.js'
+  import { useAccountStore, useCommandStore, useComponentStore } from '@/store/modules/index.js'
+  import { UIOfficeApp, UIPageContent } from '@/components/index.js'
   import Table from './Table.vue'
   import CommandForm from './CommandForm.vue'
   import { UIModal } from '@/components/index.js'
@@ -25,8 +16,6 @@
   const accStore = useAccountStore()
   const emits = defineEmits(['openOffice'])
 
-  const docxEditorStore = useDocxEditorStore()
-
   // Ko'rish oynasi sarlavhasi: «№45: Mehnat ta'tilini berish» (raqam bo'lmasa faqat turi).
   // Fayl nomi UUID bo'lgani uchun sarlavha ro'yxatdagi qatordan olinadi (DAS-14196).
   const commandTitle = (row) => {
@@ -37,22 +26,6 @@
   const openCommand = (id) => {
     const row = store.list.find((x) => x.id === id)
     officeAppRef.value.openPdf(id, Utils.documentModels.command, undefined, commandTitle(row))
-  }
-
-  // Tahrirlash v2 (docx-editor.dev) — OnlyOffice oqimiga tegmaydi, yonma-yon.
-  const openEditorV2 = (id) => {
-    docxEditorStore._open(id, Utils.documentModels.command)
-  }
-
-  // Muharrirdagi "Imzolash" — saqlangandan keyin mavjud imzolash oynasini ochadi
-  // (imzo PDF ustiga qo'yiladi, E-IMZO oqimi o'sha yerda).
-  const onEditorSign = ({ documentId }) => {
-    openCommand(documentId)
-  }
-
-  // Saqlangach ro'yxatdagi hujjat holati yangilanadi (PDF qayta generatsiya bo'ldi).
-  const onEditorSaved = ({ documentId }) => {
-    updateDocument({ documentId })
   }
 
   const updateDocument = (v) => {
@@ -79,9 +52,8 @@
 <template>
   <UIPageContent>
     <Filter />
-    <Table @openOffice="openCommand" @openEditorV2="openEditorV2" />
+    <Table @openOffice="openCommand" />
     <CommandForm />
     <UIOfficeApp ref="officeAppRef" />
-    <UIDocxEditorDrawer @onSign="onEditorSign" @onSaved="onEditorSaved" />
   </UIPageContent>
 </template>
