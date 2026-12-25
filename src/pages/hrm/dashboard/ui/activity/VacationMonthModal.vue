@@ -1,9 +1,8 @@
 <script setup>
   // «Batafsil» — oyda ta'tilga chiqqanlarning to'liq ro'yxati: qidiruv va sahifalash.
-  import { UIModal } from '@/components/index.js'
+  import { UIModal, UIMonthSwitcher } from '@/components/index.js'
   import { Search16Regular } from '@vicons/fluent'
   import VacationMonthFilters from './VacationMonthFilters.vue'
-  import VacationMonthNav from './VacationMonthNav.vue'
   import VacationMonthTable from './VacationMonthTable.vue'
   import { useVacationMonth } from './vacationMonth.js'
 
@@ -59,7 +58,11 @@
             <n-icon :component="Search16Regular" />
           </template>
         </n-input>
-        <VacationMonthNav class="sm:ml-auto" :month="query.month" @update:month="setMonth" />
+        <UIMonthSwitcher
+          class="sm:ml-auto"
+          :model-value="query.month"
+          @update:model-value="setMonth"
+        />
       </div>
       <VacationMonthFilters :data="data" :type="query.type" @type="setType" />
       <div class="min-h-0 flex-1">
