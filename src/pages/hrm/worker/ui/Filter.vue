@@ -16,6 +16,7 @@
   } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
   import { NTag } from 'naive-ui'
+  import { refDebounced } from '@vueuse/core'
   import Utils from '@/utils/Utils.js'
   import { AppPaths, appPermissions, useDebounce } from '@/utils/index.js'
   import contractIcon from '@/assets/icons/contract.svg?url'
@@ -31,7 +32,19 @@
   // Popover kengligi uchun: tor ekranda panel viewport'dan chiqmasin.
   const { isDesktop, isMobile } = useAppBreakpoints()
 
-  const debounceIndexEv = useDebounce(store._index, 1000)
+  const debounceIndexEv = useDebounce(store._indexIfChanged, 1000)
+  onBeforeUnmount(() => debounceIndexEv.cancel())
+  // Matn yozilayotganda filtr so'rovi kutib turadi: qidiruv tugagach ikkalasi bitta so'rovda ketadi.
+  watch(
+    () => store.params.search,
+    () => debounceIndexEv.cancel()
+  )
+
+  // Ketma-ket korxona belgilanganda bo'linmalar daraxti har bosishda emas, oxirida bir marta so'raladi.
+  const departmentOrgs = refDebounced(
+    computed(() => [...store.params.organizations]),
+    600
+  )
 
   const fetchPosition = useDebounce(store._getFilterPositions)
   const onSearchPositionEv = (v) => {
@@ -58,7 +71,8 @@
     if (!accStore.checkAction(accStore.pn.hrWorkersRead)) return
 
     store.params.page = 1
-    store._index()
+    debounceIndexEv.cancel()
+    store._indexIfChanged()
   }
 
   const filterEvent = () => {
@@ -124,6 +138,44 @@
     { key: 'commands', label: 'workerPage.filter.groups.commands' }
   ]
   const activeGroup = ref('work')
+  // Pastdagi guruh tanlansa maydonlar yuqoriga, tepadagisi tanlansa pastga siljiydi.
+  const isForward = ref(true)
+  const selectGroup = (key) => {
+    const index = (k) => GROUPS.findIndex((g) => g.key === k)
+    if (key === activeGroup.value) return
+    isForward.value = index(key) > index(activeGroup.value)
+    activeGroup.value = key
+  }
+
+  // Slayd paytida scrollbar ko'rinib qolmasin.
+  const isSliding = ref(false)
+
+  // Tanlangan guruh foni — bitta «pill», faol tugma joyi va o'lchamiga siljiydi.
+  const navRef = ref(null)
+  const pillStyle = ref(null)
+  watch(
+    [navRef, activeGroup],
+    ([nav], _old, onCleanup) => {
+      const button = nav?.querySelector('.is-active')
+      if (!button) {
+        pillStyle.value = null
+        return
+      }
+      const place = () => {
+        if (!button.offsetWidth) return
+        pillStyle.value = {
+          width: `${button.offsetWidth}px`,
+          height: `${button.offsetHeight}px`,
+          transform: `translate(${button.offsetLeft}px, ${button.offsetTop}px)`
+        }
+      }
+      place()
+      const observer = new ResizeObserver(place)
+      observer.observe(button)
+      onCleanup(() => observer.disconnect())
+    },
+    { flush: 'post' }
+  )
 
   const AWARD_TYPES = [
     'order',
@@ -410,7 +462,13 @@
 
     <template #filterContent>
       <div class="worker-filter-panel">
-        <div class="worker-filter-nav" role="tablist">
+        <div ref="navRef" class="worker-filter-nav" role="tablist">
+          <span
+            v-if="pillStyle"
+            class="worker-filter-nav__pill"
+            :style="pillStyle"
+            aria-hidden="true"
+          />
           <button
             v-for="g in GROUPS"
             :key="g.key"
@@ -419,7 +477,7 @@
             class="worker-filter-nav__item"
             :class="activeGroup === g.key && 'is-active'"
             :aria-selected="activeGroup === g.key"
-            @click="activeGroup = g.key"
+            @click="selectGroup(g.key)"
           >
             <span class="truncate">{{ $t(g.label) }}</span>
             <span v-if="groupCounts[g.key]" class="worker-filter-nav__count">{{ groupCounts[g.key] }}</span>
@@ -427,409 +485,439 @@
         </div>
 
         <!-- v-show: guruh almashganda yuklangan ro'yxatlar va qidiruv yo'qolmaydi -->
-        <div class="worker-filter-body">
-          <div v-show="activeGroup === 'work'" class="worker-filter-fields">
-            <div class="worker-filter-wide">
-              <label>{{ $t('workerPage.filter.organization') }}</label>
-              <UISelect
-                multiple
-                clearable
-                :options="componentStore.structureList"
-                :model-v="store.params.organizations"
-                @defaultValue="defaultEv"
-                @updateModel="onChangeStructure"
-                :checked-val="store.structureCheck"
-                @updateCheck="(v) => (store.structureCheck = v)"
-                :loading="componentStore.structureLoading"
-                v-model:search="componentStore.structureParams.search"
-                @onSearch="componentStore._structures"
-                @onSubmit="filterEvent"
-              />
-            </div>
-            <div class="worker-filter-wide">
-              <label>{{ $t('workerPage.filter.department') }}</label>
-              <UIDepartmentSelect
-                v-model="store.params.departments"
-                :organization="store.params.organizations"
-                multiple
-                own
-                @update:model-value="onChangeDepartment"
-              />
-            </div>
-            <div class="worker-filter-wide">
-              <label>{{ $t('workerPage.filter.position') }}</label>
-              <UINSelect
-                multiple
-                clearable
-                :disabled="store.params.organizations.length === 0"
-                :loading="store.filterPositionLoading"
-                :options="store.filterPositionList"
-                :total-count="store.filterPositionTotal"
-                :query="store.filterPosParams.search"
-                v-model:value="store.params.positions"
-                @update:value="filterEvent"
-                @onSearch="onSearchPositionEv"
-              />
-            </div>
-            <div class="worker-filter-wide">
-              <label>{{ $t('workerPage.filter.contract_type') }}</label>
-              <n-select
-                v-model:value="store.params.contract_type"
-                filterable
-                clearable
-                :options="componentStore.contractTypeList"
-                label-field="name"
-                value-field="id"
-                :loading="componentStore.enumLoading"
-                :consistent-menu-width="false"
-                :menu-props="{ class: 'worker-contract-type-menu worker-filter-menu' }"
-                @update:value="filterEvent"
-              />
-            </div>
-            <div>
-              <label>{{ $t('workerPage.filter.position_type') }}</label>
-              <n-select
-                :consistent-menu-width="false"
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.position_type"
-                filterable
-                clearable
-                :options="componentStore.positionCategory"
-                label-field="name"
-                value-field="id"
-                :loading="componentStore.enumAdminLoading"
-                @update:value="filterEvent"
-              />
-            </div>
-            <div>
-              <label>{{ $t('workerPage.filter.countBy') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.count_by"
-                :options="[
-                  { value: 'position', label: $t('workerPage.filter.countByPosition') },
-                  { value: 'worker', label: $t('workerPage.filter.countByWorker') }
-                ]"
-                @update:value="filterEvent"
-              />
-            </div>
-            <UIToggleTag
-              :checked="store.params.multiple_position"
-              @toggle="toggleFlag('multiple_position')"
-            >
-              <span class="worker-flag-box" aria-hidden="true">
-                <n-icon v-if="store.params.multiple_position" size="12"><Checkmark12Filled /></n-icon>
-              </span>
-              {{ $t('workerPage.filter.multiple_position') }}
-            </UIToggleTag>
-          </div>
-          <div v-show="activeGroup === 'personal'" class="worker-filter-fields">
-            <div class="worker-filter-wide">
-              <label>{{ $t('workerPage.filter.age') }}</label>
-              <div class="worker-filter-age">
-                <n-radio-group
-                  v-model:value="ageMode"
-                  @update:value="onChangeAgeMode"
-                  class="age-mode-group"
-                >
-                  <n-radio-button value="range">{{ $t('content.ageRange') }}</n-radio-button>
-                  <n-radio-button value="exact">{{ $t('content.ageExact') }}</n-radio-button>
-                </n-radio-group>
-                <n-input-number
-                  v-if="ageMode === 'range'"
-                  v-model:value="ageFrom"
-                  :min="1"
-                  :max="100"
-                  :precision="0"
-                  :show-button="false"
-                  :input-props="{ onKeydown: blockDecimalKey }"
+        <div class="worker-filter-body" :class="{ 'is-sliding': isSliding }">
+          <Transition
+            :name="isForward ? 'worker-filter-up' : 'worker-filter-down'"
+            @before-enter="isSliding = true"
+            @after-enter="isSliding = false"
+          >
+            <div v-show="activeGroup === 'work'" class="worker-filter-fields">
+              <div class="worker-filter-wide">
+                <label>{{ $t('workerPage.filter.organization') }}</label>
+                <UISelect
+                  multiple
                   clearable
-                  :placeholder="$t('content.ageFrom')"
-                  @update:value="onChangeAgeRange"
-                />
-                <n-input-number
-                  v-else
-                  v-model:value="exactAge"
-                  :min="1"
-                  :max="100"
-                  :precision="0"
-                  :show-button="false"
-                  :input-props="{ onKeydown: blockDecimalKey }"
-                  clearable
-                  :placeholder="$t('content.ageExactPlaceholder')"
-                  @update:value="onChangeExactAge"
-                />
-                <n-input-number
-                  v-if="ageMode === 'range'"
-                  v-model:value="ageTo"
-                  :min="1"
-                  :max="100"
-                  :precision="0"
-                  :show-button="false"
-                  :input-props="{ onKeydown: blockDecimalKey }"
-                  clearable
-                  :placeholder="$t('content.ageTo')"
-                  @update:value="onChangeAgeRange"
+                  :options="componentStore.structureList"
+                  :model-v="store.params.organizations"
+                  @defaultValue="defaultEv"
+                  @updateModel="onChangeStructure"
+                  :checked-val="store.structureCheck"
+                  @updateCheck="(v) => (store.structureCheck = v)"
+                  :loading="componentStore.structureLoading"
+                  v-model:search="componentStore.structureParams.search"
+                  @onSearch="componentStore._structures"
+                  @onSubmit="filterEvent"
                 />
               </div>
-            </div>
-            <div>
-              <label>{{ $t('workerPage.filter.birthday') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.birthday"
-                filterable
-                clearable
-                :options="Utils.monthList"
-                label-field="name"
-                value-field="id"
-                @update:value="filterEvent"
-              />
-            </div>
-            <div>
-              <label>{{ $t('workerPage.filter.sex') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.sex"
-                filterable
-                clearable
-                :options="componentStore.genderList"
-                label-field="name"
-                value-field="id"
-                @update:value="filterEvent"
-              />
-            </div>
-            <div class="worker-filter-wide">
-              <label>{{ $t('createWorkerPage.form.marital_status') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.marital_status"
-                filterable
-                clearable
-                :options="componentStore.maritalList"
-                label-field="name"
-                value-field="id"
-                :loading="componentStore.enumLoading"
-                @update:value="filterEvent"
-              />
-            </div>
-            <div class="worker-filter-wide">
-              <label>{{ $t('createWorkerPage.form.nationality_id') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.nationalities"
-                multiple
-                filterable
-                clearable
-                :options="componentStore.nationalityList"
-                label-field="name"
-                value-field="id"
-                @update:value="filterEvent"
-                :loading="componentStore.nationalityLoading"
-              />
-            </div>
-            <UIToggleTag
-              :checked="store.params.pension_age"
-              @toggle="toggleFlag('pension_age')"
-            >
-              <span class="worker-flag-box" aria-hidden="true">
-                <n-icon v-if="store.params.pension_age" size="12"><Checkmark12Filled /></n-icon>
-              </span>
-              {{ $t('workerPage.filter.pension_age') }}
-            </UIToggleTag>
-          </div>
-          <div v-show="activeGroup === 'address'" class="worker-filter-fields">
-            <div class="worker-filter-wide">
-              <label>{{ $t('createWorkerPage.form.country') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.country_id"
-                filterable
-                clearable
-                :options="componentStore.countryList"
-                label-field="name"
-                value-field="id"
-                :loading="componentStore.countryLoading"
-                @update:value="changeCountry"
-              />
-            </div>
-            <div>
-              <label>{{ $t('createWorkerPage.form.region') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.region_id"
-                filterable
-                clearable
-                :options="componentStore.regionList"
-                label-field="name"
-                value-field="id"
-                :loading="componentStore.regionLoading"
-                @update:value="onChangeRegion"
-              />
-            </div>
-            <div>
-              <label>{{ $t('createWorkerPage.form.city') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.city_id"
-                :disabled="!store.params.region_id"
-                filterable
-                clearable
-                :options="store.districtList"
-                label-field="name"
-                value-field="id"
-                :loading="store.districtLoading"
-                @update:value="filterEvent"
-              />
-            </div>
-            <div>
-              <label>{{ $t('createWorkerPage.form.currentRegion') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.current_region_id"
-                filterable
-                clearable
-                :options="componentStore.regionList"
-                label-field="name"
-                value-field="id"
-                :loading="componentStore.regionLoading"
-                @update:value="onChangeCurrentRegion"
-              />
-            </div>
-            <div>
-              <label>{{ $t('createWorkerPage.form.currentCity') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.current_city_id"
-                :disabled="!store.params.current_region_id"
-                filterable
-                clearable
-                :options="store.currentDistrictList"
-                label-field="name"
-                value-field="id"
-                :loading="store.currentDistrictLoading"
-                @update:value="filterEvent"
-              />
-            </div>
-          </div>
-          <div v-show="activeGroup === 'education'" class="worker-filter-fields">
-            <div class="worker-filter-wide">
-              <label>{{ $t('createWorkerPage.form.education') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.educations"
-                multiple
-                filterable
-                clearable
-                :options="componentStore.educationList"
-                label-field="name"
-                value-field="id"
-                @update:value="filterEvent"
-                :loading="componentStore.enumLoading"
-              />
-            </div>
-            <div class="worker-filter-wide">
-              <label>{{ $t('createWorkerPage.form.academicDegree') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.academic_degrees"
-                multiple
-                filterable
-                clearable
-                :options="componentStore.academicDegreeList"
-                label-field="name"
-                value-field="id"
-                :loading="componentStore.enumLoading"
-                @update:value="filterEvent"
-              />
-            </div>
-            <div class="worker-filter-wide">
-              <label>{{ $t('createWorkerPage.form.academicTitle') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.academic_titles"
-                multiple
-                filterable
-                clearable
-                :options="componentStore.academicTitleList"
-                label-field="name"
-                value-field="id"
-                :loading="componentStore.enumLoading"
-                @update:value="filterEvent"
-              />
-            </div>
-            <div class="worker-filter-wide worker-filter-cert">
+              <div class="worker-filter-wide">
+                <label>{{ $t('workerPage.filter.department') }}</label>
+                <UIDepartmentSelect
+                  v-model="store.params.departments"
+                  :organization="departmentOrgs"
+                  multiple
+                  own
+                  @update:model-value="onChangeDepartment"
+                />
+              </div>
+              <div class="worker-filter-wide">
+                <label>{{ $t('workerPage.filter.position') }}</label>
+                <UINSelect
+                  multiple
+                  clearable
+                  :disabled="store.params.organizations.length === 0"
+                  :loading="store.filterPositionLoading"
+                  :options="store.filterPositionList"
+                  :total-count="store.filterPositionTotal"
+                  :query="store.filterPosParams.search"
+                  v-model:value="store.params.positions"
+                  @update:value="filterEvent"
+                  @onSearch="onSearchPositionEv"
+                />
+              </div>
+              <div class="worker-filter-wide">
+                <label>{{ $t('workerPage.filter.contract_type') }}</label>
+                <n-select
+                  v-model:value="store.params.contract_type"
+                  filterable
+                  clearable
+                  :options="componentStore.contractTypeList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="componentStore.enumLoading"
+                  :consistent-menu-width="false"
+                  :menu-props="{ class: 'worker-contract-type-menu worker-filter-menu' }"
+                  @update:value="filterEvent"
+                />
+              </div>
               <div>
-                <label>{{ $t('workerPage.filter.languageCertificate') }}</label>
+                <label>{{ $t('workerPage.filter.position_type') }}</label>
                 <n-select
                   :consistent-menu-width="false"
                   :menu-props="{ class: 'worker-filter-menu' }"
-                  v-model:value="store.params.language_certificates"
-                  multiple
+                  v-model:value="store.params.position_type"
                   filterable
                   clearable
-                  max-tag-count="responsive"
-                  :options="certificateStore.typeList"
+                  :options="componentStore.positionCategory"
                   label-field="name"
                   value-field="id"
-                  :loading="certificateStore.typeLoading"
+                  :loading="componentStore.enumAdminLoading"
                   @update:value="filterEvent"
                 />
               </div>
               <div>
-                <label>{{ $t('workerPage.filter.cefrLevel') }}</label>
+                <label>{{ $t('workerPage.filter.countBy') }}</label>
                 <n-select
                   :menu-props="{ class: 'worker-filter-menu' }"
-                  v-model:value="store.params.cefr_levels"
+                  v-model:value="store.params.count_by"
+                  :options="[
+                    { value: 'position', label: $t('workerPage.filter.countByPosition') },
+                    { value: 'worker', label: $t('workerPage.filter.countByWorker') }
+                  ]"
+                  @update:value="filterEvent"
+                />
+              </div>
+              <UIToggleTag
+                :checked="store.params.multiple_position"
+                @toggle="toggleFlag('multiple_position')"
+              >
+                <span class="worker-flag-box" aria-hidden="true">
+                  <n-icon v-if="store.params.multiple_position" size="12"><Checkmark12Filled /></n-icon>
+                </span>
+                {{ $t('workerPage.filter.multiple_position') }}
+              </UIToggleTag>
+            </div>
+          </Transition>
+          <Transition
+            :name="isForward ? 'worker-filter-up' : 'worker-filter-down'"
+            @before-enter="isSliding = true"
+            @after-enter="isSliding = false"
+          >
+            <div v-show="activeGroup === 'personal'" class="worker-filter-fields">
+              <div class="worker-filter-wide">
+                <label>{{ $t('workerPage.filter.age') }}</label>
+                <div class="worker-filter-age">
+                  <n-radio-group
+                    v-model:value="ageMode"
+                    @update:value="onChangeAgeMode"
+                    class="age-mode-group"
+                  >
+                    <n-radio-button value="range">{{ $t('content.ageRange') }}</n-radio-button>
+                    <n-radio-button value="exact">{{ $t('content.ageExact') }}</n-radio-button>
+                  </n-radio-group>
+                  <n-input-number
+                    v-if="ageMode === 'range'"
+                    v-model:value="ageFrom"
+                    :min="1"
+                    :max="100"
+                    :precision="0"
+                    :show-button="false"
+                    :input-props="{ onKeydown: blockDecimalKey }"
+                    clearable
+                    :placeholder="$t('content.ageFrom')"
+                    @update:value="onChangeAgeRange"
+                  />
+                  <n-input-number
+                    v-else
+                    v-model:value="exactAge"
+                    :min="1"
+                    :max="100"
+                    :precision="0"
+                    :show-button="false"
+                    :input-props="{ onKeydown: blockDecimalKey }"
+                    clearable
+                    :placeholder="$t('content.ageExactPlaceholder')"
+                    @update:value="onChangeExactAge"
+                  />
+                  <n-input-number
+                    v-if="ageMode === 'range'"
+                    v-model:value="ageTo"
+                    :min="1"
+                    :max="100"
+                    :precision="0"
+                    :show-button="false"
+                    :input-props="{ onKeydown: blockDecimalKey }"
+                    clearable
+                    :placeholder="$t('content.ageTo')"
+                    @update:value="onChangeAgeRange"
+                  />
+                </div>
+              </div>
+              <div>
+                <label>{{ $t('workerPage.filter.birthday') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.birthday"
+                  filterable
+                  clearable
+                  :options="Utils.monthList"
+                  label-field="name"
+                  value-field="id"
+                  @update:value="filterEvent"
+                />
+              </div>
+              <div>
+                <label>{{ $t('workerPage.filter.sex') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.sex"
+                  filterable
+                  clearable
+                  :options="componentStore.genderList"
+                  label-field="name"
+                  value-field="id"
+                  @update:value="filterEvent"
+                />
+              </div>
+              <div class="worker-filter-wide">
+                <label>{{ $t('createWorkerPage.form.marital_status') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.marital_status"
+                  filterable
+                  clearable
+                  :options="componentStore.maritalList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="componentStore.enumLoading"
+                  @update:value="filterEvent"
+                />
+              </div>
+              <div class="worker-filter-wide">
+                <label>{{ $t('createWorkerPage.form.nationality_id') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.nationalities"
                   multiple
                   filterable
                   clearable
-                  max-tag-count="responsive"
-                  :options="certificateStore.cefrList"
+                  :options="componentStore.nationalityList"
                   label-field="name"
-                  value-field="name"
-                  :loading="certificateStore.typeLoading"
+                  value-field="id"
+                  @update:value="filterEvent"
+                  :loading="componentStore.nationalityLoading"
+                />
+              </div>
+              <UIToggleTag
+                :checked="store.params.pension_age"
+                @toggle="toggleFlag('pension_age')"
+              >
+                <span class="worker-flag-box" aria-hidden="true">
+                  <n-icon v-if="store.params.pension_age" size="12"><Checkmark12Filled /></n-icon>
+                </span>
+                {{ $t('workerPage.filter.pension_age') }}
+              </UIToggleTag>
+            </div>
+          </Transition>
+          <Transition
+            :name="isForward ? 'worker-filter-up' : 'worker-filter-down'"
+            @before-enter="isSliding = true"
+            @after-enter="isSliding = false"
+          >
+            <div v-show="activeGroup === 'address'" class="worker-filter-fields">
+              <div class="worker-filter-wide">
+                <label>{{ $t('createWorkerPage.form.country') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.country_id"
+                  filterable
+                  clearable
+                  :options="componentStore.countryList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="componentStore.countryLoading"
+                  @update:value="changeCountry"
+                />
+              </div>
+              <div>
+                <label>{{ $t('createWorkerPage.form.region') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.region_id"
+                  filterable
+                  clearable
+                  :options="componentStore.regionList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="componentStore.regionLoading"
+                  @update:value="onChangeRegion"
+                />
+              </div>
+              <div>
+                <label>{{ $t('createWorkerPage.form.city') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.city_id"
+                  :disabled="!store.params.region_id"
+                  filterable
+                  clearable
+                  :options="store.districtList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="store.districtLoading"
+                  @update:value="filterEvent"
+                />
+              </div>
+              <div>
+                <label>{{ $t('createWorkerPage.form.currentRegion') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.current_region_id"
+                  filterable
+                  clearable
+                  :options="componentStore.regionList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="componentStore.regionLoading"
+                  @update:value="onChangeCurrentRegion"
+                />
+              </div>
+              <div>
+                <label>{{ $t('createWorkerPage.form.currentCity') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.current_city_id"
+                  :disabled="!store.params.current_region_id"
+                  filterable
+                  clearable
+                  :options="store.currentDistrictList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="store.currentDistrictLoading"
                   @update:value="filterEvent"
                 />
               </div>
             </div>
-            <UIToggleTag
-              :checked="store.params.company_funded_education"
-              @toggle="toggleFlag('company_funded_education')"
-            >
-              <span class="worker-flag-box" aria-hidden="true">
-                <n-icon v-if="store.params.company_funded_education" size="12"><Checkmark12Filled /></n-icon>
-              </span>
-              {{ $t('workerProfile.fundedEducation.filter') }}
-            </UIToggleTag>
-          </div>
-          <div v-show="activeGroup === 'commands'" class="worker-filter-fields">
-            <div class="worker-filter-wide">
-              <label>{{ $t('workerPage.filter.awards') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.awards"
-                multiple
-                filterable
-                clearable
-                :options="awardOptions"
-                @update:value="filterEvent"
-              />
+          </Transition>
+          <Transition
+            :name="isForward ? 'worker-filter-up' : 'worker-filter-down'"
+            @before-enter="isSliding = true"
+            @after-enter="isSliding = false"
+          >
+            <div v-show="activeGroup === 'education'" class="worker-filter-fields">
+              <div class="worker-filter-wide">
+                <label>{{ $t('createWorkerPage.form.education') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.educations"
+                  multiple
+                  filterable
+                  clearable
+                  :options="componentStore.educationList"
+                  label-field="name"
+                  value-field="id"
+                  @update:value="filterEvent"
+                  :loading="componentStore.enumLoading"
+                />
+              </div>
+              <div class="worker-filter-wide">
+                <label>{{ $t('createWorkerPage.form.academicDegree') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.academic_degrees"
+                  multiple
+                  filterable
+                  clearable
+                  :options="componentStore.academicDegreeList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="componentStore.enumLoading"
+                  @update:value="filterEvent"
+                />
+              </div>
+              <div class="worker-filter-wide">
+                <label>{{ $t('createWorkerPage.form.academicTitle') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.academic_titles"
+                  multiple
+                  filterable
+                  clearable
+                  :options="componentStore.academicTitleList"
+                  label-field="name"
+                  value-field="id"
+                  :loading="componentStore.enumLoading"
+                  @update:value="filterEvent"
+                />
+              </div>
+              <div class="worker-filter-wide worker-filter-cert">
+                <div>
+                  <label>{{ $t('workerPage.filter.languageCertificate') }}</label>
+                  <n-select
+                    :consistent-menu-width="false"
+                    :menu-props="{ class: 'worker-filter-menu' }"
+                    v-model:value="store.params.language_certificates"
+                    multiple
+                    filterable
+                    clearable
+                    max-tag-count="responsive"
+                    :options="certificateStore.typeList"
+                    label-field="name"
+                    value-field="id"
+                    :loading="certificateStore.typeLoading"
+                    @update:value="filterEvent"
+                  />
+                </div>
+                <div>
+                  <label>{{ $t('workerPage.filter.cefrLevel') }}</label>
+                  <n-select
+                    :menu-props="{ class: 'worker-filter-menu' }"
+                    v-model:value="store.params.cefr_levels"
+                    multiple
+                    filterable
+                    clearable
+                    max-tag-count="responsive"
+                    :options="certificateStore.cefrList"
+                    label-field="name"
+                    value-field="name"
+                    :loading="certificateStore.typeLoading"
+                    @update:value="filterEvent"
+                  />
+                </div>
+              </div>
+              <UIToggleTag
+                :checked="store.params.company_funded_education"
+                @toggle="toggleFlag('company_funded_education')"
+              >
+                <span class="worker-flag-box" aria-hidden="true">
+                  <n-icon v-if="store.params.company_funded_education" size="12"><Checkmark12Filled /></n-icon>
+                </span>
+                {{ $t('workerProfile.fundedEducation.filter') }}
+              </UIToggleTag>
             </div>
-            <div class="worker-filter-wide">
-              <label>{{ $t('workerPage.filter.disciplinaries') }}</label>
-              <n-select
-                :menu-props="{ class: 'worker-filter-menu' }"
-                v-model:value="store.params.disciplinaries"
-                multiple
-                filterable
-                clearable
-                :options="disciplinaryOptions"
-                :render-tag="renderDisciplinaryTag"
-                @update:value="filterEvent"
-              />
+          </Transition>
+          <Transition
+            :name="isForward ? 'worker-filter-up' : 'worker-filter-down'"
+            @before-enter="isSliding = true"
+            @after-enter="isSliding = false"
+          >
+            <div v-show="activeGroup === 'commands'" class="worker-filter-fields">
+              <div class="worker-filter-wide">
+                <label>{{ $t('workerPage.filter.awards') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.awards"
+                  multiple
+                  filterable
+                  clearable
+                  :options="awardOptions"
+                  @update:value="filterEvent"
+                />
+              </div>
+              <div class="worker-filter-wide">
+                <label>{{ $t('workerPage.filter.disciplinaries') }}</label>
+                <n-select
+                  :menu-props="{ class: 'worker-filter-menu' }"
+                  v-model:value="store.params.disciplinaries"
+                  multiple
+                  filterable
+                  clearable
+                  :options="disciplinaryOptions"
+                  :render-tag="renderDisciplinaryTag"
+                  @update:value="filterEvent"
+                />
+              </div>
             </div>
-          </div>
+          </Transition>
         </div>
       </div>
     </template>
@@ -906,6 +994,7 @@
   }
 
   .worker-filter-nav {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -915,7 +1004,20 @@
     border-right: 1px solid var(--surface-line);
   }
 
+  .worker-filter-nav__pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+    pointer-events: none;
+    transition:
+      transform 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+      width 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
   .worker-filter-nav__item {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -927,15 +1029,16 @@
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.2s ease;
   }
 
-  .worker-filter-nav__item:hover {
+  .worker-filter-nav__item:hover:not(.is-active) {
     background: var(--surface-ground);
   }
 
   .worker-filter-nav__item.is-active {
-    background: color-mix(in srgb, var(--primary-color) 14%, transparent);
     color: var(--primary-color);
   }
 
@@ -951,9 +1054,10 @@
   }
 
   .worker-filter-body {
+    position: relative;
     flex: 1;
     min-width: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
     padding: 10px 14px;
   }
 
@@ -962,6 +1066,50 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 10px;
     align-items: start;
+  }
+
+  /* Vertikal slayd: eski guruh chiqib ketadi, yangisi uning izidan kiradi. */
+  .worker-filter-body.is-sliding {
+    overflow: hidden;
+  }
+
+  .worker-filter-up-enter-active,
+  .worker-filter-up-leave-active,
+  .worker-filter-down-enter-active,
+  .worker-filter-down-leave-active {
+    transition:
+      transform 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 0.24s ease;
+    pointer-events: none;
+  }
+
+  .worker-filter-up-leave-active,
+  .worker-filter-down-leave-active {
+    position: absolute;
+    inset: 10px 14px auto;
+  }
+
+  .worker-filter-up-enter-from,
+  .worker-filter-down-leave-to {
+    opacity: 0;
+    transform: translateY(356px);
+  }
+
+  .worker-filter-up-leave-to,
+  .worker-filter-down-enter-from {
+    opacity: 0;
+    transform: translateY(-356px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .worker-filter-nav__pill,
+    .worker-filter-nav__item {
+      transition: none;
+    }
+
+    .worker-filter-fields {
+      transition: none !important;
+    }
   }
 
   .worker-filter-wide,
@@ -1225,14 +1373,17 @@
       .worker-filter-nav__item {
         color: var(--wf-muted);
 
-        &:hover {
+        &:hover:not(.is-active) {
           background: var(--wf-soft);
         }
 
         &.is-active {
-          background: var(--wf-active);
           color: var(--wf-text);
         }
+      }
+
+      .worker-filter-nav__pill {
+        background: var(--wf-active);
       }
 
       .worker-filter-nav__count {

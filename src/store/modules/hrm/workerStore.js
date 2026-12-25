@@ -7,6 +7,8 @@ export const useWorkerStore = defineStore('workerStore', {
     loading: false,
     // Ro'yxat so'rovi raqami — kech kelgan eski javob yangi qidiruv natijasini bosib ketmasin.
     listReqId: 0,
+    // Oxirgi so'rov parametrlari — o'zgarmagan filtr serverga qayta yuborilmaydi.
+    listKey: null,
     // Joriy ro'yxatni keltirgan qidiruv so'zi — jadvalda moslik sariq bilan belgilanadi
     searchHighlight: '',
     saveLoading: false,
@@ -153,6 +155,7 @@ export const useWorkerStore = defineStore('workerStore', {
       const reqId = ++this.listReqId
       this.loading = true
       let params = this._params()
+      this.listKey = JSON.stringify(params)
       $ApiService.workerService
         ._index({ params })
         .then((res) => {
@@ -161,9 +164,17 @@ export const useWorkerStore = defineStore('workerStore', {
           this.totalItems = res.data.data.total
           this.searchHighlight = params.search || ''
         })
+        .catch((err) => {
+          if (reqId === this.listReqId) this.listKey = null
+          throw err
+        })
         .finally(() => {
           if (reqId === this.listReqId) this.loading = false
         })
+    },
+    // Filtr o'zgarganda: parametrlar oxirgi so'rovdagidek bo'lsa so'rov ketmaydi.
+    _indexIfChanged() {
+      if (JSON.stringify(this._params()) !== this.listKey) this._index()
     },
     _show() {
       this.loading = true
