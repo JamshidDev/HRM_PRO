@@ -277,12 +277,16 @@ export const useLmsCertificateStore = defineStore('lmsCertificateStore', {
           this.payload.workers[index][status ? 'startOption' : 'endOption'] =
             res.data.data.data.map((v) => ({
               id: v.id,
-              name: v.exam?.name,
-              position: v.exam?.topic?.type?.name,
+              // Asosiy qatorda mavzu nomi, imtihon nomi ikkinchi qatorda.
+              name: v.exam?.topic?.name || v.exam?.name,
+              position: [
+                v.exam?.topic?.type?.name,
+                v.exam?.name !== v.exam?.topic?.name && v.exam?.name
+              ]
+                .filter(Boolean)
+                .join(' · '),
               subPosition:
-                `${v.result}/${v?.exam?.tests_count}` +
-                ' ' +
-                Utils.timeHHMMWithMonth(v?.exam?.deadline)
+                `${v.result}/${v?.exam?.tests_count}` + ' ' + Utils.timeHHMMWithMonth(v.ended)
             }))
         })
         .finally(() => {

@@ -320,6 +320,7 @@
         </template>
         <template #cell-all_days="{ row }">
           <UIBadge
+            class="vs-badge"
             v-if="row.period_from"
             :show-icon="false"
             :type="Utils.colorTypes.success"

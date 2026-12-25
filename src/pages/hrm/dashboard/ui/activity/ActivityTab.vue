@@ -12,6 +12,7 @@
   import { useDashboardStore } from '@/store/modules/index.js'
   import ActivityDocuments from './ActivityDocuments.vue'
   import ActivityApplicationReview from './ActivityApplicationReview.vue'
+  import ActivityVacations from './ActivityVacations.vue'
   import ActivityTopOrganizations from './ActivityTopOrganizations.vue'
   import ActivityOrganizationModal from './ActivityOrganizationModal.vue'
   import { dayMonth, formatCount } from './utils.js'
@@ -99,6 +100,9 @@
 
     <!-- Arizalar 15 kunlik muddati -->
     <ActivityApplicationReview />
+
+    <!-- Oyda ta'tilga chiqqanlar -->
+    <ActivityVacations />
 
     <n-spin :show="loading" class="activity-body">
       <!-- KPI -->

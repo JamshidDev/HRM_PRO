@@ -9161,6 +9161,40 @@
   "documentBlanksPage": {
     "name": "Blankalar"
   },
+  "deadlineNotices": {
+    "name": "Múddetler",
+    "createTitle": "Jańa múddet",
+    "updateTitle": "Múddetti ózgertiw",
+    "until": "{date} shekem",
+    "over": "múddeti tamamlandı",
+    "more": "Jáne {n} múddet",
+    "pin": "Tiykarǵı etip qoyıw",
+    "unpin": "Tiykarǵıdan alıw (eń jaqın múddet kórinedi)",
+    "table": {
+      "changed": "Sońǵı ózgeris",
+      "text": "Eskertiw teksti",
+      "end": "Tamamlanıw waqtı",
+      "left": "Qalǵan waqıt",
+      "status": "Jaǵdayı"
+    },
+    "expired": "Tamamlanǵan",
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Aktiv emes"
+    },
+    "form": {
+      "text": "Eskertiw teksti",
+      "textPlaceholder": "Mısalı: Miynet iskerligin ózgertiw",
+      "otherLangs": "Basqa tillerde (májbúriy emes)",
+      "start": "Kórsetiw baslanıwı",
+      "startNow": "Dárhal",
+      "end": "Tamamlanıw waqtı (Tashkent)",
+      "endAfterStart": "Tamamlanıw waqtı baslanıwınan keyin bolıwı kerek",
+      "expiredDays": "Tamamlanǵannan keyin neshe kún kórinip tursın",
+      "active": "Paydalanıwshılarǵa kórsetilsin",
+      "preview": "Ekranda usılay kórinedi"
+    }
+  },
   "seasonalThemesPage": {
     "name": "Máwsimlik bezewler",
     "table": {

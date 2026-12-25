@@ -702,6 +702,8 @@ export const MEANINGFUL = new Set([
   'schedules-delete',
   'schedules-read',
   'schedules-write',
+  'deadline-notices-read',
+  'deadline-notices-write',
   'seasonal-themes-read',
   'seasonal-themes-write',
   'specialities-delete',
@@ -1335,6 +1337,14 @@ export const PERMISSION_GROUPS = [
         ]
       },
       { prefix: 'holiday-greetings', label: 'holidayGreetingPage.name' },
+      {
+        prefix: 'deadline-notices',
+        label: 'deadlineNotices.name',
+        actions: [
+          { slug: 'deadline-notices-read', label: "Ko'rish" },
+          { slug: 'deadline-notices-write', label: "Qo'shish, o'zgartirish va o'chirish" }
+        ]
+      },
       {
         prefix: 'seasonal-themes',
         label: 'seasonalThemesPage.name',

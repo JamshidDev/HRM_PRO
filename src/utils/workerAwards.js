@@ -15,7 +15,8 @@ const KIND_ICONS = {
 }
 
 // Haqiqiy mukofot rasmlari (manba va litsenziya: assets/images/awards/CREDITS.txt).
-// `<nom>.webp` = lentasi bilan to'liq, `<nom>Disc.webp` = faqat medalning o'zi (kichik belgi uchun).
+// `<nom>.webp` = lentasi bilan to'liq, `<nom>Disc.webp` = faqat medalning o'zi (kichik belgi uchun),
+// `<nom>Back.webp` = orqa tomoni (bo'lsa medal aylanadi).
 const files = import.meta.glob('@/assets/images/awards/*.webp', { eager: true, import: 'default' })
 const images = Object.fromEntries(
   Object.entries(files).map(([path, url]) => [path.split('/').pop().replace('.webp', ''), url])
@@ -45,7 +46,8 @@ const AWARD_IMAGES = [
   [41, 'jasorat', /jasorat\W* medal/],
   [42, 'sodiqXizmatlari', /sodiq xizmatlari uchun/],
   [44, 'shuhrat', /shu[hx]rat\W* medal/],
-  [45, 'soglomTurmush', /soglom turmush/]
+  [45, 'soglomTurmush', /soglom turmush/],
+  [104, 'faxriyTemiryolchi', /faxriy temir ?yol ?chi/]
 ]
 
 // `GET /v1/hr/incentives/awards` dagi id'lar.
@@ -106,6 +108,7 @@ export const workerMedals = (items) =>
         icon: KIND_ICONS[kind],
         image: images[image],
         disc: images[`${image}Disc`],
+        back: images[`${image}Back`],
         credit
       }
     })

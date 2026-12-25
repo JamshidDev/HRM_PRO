@@ -132,13 +132,22 @@
   // Faol tab yuklamasi yiqilganmi — ErrorState (qayta urinish).
   const viewError = computed(() => {
     const v = activeTab.value
-    if (v === 'summary') return store.summaryError && !store.summaryLoading
-    if (v === 'risks')
+    // C2: Umumiy+Xavflar /analytics'dan; summary tabi uchun summary endpoint ham bor.
+    if (v === 'summary')
       return (
-        (store.risksError || store.dashboardError) &&
-        !store.risksLoading &&
-        !store.dashboardLoading
+        store.summaryError &&
+        store.analyticsError &&
+        !store.summaryLoading &&
+        !store.analyticsLoading
       )
+    if (v === 'risks' || v === 'reports' || v === 'deductions')
+      return store.analyticsError && !store.analyticsLoading
+    // Xodimlar + «Kimga köp» — SERVER /people'dan (fan-out o'rniga).
+    if (v === 'employees' || v === 'who')
+      return store.peopleError && !store.peopleLoading
+    // Tölov turlari + Mezonlar — SERVER /audit-emps'dan.
+    if (v === 'vids' || v === 'rules')
+      return store.auditError && !store.auditLoading
     return store.dashboardError && !store.dashboardLoading
   })
 

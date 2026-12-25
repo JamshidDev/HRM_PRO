@@ -26,7 +26,7 @@
   const store = useWorkerProfileStore()
   const careerStore = useOldCareerStore()
 
-  // Tahrirlash muddati (DAS-20909): taymer paneli butun ilova tepasida (CareerDeadlineBar);
+  // Tahrirlash muddati (DAS-20909): taymer paneli butun ilova tepasida (DeadlineBar);
   // bu yerda muddat tugagach qo'shish / tahrirlash / o'chirish yashiriladi. Vaqt — server soati bo'yicha.
   const { expired: deadlineOver } = useServerCountdown(CAREER_EDIT_DEADLINE)
   const canEditCareer = computed(() => !deadlineOver.value)
