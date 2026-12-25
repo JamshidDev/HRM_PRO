@@ -233,6 +233,13 @@ router.beforeEach((to, from) => {
   return false
 })
 
+// Token yo'q bo'lsa ichki sahifa ochilmaydi, darhol login. Bosh sahifa, profil kabi `beforeLogin`siz
+// route'lar ilgari serverdan 401 kelishini kutib, xato xabari bilan chiqarar edi.
+router.beforeEach((to) => {
+  if (to.meta?.layout !== AppLayouts.main || localStorage.getItem(useAppSetting.tokenKey)) return
+  return AppPaths.Login
+})
+
 // 🔒 Ruxsat qo'riqchisi. Sidebar bilan AYNAN bir xil qoida (`canView`) qo'llanadi:
 // bare slug YOKI uning '-read' varianti. `meta.permission` bo'lmasa (login, public
 // sahifalar) bloklamaymiz — endi ichki route'lar otadan meros olgani uchun bu

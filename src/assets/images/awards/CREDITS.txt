@@ -5,11 +5,6 @@ Amir Temur order.png
   Litsenziya: Public domain 
   https://commons.wikimedia.org/wiki/File:Amir_Temur_order.png
 
-Doʻstlik ordeni.jpg
-  Muallif: Government of Uzbekistan
-  Litsenziya: Public domain 
-  https://commons.wikimedia.org/wiki/File:Do%CA%BBstlik_ordeni.jpg
-
 El-yurt hurmati ordeni.jpg
   Muallif: НеизвестенUnknown author
   Litsenziya: Public domain 
@@ -75,11 +70,6 @@ Shon sharaf 1kl.png
   Litsenziya: Public domain 
   https://commons.wikimedia.org/wiki/File:Shon_sharaf_1kl.png
 
-Shuhrat.jpg
-  Muallif: Правительство Республики Узбекистан
-  Litsenziya: Public domain 
-  https://commons.wikimedia.org/wiki/File:Shuhrat.jpg
-
 Sodiq xizmarlari uchun.jpg
   Muallif: Правительство Республики Узбекистан
   Litsenziya: Public domain 
@@ -100,3 +90,5 @@ Uzbekiston Qahramoni.svg
   Litsenziya: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
   https://commons.wikimedia.org/wiki/File:Uzbekiston_Qahramoni.svg
 
+faxriyTemiryolchi, shuhrat, dostlik (old, Disc va Back)
+  Gemini'da haqiqiy mukofot rasmi asosida chizilgan (2026-12-25). Orqa tomoni shartli: haqiqiy orqa tomonning nusxasi emas.

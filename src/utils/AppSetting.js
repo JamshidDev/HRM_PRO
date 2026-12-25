@@ -14,6 +14,8 @@ export const useAppSetting = {
   themeKey: 'app-theme',
   defaultThemeKey: 'light',
   tokenKey: 'app-token',
+  // Oxirgi muvaffaqiyatli so'rov: `<token id>|<vaqt>` (features/sessionEnded).
+  lastActivityKey: 'app-last-activity',
   accountUserId: 'account-user-id',
   telegramPopup: 'telegramPopup',
   noAvailableImage: '/no-picture.png',
