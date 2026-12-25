@@ -32,6 +32,12 @@ const _salaryControlPeople = (payload) => {
   return axios.get('/v1/economist/salary-control/people', { params: payload?.params })
 }
 
+// Oylik nazorati — Tölov turlari + Mezonlar uchun tanlangan oy per-xodim (to'liq v/ded + pk/age/sex)
+// + vids agregat, SERVER-SIDE bitta so'rov (33-sahifa fan-out o'rniga).
+const _salaryControlAuditEmps = (payload) => {
+  return axios.get('/v1/economist/salary-control/audit-emps', { params: payload?.params })
+}
+
 // Oylik nazorati — reestrlarni haqiqiy .xlsx fayl qilib yuklab olish
 // (type: rules | findings | employees | all). Blob sifatida qaytadi.
 const _salaryControlExport = (payload) => {
@@ -53,6 +59,7 @@ export default {
   _salaryControlRisks,
   _salaryControlAnalytics,
   _salaryControlPeople,
+  _salaryControlAuditEmps,
   _salaryControlDashboard,
   _salaryControlExport
 }

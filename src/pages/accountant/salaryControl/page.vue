@@ -145,6 +145,9 @@
     // Xodimlar + «Kimga köp» — SERVER /people'dan (fan-out o'rniga).
     if (v === 'employees' || v === 'who')
       return store.peopleError && !store.peopleLoading
+    // Tölov turlari + Mezonlar — SERVER /audit-emps'dan.
+    if (v === 'vids' || v === 'rules')
+      return store.auditError && !store.auditLoading
     return store.dashboardError && !store.dashboardLoading
   })
 

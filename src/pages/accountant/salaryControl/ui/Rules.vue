@@ -240,7 +240,7 @@
 
 <template>
   <div class="flex flex-col gap-4">
-    <template v-if="store.deriveLoading || !ready">
+    <template v-if="store.auditLoading || !ready">
       <ScSkeleton variant="kpi" :count="4" />
       <ScSkeleton variant="table" />
       <ScSkeleton variant="chart" chart-height="240px" />

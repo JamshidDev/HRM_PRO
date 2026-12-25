@@ -22,6 +22,9 @@ const dashCache = new Map()
 const analyticsCache = new Map()
 // Xodimlar jadvali SERVER'да birlashtirilgan (/people) — bitta so'rov, fan-out YO'Q.
 const peopleCache = new Map()
+// Tölov turlari + Mezonlar — tanlangan OY per-xodim (full v/ded + pk) SERVER'да bitta so'rov
+// (/audit-emps) — 33-sahifa fan-out YO'Q.
+const auditCache = new Map()
 // Race guard: har «kind» uchun oxirgi so'rov id'si — kech kelgan eski javob
 // yangi tab/filtr holatini bosib ketmasin.
 let summaryReq = 0
@@ -29,6 +32,7 @@ let risksReq = 0
 let dashReq = 0
 let analyticsReq = 0
 let peopleReq = 0
+let auditReq = 0
 // Oxirgi DERIVE qilingan filtr kaliti — tab almashishda (kalit o'zgarmaganda) og'ir
 // derivatsiya + state reassign QAYTA bajarilmasin (aks holda keep-alive grafiklar
 // qayta render bo'lib, har tabda qotish jamg'ariladi).
@@ -42,6 +46,7 @@ onScopeReset(() => {
   dashCache.clear()
   analyticsCache.clear()
   peopleCache.clear()
+  auditCache.clear()
   derivedKey = null
 })
 
@@ -101,7 +106,10 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     analyticsError: false,
     // Xodimlar jadvali (/people) — server-side birlashtirilgan ro'yxat yuklanishi.
     peopleLoading: false,
-    peopleError: false
+    peopleError: false,
+    // Tölov turlari + Mezonlar (/audit-emps) — tanlangan oy per-xodim yuklanishi.
+    auditLoading: false,
+    auditError: false
   }),
   getters: {
     emps: (s) => s.dashboard.emps ?? [],
@@ -342,6 +350,43 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         })
     },
 
+    // «Tölov turlari» + «Mezonlar» — tanlangan OY per-xodim (full v/ded + pk/age/sex) SERVER'да
+    // (/audit-emps), 33-sahifa fan-out O'RNIGA bitta so'rov. store.dashboard (emps/emps_month/vids)
+    // to'ldiradi — getterlar (emps/empsMonth/vids) o'zgarmaydi. Kesh + race guard.
+    _auditEmps() {
+      if (!this._canRead()) return
+      const key = this._key()
+      if (auditCache.has(key)) {
+        this.dashboard = markRaw(auditCache.get(key))
+        this.auditError = false
+        this.auditLoading = false
+        return
+      }
+      const reqId = ++auditReq
+      this.auditLoading = true
+      this.auditError = false
+      $ApiService.salaryControlService
+        ._salaryControlAuditEmps({ params: this._params() })
+        .then(({ data }) => {
+          const d = data.data ?? {}
+          const dash = {
+            emps: d.emps ?? [],
+            emps_month: d.emps ?? [],
+            vids: d.vids ?? [],
+            kpi: {}
+          }
+          auditCache.set(key, dash)
+          if (reqId === auditReq && key === this._key())
+            this.dashboard = markRaw(dash)
+        })
+        .catch(() => {
+          if (reqId === auditReq) this.auditError = true
+        })
+        .finally(() => {
+          if (reqId === auditReq) this.auditLoading = false
+        })
+    },
+
     // To'liq dashboard payloadi (boy bo'limlar; kesh + race guard).
     _dashboard() {
       if (!this._canRead()) return
@@ -541,6 +586,14 @@ export const useSalaryControlStore = defineStore('salaryControl', {
       } else if (tab === 'employees' || tab === 'who') {
         // Xodimlar + «Kimga köp» — JSHSHIR bo'yicha birlashtirilgan ro'yxat SERVER'да (/people),
         // bitta so'rov (33-sahifa fan-out O'RNIGA). /analytics — ⚠ belgisi (scFindings)+norm.
+        this._people()
+        this._analytics()
+      } else if (tab === 'rules') {
+        // Mezonlar — evalRules(empsMonth) client; empsMonth SERVER /audit-emps'dan (fan-out YO'Q).
+        this._auditEmps()
+      } else if (tab === 'vids') {
+        // Tölov turlari — emps/vids (/audit-emps) + stk people (/people) + ⚠/kpi (/analytics).
+        this._auditEmps()
         this._people()
         this._analytics()
       } else if (DASHBOARD_TABS.includes(tab)) {
