@@ -20,12 +20,15 @@ const risksCache = new Map()
 const dashCache = new Map()
 // C2: Umumiy+Xavflar tahlili SERVER'да hisoblanadi (/analytics) — fan-out YO'Q.
 const analyticsCache = new Map()
+// Xodimlar jadvali SERVER'да birlashtirilgan (/people) — bitta so'rov, fan-out YO'Q.
+const peopleCache = new Map()
 // Race guard: har «kind» uchun oxirgi so'rov id'si — kech kelgan eski javob
 // yangi tab/filtr holatini bosib ketmasin.
 let summaryReq = 0
 let risksReq = 0
 let dashReq = 0
 let analyticsReq = 0
+let peopleReq = 0
 // Oxirgi DERIVE qilingan filtr kaliti — tab almashishda (kalit o'zgarmaganda) og'ir
 // derivatsiya + state reassign QAYTA bajarilmasin (aks holda keep-alive grafiklar
 // qayta render bo'lib, har tabda qotish jamg'ariladi).
@@ -38,6 +41,7 @@ onScopeReset(() => {
   risksCache.clear()
   dashCache.clear()
   analyticsCache.clear()
+  peopleCache.clear()
   derivedKey = null
 })
 
@@ -92,7 +96,10 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     scStats: null,
     scCharts: { spread: [], shareTop: [], hoursHist: [] },
     analyticsLoading: false,
-    analyticsError: false
+    analyticsError: false,
+    // Xodimlar jadvali (/people) — server-side birlashtirilgan ro'yxat yuklanishi.
+    peopleLoading: false,
+    peopleError: false
   }),
   getters: {
     emps: (s) => s.dashboard.emps ?? [],
@@ -299,6 +306,38 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         })
     },
 
+    // «Xodimlar» jadvali — JSHSHIR bo'yicha birlashtirilgan ro'yxat SERVER'да (/people), bitta
+    // so'rov (33-sahifa fan-out O'RNIGA). store.people ga yoziladi (markRaw — minglab qator reaktiv
+    // emas). Kesh + race guard. cumulative=1 → yil boshidan (backend hal qiladi).
+    _people() {
+      if (!this._canRead()) return
+      const key = this._key()
+      if (peopleCache.has(key)) {
+        this.people = markRaw(peopleCache.get(key))
+        this.peopleError = false
+        this.peopleLoading = false
+        return
+      }
+      const reqId = ++peopleReq
+      this.peopleLoading = true
+      this.peopleError = false
+      $ApiService.salaryControlService
+        ._salaryControlPeople({ params: this._params() })
+        .then(({ data }) => {
+          const list = (data.data ?? {}).people ?? []
+          peopleCache.set(key, list)
+          if (reqId === peopleReq && key === this._key()) {
+            this.people = markRaw(list)
+          }
+        })
+        .catch(() => {
+          if (reqId === peopleReq) this.peopleError = true
+        })
+        .finally(() => {
+          if (reqId === peopleReq) this.peopleLoading = false
+        })
+    },
+
     // To'liq dashboard payloadi (boy bo'limlar; kesh + race guard).
     _dashboard() {
       if (!this._canRead()) return
@@ -494,6 +533,11 @@ export const useSalaryControlStore = defineStore('salaryControl', {
       } else if (tab === 'risks') {
         // C2: Xavflar — risk/charts/registry SERVER'да (/analytics). Fan-out YO'Q.
         this._analytics()
+      } else if (tab === 'employees') {
+        // Xodimlar — butun ro'yxat SERVER'да birlashtirilgan (/people), bitta so'rov (33-sahifa
+        // fan-out O'RNIGA). /analytics — ⚠ belgisi (scFindings) va norm uchun (kesh — tez).
+        this._people()
+        this._analytics()
       } else if (DASHBOARD_TABS.includes(tab)) {
         this._dashboard()
       }
@@ -509,6 +553,7 @@ export const useSalaryControlStore = defineStore('salaryControl', {
       summaryCache.delete(key)
       risksCache.delete(key)
       dashCache.delete(key)
+      peopleCache.delete(key)
       this._loadForTab(tab)
     },
 

@@ -141,6 +141,8 @@
         !store.analyticsLoading
       )
     if (v === 'risks') return store.analyticsError && !store.analyticsLoading
+    // Xodimlar — SERVER /people'dan (fan-out o'rniga).
+    if (v === 'employees') return store.peopleError && !store.peopleLoading
     return store.dashboardError && !store.dashboardLoading
   })
 

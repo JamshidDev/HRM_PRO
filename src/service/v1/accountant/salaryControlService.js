@@ -26,6 +26,12 @@ const _salaryControlAnalytics = (payload) => {
   return axios.get('/v1/economist/salary-control/analytics', { params: payload?.params })
 }
 
+// Oylik nazorati — «Xodimlar» jadvali (JSHSHIR bo'yicha birlashtirilgan) SERVER-SIDE, bitta
+// so'rov (33-sahifa fan-out o'rniga). cumulative=1 → yil boshidan.
+const _salaryControlPeople = (payload) => {
+  return axios.get('/v1/economist/salary-control/people', { params: payload?.params })
+}
+
 // Oylik nazorati — reestrlarni haqiqiy .xlsx fayl qilib yuklab olish
 // (type: rules | findings | employees | all). Blob sifatida qaytadi.
 const _salaryControlExport = (payload) => {
@@ -46,6 +52,7 @@ export default {
   _salaryControlSummary,
   _salaryControlRisks,
   _salaryControlAnalytics,
+  _salaryControlPeople,
   _salaryControlDashboard,
   _salaryControlExport
 }

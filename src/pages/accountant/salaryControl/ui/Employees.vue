@@ -168,7 +168,7 @@
 </script>
 
 <template>
-  <ScSkeleton v-if="store.deriveLoading || !ready" variant="table" />
+  <ScSkeleton v-if="store.peopleLoading || !ready" variant="table" />
   <Card v-else :title="$t('salaryControl.employees.title')" :sub="$t('salaryControl.employees.sub')" :info="SECTION.employees.info" :icon="People20Regular">
     <template #head>
       <!-- DAS-20992: qidiruv sarlavha qatorida, Excel tugmasi yonida -->
