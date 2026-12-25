@@ -3811,6 +3811,34 @@
       },
       "awayTitle": "Ishda emas"
     },
+    "vacationMonth": {
+      "title": "Ta'tilga chiqqanlar",
+      "prevMonth": "Oldingi oy",
+      "nextMonth": "Keyingi oy",
+      "prevYear": "Oldingi yil",
+      "nextYear": "Keyingi yil",
+      "thisMonth": "Joriy oyga qaytish",
+      "type": "Ta'til turi",
+      "state": "Holati",
+      "period": "Muddati",
+      "duration": "Davomiyligi",
+      "states": {
+        "active": "Ta'tilda",
+        "planned": "Rejalashtirilgan",
+        "finished": "Tugagan"
+      },
+      "tomorrow": "Ertaga",
+      "inDays": "{n} kundan keyin",
+      "yesterday": "Kecha",
+      "daysAgo": "{n} kun oldin",
+      "endsToday": "Bugun tugaydi",
+      "daysLeft": "{n} kun qoldi",
+      "years": "{n} yil",
+      "months": "{n} oy",
+      "days": "{n} kun",
+      "dayUnit": "kun",
+      "showAll": "Barchasini ko'rish ({n})"
+    },
     "sickLeave": {
       "open": "Ochiq varaqalar",
       "expiring": "Muddati tugayapti",
@@ -4940,7 +4968,7 @@
     "docs": {"needYear": "Yilni tanlang", "sectionDoc": "Hujjat ma'lumotlari", "planned": "Rejalashtirilgan", "unplanned": "Oy tanlanmagan", "needFree": "Boshqa hujjatdagi bo'limlarni olib tashlang", "needPlanned": "{n} ta xodimga ta'til oyini rejalashtiring", "needDate": "Hujjat sanasini kiriting", "needDirector": "Rahbarni tanlang", "allRows": "Hammasi", "missingRows": "Oy tanlanmagan", "pickDepartments": "Xodimlarni ko'rish uchun bo'limlarni tanlang", "colTable": "Tabel raqami", "colPeriod": "Ta'til davri", "colDays": "Kun soni", "colMonth": "Rejadagi oy", "title": "Ta'tillar jadvali", "create": "Hujjat yaratish", "createTitle": "Ta'til grafigi hujjati", "departments": "Bo'limlar", "departmentsHint": "Bo'limlarni tanlang", "needSync": "{n} ta xodim grafikka kiritilmagan — Ro'yxat tabida sinxronlang", "overLimit": "Bitta hujjatga ko'pi bilan {max} ta xodim kiradi, tanlanganda {n} ta — bo'limlarni kamaytiring", "workers": "Xodimlar", "number": "Hujjat raqami", "date": "Hujjat sanasi", "signers": "Imzolovchilar", "send": "Imzoga yuborish", "ready": "{n} ta xodimning hammasiga ta'til oyi rejalashtirilgan", "notReady": "{t} ta xodimdan {n} tasiga ta'til oyi rejalashtirilmagan", "notReadyHint": "Ularga «Xodim» tabida oy tanlang — shundan keyin hujjatni yuborish mumkin", "more": "va yana {n} ta xodim", "busy": "Boshqa hujjatga kiritilgan: {names}", "noWorkers": "Tanlangan bo'limlarda grafik xodimlari yo'q", "emptyTitle": "Hali hujjat yaratilmagan", "emptyHint": "«Qo'shish» tugmasi bilan bo'limlar bo'yicha jadval tuzing va imzoga yuboring", "deleteConfirm": "Hujjat o'chirilsinmi? Uning bo'limlari yangi hujjatga kiritilishi mumkin bo'ladi", "docSigning": "Imzoda", "lockedSigning": "Bo'lim hujjati imzoda — o'zgartirib bo'lmaydi"},
     "tabs": {"list": "Ro'yxat", "work": "Xodim", "docs": "Hujjatlar"},
     "list": {"byMonth": "Oylar bo'yicha taqsimot", "stateOld": "Eski davr qoldig'i bor", "workers": "Xodimlar", "planned": "Rejalashtirilgan", "noMonth": "Reja grafigi yo'q", "withOld": "Eski davr qoldig'i bor", "workYear": "Ish yili", "used": "Foydalanilgan", "left": "Qolgan", "days": "Kun", "noScheduleOrg": "Bu korxonada tanlangan yil uchun ta'tillar grafigi yo'q", "oldFrom": "{period} ish yili uchun {n} kun"},
-    "work": {"saveNext": "Saqlash va keyingisi", "discard": "Saqlamasdan o'tish", "unsavedText": "Bu xodim formasidagi o'zgarishlar hali saqlanmagan. Saqlaymizmi?", "onlyUnfilled": "Faqat oy tanlanmaganlar ({n})", "monthLoad": "Shu oyga rejalashtirilgan: {n} ta xodim", "workers": "Xodimlar", "worker": "Xodim", "period": "Ta'til davri", "empty": "Bo'sh", "searchPh": "F.I.Sh. yoki tabel", "oldRest": "eski qoldiq", "title": "Ta'til ma'lumotlari", "prev": "Oldingi xodim", "next": "Keyingi xodim", "pickWorker": "Chapdagi ro'yxatdan xodimni tanlang", "pickPeriod": "Ta'til davrini tanlang", "addPeriod": "Ta'til davri qo'shish", "periodCol": "Davr (ish yili)", "docCol": "Hujjat", "entitled": "Hisoblangan", "left": "Qolgan", "oldLabel": "eski", "newLabel": "yangi", "hidden": "{n} ta to'liq foydalanilgan davr yashirildi", "details": "Ta'til ma'lumotlari", "unused": "Foydalanilmay qolgan kun", "wasPlanned": "{date} ga rejalashtirilgan edi", "min21": "kamida 21", "additional": "Qo'shimchalar", "typeDays": "kunini yozing", "social": "Ijtimoiy ta'til (farzandlar uchun, kamida {n} kun)", "socialHint": "yillik ta'tilga qo'shib beriladi", "minDays": "kamida {n} kun", "hired": "Ishga kirgan sana", "contract": "Shartnoma turi", "days": "Kunlar", "legal": "Qonuniy kunlar", "overCap": "56 kundan {n} kun oshdi — saqlanmaydi", "totalRight": "Jami huquq", "used": "Foydalanilgan", "compensation": "Pulli kompensatsiya", "compWorking": "Ishlayotganda, ariza bilan", "compDismissed": "Bo'shatilganda", "docApproved": "Tasdiqlangan", "docDraft": "Yuborilmagan", "hintPayable": "kompensatsiya mumkin", "hintDonor": "yillik ta'tilga kirmaydi", "hintSocial": "faqat shu yili · kompensatsiya yo'q", "hintThisYear": "faqat shu yili", "lockedOld": "Bu davr bo'yicha tasdiqlangan buyruqlar bor — o'zgartirib bo'lmaydi", "kindOld": "Eski davr (qolib ketgan)", "kindNew": "Yangi davr", "plannedMonth": "Qaysi oyga rejalashtirilgan edi", "noPeriods": "Qo'shish mumkin bo'lgan davr yo'q", "customPeriod": "Boshqa davr…", "periodFrom": "Davr boshlanish sanasi", "usedDays": "Foydalanilgan", "historyHint": "Bu davr bo'yicha ta'til tasdiqlangan buyruqlar orqali berilgan — faqat ko'rish uchun.", "firstYearHint": "Tavsiya: birinchi ish yilida ta'til 6 oy ishlagandan keyin, ya'ni {date} dan beriladi (MK 227-modda)", "yearTaken": "{year}-yil uchun {period} davri biriktirilgan ({month}). Boshqa davrni biriktirish uchun avval uni o'chiring.", "notEntered": "Kiritilmagan", "hireHint": "Davr ishga kirgan sanadan ({date}) oldin boshlanmaydi", "monthRequired": "Ta'til oyini tanlang", "overlap": "Bu davr xodimning mavjud ta'til davri bilan kesishadi", "zeroDays": "Ta'til kunlari 0 bo'lishi mumkin emas", "addHint": "Eski davr — xodim oldingi ish yili uchun olmay qolgan ta'tili. Davr sanalarini kiriting (ish yili sanadan aniqlanadi) va ta'til shu grafik yilining qaysi oyida berilishini tanlang.", "addSummary": "{workYear} ish yili uchun ta'til {month} da beriladi", "periodTo": "Davr tugash sanasi"},
+    "work": {"contractNumber": "Shartnoma raqami", "leftDays": "Qolgan ta'til", "usedOf": "{total} kundan {used} kun olingan", "additionalDays": "Qo'shimcha kunlar", "socialDays": "Ijtimoiy ta'til", "usedBy": "Olingan ta'tillar (buyruqlar)", "capInfo": "Yillik ta'til chegarasi: {max} kundan {n} kun", "compWorkingHint": "Ariza bilan, faqat tarmoq kelishuvi va staj kunlari", "compDismissedHint": "Olinmagan barcha kunlar", "saveNext": "Saqlash va keyingisi", "discard": "Saqlamasdan o'tish", "unsavedText": "Bu xodim formasidagi o'zgarishlar hali saqlanmagan. Saqlaymizmi?", "onlyUnfilled": "Faqat oy tanlanmaganlar ({n})", "workers": "Xodimlar", "worker": "Xodim", "period": "Ta'til davri", "empty": "Bo'sh", "searchPh": "F.I.Sh. yoki tabel", "oldRest": "eski qoldiq", "title": "Ta'til ma'lumotlari", "prev": "Oldingi xodim", "next": "Keyingi xodim", "pickWorker": "Chapdagi ro'yxatdan xodimni tanlang", "pickPeriod": "Ta'til davrini tanlang", "addPeriod": "Ta'til davri qo'shish", "periodCol": "Davr (ish yili)", "docCol": "Hujjat", "entitled": "Hisoblangan", "left": "Qolgan", "oldLabel": "eski", "newLabel": "yangi", "hidden": "{n} ta to'liq foydalanilgan davr yashirildi", "details": "Ta'til ma'lumotlari", "unused": "Foydalanilmay qolgan kun", "wasPlanned": "{date} ga rejalashtirilgan edi", "min21": "kamida 21", "additional": "Qo'shimchalar", "typeDays": "kunini yozing", "social": "Ijtimoiy ta'til (farzandlar uchun, kamida {n} kun)", "socialHint": "yillik ta'tilga qo'shib beriladi", "minDays": "kamida {n} kun", "hired": "Ish boshlagan sana", "contract": "Shartnoma turi", "days": "Ta'til kunlari", "legal": "Qonuniy kunlar", "overCap": "56 kundan {n} kun oshdi — saqlanmaydi", "totalRight": "Jami", "used": "Foydalanilgan", "compensation": "Pulga almashtirish mumkin", "compWorking": "Ishlab turganda", "compDismissed": "Ishdan bo'shaganda", "docApproved": "Tasdiqlangan", "docDraft": "Yuborilmagan", "hintPayable": "kompensatsiya mumkin", "hintDonor": "yillik ta'tilga kirmaydi", "hintSocial": "faqat shu yili · kompensatsiya yo'q", "hintThisYear": "faqat shu yili", "lockedOld": "Bu davr bo'yicha tasdiqlangan buyruqlar bor — o'zgartirib bo'lmaydi", "kindOld": "Eski davr (qolib ketgan)", "kindNew": "Yangi davr", "plannedMonth": "Qaysi oyga rejalashtirilgan edi", "noPeriods": "Qo'shish mumkin bo'lgan davr yo'q", "customPeriod": "Boshqa davr…", "periodFrom": "Davr boshlanish sanasi", "usedDays": "Foydalanilgan", "historyHint": "Bu davr bo'yicha ta'til tasdiqlangan buyruqlar orqali berilgan — faqat ko'rish uchun.", "firstYearHint": "Tavsiya: birinchi ish yilida ta'til 6 oy ishlagandan keyin, ya'ni {date} dan beriladi (MK 227-modda)", "yearTaken": "{year}-yil uchun {period} davri biriktirilgan ({month}). Boshqa davrni biriktirish uchun avval uni o'chiring.", "notEntered": "Kiritilmagan", "hireHint": "Davr ish boshlagan sanadan ({date}) oldin boshlanmaydi", "monthRequired": "Ta'til oyini tanlang", "overlap": "Bu davr xodimning mavjud ta'til davri bilan kesishadi", "zeroDays": "Ta'til kunlari 0 bo'lishi mumkin emas", "addHint": "Eski davr — xodim oldingi ish yili uchun olmay qolgan ta'tili. Davr sanalarini kiriting (ish yili sanadan aniqlanadi) va ta'til shu grafik yilining qaysi oyida berilishini tanlang.", "addSummary": "{workYear} ish yili uchun ta'til {month} da beriladi", "periodTo": "Davr tugash sanasi"},
     "name": "Ta'tillar grafigi",
     "empty": "Bu yil uchun ta'tillar grafigi yo'q",
     "emptyHint": "Boshqa yilni tanlang",
@@ -9330,6 +9358,40 @@
   },
   "documentBlanksPage": {
     "name": "Blankalar"
+  },
+  "deadlineNotices": {
+    "name": "Muddatlar",
+    "createTitle": "Yangi muddat",
+    "updateTitle": "Muddatni tahrirlash",
+    "until": "{date} gacha",
+    "over": "muddati tugadi",
+    "more": "Yana {n} ta muddat",
+    "pin": "Asosiy qilib qo'yish",
+    "unpin": "Asosiydan olish (eng yaqin muddat ko'rinadi)",
+    "table": {
+      "changed": "Oxirgi o'zgartirish",
+      "text": "Ogohlantirish matni",
+      "end": "Tugash vaqti",
+      "left": "Qolgan vaqt",
+      "status": "Holati"
+    },
+    "expired": "Tugagan",
+    "status": {
+      "active": "Faol",
+      "inactive": "Nofaol"
+    },
+    "form": {
+      "text": "Ogohlantirish matni",
+      "textPlaceholder": "Masalan: Mehnat faoliyatini tahrirlash",
+      "otherLangs": "Boshqa tillarda (ixtiyoriy)",
+      "start": "Ko'rsatish boshlanishi",
+      "startNow": "Darhol",
+      "end": "Tugash vaqti (Toshkent)",
+      "endAfterStart": "Tugash vaqti boshlanishidan keyin bo'lishi kerak",
+      "expiredDays": "Tugagach necha kun ko'rinib tursin",
+      "active": "Foydalanuvchilarga ko'rsatilsin",
+      "preview": "Ekranda shunday ko'rinadi"
+    }
   },
   "seasonalThemesPage": {
     "name": "Mavsumiy bezaklar",

@@ -3791,6 +3791,34 @@
       },
       "awayTitle": "Away"
     },
+    "vacationMonth": {
+      "title": "Employees on leave by month",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "prevYear": "Previous year",
+      "nextYear": "Next year",
+      "thisMonth": "Back to current month",
+      "type": "Leave type",
+      "state": "Status",
+      "period": "Period",
+      "duration": "Duration",
+      "states": {
+        "active": "On leave",
+        "planned": "Planned",
+        "finished": "Finished"
+      },
+      "tomorrow": "Tomorrow",
+      "inDays": "In {n} days",
+      "yesterday": "Yesterday",
+      "daysAgo": "{n} days ago",
+      "endsToday": "Ends today",
+      "daysLeft": "{n} days left",
+      "years": "{n} yr",
+      "months": "{n} mo",
+      "days": "{n} d",
+      "dayUnit": "days",
+      "showAll": "Show all ({n})"
+    },
     "sickLeave": {
       "open": "Open sick leaves",
       "expiring": "Expiring soon",
@@ -4918,7 +4946,7 @@
     "docs": {"needYear": "Select the year", "sectionDoc": "Document details", "planned": "Planned", "unplanned": "No month", "needFree": "Remove departments already in another document", "needPlanned": "Plan the vacation month for {n} employees", "needDate": "Enter the document date", "needDirector": "Select the director", "allRows": "All", "missingRows": "No month", "pickDepartments": "Select departments to see employees", "colTable": "Table number", "colPeriod": "Vacation period", "colDays": "Days", "colMonth": "Planned month", "title": "Vacation schedule", "create": "Create document", "createTitle": "Vacation schedule document", "departments": "Departments", "departmentsHint": "Select departments", "needSync": "{n} employees are not in the schedule — sync them on the List tab", "overLimit": "A document can include at most {max} employees, {n} selected — select fewer departments", "workers": "Employees", "number": "Document number", "date": "Document date", "signers": "Signers", "send": "Send for signing", "ready": "Vacation month is planned for all {n} employees", "notReady": "Vacation month is not planned for {n} of {t} employees", "notReadyHint": "Pick a month for them in the «Employee» tab — then the document can be sent", "more": "and {n} more employees", "busy": "Already in another document: {names}", "noWorkers": "No schedule employees in the selected departments", "emptyTitle": "No documents yet", "emptyHint": "Use «Add» to build a schedule by departments and send it for signing", "deleteConfirm": "Delete the document? Its departments can then be included in a new document", "docSigning": "On signing", "lockedSigning": "Department document is on signing — cannot be changed"},
     "tabs": {"list": "List", "work": "Employee", "docs": "Documents"},
     "list": {"byMonth": "Distribution by month", "stateOld": "Has unused past periods", "workers": "Employees", "planned": "Planned", "noMonth": "No schedule plan", "withOld": "With past remainder", "workYear": "Work year", "used": "Used", "left": "Remaining", "days": "Days", "noScheduleOrg": "This organization has no vacation schedule for the selected year", "oldFrom": "{n} days for work year {period}"},
-    "work": {"saveNext": "Save and next", "discard": "Leave without saving", "unsavedText": "Changes to this employee's form are not saved yet. Save them?", "onlyUnfilled": "Only without a month ({n})", "monthLoad": "Planned for this month: {n}", "workers": "Employees", "worker": "Employee", "period": "Vacation period", "empty": "Empty", "searchPh": "Name or table number", "oldRest": "past remainder", "title": "Vacation details", "prev": "Previous employee", "next": "Next employee", "pickWorker": "Select an employee on the left", "pickPeriod": "Select a vacation period", "addPeriod": "Add period", "periodCol": "Period (working year)", "docCol": "Document", "entitled": "Entitled", "left": "Remaining", "oldLabel": "past", "newLabel": "new", "hidden": "{n} fully used periods hidden", "details": "Vacation details", "unused": "Unused days", "wasPlanned": "was planned for {date}", "min21": "at least 21", "additional": "Additional", "typeDays": "enter days", "social": "Social leave (for children, at least {n} days)", "socialHint": "added to annual leave", "minDays": "at least {n} days", "hired": "Hire date", "contract": "Contract type", "days": "Days", "legal": "Statutory days", "overCap": "Exceeds 56 days by {n} — cannot be saved", "totalRight": "Total entitlement", "used": "Used", "compensation": "Cash compensation", "compWorking": "While employed, on request", "compDismissed": "On dismissal", "docApproved": "Approved", "docDraft": "Not sent", "hintPayable": "can be paid out", "hintDonor": "not part of annual leave", "hintSocial": "this year only · not payable", "hintThisYear": "this year only", "lockedOld": "This period has approved orders and cannot be changed", "kindOld": "Past period (unused)", "kindNew": "New period", "plannedMonth": "Originally planned month", "noPeriods": "No periods available", "customPeriod": "Other period…", "periodFrom": "Period start date", "usedDays": "Used", "historyHint": "Leave for this period was granted by approved orders — view only.", "firstYearHint": "Recommendation: in the first year of work, leave is granted after 6 months, i.e. from {date} (Labour Code, Art. 227)", "yearTaken": "Period {period} ({month}) is assigned for {year}. Delete it first to assign another one.", "notEntered": "Not entered", "hireHint": "The period cannot start before the hire date ({date})", "monthRequired": "Select the vacation month", "overlap": "This period overlaps an existing vacation period", "zeroDays": "Vacation days cannot be 0", "addHint": "Old period — leave the employee did not use for a previous work year. Enter the period dates (the work year is taken from them) and choose the month of this schedule year when the leave will be granted.", "addSummary": "Leave for work year {workYear} is granted in {month}", "periodTo": "Period end date"},
+    "work": {"contractNumber": "Contract number", "leftDays": "Vacation left", "usedOf": "{used} of {total} days used", "additionalDays": "Additional days", "socialDays": "Social leave", "usedBy": "Vacations taken (orders)", "capInfo": "Annual vacation limit: {n} of {max} days", "compWorkingHint": "On request, only industry agreement and seniority days", "compDismissedHint": "All unused days", "saveNext": "Save and next", "discard": "Leave without saving", "unsavedText": "Changes to this employee's form are not saved yet. Save them?", "onlyUnfilled": "Only without a month ({n})", "workers": "Employees", "worker": "Employee", "period": "Vacation period", "empty": "Empty", "searchPh": "Name or table number", "oldRest": "past remainder", "title": "Vacation details", "prev": "Previous employee", "next": "Next employee", "pickWorker": "Select an employee on the left", "pickPeriod": "Select a vacation period", "addPeriod": "Add period", "periodCol": "Period (working year)", "docCol": "Document", "entitled": "Entitled", "left": "Remaining", "oldLabel": "past", "newLabel": "new", "hidden": "{n} fully used periods hidden", "details": "Vacation details", "unused": "Unused days", "wasPlanned": "was planned for {date}", "min21": "at least 21", "additional": "Additional", "typeDays": "enter days", "social": "Social leave (for children, at least {n} days)", "socialHint": "added to annual leave", "minDays": "at least {n} days", "hired": "Start date", "contract": "Contract type", "days": "Vacation days", "legal": "Statutory days", "overCap": "Exceeds 56 days by {n} — cannot be saved", "totalRight": "Total", "used": "Used", "compensation": "Can be paid out", "compWorking": "While employed", "compDismissed": "On dismissal", "docApproved": "Approved", "docDraft": "Not sent", "hintPayable": "can be paid out", "hintDonor": "not part of annual leave", "hintSocial": "this year only · not payable", "hintThisYear": "this year only", "lockedOld": "This period has approved orders and cannot be changed", "kindOld": "Past period (unused)", "kindNew": "New period", "plannedMonth": "Originally planned month", "noPeriods": "No periods available", "customPeriod": "Other period…", "periodFrom": "Period start date", "usedDays": "Used", "historyHint": "Leave for this period was granted by approved orders — view only.", "firstYearHint": "Recommendation: in the first year of work, leave is granted after 6 months, i.e. from {date} (Labour Code, Art. 227)", "yearTaken": "Period {period} ({month}) is assigned for {year}. Delete it first to assign another one.", "notEntered": "Not entered", "hireHint": "The period cannot start before the work start date ({date})", "monthRequired": "Select the vacation month", "overlap": "This period overlaps an existing vacation period", "zeroDays": "Vacation days cannot be 0", "addHint": "Old period — leave the employee did not use for a previous work year. Enter the period dates (the work year is taken from them) and choose the month of this schedule year when the leave will be granted.", "addSummary": "Leave for work year {workYear} is granted in {month}", "periodTo": "Period end date"},
     "name": "Vacation schedule",
     "empty": "No vacation schedule for this year",
     "emptyHint": "Select another year",
@@ -9130,6 +9158,40 @@
   },
   "documentBlanksPage": {
     "name": "Document blanks"
+  },
+  "deadlineNotices": {
+    "name": "Deadlines",
+    "createTitle": "New deadline",
+    "updateTitle": "Edit deadline",
+    "until": "until {date}",
+    "over": "deadline has passed",
+    "more": "{n} more deadlines",
+    "pin": "Show as main",
+    "unpin": "Unpin (the nearest deadline will be shown)",
+    "table": {
+      "changed": "Last changed",
+      "text": "Notice text",
+      "end": "Ends",
+      "left": "Time left",
+      "status": "Status"
+    },
+    "expired": "Ended",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "form": {
+      "text": "Notice text",
+      "textPlaceholder": "For example: Editing work history",
+      "otherLangs": "In other languages (optional)",
+      "start": "Show from",
+      "startNow": "Immediately",
+      "end": "Ends (Tashkent time)",
+      "endAfterStart": "The end must be after the start",
+      "expiredDays": "Days to keep showing after the deadline",
+      "active": "Show to users",
+      "preview": "How it will look on screen"
+    }
   },
   "seasonalThemesPage": {
     "name": "Seasonal decorations",

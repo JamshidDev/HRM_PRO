@@ -1297,6 +1297,13 @@ export const navigations = withRawIcons([
         permission: appPermissions.supportRequestsRead
       },
       {
+        label: 'deadlineNotices.name', // Muddatlar
+        path: Utils.routePathMaker(AppPaths.DeadlineNotices),
+        icon: AdminFolderIcon,
+        color: 'bg-dark',
+        permission: appPermissions.deadlineNoticesRead
+      },
+      {
         label: 'seasonalThemesPage.name', // Mavsumiy bezaklar
         path: Utils.routePathMaker(AppPaths.SeasonalThemes),
         icon: AdminFolderIcon,
