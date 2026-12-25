@@ -178,6 +178,7 @@ export const AppPaths = {
   WorkerReport: '/worker-report',
   HolidayGreeting: '/holiday-greetings',
   SeasonalThemes: '/seasonal-themes',
+  DeadlineNotices: '/deadline-notices',
   SupportRequests: '/support-requests',
   DocumentTemplate: '/document-templates'
 }

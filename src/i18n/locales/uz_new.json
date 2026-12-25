@@ -9561,6 +9561,50 @@
   "documentBlanksPage": {
     "name": "Blankalar"
   },
+  "deadlineNotices": {
+    "name": "Muddatlar",
+    "createTitle": "Yangi muddat",
+    "updateTitle": "Muddatni tahrirlaş",
+    "saved": "Saqlandi",
+    "until": "{date} gaça",
+    "over": "muddati tugadi",
+    "more": "Yana {n} ta muddat",
+    "pin": "Asosiy qilib qöyiş",
+    "unpin": "Asosiydan oliş (eng yaqin muddat körinadi)",
+    "turnOn": "Yoqiş",
+    "turnOff": "Öçirib qöyiş",
+    "table": {
+      "text": "Ogohlantiriş matni",
+      "end": "Tugaş vaqti",
+      "left": "Qolgan vaqt",
+      "lock": "Muddat tugagaç",
+      "status": "Holati"
+    },
+    "status": {
+      "active": "Körsatilmoqda",
+      "scheduled": "Boşlanmagan",
+      "expired": "Muddati tugagan",
+      "finished": "Yakunlangan",
+      "off": "Öçirilgan"
+    },
+    "lock": {
+      "none": "Faqat ogohlantiriş",
+      "career": "«Mehnat faoliyati» yopiladi"
+    },
+    "form": {
+      "text": "Ogohlantiriş matni",
+      "textPlaceholder": "Masalan: Mehnat faoliyatini tahrirlaş",
+      "otherLangs": "Boşqa tillarda (ixtiyoriy)",
+      "start": "Körsatiş boşlanişi",
+      "startNow": "Darhol",
+      "end": "Tugaş vaqti (Toşkent)",
+      "endAfterStart": "Tugaş vaqti boşlanişidan keyin bölişi kerak",
+      "lock": "Muddat tugagaç",
+      "expiredDays": "Tugagaç neça kun körinib tursin",
+      "active": "Foydalanuvçilarga körsatilsin",
+      "preview": "Ekranda şunday körinadi"
+    }
+  },
   "seasonalThemesPage": {
     "name": "Mavsumiy bezaklar",
     "table": {

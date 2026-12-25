@@ -35,6 +35,7 @@ import specialityService from '@/service/v1/admin/specialityService.js'
 import uploadService from '@/service/v1/admin/uploadService.js'
 import holidayService from '@/service/v1/admin/holidayService.js'
 import holidayGreetingService from '@/service/v1/admin/holidayGreetingService.js'
+import deadlineNoticeService from '@/service/v1/admin/deadlineNoticeService.js'
 import quoteService from '@/service/v1/admin/quoteService.js'
 import telegramService from '@/service/v1/admin/telegramService.js'
 import instructionService from '@/service/v1/admin/instructionService.js'
@@ -256,6 +257,7 @@ export default {
   academicDegreeService,
   holidayService,
   holidayGreetingService,
+  deadlineNoticeService,
   supportRequestService,
   seasonalThemeService,
   impersonationService,

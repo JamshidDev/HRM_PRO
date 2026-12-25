@@ -9331,6 +9331,50 @@
   "documentBlanksPage": {
     "name": "Blankalar"
   },
+  "deadlineNotices": {
+    "name": "Muddatlar",
+    "createTitle": "Yangi muddat",
+    "updateTitle": "Muddatni tahrirlash",
+    "saved": "Saqlandi",
+    "until": "{date} gacha",
+    "over": "muddati tugadi",
+    "more": "Yana {n} ta muddat",
+    "pin": "Asosiy qilib qo'yish",
+    "unpin": "Asosiydan olish (eng yaqin muddat ko'rinadi)",
+    "turnOn": "Yoqish",
+    "turnOff": "O'chirib qo'yish",
+    "table": {
+      "text": "Ogohlantirish matni",
+      "end": "Tugash vaqti",
+      "left": "Qolgan vaqt",
+      "lock": "Muddat tugagach",
+      "status": "Holati"
+    },
+    "status": {
+      "active": "Ko'rsatilmoqda",
+      "scheduled": "Boshlanmagan",
+      "expired": "Muddati tugagan",
+      "finished": "Yakunlangan",
+      "off": "O'chirilgan"
+    },
+    "lock": {
+      "none": "Faqat ogohlantirish",
+      "career": "«Mehnat faoliyati» yopiladi"
+    },
+    "form": {
+      "text": "Ogohlantirish matni",
+      "textPlaceholder": "Masalan: Mehnat faoliyatini tahrirlash",
+      "otherLangs": "Boshqa tillarda (ixtiyoriy)",
+      "start": "Ko'rsatish boshlanishi",
+      "startNow": "Darhol",
+      "end": "Tugash vaqti (Toshkent)",
+      "endAfterStart": "Tugash vaqti boshlanishidan keyin bo'lishi kerak",
+      "lock": "Muddat tugagach",
+      "expiredDays": "Tugagach necha kun ko'rinib tursin",
+      "active": "Foydalanuvchilarga ko'rsatilsin",
+      "preview": "Ekranda shunday ko'rinadi"
+    }
+  },
   "seasonalThemesPage": {
     "name": "Mavsumiy bezaklar",
     "table": {

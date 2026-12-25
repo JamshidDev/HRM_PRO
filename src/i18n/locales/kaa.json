@@ -9161,6 +9161,50 @@
   "documentBlanksPage": {
     "name": "Blankalar"
   },
+  "deadlineNotices": {
+    "name": "Múddetler",
+    "createTitle": "Jańa múddet",
+    "updateTitle": "Múddetti ózgertiw",
+    "saved": "Saqlandı",
+    "until": "{date} shekem",
+    "over": "múddeti tamamlandı",
+    "more": "Jáne {n} múddet",
+    "pin": "Tiykarǵı etip qoyıw",
+    "unpin": "Tiykarǵıdan alıw (eń jaqın múddet kórinedi)",
+    "turnOn": "Qosıw",
+    "turnOff": "Óshirip qoyıw",
+    "table": {
+      "text": "Eskertiw teksti",
+      "end": "Tamamlanıw waqtı",
+      "left": "Qalǵan waqıt",
+      "lock": "Múddet tamamlanǵannan keyin",
+      "status": "Jaǵdayı"
+    },
+    "status": {
+      "active": "Kórsetilmekte",
+      "scheduled": "Baslanbaǵan",
+      "expired": "Múddeti tamamlanǵan",
+      "finished": "Juwmaqlanǵan",
+      "off": "Óshirilgen"
+    },
+    "lock": {
+      "none": "Tek eskertiw",
+      "career": "«Miynet iskerligi» jabıladı"
+    },
+    "form": {
+      "text": "Eskertiw teksti",
+      "textPlaceholder": "Mısalı: Miynet iskerligin ózgertiw",
+      "otherLangs": "Basqa tillerde (májbúriy emes)",
+      "start": "Kórsetiw baslanıwı",
+      "startNow": "Dárhal",
+      "end": "Tamamlanıw waqtı (Tashkent)",
+      "endAfterStart": "Tamamlanıw waqtı baslanıwınan keyin bolıwı kerek",
+      "lock": "Múddet tamamlanǵannan keyin",
+      "expiredDays": "Tamamlanǵannan keyin neshe kún kórinip tursın",
+      "active": "Paydalanıwshılarǵa kórsetilsin",
+      "preview": "Ekranda usılay kórinedi"
+    }
+  },
   "seasonalThemesPage": {
     "name": "Máwsimlik bezewler",
     "table": {

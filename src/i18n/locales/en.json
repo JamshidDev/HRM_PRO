@@ -9131,6 +9131,50 @@
   "documentBlanksPage": {
     "name": "Document blanks"
   },
+  "deadlineNotices": {
+    "name": "Deadlines",
+    "createTitle": "New deadline",
+    "updateTitle": "Edit deadline",
+    "saved": "Saved",
+    "until": "until {date}",
+    "over": "deadline has passed",
+    "more": "{n} more deadlines",
+    "pin": "Show as main",
+    "unpin": "Unpin (the nearest deadline will be shown)",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "table": {
+      "text": "Notice text",
+      "end": "Ends",
+      "left": "Time left",
+      "lock": "After the deadline",
+      "status": "Status"
+    },
+    "status": {
+      "active": "Showing",
+      "scheduled": "Not started",
+      "expired": "Deadline passed",
+      "finished": "Finished",
+      "off": "Turned off"
+    },
+    "lock": {
+      "none": "Notice only",
+      "career": "Work history is locked"
+    },
+    "form": {
+      "text": "Notice text",
+      "textPlaceholder": "For example: Editing work history",
+      "otherLangs": "In other languages (optional)",
+      "start": "Show from",
+      "startNow": "Immediately",
+      "end": "Ends (Tashkent time)",
+      "endAfterStart": "The end must be after the start",
+      "lock": "After the deadline",
+      "expiredDays": "Days to keep showing after the deadline",
+      "active": "Show to users",
+      "preview": "How it will look on screen"
+    }
+  },
   "seasonalThemesPage": {
     "name": "Seasonal decorations",
     "table": {
