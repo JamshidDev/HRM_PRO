@@ -5137,6 +5137,11 @@
       "oldFrom": "{period} iş yili uçun {n} kun"
     },
     "work": {
+      "saveNext": "Saqlaş va keyingisi",
+      "discard": "Saqlamasdan ötiş",
+      "unsavedText": "Bu xodim formasidagi özgarişlar hali saqlanmagan. Saqlaymizmi?",
+      "onlyUnfilled": "Faqat oy tanlanmaganlar ({n})",
+      "monthLoad": "Şu oyga rejalaştirilgan: {n} ta xodim",
       "workers": "Xodimlar",
       "worker": "Xodim",
       "period": "Ta'til davri",
@@ -5190,7 +5195,8 @@
       "periodFrom": "Davr boşlaniş sanasi",
       "usedDays": "Foydalanilgan",
       "historyHint": "Bu davr böyiça ta'til tasdiqlangan buyruqlar orqali berilgan — faqat köriş uçun.",
-      "firstYearHint": "Tavsiya: birinçi iş yilida ta'til 6 oy işlagandan keyin, ya'ni {date} dan beriladi (MK 227-modda)", "yearTaken": "{year}-yil uçun {period} davri biriktirilgan ({month}). Boşqa davrni biriktiriş uçun avval uni öçiring.",
+      "firstYearHint": "Tavsiya: birinçi iş yilida ta'til 6 oy işlagandan keyin, ya'ni {date} dan beriladi (MK 227-modda)",
+      "yearTaken": "{year}-yil uçun {period} davri biriktirilgan ({month}). Boşqa davrni biriktiriş uçun avval uni öçiring.",
       "notEntered": "Kiritilmagan",
       "hireHint": "Davr işga kirgan sanadan ({date}) oldin boşlanmaydi",
       "monthRequired": "Ta'til oyini tanlang",
@@ -8293,11 +8299,11 @@
     "dailyAttendance": "Kunlik davomat",
     "oneCAttendance": "1C: kunlik davomat",
     "orders": "Buyruqlar",
-    "assistantStatistics": "AI yordamchi: umumiy sonlar",
-    "assistantWorkers": "AI yordamchi: xodimlar (F.I.Ş, bölim, lavozim)",
-    "assistantVacations": "AI yordamchi: ta'tillar",
-    "assistantBirthdays": "AI yordamchi: tuğilgan kunlar (yilsiz)",
-    "assistantCommands": "AI yordamchi: buyruqlar (raqam, sana, tur)",
+    "assistantStatistics": "AI yordamçi: umumiy sonlar",
+    "assistantWorkers": "AI yordamçi: xodimlar (F.I.Ş, bölim, lavozim)",
+    "assistantVacations": "AI yordamçi: ta'tillar",
+    "assistantBirthdays": "AI yordamçi: tuğilgan kunlar (yilsiz)",
+    "assistantCommands": "AI yordamçi: buyruqlar (raqam, sana, tur)",
     "businessTripsIncoming": "Safar bilan kelgan xodimlar"
   },
   "kpiPage": {
