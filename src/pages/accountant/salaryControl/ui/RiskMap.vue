@@ -3,6 +3,7 @@
   import { useSalaryControlStore } from '@/store/modules/index.js'
   import { RISK_STATUS } from '../engine.js'
   import { usePaged } from '../usePaged.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import { SECTION, RISK_METHOD } from '../explain.js'
   import { normText, money2 } from '../helpers.js'
   import { People24Regular, Search20Regular, ArrowRight16Filled } from '@vicons/fluent'
@@ -13,6 +14,8 @@
   import InfoHint from './InfoHint.vue'
 
   const store = useSalaryControlStore()
+  // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   // DAS-16735: bo'lim sub-matni davrga bog'liq (SECTION.risks.sub — funksiya).
   const risksSub = computed(() => SECTION.risks.sub(store.params.year, store.params.month))
@@ -98,8 +101,8 @@
     }))
   })
 
-  // GIBRID: risk xaritasi (audit) tanlangan OY bo'yicha — ma'lumot bor-yo'qligi ham oylikdan.
-  const hasData = computed(() => store.empsMonth.length > 0)
+  // C2: ma'lumot bor-yo'qligi SERVER tahlilidan (scRisks.cards) — empsMonth endi yuklanmaydi.
+  const hasData = computed(() => (store.scRisks?.cards?.length || 0) > 0)
 
   // «Hisoblash usuli» — kartaga bosilganda ochiladi (qaysi risklar ochiq).
   const openMethods = ref(new Set())
@@ -151,7 +154,7 @@
 
 <template>
   <!-- Yuklanish: kontent shaklidagi skeleton (spinner emas). -->
-  <template v-if="store.dashboardLoading">
+  <template v-if="store.analyticsLoading || !ready">
     <ScSkeleton variant="kpi" :count="4" />
     <ScSkeleton variant="cards" :count="6" />
   </template>

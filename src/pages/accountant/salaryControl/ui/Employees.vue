@@ -5,6 +5,7 @@
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore } from '@/store/modules/index.js'
   import { money, normText } from '../helpers.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import { SECTION, COLUMN } from '../explain.js'
   import { People20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
@@ -13,6 +14,8 @@
 
   const { t } = i18n.global
   const store = useSalaryControlStore()
+  // Tab almashishda qotishni kamaytirish — og'ir jadval render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   // Ustun sarlavhasi + (i) izoh (COLUMN dan) — har ustun "qanday hisoblangani" tushunarli.
   // DAS-16735: COLUMN qiymati funksiya bo'lsa (davrga bog'liq, masalan `t`) — tanlangan
@@ -165,7 +168,7 @@
 </script>
 
 <template>
-  <ScSkeleton v-if="store.dashboardLoading" variant="table" />
+  <ScSkeleton v-if="store.peopleLoading || !ready" variant="table" />
   <Card v-else :title="$t('salaryControl.employees.title')" :sub="$t('salaryControl.employees.sub')" :info="SECTION.employees.info" :icon="People20Regular">
     <template #head>
       <!-- DAS-20992: qidiruv sarlavha qatorida, Excel tugmasi yonida -->
