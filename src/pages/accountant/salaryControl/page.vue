@@ -140,7 +140,8 @@
         !store.summaryLoading &&
         !store.analyticsLoading
       )
-    if (v === 'risks') return store.analyticsError && !store.analyticsLoading
+    if (v === 'risks' || v === 'reports')
+      return store.analyticsError && !store.analyticsLoading
     // Xodimlar + «Kimga köp» — SERVER /people'dan (fan-out o'rniga).
     if (v === 'employees' || v === 'who')
       return store.peopleError && !store.peopleLoading

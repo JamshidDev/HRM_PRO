@@ -530,8 +530,9 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         this._summary()
         this._prevSummary()
         this._analytics()
-      } else if (tab === 'risks') {
-        // C2: Xavflar — risk/charts/registry SERVER'да (/analytics). Fan-out YO'Q.
+      } else if (tab === 'risks' || tab === 'reports') {
+        // C2: Xavflar + Hisobotlar — SERVER /analytics'dan (fan-out YO'Q). Hisobotlar vedomost
+        // tomoni scStats (tot/fot/tax/inps)'dan; tashqi NDFL-4/5/INPS hali ulanmagan.
         this._analytics()
       } else if (tab === 'employees' || tab === 'who') {
         // Xodimlar + «Kimga köp» — JSHSHIR bo'yicha birlashtirilgan ro'yxat SERVER'да (/people),

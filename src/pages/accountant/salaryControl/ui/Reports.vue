@@ -5,7 +5,6 @@
   import { useSalaryControlStore } from '@/store/modules/index.js'
   import { money } from '../helpers.js'
   import { useDeferMount } from '../useDeferMount.js'
-  import { mhtfFot } from '../engine.js'
   import { SECTION } from '../explain.js'
   import { DocumentTable20Regular } from '@vicons/fluent'
   import Card from './Card.vue'
@@ -16,21 +15,15 @@
   // Tab almashishda qotishni kamaytirish — render bir kadr kechiktiriladi.
   const { ready } = useDeferMount()
 
-  const rc = computed(() => store.rc || {})
-
-  // DAS-16732: vedomost tomoni «Umumiy» tab bilan AYNAN bir manbadan (store.people +
-  // mhtfFot) hisoblanadi — backend `rc.fot` (= jami hisoblangan) MHTF deb noto'g'ri
-  // ko'rsatilardi, `rc.non` esa doim 0 edi. Endi:
-  //   MHTF = Σ mhtfFot(p)                    — Umumiy MHTF bilan mos
-  //   MHTFga kirmaydigan = jami − MHTF       — bo'sh qolmaydi
-  //   Daromad solig'i + INPS = Σ tax + Σ inps — INPS (883) ham qo'shiladi
+  // C2: vedomost tomoni SERVER /analytics stats'dan (Umumiy bilan AYNAN bir manba — fan-out YO'Q).
+  //   MHTF = stats.fot; MHTFga kirmaydigan = tot − fot; Daromad solig'i = tax+inps; INPS = inps.
+  const rc = computed(() => store.scStats?.rc || {})
   const ved = computed(() => {
-    const people = store.people || []
-    const kpi = store.dashKpi || {}
-    const tot = Number(kpi.tot) || people.reduce((a, p) => a + (Number(p.tot) || 0), 0)
-    const fot = people.reduce((a, p) => a + mhtfFot(p), 0)
-    const tax = people.reduce((a, p) => a + (Number(p.tax) || 0), 0)
-    const inps = people.reduce((a, p) => a + (Number(p.inps) || 0), 0)
+    const s = store.scStats || {}
+    const tot = Number(s.tot) || 0
+    const fot = Number(s.fot) || 0
+    const tax = Number(s.tax) || 0
+    const inps = Number(s.inps) || 0
     return {
       fot,
       non: Math.max(0, tot - fot),
@@ -68,7 +61,7 @@
 </script>
 
 <template>
-  <ScSkeleton v-if="store.deriveLoading || !ready" variant="table" />
+  <ScSkeleton v-if="store.analyticsLoading || !ready" variant="table" />
   <Card v-else :title="$t('salaryControl.reports.title')" :sub="$t('salaryControl.reports.sub')" :info="SECTION.reports.info" :icon="DocumentTable20Regular">
     <p v-if="!hasReportSide" class="sc-note">
       {{ $t('salaryControl.reports.noExternal') }}
