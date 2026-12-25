@@ -1,11 +1,8 @@
 <script setup>
-  import { Dismiss16Regular } from '@vicons/fluent'
+  import { ArrowDownload16Regular, Dismiss16Regular } from '@vicons/fluent'
   import reportIcon from '@/assets/icons/reportIcon.svg?url'
-  import exportIcon from '@/assets/icons/export.svg?url'
 
-  // «Hisobot olish» ↔ yashil «Yuklash | ×» — BITTA quti o'zgaradi: oddiy fondan yashilga
-  // (500ms) o'tadi, kengligi yangi kontentga moslashadi, ichidagi yozuv esa sirpanib almashadi.
-  // Ikki xil tugmani ustma-ust qo'yish xira «dog'» berardi — shuning uchun bitta quti.
+  // «Hisobot olish» ↔ «Yuklash | ×» — bitta quti: kengligi kontentga moslashadi, yozuv sirpanib almashadi.
   const props = defineProps({
     active: { type: Boolean, default: false },
     count: { type: Number, default: 0 },
@@ -30,7 +27,6 @@
 <template>
   <div
     class="report-morph"
-    :class="{ 'is-active': props.active }"
     :style="width ? { width: `${width}px` } : null"
   >
     <div ref="innerRef" class="report-morph__inner">
@@ -52,7 +48,7 @@
             :disabled="props.disabled"
             @click="$emit('export')"
           >
-            <img :src="exportIcon" alt="" />
+            <n-icon size="16"><ArrowDownload16Regular /></n-icon>
             {{ $t('content.download') }}
             <!-- Son o'zgarganda belgi qisqa «sakraydi» -->
             <span :key="props.count" class="report-morph__badge">{{ props.count }}</span>
@@ -73,7 +69,6 @@
 </template>
 
 <style scoped>
-  /* Oddiy (neytral) quti; faol bo'lganda yashilga silliq o'tadi. */
   .report-morph {
     position: relative;
     isolation: isolate;
@@ -83,10 +78,7 @@
     overflow: hidden;
     color: var(--textColor1);
     background: var(--surface-section);
-    transition:
-      width 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-      color 0.3s ease,
-      background-color 0.5s ease;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
   /* Chegara `border` emas: ichki kenglik o'lchovi buzilmasin. */
   .report-morph::after {
@@ -96,13 +88,6 @@
     border: 1px solid var(--surface-line);
     border-radius: inherit;
     pointer-events: none;
-  }
-  .report-morph.is-active {
-    color: #fff;
-    background: var(--success-color);
-  }
-  .report-morph.is-active::after {
-    display: none;
   }
 
   /* `flex: 0 0 auto` shart: aks holda ichki qator quti kengligiga qisilib, o'lchov ham
@@ -141,7 +126,6 @@
     filter: brightness(0);
     opacity: 0.75;
   }
-  .is-active .report-morph__btn img,
   :global([data-theme='dark'] .report-morph__btn img) {
     filter: brightness(0) invert(1);
     opacity: 1;
@@ -154,7 +138,6 @@
     cursor: not-allowed;
   }
 
-  /* Yopish qismi ajralib tursin — to'qroq fon va oq ajratuvchi chiziq. */
   .report-morph__close {
     display: inline-flex;
     align-items: center;
@@ -163,14 +146,14 @@
     padding: 0 12px;
     border: 0;
     color: inherit;
-    background: rgb(0 0 0 / 14%);
-    box-shadow: inset 1px 0 0 rgb(255 255 255 / 35%);
+    background: transparent;
+    box-shadow: inset 1px 0 0 var(--surface-line);
     cursor: pointer;
     outline: none;
     transition: background-color 0.2s ease;
   }
   .report-morph__close:hover {
-    background: rgb(0 0 0 / 24%);
+    background: color-mix(in srgb, currentcolor 10%, transparent);
   }
   .report-morph__btn:focus-visible,
   .report-morph__close:focus-visible {
@@ -186,8 +169,8 @@
     height: 20px;
     padding: 0 5px;
     border-radius: 999px;
-    background: var(--white-color);
-    color: var(--success-color);
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+    color: inherit;
     font-size: 12px;
     font-weight: 700;
     animation: report-badge-pop 0.3s ease-out;
