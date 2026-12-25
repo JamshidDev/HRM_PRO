@@ -18,11 +18,21 @@ const DASHBOARD_TABS = ['rules', 'who', 'vids', 'deductions', 'reports', 'employ
 const summaryCache = new Map()
 const risksCache = new Map()
 const dashCache = new Map()
+// C2: Umumiy+Xavflar tahlili SERVER'да hisoblanadi (/analytics) — fan-out YO'Q.
+const analyticsCache = new Map()
+// Xodimlar jadvali SERVER'да birlashtirilgan (/people) — bitta so'rov, fan-out YO'Q.
+const peopleCache = new Map()
+// Tölov turlari + Mezonlar — tanlangan OY per-xodim (full v/ded + pk) SERVER'да bitta so'rov
+// (/audit-emps) — 33-sahifa fan-out YO'Q.
+const auditCache = new Map()
 // Race guard: har «kind» uchun oxirgi so'rov id'si — kech kelgan eski javob
 // yangi tab/filtr holatini bosib ketmasin.
 let summaryReq = 0
 let risksReq = 0
 let dashReq = 0
+let analyticsReq = 0
+let peopleReq = 0
+let auditReq = 0
 // Oxirgi DERIVE qilingan filtr kaliti — tab almashishda (kalit o'zgarmaganda) og'ir
 // derivatsiya + state reassign QAYTA bajarilmasin (aks holda keep-alive grafiklar
 // qayta render bo'lib, har tabda qotish jamg'ariladi).
@@ -34,6 +44,9 @@ onScopeReset(() => {
   summaryCache.clear()
   risksCache.clear()
   dashCache.clear()
+  analyticsCache.clear()
+  peopleCache.clear()
+  auditCache.clear()
   derivedKey = null
 })
 
@@ -71,14 +84,32 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     risksLoading: false,
     risksError: false,
     dashboard: {},
+    // dashboardLoading — AGREGATLAR (kpi/vids/rc/rules) yuklanishi (page 1); tez tugaydi.
     dashboardLoading: false,
+    // deriveLoading — PER-XODIM tahlil (people/findings/risks) yuklanishi: emps oqimi +
+    // engine derive. Agregatlardan ALOHIDA — agregat bo'limlar buni kutmaydi (progressiv).
+    deriveLoading: false,
     dashboardError: false,
     exporting: '',
     // Og'ir engine derivatsiyasi — getter EMAS, state (Web Worker'da hisoblanadi,
     // asosiy thread qotmasin). _deriveDashboard to'ldiradi.
     people: [],
     scFindings: [],
-    scRisks: { cards: [], registry: [], derived: {} }
+    scRisks: { cards: [], registry: [], derived: {} },
+    // C2: Umumiy+Xavflar uchun SERVER'да hisoblangan tahlil (/analytics) — fan-out o'rniga.
+    // scStats — SummaryCards boy KPI skalyarlari; scCharts — RiskCharts 3 grafik agregati.
+    scStats: null,
+    scCharts: { spread: [], shareTop: [], hoursHist: [] },
+    // «Uşlanmalar» — soliqdan tashqari ushlanma top-50 (server /analytics'dan).
+    scDeductions: [],
+    analyticsLoading: false,
+    analyticsError: false,
+    // Xodimlar jadvali (/people) — server-side birlashtirilgan ro'yxat yuklanishi.
+    peopleLoading: false,
+    peopleError: false,
+    // Tölov turlari + Mezonlar (/audit-emps) — tanlangan oy per-xodim yuklanishi.
+    auditLoading: false,
+    auditError: false
   }),
   getters: {
     emps: (s) => s.dashboard.emps ?? [],
@@ -96,7 +127,8 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         registry: []
       },
     dashKpi: (s) => s.dashboard.kpi ?? {},
-    dashNorm: (s) => s.dashboard.norm ?? null
+    // C2: Xavflar tabida dashboard yuklanmaydi — norm /analytics'dan (s.norm) keladi.
+    dashNorm: (s) => s.dashboard.norm ?? s.norm ?? null
     // people / scFindings / scRisks — endi STATE (Web Worker'da hisoblanadi,
     // _deriveDashboard orqali). Sinxron getter emas — UI qotmaydi.
   },
@@ -243,6 +275,118 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         })
     },
 
+    // C2: «Umumiy» + «Xavflar» tahlili — SERVER'да (/analytics). 77K xodim YUKLANMAYDI:
+    // stats (boy KPI), findings (Overview), risks {cards,registry} (RiskMap/RiskCharts reestr),
+    // charts {spread,shareTop,hoursHist} (RiskCharts grafiklari) tayyor keladi.
+    _analytics() {
+      if (!this._canRead()) return
+      const key = this._key()
+      if (analyticsCache.has(key)) {
+        const d = analyticsCache.get(key)
+        this.scStats = d.stats ?? null
+        this.scFindings = markRaw(d.findings ?? [])
+        this.scRisks = markRaw(d.risks ?? { cards: [], registry: [] })
+        this.scCharts = markRaw(d.charts ?? { spread: [], shareTop: [], hoursHist: [] })
+        this.scDeductions = markRaw(d.deductions ?? [])
+        this.norm = d.norm ?? this.norm
+        this.analyticsError = false
+        this.analyticsLoading = false
+        return
+      }
+      const reqId = ++analyticsReq
+      this.analyticsLoading = true
+      this.analyticsError = false
+      $ApiService.salaryControlService
+        ._salaryControlAnalytics({ params: this._params() })
+        .then(({ data }) => {
+          const d = data.data ?? {}
+          analyticsCache.set(key, d)
+          if (reqId === analyticsReq && key === this._key()) {
+            this.scStats = d.stats ?? null
+            this.scFindings = markRaw(d.findings ?? [])
+            this.scRisks = markRaw(d.risks ?? { cards: [], registry: [] })
+            this.scCharts = markRaw(d.charts ?? { spread: [], shareTop: [], hoursHist: [] })
+            this.scDeductions = markRaw(d.deductions ?? [])
+            this.norm = d.norm ?? this.norm
+          }
+        })
+        .catch(() => {
+          if (reqId === analyticsReq) this.analyticsError = true
+        })
+        .finally(() => {
+          if (reqId === analyticsReq) this.analyticsLoading = false
+        })
+    },
+
+    // «Xodimlar» jadvali — JSHSHIR bo'yicha birlashtirilgan ro'yxat SERVER'да (/people), bitta
+    // so'rov (33-sahifa fan-out O'RNIGA). store.people ga yoziladi (markRaw — minglab qator reaktiv
+    // emas). Kesh + race guard. cumulative=1 → yil boshidan (backend hal qiladi).
+    _people() {
+      if (!this._canRead()) return
+      const key = this._key()
+      if (peopleCache.has(key)) {
+        this.people = markRaw(peopleCache.get(key))
+        this.peopleError = false
+        this.peopleLoading = false
+        return
+      }
+      const reqId = ++peopleReq
+      this.peopleLoading = true
+      this.peopleError = false
+      $ApiService.salaryControlService
+        ._salaryControlPeople({ params: this._params() })
+        .then(({ data }) => {
+          const list = (data.data ?? {}).people ?? []
+          peopleCache.set(key, list)
+          if (reqId === peopleReq && key === this._key()) {
+            this.people = markRaw(list)
+          }
+        })
+        .catch(() => {
+          if (reqId === peopleReq) this.peopleError = true
+        })
+        .finally(() => {
+          if (reqId === peopleReq) this.peopleLoading = false
+        })
+    },
+
+    // «Tölov turlari» + «Mezonlar» — tanlangan OY per-xodim (full v/ded + pk/age/sex) SERVER'да
+    // (/audit-emps), 33-sahifa fan-out O'RNIGA bitta so'rov. store.dashboard (emps/emps_month/vids)
+    // to'ldiradi — getterlar (emps/empsMonth/vids) o'zgarmaydi. Kesh + race guard.
+    _auditEmps() {
+      if (!this._canRead()) return
+      const key = this._key()
+      if (auditCache.has(key)) {
+        this.dashboard = markRaw(auditCache.get(key))
+        this.auditError = false
+        this.auditLoading = false
+        return
+      }
+      const reqId = ++auditReq
+      this.auditLoading = true
+      this.auditError = false
+      $ApiService.salaryControlService
+        ._salaryControlAuditEmps({ params: this._params() })
+        .then(({ data }) => {
+          const d = data.data ?? {}
+          const dash = {
+            emps: d.emps ?? [],
+            emps_month: d.emps ?? [],
+            vids: d.vids ?? [],
+            kpi: {}
+          }
+          auditCache.set(key, dash)
+          if (reqId === auditReq && key === this._key())
+            this.dashboard = markRaw(dash)
+        })
+        .catch(() => {
+          if (reqId === auditReq) this.auditError = true
+        })
+        .finally(() => {
+          if (reqId === auditReq) this.auditLoading = false
+        })
+    },
+
     // To'liq dashboard payloadi (boy bo'limlar; kesh + race guard).
     _dashboard() {
       if (!this._canRead()) return
@@ -252,19 +396,23 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         // render iteratsiyasi tez bo'ladi). Qayta tayinlash baribir reaktivlikni uyg'otadi.
         this.dashboard = markRaw(dashCache.get(key))
         this.dashboardError = false
+        // Agregatlar keshdan tayyor — darhol ko'rsatamiz.
+        this.dashboardLoading = false
         // Shu kalit uchun derive allaqachon bajarilган (tab almashish) — qayta hisob
         // va state reassign QILMAYMIZ (keep-alive grafiklar qayta render bo'lmasin).
         if (derivedKey === key) {
-          this.dashboardLoading = false
+          this.deriveLoading = false
           return
         }
-        // Yangi kalit (filtr/davr) — og'ir derivatsiya worker'da; skeleton ko'rinib turadi.
-        this.dashboardLoading = true
+        // Yangi kalit (filtr/davr) — og'ir derivatsiya worker'da; per-xodim bo'limlar
+        // skeleton ko'rsatib turadi (agregatlar allaqachon ko'rinadi).
+        this.deriveLoading = true
         this._deriveDashboard(++dashReq, key)
         return
       }
       const reqId = ++dashReq
       this.dashboardLoading = true
+      this.deriveLoading = true
       this.dashboardError = false
       this._loadDashboardPaged(reqId, key)
     },
@@ -299,6 +447,13 @@ export const useSalaryControlStore = defineStore('salaryControl', {
           // emps_month faqat kumulyativда keladi; undefined bo'lsa getter emps'ga tushadi.
           emps_month: Array.isArray(d1.emps_month) ? d1.emps_month.slice() : undefined
         }
+        // ⚡ PROGRESSIV: agregatlar (kpi/vids/rc/rules) page 1'da tayyor — per-xodim emps
+        // sahifalarini KUTMAY darhol UI'ga chiqaramiz. Agregat bo'limlar shu zahoti to'ladi;
+        // per-xodim tahlil `deriveLoading` bilan alohida (keyin) to'ladi.
+        if (key === this._key()) {
+          this.dashboard = markRaw(acc)
+          this.dashboardLoading = false
+        }
         const pages = PER > 0 ? Math.ceil(total / PER) : 1
         if (pages > 1 && !d1.done) {
           // 2..N sahifalarni POOL concurrency bilan yuklaymiz (tartibsiz — yig'ish
@@ -326,15 +481,18 @@ export const useSalaryControlStore = defineStore('salaryControl', {
         }
         if (key !== this._key()) {
           this.dashboardLoading = false
+          this.deriveLoading = false
           return
         }
         dashCache.set(key, acc)
-        this.dashboard = markRaw(acc)
+        // To'liq emps bilan QAYTA e'lon (yangi ref → per-xodim bo'limlar reaktiv yangilanadi).
+        this.dashboard = markRaw({ ...acc })
         this._deriveDashboard(reqId, key)
       } catch {
         if (reqId === dashReq) {
           this.dashboardError = true
           this.dashboardLoading = false
+          this.deriveLoading = false
         }
       }
     },
@@ -367,7 +525,8 @@ export const useSalaryControlStore = defineStore('salaryControl', {
           derivedKey = key // shu kalit uchun derive bajarildi — tab almashishda takror yo'q
         })
         .finally(() => {
-          if (reqId === dashReq) this.dashboardLoading = false
+          // Per-xodim tahlil tayyor — agregatlar allaqachon ko'rinib turgan edi.
+          if (reqId === dashReq) this.deriveLoading = false
         })
     },
 
@@ -416,12 +575,27 @@ export const useSalaryControlStore = defineStore('salaryControl', {
     //   boshqa  → dashboard
     _loadForTab(tab) {
       if (tab === 'summary') {
+        // C2: Umumiy — KPI (summary) + boy tahlil (/analytics) SERVER'да. Fan-out YO'Q.
         this._summary()
         this._prevSummary()
-        this._dashboard()
-      } else if (tab === 'risks') {
-        this._risks()
-        this._dashboard()
+        this._analytics()
+      } else if (tab === 'risks' || tab === 'reports' || tab === 'deductions') {
+        // C2: Xavflar + Hisobotlar + Uşlanmalar — SERVER /analytics'dan (fan-out YO'Q). Hisobotlar
+        // vedomost = scStats; Uşlanmalar waterfall = scStats (tot/card) + top-50 = scDeductions.
+        this._analytics()
+      } else if (tab === 'employees' || tab === 'who') {
+        // Xodimlar + «Kimga köp» — JSHSHIR bo'yicha birlashtirilgan ro'yxat SERVER'да (/people),
+        // bitta so'rov (33-sahifa fan-out O'RNIGA). /analytics — ⚠ belgisi (scFindings)+norm.
+        this._people()
+        this._analytics()
+      } else if (tab === 'rules') {
+        // Mezonlar — evalRules(empsMonth) client; empsMonth SERVER /audit-emps'dan (fan-out YO'Q).
+        this._auditEmps()
+      } else if (tab === 'vids') {
+        // Tölov turlari — emps/vids (/audit-emps) + stk people (/people) + ⚠/kpi (/analytics).
+        this._auditEmps()
+        this._people()
+        this._analytics()
       } else if (DASHBOARD_TABS.includes(tab)) {
         this._dashboard()
       }
@@ -437,6 +611,7 @@ export const useSalaryControlStore = defineStore('salaryControl', {
       summaryCache.delete(key)
       risksCache.delete(key)
       dashCache.delete(key)
+      peopleCache.delete(key)
       this._loadForTab(tab)
     },
 

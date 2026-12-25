@@ -7,8 +7,7 @@
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
-  import { mlnText, riskFindings, suspiciousSum } from '../helpers.js'
-  import { mhtfFot } from '../engine.js'
+  import { mlnText } from '../helpers.js'
   import { KPI, KPI_BASIC } from '../explain.js'
   import ScSkeleton from './ScSkeleton.vue'
   import KpiTile from './KpiTile.vue'
@@ -50,37 +49,23 @@
   // O'tgan oy 0 bo'lsa foiz yo'q — qator umuman chiqmaydi (bo'sh qiymatli qator emas).
   const shown = (d) => (d && d.percent !== null ? d : null)
 
-  // Boy KPI'lar dashboard (per-xodim) ma'lumotini talab qiladi — korxona tanlanganда.
-  const hasRich = computed(() => store.people.length > 0)
+  // C2: Boy KPI'lar endi SERVER'да hisoblangan (store.scStats) — per-xodim yuklash shart emas.
+  const hasRich = computed(() => !!store.scStats)
 
-  // —— Boy 6 KPI (maket `// KPIs`, satr 234-249) ——————————————————————————
+  // —— Boy 5 KPI — SERVER scStats skalyarlaridan (ilgari store.people ustида client-side). —
   const richCards = computed(() => {
-    const people = store.people
-    // DAS-16732: KPI va Overview grafik/jadval BIR manbadan — info:true (ma'lumot)
-    // holatlar shubhali summa va belgilangan holatlardan CHIQARILADI (riskFindings).
-    const Fall = store.scFindings
-    const F = riskFindings(Fall)
-    const kpi = store.dashKpi || {}
-    const tots = people.filter((p) => (p.tot || 0) > 0).map((p) => p.tot).sort((a, b) => a - b)
-    const n = tots.length
-    const tot = kpi.tot || people.reduce((a, p) => a + (p.tot || 0), 0)
-    const fot = people.reduce((a, p) => a + mhtfFot(p), 0)
-    const card = kpi.card || people.reduce((a, p) => a + (p.card || 0), 0)
-    const tax = people.reduce((a, p) => a + (p.tax || 0), 0)
-    const med = n ? tots[Math.floor(n / 2)] : 0
-    const maxTot = n ? tots[n - 1] : 0
-    const nW = people.filter((p) => (p.tot || 0) > 0 && (p.b004 || 0) > 0 && p.ok && p.b004 >= p.ok * 0.99).length
-    // Shubhali summa — barcha xavf (info emas) holatlar summasi; Overview "Shubhali
-    // summa" grafigi bilan AYNAN bir xil (suspiciousSum helperi).
-    const hiSum = suspiciousSum(Fall)
-    const hiPeople = new Set(F.map((f) => f.fio)).size
-
+    const s = store.scStats || {}
+    const n = s.n || 0
+    const tot = s.tot || 0
+    const fot = s.fot || 0
+    const card = s.card || 0
+    const tax = s.tax || 0
     return [
       { key: 'tot', delta: prevDelta('total_accrued'), tint: 'blue', icon: 'money', label: KPI.tot.label, info: KPI.tot.info, ...mlnParts(tot), rows: [['MHTF', mlnText(fot)], ['MHTFdan tashqari', mlnText(tot - fot)]] },
-      { key: 'n', delta: prevDelta('employee_count'), tint: 'indigo', icon: 'users', label: KPI.n.label, info: KPI.n.info, num: String(n), rows: [["To'liq oy ishlaganlar", String(nW)], ["Qolganlar (ta'til, qisman)", String(n - nW)]] },
-      { key: 'avg', delta: prevDelta('avg'), tint: 'green', icon: 'avg', label: KPI.avg.label, info: KPI.avg.info, ...mlnParts(n ? tot / n : 0), rows: [['Median', mlnText(med)], ['Eng yuqori', mlnText(maxTot)]] },
+      { key: 'n', delta: prevDelta('employee_count'), tint: 'indigo', icon: 'users', label: KPI.n.label, info: KPI.n.info, num: String(n), rows: [["To'liq oy ishlaganlar", String(s.nW || 0)], ["Qolganlar (ta'til, qisman)", String(n - (s.nW || 0))]] },
+      { key: 'avg', delta: prevDelta('avg'), tint: 'green', icon: 'avg', label: KPI.avg.label, info: KPI.avg.info, ...mlnParts(n ? tot / n : 0), rows: [['Median', mlnText(s.median || 0)], ['Eng yuqori', mlnText(s.maxTot || 0)]] },
       { key: 'card', delta: prevDelta('total_net'), tint: 'amber', icon: 'card', label: KPI.card.label, info: KPI.card.info, ...mlnParts(card), rows: [["Daromad solig'i", mlnText(tax)], ['Boshqa ushlanmalar', mlnText(tot - card - tax)]] },
-      { key: 'susp', tint: 'red', icon: 'warn', label: KPI.suspicious.label, info: KPI.suspicious.info, ...mlnParts(hiSum), rows: [['Belgilangan holatlar', String(F.length)], ['Xodimlar soni', String(hiPeople)]] }
+      { key: 'susp', tint: 'red', icon: 'warn', label: KPI.suspicious.label, info: KPI.suspicious.info, ...mlnParts(s.hiSum || 0), rows: [['Belgilangan holatlar', String(s.flaggedCount || 0)], ['Xodimlar soni', String(s.hiPeople || 0)]] }
     ]
   })
 

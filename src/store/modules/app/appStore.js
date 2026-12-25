@@ -113,6 +113,7 @@ export const useAppStore = defineStore('appStore', {
         useAppSetting.accountUserId,
         useAppSetting.accountRoleScopeKey,
         useAppSetting.mustChangeKey,
+        useAppSetting.lastActivityKey,
         'permOverride',
         'secretKey'
       ].forEach((k) => localStorage.removeItem(k))

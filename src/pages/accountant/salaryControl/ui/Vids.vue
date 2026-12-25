@@ -2,8 +2,9 @@
   // «To'lov turlari (vidlar)» tab — vidlar tarkibi (horizontal bar), mukofot/
   // ishlangan vaqt (scatter) va mukofot foizi strip-plot (lavozim guruhlari).
   // Manba: store.vids + store.emps + store.scFindings. Maketning echarts ko'chirmasi.
-  import { computed, ref, h, onMounted, watch } from 'vue'
+  import { computed, ref, h, watch } from 'vue'
   import { useChartDefer } from '../useChartDefer.js'
+  import { useDeferMount } from '../useDeferMount.js'
   import i18n from '@/i18n/index.js'
   import { useSalaryControlStore, useAppStore } from '@/store/modules/index.js'
   import {
@@ -39,7 +40,9 @@
 
   // DAS-16729 perf: grafiklarni ketma-ket (progressive) render — UI qotmaydi.
   const { defer, reset } = useChartDefer()
-  watch(() => store.dashboardLoading, (l) => { if (!l) reset() }, { immediate: true })
+  watch(() => store.auditLoading, (l) => { if (!l) reset() }, { immediate: true })
+  // Tab almashishda qotishni kamaytirish — og'ir render bir kadr kechiktiriladi.
+  const { ready } = useDeferMount()
 
   const flagged = computed(() => new Set(store.scFindings.map((f) => f.fio)))
 
@@ -584,24 +587,11 @@
     ]
   })
 
-  // «Boshqa» guruhiga tushgan lavozimlar — mapping'ni to'ldirish uchun konsolga.
-  onMounted(() => {
-    const others = [
-      ...new Set(
-        store.emps
-          .filter((e) => positionGroup(e.lav) === 'Boshqa' && (e.v?.['011'] || 0) > 0)
-          .map((e) => e.lav)
-      )
-    ].filter(Boolean)
-    if (others.length) {
-      console.warn('[vids] "Boshqa" guruhidagi lavozimlar (mapping uchun):', others)
-    }
-  })
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <template v-if="store.dashboardLoading">
+    <template v-if="store.auditLoading || !ready">
       <ScSkeleton variant="chart2" chart-height="340px" />
       <ScSkeleton variant="chart" chart-height="360px" />
     </template>
@@ -609,12 +599,13 @@
     <EmptyState v-else-if="!store.vids.length" :text="$t('salaryControl.common.empty')" />
 
     <template v-else>
-      <!-- KPI qatori -->
-      <div class="vids-kpi">
+      <!-- KPI qatori — recip/flag per-xodim qiymatlar; derive tugaguncha skeleton -->
+      <ScSkeleton v-if="store.auditLoading" variant="kpi" />
+      <div v-else class="vids-kpi">
         <KpiTile v-for="k in kpis" :key="k.key" v-bind="k" />
       </div>
 
-      <!-- Asosiy: Vidlar jadvali + turkum stacked bar -->
+      <!-- Asosiy: Vidlar jadvali + turkum stacked bar (AGREGAT — store.vids, darhol) -->
       <Card :title="$t('salaryControl.vids.title')" :sub="$t('salaryControl.vids.sub')" :info="CHART.vid.sub" :icon="DataPie20Regular">
         <!-- DAS-21161: turkumlar tarkibi = bo'shliqli halqa + yon legenda (ingichka chiziq o'rniga) -->
         <DonutChart
@@ -652,56 +643,63 @@
         <p class="vid-hint">{{ $t('salaryControl.vids.rowHint') }}</p>
       </Card>
 
-      <!-- Top 20 xodim oyligi tarkibi (stacked) -->
-      <Card :title="stkTitle" :sub="stkSub" :info="stkSub" :icon="PersonMoney20Regular">
-        <template #head>
-          <div class="sc-legend sc-legend--head">
-            <span v-for="g in STK_GROUPS" :key="g.label"><i class="sw" :style="{ background: `var(${g.token})` }"></i>{{ g.label }}</span>
-          </div>
-        </template>
-        <EChart v-if="defer(1)" :option="stkOption" height="500px" />
-      </Card>
-
-      <!-- Mukofot tahlili bo'limi -->
-      <div class="vids-section">
-        <h3 class="vids-section-title">{{ $t('salaryControl.vids.bonusSection') }}</h3>
-        <p class="vids-section-note">{{ $t('salaryControl.vids.bonusSectionNote') }}</p>
-      </div>
-      <div class="sc-grid2">
-        <Card :title="$t('salaryControl.vids.scatter')" :sub="$t('salaryControl.vids.scatterSub')" :info="CHART.sc.sub" :icon="DataScatter20Regular">
+      <!-- Per-xodim tahlil (stk + mukofot scatter/strip) — derive tugaguncha skeleton -->
+      <template v-if="store.auditLoading">
+        <ScSkeleton variant="chart" chart-height="500px" />
+        <ScSkeleton variant="chart2" chart-height="340px" />
+      </template>
+      <template v-else>
+        <!-- Top 20 xodim oyligi tarkibi (stacked) -->
+        <Card :title="stkTitle" :sub="stkSub" :info="stkSub" :icon="PersonMoney20Regular">
           <template #head>
-            <!-- Hisoblagich: holat bo'lsa qizil, 0 bo'lsa kulrang (umumiy chip ko'rinishi) -->
-            <UIChip :tone="scatterRedCount ? 'red' : 'neutral'">
-              {{ $t('salaryControl.vids.kpiFlagged') }}: {{ scatterRedCount.toLocaleString('ru-RU') }}
-            </UIChip>
+            <div class="sc-legend sc-legend--head">
+              <span v-for="g in STK_GROUPS" :key="g.label"><i class="sw" :style="{ background: `var(${g.token})` }"></i>{{ g.label }}</span>
+            </div>
           </template>
-          <EChart v-if="defer(2)" :option="scatterOption" height="340px" @chart-click="onPointClick" />
-          <div class="sc-legend">
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>Me'yorda</span>
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>Tekshirilishi kerak</span>
-            <span><i class="sw sw--line" :style="{ background: 'var(--fig-text-tertiary)' }"></i>Mutanosib (100%)</span>
-            <span><i class="sw sw--tri"></i>{{ $t('salaryControl.vids.overLimit') }}</span>
-          </div>
-          <p class="vid-rule">{{ $t('salaryControl.vids.scatterRule') }}</p>
+          <EChart v-if="defer(1)" :option="stkOption" height="500px" />
         </Card>
-        <Card :title="$t('salaryControl.vids.strip')" :sub="$t('salaryControl.vids.stripSub')" :info="CHART.strip.sub" :icon="DataTrending20Regular">
-          <EChart v-if="defer(3)" :option="stripOption" height="340px" @chart-click="onPointClick" />
-          <div class="vid-stripstats">
-            <span v-for="s in stripStats" :key="s.g" class="vid-stripstat">
-              <b>{{ s.g }}</b> · n={{ s.n }} · med {{ s.med }}%<span
-                v-if="s.red"
-                class="vid-red"
-              >
-                · qizil {{ s.red }}</span>
-            </span>
-          </div>
-          <div class="sc-legend">
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>Me'yorda</span>
-            <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>Tekshirilishi kerak</span>
-            <span><i class="sw sw--tri"></i>{{ $t('salaryControl.vids.overLimit') }}</span>
-          </div>
-        </Card>
-      </div>
+
+        <!-- Mukofot tahlili bo'limi -->
+        <div class="vids-section">
+          <h3 class="vids-section-title">{{ $t('salaryControl.vids.bonusSection') }}</h3>
+          <p class="vids-section-note">{{ $t('salaryControl.vids.bonusSectionNote') }}</p>
+        </div>
+        <div class="sc-grid2">
+          <Card :title="$t('salaryControl.vids.scatter')" :sub="$t('salaryControl.vids.scatterSub')" :info="CHART.sc.sub" :icon="DataScatter20Regular">
+            <template #head>
+              <!-- Hisoblagich: holat bo'lsa qizil, 0 bo'lsa kulrang (umumiy chip ko'rinishi) -->
+              <UIChip :tone="scatterRedCount ? 'red' : 'neutral'">
+                {{ $t('salaryControl.vids.kpiFlagged') }}: {{ scatterRedCount.toLocaleString('ru-RU') }}
+              </UIChip>
+            </template>
+            <EChart v-if="defer(2)" :option="scatterOption" height="340px" @chart-click="onPointClick" />
+            <div class="sc-legend">
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>Me'yorda</span>
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>Tekshirilishi kerak</span>
+              <span><i class="sw sw--line" :style="{ background: 'var(--fig-text-tertiary)' }"></i>Mutanosib (100%)</span>
+              <span><i class="sw sw--tri"></i>{{ $t('salaryControl.vids.overLimit') }}</span>
+            </div>
+            <p class="vid-rule">{{ $t('salaryControl.vids.scatterRule') }}</p>
+          </Card>
+          <Card :title="$t('salaryControl.vids.strip')" :sub="$t('salaryControl.vids.stripSub')" :info="CHART.strip.sub" :icon="DataTrending20Regular">
+            <EChart v-if="defer(3)" :option="stripOption" height="340px" @chart-click="onPointClick" />
+            <div class="vid-stripstats">
+              <span v-for="s in stripStats" :key="s.g" class="vid-stripstat">
+                <b>{{ s.g }}</b> · n={{ s.n }} · med {{ s.med }}%<span
+                  v-if="s.red"
+                  class="vid-red"
+                >
+                  · qizil {{ s.red }}</span>
+              </span>
+            </div>
+            <div class="sc-legend">
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-brand)' }"></i>Me'yorda</span>
+              <span><i class="sw" :style="{ background: 'var(--fig-icon-red)' }"></i>Tekshirilishi kerak</span>
+              <span><i class="sw sw--tri"></i>{{ $t('salaryControl.vids.overLimit') }}</span>
+            </div>
+          </Card>
+        </div>
+      </template>
     </template>
 
     <!-- Click-to-detail: shu vidni olgan xodimlar ro'yxati + CSV eksport -->

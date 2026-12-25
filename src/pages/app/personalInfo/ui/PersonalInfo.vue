@@ -17,6 +17,7 @@
   // HR «Ko'rish» oynasidagi bo'limlar — aynan o'sha komponentlar (`componentStore.workerPreview` ni o'qiydi)
   import CareerInfo from '@/components/worker/ui/CareerInfo.vue'
   import RelativesSection from './RelativesSection.vue'
+  import WorkerMedals from '@/components/worker/WorkerMedals.vue'
   import MedList from '@/components/worker/ui/MedList.vue'
   import VacationView from '@/components/worker/ui/VacationView.vue'
   import IncentiveInfo from '@/components/worker/ui/IncentiveInfo.vue'
@@ -39,6 +40,7 @@
     if (await load()) $Toast.success(L('refreshed'))
   }
   const w = computed(() => card.value?.worker ?? null)
+  const awards = computed(() => w.value?.incentives)
   // BACKEND: o'z ma'lumotini saqlash API'si yo'q — chiqmaguncha qalam ko'rinmaydi
   const canEdit = computed(() => false)
 
@@ -416,7 +418,9 @@
                     <div class="font-semibold text-base leading-5 text-fig-text-primary break-words">{{ fullName }}</div>
                     <div v-if="card?.post_name" class="text-xs text-textColor3 line-clamp-2">{{ card.post_name }}</div>
                   </div>
+                  <WorkerMedals :awards="awards" large :max="4" :size="56" class="ml-auto max-md:hidden" />
                 </div>
+                <WorkerMedals :awards="awards" large :max="4" class="md:hidden justify-center" />
                 <div v-if="summaryRows.length" class="grid md:grid-cols-2 gap-0.5">
                   <div v-for="r in summaryRows" :key="r.key" class="pi-aside-row info-box-ground">
                     <div class="pi-aside-icon">
@@ -587,6 +591,8 @@
             <div v-if="card?.post_name" class="pi-aside-post text-xs leading-4 text-textColor3">{{ card.post_name }}</div>
           </div>
         </div>
+
+        <WorkerMedals :awards="awards" large :max="4" class="justify-center" />
 
         <div v-if="summaryRows.length" class="flex flex-col gap-0.5 shrink-0">
           <div v-for="r in summaryRows" :key="r.key" class="pi-aside-row info-box-ground">
