@@ -1,7 +1,8 @@
 <script setup>
   // «Ishlash» tabi: chapda bo'lim → xodimlar, o'ngda tanlangan xodim formasi.
   import { useVacationScheduleStore } from '@stores'
-  import { UIBadge, UIDepartmentSelect, UIPageFilter, UISegmentTabs, UIUser } from '@components'
+  import { useDebounceFn } from '@vueuse/core'
+  import { UIBadge, UIDepartmentSelect, UIPageFilter, UIUser } from '@components'
   import { People20Regular } from '@vicons/fluent'
   import searchIcon from '@/assets/icons/search.svg?url'
   import SchedulePanel from './SchedulePanel.vue'
@@ -28,26 +29,41 @@
   )
 
   const states = computed(() => [
-    { id: 'all', name: t('vacationSchedule.grid.stateAll') },
-    { id: 'unfilled', name: t('vacationSchedule.work.empty') }
+    { value: 'all', label: t('vacationSchedule.grid.stateAll') },
+    { value: 'filled', label: t('vacationSchedule.grid.stateFilled') },
+    { value: 'unfilled', label: t('vacationSchedule.grid.stateUnfilled') },
+    { value: 'old', label: t('vacationSchedule.list.stateOld') }
   ])
+  const months = MONTH_KEYS.map((k, i) => ({ label: t(`month.${k}`), value: i + 1 }))
+  const unfilledCount = computed(() => (summary.value ? summary.value.total - summary.value.filled : 0))
   const reload = () => {
     work.value.params.page = 1
+    work.value.lastIdx = 0
     store._workWorkers()
   }
+  // Yozish to'xtagach o'zi qidiradi, Enter shart emas.
+  const onSearchInput = useDebounceFn(reload, 400)
   const onState = (v) => {
     work.value.params.state = v
     reload()
   }
   const filterCount = computed(
-    () => Number(work.value.params.state === 'unfilled')
+    () => Number(work.value.params.state !== 'all') + Number(Boolean(work.value.params.month))
   )
   const resetFilters = () => {
     work.value.params.state = 'all'
+    work.value.params.month = null
     reload()
+  }
+  const onDepartment = async (v) => {
+    if (await store.leaveWorker()) store.setWorkDepartment(v)
+  }
+  const onYear = async (v) => {
+    if (await store.leaveWorker()) store.selectYearValue(v)
   }
   const onPage = (p) => {
     work.value.params.page = p
+    work.value.lastIdx = 0
     store._workWorkers()
   }
   const person = (row) => ({
@@ -71,7 +87,17 @@
         <div class="ui-filter-grid grid grid-cols-12 gap-x-5 gap-y-4">
           <div class="col-span-12">
             <label>{{ $t('content.status') }}</label>
-            <UISegmentTabs :model-value="work.params.state" :tabs="states" @update:model-value="onState" />
+            <n-select :value="work.params.state" :options="states" @update:value="onState" />
+          </div>
+          <div class="col-span-12">
+            <label>{{ $t('vacationSchedule.grid.vacationMonth') }}</label>
+            <n-select
+              v-model:value="work.params.month"
+              clearable
+              :options="months"
+              :placeholder="$t('vacationSchedule.grid.month')"
+              @update:value="reload"
+            />
           </div>
         </div>
       </template>
@@ -99,7 +125,7 @@
             clearable
             :placeholder="$t('vacationSchedule.work.searchPh')"
             @keyup.enter="reload"
-            @clear="reload"
+            @input="onSearchInput"
           >
             <template #prefix><img class="ui-page-search-icon" :src="searchIcon" alt="" /></template>
           </n-input>
@@ -109,7 +135,7 @@
             :options="store.yearOptions"
             :loading="store.yearsLoading"
             :placeholder="$t('content.year')"
-            @update:value="store.selectYearValue"
+            @update:value="onYear"
           />
         </div>
 
@@ -118,8 +144,16 @@
           :organization="orgId"
           own
           :placeholder="$t('vacationSchedule.grid.allDepartments')"
-          @update:model-value="(v) => store.setWorkDepartment(v)"
+          @update:model-value="onDepartment"
         />
+
+        <n-checkbox
+          class="px-1"
+          :checked="work.params.state === 'unfilled'"
+          @update:checked="(v) => onState(v ? 'unfilled' : 'all')"
+        >
+          <span class="text-xs">{{ $t('vacationSchedule.work.onlyUnfilled', { n: unfilledCount }) }}</span>
+        </n-checkbox>
 
         <n-spin :show="work.loading" class="nk-scroll -mr-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-1">
           <div class="flex min-h-[200px] flex-col gap-1">
@@ -134,7 +168,7 @@
                   ? 'bg-fig-bg-brand-surface shadow-[inset_0_0_0_1px_var(--fig-text-brand)]'
                   : 'bg-fig-block hover:bg-fig-bg-tertiary'
               "
-              @click="store.openWorker(row.worker.id)"
+              @click="store.pickWorker(row.worker.id)"
             >
               <div class="min-w-0 flex-1"><UIUser :data="person(row)" hide-tooltip /></div>
               <div class="flex shrink-0 flex-col items-end gap-1">
