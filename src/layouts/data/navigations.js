@@ -1296,18 +1296,13 @@ export const navigations = withRawIcons([
         color: 'bg-dark',
         permission: appPermissions.supportRequestsRead
       },
-      // BACKEND ulanguncha faqat lokalda ko'rinadi
-      ...(import.meta.env.DEV
-        ? [
-            {
-              label: 'deadlineNotices.name', // Muddatlar
-              path: Utils.routePathMaker(AppPaths.DeadlineNotices),
-              icon: AdminFolderIcon,
-              color: 'bg-dark',
-              permission: appPermissions.permissionsRead
-            }
-          ]
-        : []),
+      {
+        label: 'deadlineNotices.name', // Muddatlar
+        path: Utils.routePathMaker(AppPaths.DeadlineNotices),
+        icon: AdminFolderIcon,
+        color: 'bg-dark',
+        permission: appPermissions.deadlineNoticesRead
+      },
       {
         label: 'seasonalThemesPage.name', // Mavsumiy bezaklar
         path: Utils.routePathMaker(AppPaths.SeasonalThemes),

@@ -9,15 +9,16 @@
   const accStore = useAccountStore()
   const search = ref('')
 
-  onMounted(() => store._index())
+  onMounted(() => {
+    if (accStore.checkAction(accStore.pn.deadlineNoticesRead)) store._index()
+  })
 </script>
 
 <template>
   <UIPageContent>
-    <!-- BACKEND: `deadline-notices-write` yaratilguncha ruxsatlarni boshqaradigan admin o'zgartiradi -->
     <UIPageFilter
       v-model:search="search"
-      :add-permission="accStore.pn.permissionsWrite"
+      :add-permission="accStore.pn.deadlineNoticesWrite"
       :show-filter-button="false"
       @on-add="store.openCreate()"
     />

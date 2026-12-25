@@ -1,7 +1,7 @@
 <script setup>
   import DeadlineRow from '@/components/general/DeadlineRow.vue'
   import { useDeadlineNoticeStore } from '@/store/modules/index.js'
-  import { NOTICE_LOCKS, toIso } from '@/utils/deadlineNotices.js'
+  import { toIso } from '@/utils/deadlineNotices.js'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
@@ -13,11 +13,6 @@
     { key: 'ru', label: 'Русский' },
     { key: 'en', label: 'English' }
   ]
-
-  const lockOptions = computed(() => [
-    { label: t('deadlineNotices.lock.none'), value: 'none' },
-    ...NOTICE_LOCKS.map((v) => ({ label: t(`deadlineNotices.lock.${v}`), value: v }))
-  ])
 
   const rules = computed(() => ({
     'text.uz': {
@@ -92,13 +87,6 @@
           format="dd.MM.yyyy HH:mm"
           value-format="yyyy-MM-dd HH:mm"
           placeholder=""
-        />
-      </n-form-item>
-      <n-form-item :label="$t('deadlineNotices.form.lock')">
-        <n-select
-          :value="store.payload.lock || 'none'"
-          :options="lockOptions"
-          @update:value="(v) => (store.payload.lock = v === 'none' ? null : v)"
         />
       </n-form-item>
       <n-form-item :label="$t('deadlineNotices.form.expiredDays')">

@@ -9135,31 +9135,22 @@
     "name": "Deadlines",
     "createTitle": "New deadline",
     "updateTitle": "Edit deadline",
-    "saved": "Saved",
     "until": "until {date}",
     "over": "deadline has passed",
     "more": "{n} more deadlines",
     "pin": "Show as main",
     "unpin": "Unpin (the nearest deadline will be shown)",
-    "turnOn": "Turn on",
-    "turnOff": "Turn off",
     "table": {
+      "changed": "Last changed",
       "text": "Notice text",
       "end": "Ends",
       "left": "Time left",
-      "lock": "After the deadline",
       "status": "Status"
     },
+    "expired": "Ended",
     "status": {
-      "active": "Showing",
-      "scheduled": "Not started",
-      "expired": "Deadline passed",
-      "finished": "Finished",
-      "off": "Turned off"
-    },
-    "lock": {
-      "none": "Notice only",
-      "career": "Work history is locked"
+      "active": "Active",
+      "inactive": "Inactive"
     },
     "form": {
       "text": "Notice text",
@@ -9169,7 +9160,6 @@
       "startNow": "Immediately",
       "end": "Ends (Tashkent time)",
       "endAfterStart": "The end must be after the start",
-      "lock": "After the deadline",
       "expiredDays": "Days to keep showing after the deadline",
       "active": "Show to users",
       "preview": "How it will look on screen"

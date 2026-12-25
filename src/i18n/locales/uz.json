@@ -9335,31 +9335,22 @@
     "name": "Muddatlar",
     "createTitle": "Yangi muddat",
     "updateTitle": "Muddatni tahrirlash",
-    "saved": "Saqlandi",
     "until": "{date} gacha",
     "over": "muddati tugadi",
     "more": "Yana {n} ta muddat",
     "pin": "Asosiy qilib qo'yish",
     "unpin": "Asosiydan olish (eng yaqin muddat ko'rinadi)",
-    "turnOn": "Yoqish",
-    "turnOff": "O'chirib qo'yish",
     "table": {
+      "changed": "Oxirgi o'zgartirish",
       "text": "Ogohlantirish matni",
       "end": "Tugash vaqti",
       "left": "Qolgan vaqt",
-      "lock": "Muddat tugagach",
       "status": "Holati"
     },
+    "expired": "Tugagan",
     "status": {
-      "active": "Ko'rsatilmoqda",
-      "scheduled": "Boshlanmagan",
-      "expired": "Muddati tugagan",
-      "finished": "Yakunlangan",
-      "off": "O'chirilgan"
-    },
-    "lock": {
-      "none": "Faqat ogohlantirish",
-      "career": "«Mehnat faoliyati» yopiladi"
+      "active": "Faol",
+      "inactive": "Nofaol"
     },
     "form": {
       "text": "Ogohlantirish matni",
@@ -9369,7 +9360,6 @@
       "startNow": "Darhol",
       "end": "Tugash vaqti (Toshkent)",
       "endAfterStart": "Tugash vaqti boshlanishidan keyin bo'lishi kerak",
-      "lock": "Muddat tugagach",
       "expiredDays": "Tugagach necha kun ko'rinib tursin",
       "active": "Foydalanuvchilarga ko'rsatilsin",
       "preview": "Ekranda shunday ko'rinadi"

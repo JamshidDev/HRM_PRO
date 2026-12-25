@@ -9165,31 +9165,22 @@
     "name": "Múddetler",
     "createTitle": "Jańa múddet",
     "updateTitle": "Múddetti ózgertiw",
-    "saved": "Saqlandı",
     "until": "{date} shekem",
     "over": "múddeti tamamlandı",
     "more": "Jáne {n} múddet",
     "pin": "Tiykarǵı etip qoyıw",
     "unpin": "Tiykarǵıdan alıw (eń jaqın múddet kórinedi)",
-    "turnOn": "Qosıw",
-    "turnOff": "Óshirip qoyıw",
     "table": {
+      "changed": "Sońǵı ózgeris",
       "text": "Eskertiw teksti",
       "end": "Tamamlanıw waqtı",
       "left": "Qalǵan waqıt",
-      "lock": "Múddet tamamlanǵannan keyin",
       "status": "Jaǵdayı"
     },
+    "expired": "Tamamlanǵan",
     "status": {
-      "active": "Kórsetilmekte",
-      "scheduled": "Baslanbaǵan",
-      "expired": "Múddeti tamamlanǵan",
-      "finished": "Juwmaqlanǵan",
-      "off": "Óshirilgen"
-    },
-    "lock": {
-      "none": "Tek eskertiw",
-      "career": "«Miynet iskerligi» jabıladı"
+      "active": "Aktiv",
+      "inactive": "Aktiv emes"
     },
     "form": {
       "text": "Eskertiw teksti",
@@ -9199,7 +9190,6 @@
       "startNow": "Dárhal",
       "end": "Tamamlanıw waqtı (Tashkent)",
       "endAfterStart": "Tamamlanıw waqtı baslanıwınan keyin bolıwı kerek",
-      "lock": "Múddet tamamlanǵannan keyin",
       "expiredDays": "Tamamlanǵannan keyin neshe kún kórinip tursın",
       "active": "Paydalanıwshılarǵa kórsetilsin",
       "preview": "Ekranda usılay kórinedi"

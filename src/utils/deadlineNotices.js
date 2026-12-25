@@ -1,30 +1,5 @@
-import { CAREER_EDIT_DEADLINE } from '@/utils/careerEditDeadline.js'
-
 const DAY_MS = 24 * 3600 * 1000
 const TASHKENT_MS = 5 * 3600 * 1000
-
-// Muddat tugaganda tizim yopadigan bo'limlar (null — faqat ogohlantirish).
-export const NOTICE_LOCKS = ['career']
-
-// Backend ulanguncha amaldagi yagona taymer.
-export const BUILTIN_NOTICES = [
-  {
-    id: 1,
-    text: {
-      uz: 'Mehnat faoliyatini tahrirlash',
-      uz_new: 'Mehnat faoliyatini tahrirlaş',
-      uz_kr: 'Меҳнат фаолиятини таҳрирлаш',
-      ru: 'Редактирование трудовой деятельности',
-      en: 'Editing work history',
-      kaa: 'Miynet iskerligin ózgertiw'
-    },
-    start_at: null,
-    end_at: CAREER_EDIT_DEADLINE,
-    expired_days: 3,
-    lock: 'career',
-    is_active: true
-  }
-]
 
 const ms = (v) => new Date(v).getTime()
 

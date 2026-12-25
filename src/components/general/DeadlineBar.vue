@@ -6,7 +6,7 @@
 </script>
 
 <script setup>
-  import { onClickOutside, useLocalStorage } from '@vueuse/core'
+  import { onClickOutside, useEventListener, useLocalStorage } from '@vueuse/core'
   import { useServerNow } from '@/composables/useServerNow.js'
   import { useDeadlineNoticeStore } from '@/store/modules/index.js'
   import { noticeStatus, visibleNotices } from '@/utils/deadlineNotices.js'
@@ -18,7 +18,7 @@
   // Tanlov shu brauzerda saqlanadi (0 — tanlanmagan); muddati tugasa yana eng kam qolgani chiqadi.
   const pinnedId = useLocalStorage('deadline-pinned', 0)
   const items = computed((prev) => {
-    const list = visibleNotices(store.list, now.value).map((item) => ({
+    const list = visibleNotices(store.visibleList, now.value).map((item) => ({
       item,
       active: noticeStatus(item, now.value) === 'active'
     }))
@@ -48,7 +48,10 @@
     }
   )
 
-  onMounted(() => store._index())
+  onMounted(() => store._loadVisible())
+  useEventListener(document, 'visibilitychange', () => {
+    if (!document.hidden) store.refreshVisible()
+  })
 
   // Panel kontent (#mainContent) ustiga qancha tushishi `--career-bar-h` orqali beriladi — sarlavhalar uning ostiga suriladi.
   const barRef = ref(null)

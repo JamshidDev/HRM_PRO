@@ -1,16 +1,11 @@
 <script setup>
-  import { UIChip, UITable } from '@/components/index.js'
+  import { UITable } from '@/components/index.js'
   import { useAccountStore, useDeadlineNoticeStore } from '@/store/modules/index.js'
   import { useServerNow } from '@/composables/useServerNow.js'
-  import { noticeDate, noticeLeft, noticeStatus, noticeText } from '@/utils/deadlineNotices.js'
+  import { noticeDate, noticeLeft, noticeText } from '@/utils/deadlineNotices.js'
   import Utils from '@/utils/Utils.js'
   import UIHelper from '@/utils/UIHelper.js'
-  import {
-    CheckmarkCircle20Regular,
-    Delete20Regular,
-    DismissCircle20Regular,
-    Edit32Regular
-  } from '@vicons/fluent'
+  import { Delete20Regular, Edit32Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
 
   const props = defineProps({
@@ -50,18 +45,9 @@
     filtered.value.slice((page.value - 1) * perPage.value, page.value * perPage.value)
   )
 
-  const statusTone = {
-    active: 'success',
-    scheduled: 'brand',
-    expired: 'warning',
-    finished: 'neutral',
-    off: 'error'
-  }
-  const status = (row) => noticeStatus(row, now.value)
-
   const leftLabel = (row) => {
-    const min = Math.floor(noticeLeft(row, now.value) / 60000)
-    if (!min) return '—'
+    const min = Math.ceil(noticeLeft(row, now.value) / 60000)
+    if (!noticeLeft(row, now.value)) return t('deadlineNotices.expired')
     const parts = [
       ['days', Math.floor(min / 1440)],
       ['hours', Math.floor((min % 1440) / 60)],
@@ -78,11 +64,11 @@
     { key: 'text', title: t('deadlineNotices.table.text'), minWidth: 280 },
     { key: 'end_at', title: t('deadlineNotices.table.end'), width: 170 },
     { key: 'left', title: t('deadlineNotices.table.left'), width: 150 },
-    { key: 'lock', title: t('deadlineNotices.table.lock'), width: 220 },
-    { key: 'status', title: t('deadlineNotices.table.status'), width: 150, align: 'center' }
+    { key: 'status', title: t('deadlineNotices.table.status'), width: 150, align: 'center' },
+    { key: 'changed_at', title: t('deadlineNotices.table.changed'), width: 200 }
   ])
 
-  const disabled = () => !accStore.checkPermission(accStore.pn.permissionsWrite)
+  const disabled = () => !accStore.checkPermission(accStore.pn.deadlineNoticesWrite)
   const actions = computed(() => [
     {
       label: t('content.edit'),
@@ -90,22 +76,6 @@
       icon: UIHelper.renderIcon(Edit32Regular),
       disabled,
       action: (row) => store.openEdit(row)
-    },
-    {
-      label: t('deadlineNotices.turnOn'),
-      key: 'on',
-      icon: UIHelper.renderIcon(CheckmarkCircle20Regular),
-      visible: (row) => !row.is_active,
-      disabled,
-      action: (row) => store._toggle(row)
-    },
-    {
-      label: t('deadlineNotices.turnOff'),
-      key: 'off',
-      icon: UIHelper.renderIcon(DismissCircle20Regular),
-      visible: (row) => row.is_active,
-      disabled,
-      action: (row) => store._toggle(row)
     },
     {
       label: t('content.delete'),
@@ -134,13 +104,18 @@
     <template #cell-left="{ row }">
       <span class="tabular-nums">{{ leftLabel(row) }}</span>
     </template>
-    <template #cell-lock="{ row }">{{ $t(`deadlineNotices.lock.${row.lock || 'none'}`) }}</template>
     <template #cell-status="{ row }">
-      <UIChip :tone="statusTone[status(row)]">
-        {{
-          $t(`deadlineNotices.status.${status(row)}`)
-        }}
-      </UIChip>
+      <n-switch
+        :value="row.is_active"
+        :loading="store.togglingId === row.id"
+        :disabled="disabled()"
+        :aria-label="$t(`deadlineNotices.status.${row.is_active ? 'active' : 'inactive'}`)"
+        @update:value="store._toggle(row)"
+      />
+    </template>
+    <template #cell-changed_at="{ row }">
+      <div>{{ noticeDate(row.changed_at) }}</div>
+      <div v-if="row.changed_by" class="text-xs text-textColor3">{{ row.changed_by }}</div>
     </template>
   </UITable>
 </template>
