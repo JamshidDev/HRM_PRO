@@ -35,7 +35,13 @@ const _lastOne = async (payload) => {
   return await axios.post(`/v1/hr/vacations/create`, payload.data)
 }
 
+// Oxirgi mehnat ta'tili — faqat tasdiqlangan buyruqlar bo'yicha (41-buyruq formasi).
+const _lastAnnual = async (payload) => {
+  return await axios.post(`/v1/hr/vacations/last-annual`, payload.data, { silentSuccess: true })
+}
+
 export default {
+  _lastAnnual,
   _vacationCalculate,
   _vacationDates,
   _vacationLeftovers,

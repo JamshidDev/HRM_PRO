@@ -2324,6 +2324,24 @@
     }
   },
   "commandPage": {
+    "form_41": {
+      "off_title": "Hisobdan chiqarilgan kunlar",
+      "off_count": "{n} dam kuni",
+      "year_list": "{year}-yilda olgan ta'tillari",
+      "last_none": "Tizimda avvalgi ta'til buyrug'i yo'q",
+      "last": "Oxirgi ta'til",
+      "add_days": "Qo'shimcha kun",
+      "days_ph": "Kun",
+      "total": "{n} kun",
+      "all_day": "Jami kun",
+      "failed": "Hisoblab bo'lmadi",
+      "not_ready": "Ta'til ma'lumotlari to'liq emas: {names}",
+      "off_weekend": "Dam olish kuni",
+      "no_extra": "Qo'shimcha kunlar yo'q",
+      "last_none_from": "Ta'til davri xodim ishga kirgan sanadan boshlanadi.",
+      "last_none_fix": "Avval ta'til olgan bo'lsa, davrni qo'lda to'g'rilang.",
+      "calc": "Hisoblash"
+    },
     "form_43": {
       "new_date": "Ta'til tugash sanasi",
       "work_day": "Ishga chiqish sanasi",

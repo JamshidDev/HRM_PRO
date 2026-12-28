@@ -2308,6 +2308,24 @@
     }
   },
   "commandPage": {
+    "form_41": {
+      "off_title": "Days excluded from the count",
+      "off_count": "{n} days off",
+      "year_list": "Vacations taken in {year}",
+      "last_none": "No previous vacation order in the system",
+      "last": "Last vacation",
+      "add_days": "Extra days",
+      "days_ph": "Days",
+      "total": "{n} days",
+      "all_day": "Total days",
+      "failed": "Could not calculate",
+      "not_ready": "Vacation details are incomplete: {names}",
+      "off_weekend": "Day off",
+      "no_extra": "No additional days",
+      "last_none_from": "The vacation period starts from the employee's hire date.",
+      "last_none_fix": "If the employee has already taken vacation, correct the period manually.",
+      "calc": "Calculate"
+    },
     "form_43": {
       "new_date": "Vacation end date",
       "work_day": "Return to work date",

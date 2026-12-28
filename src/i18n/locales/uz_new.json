@@ -2402,6 +2402,24 @@
     }
   },
   "commandPage": {
+    "form_41": {
+      "off_title": "Hisobdan çiqarilgan kunlar",
+      "off_count": "{n} dam kuni",
+      "year_list": "{year}-yilda olgan ta'tillari",
+      "last_none": "Tizimda avvalgi ta'til buyrug'i yöq",
+      "last": "Oxirgi ta'til",
+      "add_days": "Qöşimça kun",
+      "days_ph": "Kun",
+      "total": "{n} kun",
+      "all_day": "Jami kun",
+      "failed": "Hisoblab bölmadi",
+      "not_ready": "Ta'til ma'lumotlari töliq emas: {names}",
+      "off_weekend": "Dam oliş kuni",
+      "no_extra": "Qöşimça kunlar yöq",
+      "last_none_from": "Ta'til davri xodim işga kirgan sanadan boşlanadi.",
+      "last_none_fix": "Avval ta'til olgan bölsa, davrni qölda tög'rilang.",
+      "calc": "Hisoblaş"
+    },
     "form_43": {
       "new_date": "Ta'til tugaş sanasi",
       "work_day": "Işga çiqiş sanasi",

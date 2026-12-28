@@ -2295,6 +2295,24 @@
     }
   },
   "commandPage": {
+    "form_41": {
+      "off_title": "Esaptan shıǵarılǵan kúnler",
+      "off_count": "{n} dem alıs kúni",
+      "year_list": "{year}-jılda alǵan dem alısları",
+      "last_none": "Sistemada aldınǵı dem alıs buyrıǵı joq",
+      "last": "Sońǵı dem alıs",
+      "add_days": "Qosımsha kún",
+      "days_ph": "Kún",
+      "total": "{n} kún",
+      "all_day": "Jámi kún",
+      "failed": "Esaplap bolmadı",
+      "not_ready": "Dem alıs maǵlıwmatları tolıq emes: {names}",
+      "off_weekend": "Dem alıs kúni",
+      "no_extra": "Qosımsha kúnler joq",
+      "last_none_from": "Dem alıs dáwiri xızmetker jumısqa kirgen sáneden baslanadı.",
+      "last_none_fix": "Aldın dem alıs alǵan bolsa, dáwirdi qolda dúzetiń.",
+      "calc": "Esaplaw"
+    },
     "form_43": {
       "new_date": "Dem alıstıń tamamlanıw sánesi",
       "work_day": "Jumısqa shıǵıw sánesi",
