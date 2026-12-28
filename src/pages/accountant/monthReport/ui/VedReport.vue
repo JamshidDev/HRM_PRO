@@ -69,20 +69,35 @@
         align: 'center'
       }
     ]
+    // Har ved — guruh ustun: sarlavhasi «kod + nom», ostida ikki ustun: Marta + Summa.
     const veds = store.vedReportColumns.map((c) => ({
       title: () =>
         h('div', { title: c.name, class: 'text-center' }, [
           h('div', { class: 'font-mono' }, c.code),
           h(
             'div',
-            { class: 'text-[11px] text-textColor3 truncate max-w-[130px]' },
+            { class: 'text-[11px] text-textColor3 truncate max-w-[160px]' },
             c.name || ''
           )
         ]),
       key: `ved_${c.code}`,
-      width: 120,
-      align: 'right',
-      render: (row) => fmtAmount(row.veds?.[c.code])
+      align: 'center',
+      children: [
+        {
+          title: t('monthReport.vedReport.marta'),
+          key: `vedc_${c.code}`,
+          width: 72,
+          align: 'center',
+          render: (row) => row.ved_counts?.[c.code] ?? 0
+        },
+        {
+          title: t('monthReport.vedReport.summa'),
+          key: `veds_${c.code}`,
+          width: 120,
+          align: 'right',
+          render: (row) => fmtAmount(row.veds?.[c.code])
+        }
+      ]
     }))
     return [...base, ...veds]
   })

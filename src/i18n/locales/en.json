@@ -5487,6 +5487,8 @@
       "department": "Department",
       "position": "Position",
       "monthsCount": "Months count",
+      "marta": "Times",
+      "summa": "Amount",
       "times": "Times",
       "amount": "Amount",
       "export": "Export to Excel",
