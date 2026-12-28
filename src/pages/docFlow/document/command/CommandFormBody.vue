@@ -5,6 +5,7 @@
   import { useCommandFormStore } from './commandFormStore.js'
   import { NAvatar, NSwitch } from 'naive-ui'
   import Utils from '@/utils/Utils.js'
+  import i18n from '@/i18n/index.js'
   import { filterPerson } from '@/utils/personFilter.js'
   import ApiService from '@/service/ApiService.js'
   import VacationForm_41 from '@/pages/docFlow/document/command/ui/VacationForm_41.vue'
@@ -73,6 +74,7 @@
   const signerEditorOpen = computed(() => !isEdit.value || editingSigners.value)
   const isWide = computed(() => props.wide && !isEdit.value)
 
+  const { t } = i18n.global
   const store = useCommandFormStore()
   const componentStore = useComponentStore()
 
@@ -258,7 +260,34 @@
       )
     ]
   }
+  // Bitta buyruqda ko'pi bilan 30 xodim; 26-turning o'z chegarasi bor (CommandForm_26).
+  const MAX_WORKERS = 30
+  const ORG_TRANSFER_TYPE = 26
+  const limitWorkers = () => {
+    const { command_type, workers } = store.payload
+    if (!command_type || command_type === ORG_TRANSFER_TYPE || workers.length <= MAX_WORKERS) return
+    // Avval tanlanganlar (ma'lumoti kiritilgan) qoladi, ro'yxat yangilari bilan to'ldiriladi.
+    const known = new Set(store.vacations.map((v) => v.id))
+    store.payload.workers = [
+      ...workers.filter((id) => known.has(id)),
+      ...workers.filter((id) => !known.has(id))
+    ].slice(0, MAX_WORKERS)
+    $Alert.warning(t('commandPage.form_26.max_workers', { max: MAX_WORKERS }))
+  }
+
+  // Tanlangan har bir xodimga qator: borlari saqlanadi, yangilari qo'shiladi, olib tashlanganlari o'chadi.
+  const syncRows = (rows, makeRow) => {
+    const ids = store.payload.workers
+    const old = new Set(rows.map((v) => v.id))
+    const added = ids.filter((id) => !old.has(id))
+    const kept = rows.filter((v) => ids.includes(v.id))
+    if (!added.length && kept.length === rows.length) return rows
+    return [...kept, ...added.map(makeRow)]
+  }
+  const workerOf = (id) => store.workerList.find((v) => v.id === id)
+
   const onChangeWorkers = () => {
+    limitWorkers()
     generationVacation55()
     generationVacation()
     generationVacation62()
@@ -568,6 +597,8 @@
       }
     }
 
+    limitWorkers()
+
     if (store.payload.command_type === 41) {
       fillVacation()
     } else if (store.payload.command_type === 55) {
@@ -605,186 +636,97 @@
   )
 
   // vacation 41
+  const vacationRow = (id) => ({
+    worker: workerOf(id),
+    id,
+    from: null,
+    main_day: '21',
+    second_day: '0',
+    additional: null,
+    addList: [],
+    result: null,
+    lastVacation: null
+  })
   const generationVacation = () => {
-    const oldValues = store.vacations.map((v) => v.id)
-    const id = store.payload.workers[store.payload.workers?.length - 1]
-    const worker = store.workerList.filter((x) => x.id === id)[0]
-    if (!oldValues.includes(id) && store.payload.workers.length > store.vacations.length) {
-      store.vacations.push({
-        worker,
-        id,
-        from: null,
-        main_day: '21',
-        second_day: '0',
-        additional: null,
-        addList: [],
-        result: null,
-        lastVacation: null
-      })
-    } else if (store.payload.workers.length < store.vacations.length) {
-      store.vacations = store.vacations.filter((a) => store.payload.workers.includes(a.id))
-    }
+    store.vacations = syncRows(store.vacations, vacationRow)
   }
   const fillVacation = () => {
-    store.vacations = []
-    store.vacations = store.payload.workers.map((id) => {
-      const worker = store.workerList.filter((v) => v.id === id)[0]
-      return {
-        worker,
-        id,
-        from: null,
-        main_day: '21',
-        second_day: '0',
-        additional: null,
-        addList: [],
-        result: null,
-        lastVacation: null
-      }
-    })
+    store.vacations = store.payload.workers.map(vacationRow)
   }
 
   // vacation 55
+  const vacationRow55 = (id) => ({
+    worker: workerOf(id),
+    id,
+    from: null,
+    to: null,
+    from_time: null,
+    to_time: null,
+    lastVacation: null,
+    group: 1,
+    work_day: null
+  })
   const generationVacation55 = () => {
-    const oldValues = store.vacations55.map((v) => v.id)
-    const id = store.payload.workers[store.payload.workers?.length - 1]
-    const worker = store.workerList.filter((x) => x.id === id)[0]
-    if (!oldValues.includes(id) && store.payload.workers.length > store.vacations55.length) {
-      store.vacations55.push({
-        worker,
-        id,
-        from: null,
-        to: null,
-        from_time: null,
-        to_time: null,
-        lastVacation: null,
-        group: 1,
-        work_day: null
-      })
-    } else if (store.payload.workers.length < store.vacations55.length) {
-      store.vacations55 = store.vacations55.filter((a) => store.payload.workers.includes(a.id))
-    }
+    store.vacations55 = syncRows(store.vacations55, vacationRow55)
   }
   const fillVacation55 = () => {
-    store.vacations55 = []
-    store.vacations55 = store.payload.workers.map((id) => {
-      const worker = store.workerList.filter((v) => v.id === id)[0]
-      return {
-        worker,
-        id,
-        from: null,
-        to: null,
-        from_time: null,
-        to_time: null,
-        lastVacation: null,
-        group: 1,
-        work_day: null
-      }
-    })
+    store.vacations55 = store.payload.workers.map(vacationRow55)
   }
 
+  const vacationRow62 = (id) => ({
+    worker: workerOf(id),
+    id,
+    from: null,
+    to: null,
+    reason: null,
+    department_id: [],
+    work_place_id: [],
+    orgCheck: [],
+    depCheck: [],
+    to_organization: null,
+    organizationType: 1,
+    departmentList: [],
+    loading: false,
+    lastVacation: null
+  })
   const generationVacation62 = () => {
-    const oldValues = store.vacations62.map((v) => v.id)
-    const id = store.payload.workers[store.payload.workers?.length - 1]
-    const worker = store.workerList.filter((x) => x.id === id)[0]
-    if (!oldValues.includes(id) && store.payload.workers.length > store.vacations62.length) {
-      store.vacations62.push({
-        worker,
-        id,
-        from: null,
-        to: null,
-        reason: null,
-        department_id: [],
-        work_place_id: [],
-        orgCheck: [],
-        depCheck: [],
-        to_organization: null,
-        organizationType: 1,
-        departmentList: [],
-        loading: false,
-        lastVacation: null
-      })
-    } else if (store.payload.workers.length < store.vacations62.length) {
-      store.vacations62 = store.vacations62.filter((a) => store.payload.workers.includes(a.id))
+    store.vacations62 = syncRows(store.vacations62, vacationRow62)
+  }
+  const fillVacation62 = () => {
+    store.vacations62 = store.payload.workers.map(vacationRow62)
+  }
+
+  const DATA_FIELDS = {
+    71: {
+      by_whom: null,
+      reason: 'Ishdagi yutuqlari uchun',
+      gift: null,
+      gift_type: null,
+      award_id: null
+    },
+    72: {
+      reason: null,
+      fine: null,
+      fine_type: null
+    },
+    73: {
+      reason: null,
+      type: null,
+      amount: null,
+      base: null
+    },
+    81: {
+      experience_year: null,
+      experience_month: null
     }
   }
-
-  const fillVacation62 = () => {
-    store.vacations62 = []
-    store.vacations62 = store.payload.workers.map((id) => {
-      const worker = store.workerList.filter((v) => v.id === id)[0]
-      return {
-        worker,
-        id,
-        from: null,
-        to: null,
-        reason: null,
-        department_id: [],
-        work_place_id: [],
-        orgCheck: [],
-        depCheck: [],
-        to_organization: null,
-        organizationType: 1,
-        departmentList: [],
-        loading: false,
-        lastVacation: null
-      }
-    })
-  }
-
   const generationData = (isFill = false) => {
     if (!store.payload.command_type) return
-    const typeId = store.payload.command_type
-
-    const objectSchema = {
-      71: {
-        by_whom: null,
-        reason: 'Ishdagi yutuqlari uchun',
-        gift: null,
-        gift_type: null,
-        award_id: null
-      },
-      72: {
-        reason: null,
-        fine: null,
-        fine_type: null
-      },
-      73: {
-        reason: null,
-        type: null,
-        amount: null,
-        base: null
-      },
-      81: {
-        experience_year: null,
-        experience_month: null
-      }
-    }
-
-    if (isFill) {
-      store.workerData = []
-      store.workerData = store.payload.workers.map((id) => {
-        const worker = store.workerList.filter((v) => v.id === id)[0]
-        return {
-          worker,
-          id,
-          ...(objectSchema[typeId] || {})
-        }
-      })
-    } else {
-      const oldValues = store.workerData.map((v) => v.id)
-      const id = store.payload.workers[store.payload.workers?.length - 1]
-      const worker = store.workerList.filter((x) => x.id === id)[0]
-
-      if (!oldValues.includes(id) && store.payload.workers.length > store.workerData.length) {
-        store.workerData.push({
-          worker,
-          id,
-          ...(objectSchema[typeId] || {})
-        })
-      } else if (store.payload.workers.length < store.workerData.length) {
-        store.workerData = store.workerData.filter((a) => store.payload.workers.includes(a.id))
-      }
-    }
+    const fields = DATA_FIELDS[store.payload.command_type]
+    const makeRow = (id) => ({ worker: workerOf(id), id, ...fields })
+    store.workerData = isFill
+      ? store.payload.workers.map(makeRow)
+      : syncRows(store.workerData, makeRow)
   }
 
   const onScrollEv = () => {
