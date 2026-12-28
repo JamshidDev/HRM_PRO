@@ -130,7 +130,13 @@ const _activityOrganization = async (payload) => {
   return await axios.get(`/v1/hr/dashboard/activity/organizations/${payload.id}`)
 }
 
+// «Tashkilot daraxti» tabi: doira serverda, faol rol bo'yicha.
+const _organizationTree = async () => {
+  return await axios.get(`/v1/hr/dashboard/organization-tree`)
+}
+
 export default {
+  _organizationTree,
   _overview,
   _unpaidLeaveUsage,
   _orgRating,
