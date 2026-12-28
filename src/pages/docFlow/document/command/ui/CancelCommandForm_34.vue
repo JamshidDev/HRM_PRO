@@ -1,13 +1,12 @@
 <script setup>
   import { UIDayPicker } from '@/components/index.js'
   import { useCommandFormStore } from '@/pages/docFlow/document/command/commandFormStore.js'
-  import { Info20Filled } from '@vicons/fluent'
   import { useComponentStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import validationRules from '@/utils/validationRules.js'
   import i18n from '@/i18n/index.js'
   import LastVacationItem from '@/pages/docFlow/document/command/ui/LastVacationItem.vue'
-  import { Eye24Regular } from '@vicons/fluent'
+  import { ChevronDown16Regular, Eye24Regular } from '@vicons/fluent'
 
   const store = useCommandFormStore()
   const componentStore = useComponentStore()
@@ -74,6 +73,13 @@
   const compensationLoading = ref(false)
   const salaryWithholdingLoading = ref(false)
 
+  const loadingRefs = {
+    [typeConfig.pensionCount]: pensionCountLoading,
+    [typeConfig.pensionCoefficient]: pensionCoefficientLoading,
+    [typeConfig.compensation]: compensationLoading,
+    [typeConfig.salaryWithHolding]: salaryWithholdingLoading
+  }
+
   const showPension = computed(() =>
     Boolean(store.form_34.command_additional.find((v) => v === typeConfig.pensionCount))
   )
@@ -102,15 +108,15 @@
       salaryWithholdingLoading.value = paramType === typeConfig.salaryWithHolding
       store._additionalData({ type: paramType }, (res) => {
         const { data, type } = res.data
+        // Ma'lumot topilmasa maydonlar bo'sh qoladi, qo'lda to'ldiriladi.
+        if (!data) return
 
         if (type === typeConfig.pensionCount) {
           store.form_34.pension_count.year = data.year
           store.form_34.pension_count.count = data.count
-          pensionCountLoading.value = false
         } else if (type === typeConfig.pensionCoefficient) {
           store.form_34.pension_coefficient.year = data.year
           store.form_34.pension_coefficient.coefficient = data.coefficient
-          pensionCoefficientLoading.value = false
         } else if (type === typeConfig.compensation) {
           store.form_34.compensation.period1 = data.period1
             ? new Date(data.period1).getTime()
@@ -119,7 +125,6 @@
             ? new Date(data.period2).getTime()
             : null
           store.form_34.compensation.rest_day = data.rest_day
-          compensationLoading.value = false
         } else if (type === typeConfig.salaryWithHolding) {
           store.form_34.salary_withholding.period1 = data.period1
             ? new Date(data.period1).getTime()
@@ -130,8 +135,9 @@
           store.form_34.salary_withholding.all_day = data.all_day
           store.form_34.salary_withholding.rest_day = data.rest_day
           store.form_34.salary_withholding.month = data.month
-          salaryWithholdingLoading.value = false
         }
+      }, () => {
+        loadingRefs[paramType].value = false
       })
     }
   )
@@ -224,7 +230,10 @@
     else return options_39
   })
 
+  const reasonOpen = ref(false)
+
   const onSelectReason = (v) => {
+    reasonOpen.value = false
     store.form_34.reasonId = v.id
     store.form_34.reason = v.id === 100 ? null : v.name
   }
@@ -272,6 +281,7 @@
         <div class="!w-full flex gap-2">
           <n-input
             :disabled="disableReasonInput"
+            :placeholder="disableReasonInput ? $t('content.choose') : undefined"
             rows="1"
             class="!w-full"
             type="textarea"
@@ -279,12 +289,13 @@
             :autosize="true"
             clearable
           />
-          <n-popover placement="bottom" trigger="click">
+          <n-popover v-model:show="reasonOpen" placement="bottom" trigger="click">
             <template #trigger>
-              <n-button type="primary" secondary round>
+              <n-button type="primary" secondary icon-placement="right">
                 <template #icon>
-                  <Info20Filled />
+                  <n-icon><ChevronDown16Regular /></n-icon>
                 </template>
+                {{ $t('content.choose') }}
               </n-button>
             </template>
             <div class="max-w-[400px] h-[300px] overflow-y-auto">
@@ -547,7 +558,7 @@
         <div class="col-span-12 @xl:col-span-6 @4xl:col-span-2">
           <n-form-item
             :show-feedback="false"
-            :label="$t(`documentPage.command.form.rest_day`)"
+            :label="$t(`content.month`)"
             path="salary_withholding.month"
           >
             <n-select

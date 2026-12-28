@@ -89,6 +89,7 @@
     (n) => {
       if (n > MAX_WORKERS) {
         store.payload.workers = store.payload.workers.slice(0, MAX_WORKERS)
+        store.workerData = store.workerData.filter((v) => store.payload.workers.includes(v.id))
         $Alert.validation(t('commandPage.form_26.max_workers', { max: MAX_WORKERS }))
       }
     }

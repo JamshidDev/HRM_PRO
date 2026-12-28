@@ -3,12 +3,14 @@
   import { useCommandFormStore } from '@/pages/docFlow/document/command/commandFormStore.js'
   import Utils from '@/utils/Utils.js'
   import validationRules from '@/utils/validationRules.js'
+  import { withDateOrder } from './dateOrderRules.js'
   import { Eye24Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
   const store = useCommandFormStore()
   const formRef = ref(null)
+  const rules = withDateOrder(validationRules.form_49, () => store.form_51.from)
 
   // Bu forma 51-54 (ijodiy/o'quv/qisman/to'liq ta'til) uchun umumiy. "Sababi"
   // label FAQAT Ijodiy ta'til (command_type 51) uchun "Asos xati"ga o'zgaradi.
@@ -60,7 +62,7 @@
   <n-form
     ref="formRef"
     :model="store.form_51"
-    :rules="validationRules.form_49"
+    :rules="rules"
     class="grid grid-cols-12 mb-8 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
   >
     <div class="col-span-12">

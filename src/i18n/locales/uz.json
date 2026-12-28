@@ -1876,6 +1876,7 @@
         "second_day": "Tarmoq jamoa kelishuvi (jamoa yoki mehnat shartnomasi)ga muvofiq",
         "additional": "Qo'shimchalar",
         "calculateVacation": "Ta'tilni hisoblash",
+        "dayUnit": "kun",
         "no-calculate": "Ta'til kuni hisoblanmagan!",
         "all_day": "Ta'til kuni",
         "contract_to_date": "Shartnomani tugash sanasi",

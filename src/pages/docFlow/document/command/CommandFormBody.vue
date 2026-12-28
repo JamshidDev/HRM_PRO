@@ -1,6 +1,7 @@
 <script setup>
   import { useDocumentDateLimit } from '@/composables/useDocumentDateLimit.js'
   import validationRules from '@/utils/validationRules.js'
+  import { isFormValidationRejection } from '@/utils/formValidationRejection.js'
   import { useComponentStore } from '@/store/modules/index.js'
   import { useCommandFormStore } from './commandFormStore.js'
   import { NAvatar, NSwitch } from 'naive-ui'
@@ -281,6 +282,8 @@
     store.payload.workers = []
     store.workerData = []
     store.workerList = []
+    // Pensioner va xodim id'lari boshqa-boshqa — aralashmasin.
+    store.knownWorkers = {}
     store.totalWorker = 0
     store.workerParams.page = 1
     store.workerParams.search = null
@@ -288,7 +291,7 @@
   }
 
   const onChangeWorker = () => {
-    store.form_32.command_additional = []
+    store.resetAdditional()
   }
 
   // Saqlash o'tmasa — birinchi qizil (bo'sh/xato) maydonga olib boradi.
@@ -325,13 +328,18 @@
     if (res.isValid) return res.data
     formRef.value?.restoreValidation()
     const p = store.payload
-    return { ...p, workers: p.worker ? [p.worker] : p.workers, worker_position_id: p.worker || undefined }
+    return {
+      ...p,
+      organization_id: p.organization_id?.[0]?.id,
+      workers: p.worker ? [p.worker] : p.workers,
+      worker_position_id: p.worker || undefined
+    }
   }
 
   // Forma + turga xos blok validatsiyasi; natija — backendga yuboriladigan data.
   const validateAll = () =>
     new Promise((resolve) => {
-      formRef.value?.validate(async (error) => {
+      const run = async (error) => {
         validationComponent()
         // Tanishuvchilar ham `confirmations` da ketadi — `role: 'view'`, navbatda turmaydi.
         const signers = store.sortableConfirmations.filter((v) => v.role !== 'view')
@@ -445,7 +453,15 @@
         } else {
           resolve({ isValid: false })
         }
-      })
+      }
+      // Ichki forma `validate()` xato maydonda REJECT qiladi — javobsiz qolmasin, aks holda
+      // «Asos» cheksiz yuklanadi va birinchi xatoga o'tish ishlamaydi.
+      formRef.value?.validate((error) =>
+        run(error).catch((e) => {
+          resolve({ isValid: false })
+          if (!isFormValidationRejection(e)) throw e
+        })
+      )
     })
   const validationComponent = () => {
     if (store.payload.command_type === 44) {
@@ -538,8 +554,28 @@
   // 80 (faqat FXSH) ga kirish/chiqishda xodim ro'yxati boshqa filtr bilan qayta yuklanadi.
   let prevCommandType = store.payload.command_type ?? null
   const CIVIL_CANCEL_TYPE = 80
+  // Bir nechta tur bitta formani (yoki maydonni) ishlatadi, lekin ma'nosi har turda boshqa —
+  // oldingi turdan qolgan qiymat yangi buyruqqa o'tib ketmasin.
+  const MED_COMMAND_TYPE = 38
+  const clearSharedFields = (from, to) => {
+    // 34 / 35 / 39 — sabablar ro'yxati (va id'lari) har birida boshqa.
+    store.form_34.reason = null
+    store.form_34.reasonId = null
+    // 51 — «Asos xati», 52–54 — «Sababi».
+    store.form_51.reason = null
+    // 71 / 73 / 81 — umumiy «Asos» (81 uni o'zi to'ldiradi).
+    store.commandBase = null
+    // 38 — tibbiy xulosa raqami / sanasi, qolganlarida — ogohlantirish xatiniki.
+    if (from === MED_COMMAND_TYPE || to === MED_COMMAND_TYPE) {
+      store.form_32.warning_number = null
+      store.form_32.warning_date = Date.now()
+    }
+  }
+  // Bitta xodimli turdan chiqqanda eslab qolinadi: qaytganda boshqa xodim bo'lsa «Qo'shimchalar» tozalanadi.
+  let lastSingleWorker = null
   const onChangeCommandType = () => {
     const commandId = store.payload.command_type
+    if (commandId !== prevCommandType) clearSharedFields(prevCommandType, commandId)
     const civilSwitched = (prevCommandType === CIVIL_CANCEL_TYPE) !== (commandId === CIVIL_CANCEL_TYPE)
     prevCommandType = commandId
     if (civilSwitched) {
@@ -556,16 +592,18 @@
     }
     if (commandIdList.includes(commandId)) {
       componentStore._enums()
+    }
+    // Tanlangan xodim yangi turning o'z maydoniga o'tadi: `worker` (bitta) yoki `workers` (ko'p).
+    if (singleSelectCommands.includes(commandId)) {
       if (store.payload.workers.length > 0) {
-        const val = store.workerList.filter((v) => v.id === store.payload.workers[0])[0]
-        store.payload.worker = val?.id
+        store.payload.worker = store.workerById(store.payload.workers[0])?.id ?? null
         store.payload.workers = []
+        if (store.payload.worker !== lastSingleWorker) onChangeWorker()
       }
-    } else {
-      if (store.payload.worker) {
-        store.payload.workers = [store.payload.worker]
-        store.payload.worker = null
-      }
+    } else if (store.payload.worker) {
+      lastSingleWorker = store.payload.worker
+      store.payload.workers = [store.payload.worker]
+      store.payload.worker = null
     }
 
     if (store.payload.command_type === 41) {
@@ -574,6 +612,8 @@
       fillVacation55()
     } else if (store.payload.command_type === 62) {
       fillVacation62()
+    } else if (store.payload.command_type === 61) {
+      generationVacation62()
     } else if ([71, 72, 73, 81].includes(store.payload.command_type)) {
       generationData(true)
     }
@@ -604,131 +644,74 @@
     { immediate: true }
   )
 
+  // Xodim qatorlari: tanlanganlarning har biriga bitta qator («Barchasini tanlash»da ham).
+  // Bor qatorlar kiritilgan qiymatlari bilan qoladi, olib tashlangan xodimniki o'chadi.
+  const syncRows = (rows, makeRow) => {
+    const ids = store.payload.workers
+    const kept = rows.filter((v) => ids.includes(v.id))
+    const keptIds = new Set(kept.map((v) => v.id))
+    return [...kept, ...ids.filter((id) => !keptIds.has(id)).map(makeRow)]
+  }
+
   // vacation 41
+  const vacationRow = (id) => ({
+    worker: store.workerById(id),
+    id,
+    from: null,
+    main_day: '21',
+    second_day: '0',
+    additional: null,
+    addList: [],
+    result: null,
+    lastVacation: null
+  })
   const generationVacation = () => {
-    const oldValues = store.vacations.map((v) => v.id)
-    const id = store.payload.workers[store.payload.workers?.length - 1]
-    const worker = store.workerList.filter((x) => x.id === id)[0]
-    if (!oldValues.includes(id) && store.payload.workers.length > store.vacations.length) {
-      store.vacations.push({
-        worker,
-        id,
-        from: null,
-        main_day: '21',
-        second_day: '0',
-        additional: null,
-        addList: [],
-        result: null,
-        lastVacation: null
-      })
-    } else if (store.payload.workers.length < store.vacations.length) {
-      store.vacations = store.vacations.filter((a) => store.payload.workers.includes(a.id))
-    }
+    store.vacations = syncRows(store.vacations, vacationRow)
   }
   const fillVacation = () => {
-    store.vacations = []
-    store.vacations = store.payload.workers.map((id) => {
-      const worker = store.workerList.filter((v) => v.id === id)[0]
-      return {
-        worker,
-        id,
-        from: null,
-        main_day: '21',
-        second_day: '0',
-        additional: null,
-        addList: [],
-        result: null,
-        lastVacation: null
-      }
-    })
+    store.vacations = store.payload.workers.map(vacationRow)
   }
 
   // vacation 55
+  const vacationRow55 = (id) => ({
+    worker: store.workerById(id),
+    id,
+    from: null,
+    to: null,
+    from_time: null,
+    to_time: null,
+    lastVacation: null,
+    group: 1,
+    work_day: null
+  })
   const generationVacation55 = () => {
-    const oldValues = store.vacations55.map((v) => v.id)
-    const id = store.payload.workers[store.payload.workers?.length - 1]
-    const worker = store.workerList.filter((x) => x.id === id)[0]
-    if (!oldValues.includes(id) && store.payload.workers.length > store.vacations55.length) {
-      store.vacations55.push({
-        worker,
-        id,
-        from: null,
-        to: null,
-        from_time: null,
-        to_time: null,
-        lastVacation: null,
-        group: 1,
-        work_day: null
-      })
-    } else if (store.payload.workers.length < store.vacations55.length) {
-      store.vacations55 = store.vacations55.filter((a) => store.payload.workers.includes(a.id))
-    }
+    store.vacations55 = syncRows(store.vacations55, vacationRow55)
   }
   const fillVacation55 = () => {
-    store.vacations55 = []
-    store.vacations55 = store.payload.workers.map((id) => {
-      const worker = store.workerList.filter((v) => v.id === id)[0]
-      return {
-        worker,
-        id,
-        from: null,
-        to: null,
-        from_time: null,
-        to_time: null,
-        lastVacation: null,
-        group: 1,
-        work_day: null
-      }
-    })
+    store.vacations55 = store.payload.workers.map(vacationRow55)
   }
 
+  const vacationRow62 = (id) => ({
+    worker: store.workerById(id),
+    id,
+    from: null,
+    to: null,
+    reason: null,
+    department_id: [],
+    work_place_id: [],
+    orgCheck: [],
+    depCheck: [],
+    to_organization: null,
+    organizationType: 1,
+    departmentList: [],
+    loading: false,
+    lastVacation: null
+  })
   const generationVacation62 = () => {
-    const oldValues = store.vacations62.map((v) => v.id)
-    const id = store.payload.workers[store.payload.workers?.length - 1]
-    const worker = store.workerList.filter((x) => x.id === id)[0]
-    if (!oldValues.includes(id) && store.payload.workers.length > store.vacations62.length) {
-      store.vacations62.push({
-        worker,
-        id,
-        from: null,
-        to: null,
-        reason: null,
-        department_id: [],
-        work_place_id: [],
-        orgCheck: [],
-        depCheck: [],
-        to_organization: null,
-        organizationType: 1,
-        departmentList: [],
-        loading: false,
-        lastVacation: null
-      })
-    } else if (store.payload.workers.length < store.vacations62.length) {
-      store.vacations62 = store.vacations62.filter((a) => store.payload.workers.includes(a.id))
-    }
+    store.vacations62 = syncRows(store.vacations62, vacationRow62)
   }
-
   const fillVacation62 = () => {
-    store.vacations62 = []
-    store.vacations62 = store.payload.workers.map((id) => {
-      const worker = store.workerList.filter((v) => v.id === id)[0]
-      return {
-        worker,
-        id,
-        from: null,
-        to: null,
-        reason: null,
-        department_id: [],
-        work_place_id: [],
-        orgCheck: [],
-        depCheck: [],
-        to_organization: null,
-        organizationType: 1,
-        departmentList: [],
-        loading: false,
-        lastVacation: null
-      }
-    })
+    store.vacations62 = store.payload.workers.map(vacationRow62)
   }
 
   const generationData = (isFill = false) => {
@@ -760,31 +743,14 @@
       }
     }
 
-    if (isFill) {
-      store.workerData = []
-      store.workerData = store.payload.workers.map((id) => {
-        const worker = store.workerList.filter((v) => v.id === id)[0]
-        return {
-          worker,
-          id,
-          ...(objectSchema[typeId] || {})
-        }
-      })
-    } else {
-      const oldValues = store.workerData.map((v) => v.id)
-      const id = store.payload.workers[store.payload.workers?.length - 1]
-      const worker = store.workerList.filter((x) => x.id === id)[0]
-
-      if (!oldValues.includes(id) && store.payload.workers.length > store.workerData.length) {
-        store.workerData.push({
-          worker,
-          id,
-          ...(objectSchema[typeId] || {})
-        })
-      } else if (store.payload.workers.length < store.workerData.length) {
-        store.workerData = store.workerData.filter((a) => store.payload.workers.includes(a.id))
-      }
-    }
+    const makeRow = (id) => ({
+      worker: store.workerById(id),
+      id,
+      ...(objectSchema[typeId] || {})
+    })
+    store.workerData = isFill
+      ? store.payload.workers.map(makeRow)
+      : syncRows(store.workerData, makeRow)
   }
 
   const onScrollEv = () => {

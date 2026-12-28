@@ -6,6 +6,7 @@
   import UIHelper from '@utils/UIHelper.js'
   import Utils from '@/utils/Utils.js'
   import validationRules from '@/utils/validationRules.js'
+  import { withDateOrder } from './dateOrderRules.js'
   import { Warning24Filled, DocumentDismiss20Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
 
@@ -13,6 +14,7 @@
   const store = useCommandFormStore()
   const componentStore = useComponentStore()
   const formRef = ref(null)
+  const rules = withDateOrder(validationRules.form_8, () => store.form_8.from)
   const termError = ref(null)
   const DAY = 86400000
 
@@ -193,7 +195,7 @@
   <n-form
     ref="formRef"
     :model="store.form_8"
-    :rules="validationRules.form_8"
+    :rules="rules"
     class="grid grid-cols-12 mb-8 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
   >
     <div class="col-span-12 @xl:col-span-6">

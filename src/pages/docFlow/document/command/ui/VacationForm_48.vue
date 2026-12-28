@@ -4,6 +4,7 @@
   import { useComponentStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import validationRules from '@/utils/validationRules.js'
+  import { withDateOrder } from './dateOrderRules.js'
   import { Eye24Regular } from '@vicons/fluent'
   import i18n from '@/i18n/index.js'
   const { t } = i18n.global
@@ -11,6 +12,7 @@
   const store = useCommandFormStore()
   const componentStore = useComponentStore()
   const formRef = ref(null)
+  const rules = withDateOrder(validationRules.form_48, () => store.form_48.from)
   const onSubmit = async (mainData) => {
     let data = null
     await formRef.value?.validate(async (error) => {
@@ -57,7 +59,7 @@
   <n-form
     ref="formRef"
     :model="store.form_48"
-    :rules="validationRules.form_48"
+    :rules="rules"
     class="grid grid-cols-12 mb-8 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
   >
     <div class="col-span-12">

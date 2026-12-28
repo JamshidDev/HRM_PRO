@@ -1860,6 +1860,7 @@
         "second_day": "Under the sectoral collective agreement (collective or employment contract)",
         "additional": "Attachments",
         "calculateVacation": "Calculate vacation",
+        "dayUnit": "days",
         "no-calculate": "Vacation days not calculated!",
         "all_day": "Vacation days",
         "contract_to_date": "Contract end date",
