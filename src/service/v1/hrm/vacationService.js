@@ -22,6 +22,11 @@ const _vacationLeftovers = async (payload) => {
   return await axios.get(`/v1/hr/vacations/leftovers`, { params: payload.params })
 }
 
+// Ta'tillar grafigidagi ish yillari va kunlar (46-buyruq).
+const _schedulePeriods = async (payload) => {
+  return await axios.get(`/v1/hr/vacations/schedule-periods`, { params: payload.params })
+}
+
 const _reasonTypes = async (payload) => {
   return await axios.get(`/v1/hr/enums/reason-types`, { params: payload.params })
 }
@@ -41,6 +46,7 @@ const _lastAnnual = async (payload) => {
 }
 
 export default {
+  _schedulePeriods,
   _lastAnnual,
   _vacationCalculate,
   _vacationDates,
