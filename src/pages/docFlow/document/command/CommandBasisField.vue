@@ -200,7 +200,7 @@
   <div v-if="supported" class="col-span-12 flex flex-col gap-1.5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="text-sm font-medium text-textColor1">{{ $t('documentPage.command.basis.label') }}</span>
+        <span class="pl-0.5 text-sm text-textColor1">{{ $t('documentPage.command.basis.label') }}</span>
         <span :title="$t(`documentPage.command.basis.state${stateMeta.key}`)">
           <UIChip :tone="stateMeta.tone" :icon="stateMeta.icon" compact :label="$t(`documentPage.command.basis.chip${stateMeta.key}`)" />
         </span>
@@ -316,7 +316,6 @@
     <n-input
       v-model:value="store.payload.basis"
       type="textarea"
-      size="small"
       :autosize="{ minRows: 1, maxRows: 4 }"
       :maxlength="1000"
       :loading="defaultLoading"

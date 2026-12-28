@@ -61,6 +61,7 @@
 
 <template>
   <UIModal
+    compact
     v-model:visible="store.visible"
     :width="isFullscreen ? '100vw' : 1200"
     :max-width="isFullscreen ? '100vw' : undefined"
@@ -68,7 +69,7 @@
     :card-class="['command-form', isFullscreen && 'command-form--fullscreen']"
   >
     <template #header>
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2 px-4">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3">
         <div class="flex items-center gap-3 min-w-0">
           <n-button
             secondary
@@ -112,7 +113,7 @@
             <template #icon>
               <DismissCircle32Filled />
             </template>
-            {{ $t('content.cancel') }}
+            {{ $t('content.close') }}
           </n-button>
           <n-button
             v-if="!isLegacy"
@@ -145,9 +146,8 @@
          bo'lsa o'ng ustundagi yopishqoq (sticky) imzolovchilar bloki ishlamay qoladi.
          Element bitta qoladi — almashganda forma qayta yaratilmaydi, kiritilganlar saqlanadi. -->
     <div
-      :style="isFullscreen ? null : { height: 'calc(100vh - 100px)' }"
-      class="px-1"
-      :class="isFullscreen ? 'max-w-[1760px] mx-auto' : 'overflow-y-auto overflow-x-hidden'"
+      :style="isFullscreen ? null : { height: 'calc(100vh - 76px)' }"
+      :class="isFullscreen ? 'max-w-[1760px] mx-auto px-1' : 'overflow-y-auto overflow-x-hidden pl-1 pr-3 -mr-2'"
     >
       <CommandFormBody v-show="!isLegacy" ref="bodyRef" mode="create" :wide="isFullscreen" />
       <LegacyCommandBody v-if="legacyMounted" v-show="isLegacy" ref="legacyRef" />

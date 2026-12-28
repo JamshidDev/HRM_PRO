@@ -307,7 +307,7 @@
 </script>
 
 <template>
-  <div class="mb-6 flex flex-col gap-2">
+  <div v-if="store.vacations.length" class="mb-2 flex flex-col gap-2">
     <div
       v-for="(item, idx) in store.vacations"
       :key="item.id"
@@ -428,7 +428,7 @@
       <!-- 1-qator: kiritiladigan maydonlar -->
       <div class="flex flex-wrap items-end gap-2">
         <div class="w-[165px]">
-          <div class="mb-0.5 truncate text-xs text-textColor2">
+          <div class="mb-1 truncate text-xs text-textColor2">
             {{ $t('documentPage.command.form.from') }}
           </div>
           <UIDayPicker
@@ -440,7 +440,7 @@
         </div>
         <div class="w-[110px]">
           <div
-            class="mb-0.5 truncate text-xs text-textColor2"
+            class="mb-1 truncate text-xs text-textColor2"
             :title="$t('documentPage.command.form.main_day')"
           >
             {{ $t('documentPage.command.form.main_day') }}
@@ -454,7 +454,7 @@
           />
         </div>
         <div class="min-w-[260px] flex-1">
-          <div class="mb-0.5 text-xs text-textColor2">{{ $t('commandPage.form_41.add_days') }}</div>
+          <div class="mb-1 text-xs text-textColor2">{{ $t('commandPage.form_41.add_days') }}</div>
           <n-select
             :value="null"
             :options="freeOptions(item)"
@@ -489,7 +489,7 @@
           <n-input-number
             :id="extraInputId(item, sub.id)"
             v-model:value="sub.day"
-            class="w-[76px] shrink-0"
+            class="w-[88px] shrink-0"
             size="small"
             :min="0"
             :max="MAX_DAYS"
@@ -522,7 +522,7 @@
       <!-- 2-qator: natija — kiritilishi bilan o'zi to'ladi, joyida tuzatiladi -->
       <div class="flex flex-wrap items-end gap-2">
         <div class="min-w-[92px] flex-[2]">
-          <div class="mb-0.5 truncate text-xs text-textColor2">
+          <div class="mb-1 truncate text-xs text-textColor2">
             {{ $t('commandPage.form_41.all_day') }}
           </div>
           <n-input-number
@@ -537,7 +537,7 @@
           />
         </div>
         <div v-for="field in DATE_FIELDS" :key="field.key" class="min-w-[125px] flex-[3]">
-          <div class="mb-0.5 truncate text-xs text-textColor2" :title="$t(field.label)">
+          <div class="mb-1 truncate text-xs text-textColor2" :title="$t(field.label)">
             {{ $t(field.label) }}
           </div>
           <UIDayPicker

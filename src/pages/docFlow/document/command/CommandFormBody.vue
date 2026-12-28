@@ -893,7 +893,7 @@
         <!--      Command header-->
         <div class="col-span-12">
           <div
-            class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
+            class="form-card grid grid-cols-12 gap-2 border border-surface-line border-dashed px-3 py-2 rounded-md bg-surface-ground"
           >
             <div class="col-span-6 @4xl:col-span-2">
               <n-form-item
@@ -933,7 +933,7 @@
 
         <div v-if="!isFreeCommand" class="col-span-12">
           <div
-            class="mt-6 grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
+            class="mt-2 form-card grid grid-cols-12 gap-2 border border-surface-line border-dashed px-3 py-2 rounded-md bg-surface-ground"
           >
             <div
               class="col-span-12 @xl:col-span-6 flex"
@@ -1035,7 +1035,7 @@
             </div>
           </div>
         </div>
-        <div class="col-span-12 mt-4">
+        <div class="col-span-12 mt-2">
           <template v-if="store.payload.command_type === 41">
             <VacationForm_41 ref="vacationForm_41" />
           </template>
@@ -1163,7 +1163,7 @@
           </template>
           <div
             v-if="showBasis"
-            class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground mt-4"
+            class="form-card grid grid-cols-12 gap-2 border border-surface-line border-dashed px-3 py-2 rounded-md bg-surface-ground mt-2 first:mt-0"
           >
             <CommandBasisField ref="basisField" :get-data="basisData" />
           </div>
@@ -1171,9 +1171,9 @@
       </div>
       <!-- Imzolovchilar. To'liq ekranda — o'ng ustun, skrollda yopishib turadi. -->
       <div
-        class="col-span-12 mt-6"
+        class="col-span-12 mt-2"
         :class="{
-          'mb-6': !isEdit,
+          'mb-2': !isEdit,
           '@7xl:col-span-5 @7xl:mt-0 @7xl:self-start @7xl:sticky @7xl:top-0 @7xl:max-h-[calc(100dvh-110px)] @7xl:overflow-y-auto @7xl:overflow-x-hidden @7xl:mb-0':
             isWide
         }"
@@ -1185,7 +1185,7 @@
           {{ $t('documentPage.command.dataTab.sectionSigners') }}
         </div>
         <div
-          class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
+          class="form-card grid grid-cols-12 gap-2 border border-surface-line border-dashed px-3 py-2 rounded-md bg-surface-ground"
         >
           <div class="col-span-12">
             <n-form-item :label="$t(`documentPage.command.form.director_id`)" path="director_id">
@@ -1205,7 +1205,7 @@
             </n-form-item>
           </div>
           <!-- Tahrirda kelishuvchilar faqat ko'rinadi; qalam bosilsa — shu yerda tahrirlanadi. -->
-          <div v-if="!signerEditorOpen" class="col-span-12 pb-2">
+          <div v-if="!signerEditorOpen" class="col-span-12">
             <CommandSignersSummary
               :can-edit="canEditSigners && !readonly"
               @edit="editingSigners = true"
@@ -1241,7 +1241,6 @@
             >
               <n-select
                 :disabled="!store.payload.director_id"
-                size="large"
                 value-field="id"
                 multiple
                 v-model:value="store.payload.confirmations"
@@ -1257,7 +1256,7 @@
               />
             </n-form-item>
           </div>
-          <div v-if="signerEditorOpen && store.sortableConfirmations?.length" class="col-span-12 pb-1">
+          <div v-if="signerEditorOpen && store.sortableConfirmations?.length" class="col-span-12">
             <CommandSigners />
           </div>
         </div>
@@ -1270,5 +1269,21 @@
   /* Faqat ko'rish rejimi — maydonlar o'qiladi, lekin o'zgartirilmaydi. */
   .command-form-body.is-readonly :deep(form) {
     pointer-events: none;
+  }
+  /* Xato matni uchun joy faqat xato chiqqanda ochiladi — karta ixcham turadi. */
+  .form-card :deep(.n-form-item-feedback-wrapper) {
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+  }
+  /* Kechikish: maydondan chiqib tugma bosilganda u kursor ostidan siljib ketmasin. */
+  .form-card :deep(.n-form-item-feedback-wrapper:has(.n-form-item-feedback)) {
+    max-height: 60px;
+    transition: max-height 0.15s ease 0.3s;
+  }
+  /* Kelishuvchi qatori: chekkasi yuqoridagi input'lar bilan bir chiziqda. */
+  .form-card :deep(.signer-row) {
+    padding: 4px 12px;
+    border-radius: 8px;
   }
 </style>
