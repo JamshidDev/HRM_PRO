@@ -1860,6 +1860,7 @@
         "second_day": "Under the sectoral collective agreement (collective or employment contract)",
         "additional": "Attachments",
         "calculateVacation": "Calculate vacation",
+        "dayUnit": "days",
         "no-calculate": "Vacation days not calculated!",
         "all_day": "Vacation days",
         "contract_to_date": "Contract end date",
@@ -5381,7 +5382,9 @@
       "notConfirmed": "Not confirmed",
       "uploads": "uploaded",
       "uploadOpen": "Upload open",
-      "uploadClosed": "Upload closed"
+      "uploadClosed": "Upload closed",
+      "uploadOpenUntil": "Upload open — until {date}",
+      "deadlinePassed": "Deadline passed"
     },
     "name": "Upload report",
     "latest": "Latest",
@@ -5511,6 +5514,35 @@
     "bulkSkipped": "{n} organizations skipped (error or no data)",
     "openAll": "Open all",
     "closeAll": "Close all",
+    "openPeriod": {
+      "title": "Open report upload",
+      "months": "Months",
+      "selectAll": "Select all",
+      "deadline": "Deadline (this date included)",
+      "open": "Open",
+      "cancel": "Cancel",
+      "selectMonths": "Select at least one month",
+      "selectDeadline": "Select a deadline"
+    },
+    "statusHistory": {
+      "button": "Open history",
+      "title": "Report upload — open history",
+      "search": "Search by organization",
+      "total": "Total",
+      "columns": {
+        "organization": "Organization",
+        "period": "Period",
+        "action": "Action",
+        "deadline": "Deadline",
+        "causer": "Who",
+        "createdAt": "Time"
+      },
+      "action": {
+        "open": "Opened",
+        "close": "Closed",
+        "deadlineUpdate": "Deadline updated"
+      }
+    },
     "participation": {
       "markOn": "Submits report",
       "markOff": "Does not submit",
@@ -5564,6 +5596,8 @@
       "department": "Department",
       "position": "Position",
       "monthsCount": "Months count",
+      "marta": "Times",
+      "summa": "Amount",
       "times": "Times",
       "amount": "Amount",
       "export": "Export to Excel",
@@ -7332,6 +7366,8 @@
     "onecDesc": "Upload from Excel is blocked",
     "noneOption": "Does not upload",
     "noneDesc": "Report is not uploaded at all (parent organization uploads it)",
+    "requireAllForms": "Block confirmation until all forms are uploaded",
+    "requireAllFormsDesc": "The organization report cannot be confirmed until all four forms are uploaded: monthly report, INPS annex 4, annex 5 and payments",
     "reset": "Default",
     "resetHint": "«Default» removes the restriction and returns to «Both».",
     "saved": "Saved",
@@ -9415,5 +9451,13 @@
       "viewed": "Unanswered",
       "answered": "Answered"
     }
+  },
+  "medal3d": {
+    "front": "Front",
+    "back": "Back",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "open": "Click for 3D view",
+    "error": "The 3D view did not open"
   }
 }

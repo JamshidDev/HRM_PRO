@@ -1,6 +1,7 @@
 <script setup>
   import { useDocumentDateLimit } from '@/composables/useDocumentDateLimit.js'
   import validationRules from '@/utils/validationRules.js'
+  import { isFormValidationRejection } from '@/utils/formValidationRejection.js'
   import { useComponentStore } from '@/store/modules/index.js'
   import { useCommandFormStore } from './commandFormStore.js'
   import { NAvatar, NSwitch } from 'naive-ui'
@@ -285,7 +286,6 @@
     if (!added.length && kept.length === rows.length) return rows
     return [...kept, ...added.map(makeRow)]
   }
-  const workerOf = (id) => store.workerList.find((v) => v.id === id)
 
   const onChangeWorkers = () => {
     limitWorkers()
@@ -311,6 +311,8 @@
     store.payload.workers = []
     store.workerData = []
     store.workerList = []
+    // Pensioner va xodim id'lari boshqa-boshqa — aralashmasin.
+    store.knownWorkers = {}
     store.totalWorker = 0
     store.workerParams.page = 1
     store.workerParams.search = null
@@ -318,7 +320,7 @@
   }
 
   const onChangeWorker = () => {
-    store.form_32.command_additional = []
+    store.resetAdditional()
   }
 
   // Saqlash o'tmasa — birinchi qizil (bo'sh/xato) maydonga olib boradi.
@@ -355,13 +357,18 @@
     if (res.isValid) return res.data
     formRef.value?.restoreValidation()
     const p = store.payload
-    return { ...p, workers: p.worker ? [p.worker] : p.workers, worker_position_id: p.worker || undefined }
+    return {
+      ...p,
+      organization_id: p.organization_id?.[0]?.id,
+      workers: p.worker ? [p.worker] : p.workers,
+      worker_position_id: p.worker || undefined
+    }
   }
 
   // Forma + turga xos blok validatsiyasi; natija — backendga yuboriladigan data.
   const validateAll = () =>
     new Promise((resolve) => {
-      formRef.value?.validate(async (error) => {
+      const run = async (error) => {
         validationComponent()
         accountantTouched.value = true
         if (accountantMissing.value) {
@@ -465,7 +472,15 @@
         } else {
           resolve({ isValid: false })
         }
-      })
+      }
+      // Ichki forma `validate()` xato maydonda REJECT qiladi — javobsiz qolmasin, aks holda
+      // «Asos» cheksiz yuklanadi va birinchi xatoga o'tish ishlamaydi.
+      formRef.value?.validate((error) =>
+        run(error).catch((e) => {
+          resolve({ isValid: false })
+          if (!isFormValidationRejection(e)) throw e
+        })
+      )
     })
   const validationComponent = () => {
     if (store.payload.command_type === 44) {
@@ -558,8 +573,28 @@
   // 80 (faqat FXSH) ga kirish/chiqishda xodim ro'yxati boshqa filtr bilan qayta yuklanadi.
   let prevCommandType = store.payload.command_type ?? null
   const CIVIL_CANCEL_TYPE = 80
+  // Bir nechta tur bitta formani (yoki maydonni) ishlatadi, lekin ma'nosi har turda boshqa —
+  // oldingi turdan qolgan qiymat yangi buyruqqa o'tib ketmasin.
+  const MED_COMMAND_TYPE = 38
+  const clearSharedFields = (from, to) => {
+    // 34 / 35 / 39 — sabablar ro'yxati (va id'lari) har birida boshqa.
+    store.form_34.reason = null
+    store.form_34.reasonId = null
+    // 51 — «Asos xati», 52–54 — «Sababi».
+    store.form_51.reason = null
+    // 71 / 73 / 81 — umumiy «Asos» (81 uni o'zi to'ldiradi).
+    store.commandBase = null
+    // 38 — tibbiy xulosa raqami / sanasi, qolganlarida — ogohlantirish xatiniki.
+    if (from === MED_COMMAND_TYPE || to === MED_COMMAND_TYPE) {
+      store.form_32.warning_number = null
+      store.form_32.warning_date = Date.now()
+    }
+  }
+  // Bitta xodimli turdan chiqqanda eslab qolinadi: qaytganda boshqa xodim bo'lsa «Qo'shimchalar» tozalanadi.
+  let lastSingleWorker = null
   const onChangeCommandType = () => {
     const commandId = store.payload.command_type
+    if (commandId !== prevCommandType) clearSharedFields(prevCommandType, commandId)
     const civilSwitched = (prevCommandType === CIVIL_CANCEL_TYPE) !== (commandId === CIVIL_CANCEL_TYPE)
     prevCommandType = commandId
     if (civilSwitched) {
@@ -576,16 +611,18 @@
     }
     if (commandIdList.includes(commandId)) {
       componentStore._enums()
+    }
+    // Tanlangan xodim yangi turning o'z maydoniga o'tadi: `worker` (bitta) yoki `workers` (ko'p).
+    if (singleSelectCommands.includes(commandId)) {
       if (store.payload.workers.length > 0) {
-        const val = store.workerList.filter((v) => v.id === store.payload.workers[0])[0]
-        store.payload.worker = val?.id
+        store.payload.worker = store.workerById(store.payload.workers[0])?.id ?? null
         store.payload.workers = []
+        if (store.payload.worker !== lastSingleWorker) onChangeWorker()
       }
-    } else {
-      if (store.payload.worker) {
-        store.payload.workers = [store.payload.worker]
-        store.payload.worker = null
-      }
+    } else if (store.payload.worker) {
+      lastSingleWorker = store.payload.worker
+      store.payload.workers = [store.payload.worker]
+      store.payload.worker = null
     }
 
     limitWorkers()
@@ -596,6 +633,8 @@
       fillVacation55()
     } else if (store.payload.command_type === 62) {
       fillVacation62()
+    } else if (store.payload.command_type === 61) {
+      generationVacation62()
     } else if ([71, 72, 73, 81].includes(store.payload.command_type)) {
       generationData(true)
     }
@@ -628,7 +667,7 @@
 
   // vacation 41
   const vacationRow = (id) => ({
-    worker: workerOf(id),
+    worker: store.workerById(id),
     id,
     from: null,
     main_day: '21',
@@ -647,7 +686,7 @@
 
   // vacation 55
   const vacationRow55 = (id) => ({
-    worker: workerOf(id),
+    worker: store.workerById(id),
     id,
     from: null,
     to: null,
@@ -665,7 +704,7 @@
   }
 
   const vacationRow62 = (id) => ({
-    worker: workerOf(id),
+    worker: store.workerById(id),
     id,
     from: null,
     to: null,
@@ -714,7 +753,7 @@
   const generationData = (isFill = false) => {
     if (!store.payload.command_type) return
     const fields = DATA_FIELDS[store.payload.command_type]
-    const makeRow = (id) => ({ worker: workerOf(id), id, ...fields })
+    const makeRow = (id) => ({ worker: store.workerById(id), id, ...fields })
     store.workerData = isFill
       ? store.payload.workers.map(makeRow)
       : syncRows(store.workerData, makeRow)

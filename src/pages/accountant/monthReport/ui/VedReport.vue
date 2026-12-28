@@ -19,7 +19,13 @@
     }))
   )
 
-  // n-data-table ustunlari — 5 ta asosiy + har ved uchun bitta (marta = oy soni).
+  // Ved summasini minglik ajratgich bilan ko'rsatadi (qiymat yo'q → 0).
+  const fmtAmount = (v) => {
+    const n = Number(v) || 0
+    return n ? n.toLocaleString('ru-RU') : 0
+  }
+
+  // n-data-table ustunlari — 5 ta asosiy + har ved uchun bitta (summa).
   const columns = computed(() => {
     const base = [
       {
@@ -63,20 +69,35 @@
         align: 'center'
       }
     ]
+    // Har ved — guruh ustun: sarlavhasi «kod + nom», ostida ikki ustun: Marta + Summa.
     const veds = store.vedReportColumns.map((c) => ({
       title: () =>
         h('div', { title: c.name, class: 'text-center' }, [
           h('div', { class: 'font-mono' }, c.code),
           h(
             'div',
-            { class: 'text-[11px] text-textColor3 truncate max-w-[130px]' },
+            { class: 'text-[11px] text-textColor3 truncate max-w-[160px]' },
             c.name || ''
           )
         ]),
       key: `ved_${c.code}`,
-      width: 120,
       align: 'center',
-      render: (row) => row.veds?.[c.code] ?? 0
+      children: [
+        {
+          title: t('monthReport.vedReport.marta'),
+          key: `vedc_${c.code}`,
+          width: 72,
+          align: 'center',
+          render: (row) => row.ved_counts?.[c.code] ?? 0
+        },
+        {
+          title: t('monthReport.vedReport.summa'),
+          key: `veds_${c.code}`,
+          width: 120,
+          align: 'right',
+          render: (row) => fmtAmount(row.veds?.[c.code])
+        }
+      ]
     }))
     return [...base, ...veds]
   })

@@ -15,6 +15,11 @@
   import newYearBanner from '@/assets/images/home/banner-new-year.webp'
   import BannerFireworks from '@/components/effects/BannerFireworks.vue'
   import railwayDayBanner from '@/assets/images/home/banner-railway-day.jpg'
+  import YearReviewBanner from './yearReview/YearReviewBanner.vue'
+
+  // «2026-yil yakunlari» (DAS-22522): raqamlar hali test bazadan, shuning uchun faqat lokal ishga tushirishda ko'rinadi
+  const SHOW_YEAR_REVIEW = import.meta.env.DEV
+  const YearReview = defineAsyncComponent(() => import('./yearReview/YearReview.vue'))
 
   const BANNERS = [
     {
@@ -32,11 +37,9 @@
       // Ustida uzluksiz salyut (BannerFireworks)
       fireworks: true
     },
-    {
-      key: 'railway-day',
-      image: railwayDayBanner,
-      alt: "Temiryo'lchilar kuni muborak"
-    }
+    SHOW_YEAR_REVIEW
+      ? { key: 'year-review', alt: "HRM PRO: 2026-yil yakunlari, köriş" }
+      : { key: 'railway-day', image: railwayDayBanner, alt: "Temiryo'lchilar kuni muborak" }
   ]
 
   /**
@@ -46,33 +49,38 @@
    * o'q tugmalari bilan ular orasida yurish mumkin. `rounded` — bannerlar burchagi
    * rasmning o'zida chizilgan, ko'ruvchi ham burchaklarni aylantirib ko'rsatadi.
    */
-  const openBanner = (index) => {
-    window.$openViewer?.(
-      BANNERS.map((v) => v.image),
-      index,
-      { rounded: true }
-    )
+  const images = BANNERS.filter((v) => v.image).map((v) => v.image)
+  const yearReviewFrom = ref(null) // banner o'rni; bor bo'lsa «Yil yakunlari» oynasi ochiq
+  const openBanner = (banner, event) => {
+    if (banner.key === 'year-review') {
+      yearReviewFrom.value = event.currentTarget.getBoundingClientRect()
+      return
+    }
+    window.$openViewer?.(images, images.indexOf(banner.image), { rounded: true })
   }
 </script>
 
 <template>
   <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
     <button
-      v-for="(banner, index) in BANNERS"
+      v-for="banner in BANNERS"
       :key="banner.key"
       type="button"
       class="banner"
       :class="{ 'banner--gradient': banner.gradient }"
       :aria-label="banner.alt"
-      @click="openBanner(index)"
+      @click="openBanner(banner, $event)"
     >
+      <YearReviewBanner v-if="banner.key === 'year-review'" />
       <img
+        v-else
         :src="banner.image"
         :alt="banner.alt"
         :class="banner.gradient ? 'banner__art' : 'banner__cover'"
       />
       <BannerFireworks v-if="banner.fireworks" />
     </button>
+    <YearReview v-if="yearReviewFrom" :from="yearReviewFrom" @close="yearReviewFrom = null" />
   </div>
 </template>
 

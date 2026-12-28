@@ -1891,6 +1891,7 @@
         "second_day": "Tarmoq jamoa kelişuvi (jamoa yoki mehnat şartnomasi)ga muvofiq",
         "additional": "Qöşimçalar",
         "calculateVacation": "Ta'tilni hisoblaş",
+        "dayUnit": "kun",
         "no-calculate": "Ta'til kuni hisoblanmagan!",
         "all_day": "Ta'til kuni",
         "contract_to_date": "Şartnomani tugaş sanasi",
@@ -5656,7 +5657,9 @@
       "notConfirmed": "Tasdiqlanmagan",
       "uploads": "ta yuklangan",
       "uploadOpen": "Yuklaş oçiq",
-      "uploadClosed": "Yuklaş yopiq"
+      "uploadClosed": "Yuklaş yopiq",
+      "uploadOpenUntil": "Yuklaş oçiq — {date} gaça",
+      "deadlinePassed": "Muddat tugadi"
     },
     "name": "Hisobot yuklaş",
     "latest": "Oxirgi",
@@ -5794,6 +5797,35 @@
     "bulkSkipped": "{n} ta korxona ötkazib yuborildi (xato yoki ma'lumot yöq)",
     "openAll": "Hammasini oçiş",
     "closeAll": "Hammasini yopiş",
+    "openPeriod": {
+      "title": "Hisobot yuklaşni oçiş",
+      "months": "Oylar",
+      "selectAll": "Hammasini belgilaş",
+      "deadline": "Muddat (şu sana ham kiradi)",
+      "open": "Oçiş",
+      "cancel": "Bekor",
+      "selectMonths": "Kamida bitta oy tanlang",
+      "selectDeadline": "Muddatni tanlang"
+    },
+    "statusHistory": {
+      "button": "Oçiş tariхi",
+      "title": "Hisobot yuklaş — oçiş tariхi",
+      "search": "Korхona bo'yiça qidiriş",
+      "total": "Jami",
+      "columns": {
+        "organization": "Korхona",
+        "period": "Davr",
+        "action": "Amal",
+        "deadline": "Muddat",
+        "causer": "Kim",
+        "createdAt": "Vaqt"
+      },
+      "action": {
+        "open": "Oçildi",
+        "close": "Yopildi",
+        "deadlineUpdate": "Muddat yangilandi"
+      }
+    },
     "participation": {
       "markOn": "Hisobot yuklaydi",
       "markOff": "Hisobot yuklamaydi",
@@ -5857,6 +5889,8 @@
       "department": "Bölim",
       "position": "Lavozim",
       "monthsCount": "Oylar soni",
+      "marta": "Marta",
+      "summa": "Summa",
       "times": "Marta",
       "amount": "Summa",
       "export": "Excelga yuklaş",
@@ -7707,6 +7741,8 @@
     "onecDesc": "Excel dan yuklaş bloklangan",
     "noneOption": "Umuman yuklamaydi",
     "noneDesc": "Hisobot umuman yuklanmaydi (ota korxona yuklaydi)",
+    "requireAllForms": "Hammasi yuklanmasa tasdiqlab bo‘lmasin",
+    "requireAllFormsDesc": "Oylik hisobot, INPS 4-ilova, 5-ilova va to‘lovlar — to‘rttasi ham yuklanmaguncha korxona hisoboti tasdiqlanmaydi",
     "reset": "Standart",
     "resetHint": "«Standart» bosilsa, çeklov olib taşlanadi va «Ikkalasi» holatiga qaytadi.",
     "saved": "Saqlandi",
@@ -9869,5 +9905,13 @@
       "viewed": "Javobsiz",
       "answered": "Javob berildi"
     }
+  },
+  "medal3d": {
+    "front": "Oldi",
+    "back": "Orqasi",
+    "zoomIn": "Kattalaştiriş",
+    "zoomOut": "Kiçraytiriş",
+    "open": "Bosing: 3D köriniş",
+    "error": "3D köriniş oçilmadi"
   }
 }

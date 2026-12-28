@@ -6,6 +6,7 @@
   import Utils from '../../../../../utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import UIHelper from '@utils/UIHelper.js'
+  import { isBeforeDay, periodInvalidText } from './dateOrderRules.js'
 
   const store = useCommandFormStore()
   const componentStore = useComponentStore()
@@ -17,6 +18,10 @@
   }
 
   const onSubmit = (mainData) => {
+    if (store.vacations55.some((v) => isBeforeDay(v.to, v.from))) {
+      $Alert.validation(periodInvalidText())
+      return { data: null, isValid: false }
+    }
     const checkForm = store.vacations55.every((v) => v.from && v.work_day)
     if (checkForm) {
       const data = store.vacations55.map((v) => ({

@@ -1,8 +1,12 @@
 <script setup>
+  import { UIModal } from '@/components/index.js'
   import Utils from '@/utils/Utils.js'
   import { workerMedals } from '@/utils/workerAwards.js'
   import MedalFlip from './MedalFlip.vue'
   import MedalImage from './MedalImage.vue'
+
+  // three.js og'ir: faqat medal bosilganda yuklanadi
+  const Medal3dViewer = defineAsyncComponent(() => import('./Medal3dViewer.vue'))
 
   // Xodim medallari. `large` = profil oynasi sarlavhasida katta, aylanadigan medallar;
   // aks holda ro'yxatda avatar ustidagi kichik belgilar, hover'da katta ko'rinishi va nomi chiqadi.
@@ -17,6 +21,14 @@
   const shown = computed(() => medals.value.slice(0, props.max))
   const rest = computed(() => medals.value.length - shown.value.length)
 
+  // 3D oyna (faqat `large` da va modeli bor medalda)
+  const show3d = ref(false)
+  const medal3d = ref(null)
+  const open3d = (medal) => {
+    medal3d.value = medal
+    show3d.value = true
+  }
+
   // Bitta medal kattaroq; bir nechtasi avatar (40px) eniga sig'ishi uchun kichikroq va ustma-ust
   const discSize = computed(() => (shown.value.length > 1 ? 15 : 18))
 </script>
@@ -26,13 +38,20 @@
     <n-tooltip v-for="(medal, idx) in shown" :key="idx" trigger="hover" placement="bottom">
       <template #trigger>
         <span class="inline-flex">
-          <MedalFlip :medal="medal" :size="size" enter :delay="idx * 130" />
+          <MedalFlip
+            :medal="medal"
+            :size="size"
+            enter
+            :delay="idx * 130"
+            :open3d="!!medal.model"
+            @open="open3d(medal)"
+          />
         </span>
       </template>
       <div class="flex flex-col max-w-[260px] leading-[1.3]">
         <span>{{ medal.name }}</span>
         <span v-if="medal.date" class="text-xs opacity-70">{{ Utils.timeOnlyDate(medal.date) }}</span>
-        <span v-if="medal.credit" class="text-[10px] opacity-50">{{ medal.credit }}</span>
+        <span v-if="medal.model" class="text-xs opacity-70">{{ $t('medal3d.open') }}</span>
       </div>
     </n-tooltip>
     <n-tooltip v-if="rest > 0" trigger="hover" placement="bottom">
@@ -43,6 +62,18 @@
         <span v-for="(medal, idx) in medals.slice(max)" :key="idx">{{ medal.name }}</span>
       </div>
     </n-tooltip>
+
+    <UIModal
+      v-model:visible="show3d"
+      :title="medal3d?.name"
+      :width="640"
+      height="min(85vh, 680px)"
+      :persistent="false"
+      fullscreen-on-mobile
+      compact
+    >
+      <Medal3dViewer v-if="show3d && medal3d" :medal="medal3d" />
+    </UIModal>
   </div>
 
   <!-- Pastda ochiladi: yonda ochilsa shu qatordagi ismni yopib, bosishga xalaqit berardi -->
@@ -71,9 +102,6 @@
         <div class="flex flex-col min-w-0 leading-[1.25]">
           <span class="text-[10px] text-textColor2 line-clamp-3" :title="medal.name">{{ medal.name }}</span>
           <span v-if="medal.date" class="text-[9px] text-textColor3">{{ Utils.timeOnlyDate(medal.date) }}</span>
-          <span v-if="medal.credit" class="text-[8px] text-textColor3 truncate" :title="medal.credit">
-            {{ medal.credit }}
-          </span>
         </div>
       </div>
     </div>

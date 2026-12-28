@@ -19,6 +19,9 @@ export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
     allowedSource: 3,
     // Korxona hisobot yuklaydimi (false → ota korxona yuklaydi). Default true.
     reportsEnabled: true,
+    // true → tasdiqlash uchun 4 shakl (Oylik + INPS 4/5 + to'lovlar) hammasi
+    // yuklangan bo'lishi shart. Default false.
+    requireAllForms: false,
     // Qidiruv
     orgSearch: ''
   }),
@@ -51,6 +54,7 @@ export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
               organization_id: org.id,
               allowed_source: this.allowedSource,
               reports_enabled: this.reportsEnabled,
+              require_all_forms: this.requireAllForms,
               include_children: false
             })
           )
@@ -73,6 +77,7 @@ export const useUploadSourceConfigStore = defineStore('uploadSourceConfig', {
         $Toast.success(t('uploadSourceConfig.resetDone'))
         this.allowedSource = 3
         this.reportsEnabled = true
+        this.requireAllForms = false
         this._index()
       } finally {
         this.deleteLoading = false
