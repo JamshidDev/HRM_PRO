@@ -2308,6 +2308,9 @@
     }
   },
   "commandPage": {
+    "form_46": {
+      "min_days": "The first part must be at least {n} days (Labor Code, Art. 231)"
+    },
     "form_41": {
       "off_title": "Days excluded from the count",
       "off_count": "{n} days off",

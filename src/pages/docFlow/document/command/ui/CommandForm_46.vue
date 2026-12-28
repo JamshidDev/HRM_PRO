@@ -160,6 +160,34 @@
     })
   }
 
+  // Mehnat kodeksi 231-modda: bir qismi kamida 14 kalendar kun (backend bilan bir xil).
+  const MIN_FIRST_DAYS = 14
+  const DAY_MS = 86400000
+  const minDaysText = () => t('commandPage.form_46.min_days', { n: MIN_FIRST_DAYS })
+  const firstDaysRule = [
+    validationRules.common.requiredNumberField,
+    {
+      type: 'number',
+      validator: (_r, v) => !v || v >= MIN_FIRST_DAYS,
+      message: minDaysText,
+      trigger: ['input', 'change', 'blur']
+    }
+  ]
+  const firstToRule = [
+    validationRules.common.requiredNumberField,
+    {
+      type: 'number',
+      validator: (_r, v) =>
+        !v ||
+        !store.form_46.from ||
+        // Kun soni kam bo'lsa — xato o'sha maydonda ko'rinadi, ikki marta chiqmaydi.
+        store.form_46.half_one_day < MIN_FIRST_DAYS ||
+        Math.round((v - store.form_46.from) / DAY_MS) + 1 >= MIN_FIRST_DAYS,
+      message: minDaysText,
+      trigger: ['change', 'blur']
+    }
+  ]
+
   const autoCalculateTo = () => {
     const { from, half_one_day } = store.form_46
     if (from && half_one_day) loadDates({ from: Utils.timeToZone(from), days: half_one_day })
@@ -334,10 +362,9 @@
     >
       <div class="col-span-12 @xl:col-span-6 @4xl:col-span-3">
         <n-form-item
-          :show-feedback="false"
           :label="$t(`documentPage.command.form.half_one_day`)"
           path="half_one_day"
-          :rule-path="validationRules.rulesNames.requiredNumberField"
+          :rule="firstDaysRule"
         >
           <n-input-number
             class="w-full"
@@ -361,10 +388,9 @@
       </div>
       <div class="col-span-12 @xl:col-span-6 @4xl:col-span-3">
         <n-form-item
-          :show-feedback="false"
           :label="$t(`documentPage.command.form.to`)"
           path="result.to"
-          :rule-path="validationRules.rulesNames.requiredNumberField"
+          :rule="firstToRule"
         >
           <UIDayPicker
             class="w-full"

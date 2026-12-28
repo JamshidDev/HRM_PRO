@@ -2402,6 +2402,9 @@
     }
   },
   "commandPage": {
+    "form_46": {
+      "min_days": "Birinçi qism kamida {n} kun bölişi kerak (MK 231-modda)"
+    },
     "form_41": {
       "off_title": "Hisobdan çiqarilgan kunlar",
       "off_count": "{n} dam kuni",

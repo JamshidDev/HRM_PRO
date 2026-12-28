@@ -2295,6 +2295,9 @@
     }
   },
   "commandPage": {
+    "form_46": {
+      "min_days": "Birinshi bólim keminde {n} kún bolıwı kerek (MK 231-statya)"
+    },
     "form_41": {
       "off_title": "Esaptan shıǵarılǵan kúnler",
       "off_count": "{n} dem alıs kúni",

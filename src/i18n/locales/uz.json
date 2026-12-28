@@ -2324,6 +2324,9 @@
     }
   },
   "commandPage": {
+    "form_46": {
+      "min_days": "Birinchi qism kamida {n} kun bo'lishi kerak (MK 231-modda)"
+    },
     "form_41": {
       "off_title": "Hisobdan chiqarilgan kunlar",
       "off_count": "{n} dam kuni",
