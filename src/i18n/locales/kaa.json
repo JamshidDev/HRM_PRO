@@ -2313,14 +2313,13 @@
       "no_schedule": "Grafikte bul xızmetker joq",
       "load_failed": "Dem alıslar grafigi júklenbedi.",
       "first_days": "Birinshi bólim, kún",
-      "first_ph": "Keminde {n}",
       "min_days": "Birinshi bólim keminde {n} kún bolıwı kerek (MK 231-statya)",
+      "reserve_range": "Birinshi bólim 1–{small} yamasa {n}–{max} kún bolıwı múmkin: bir bólim keminde {n} kún bolıwı kerek (MK 231-statya).",
+      "reserve_none": "{total} kúndi bólip bolmaydı: bir bólim keminde {n} kún bolıwı kerek (MK 231-statya).",
+      "reserve_keep": "{n} kún rezervte: qalǵan bólimlerden biri keminde {n} kún bolıp beriliwi kerek.",
+      "reserve_date": "Rezervtegi {n} kún usı jumıs jılında, {date} ge shekem beriliwi kerek (MK 230-statya).",
       "max_days": "Birinshi bólim jámi {n} kúnnen az bolıwı kerek",
       "rest_empty": "Birinshi bólim kirgizilgennen keyin qalǵan kún usı jerde shıǵadı.",
-      "transfer": "Keyin beriledi",
-      "transfer_hint": "Kúnler xızmetkerde qaladı",
-      "compensation": "Pullı kompensaciya",
-      "compensation_hint": "Tek 21 kúnnen artıǵı (MK 234-statya)",
       "second_from": "Ekinshi bólim sánesi",
       "second_date": "Ekinshi bólim birinshi bólim tamamlanǵannan keyin bolıwı kerek",
       "w_default": "Grafikte tek standart {n} kún tur. Qosımsha kúnleri bolsa, aldın grafikti durıslań yamasa «Qolda kirgiziw»di tańlań.",
@@ -2336,8 +2335,6 @@
       "short": "Dem alıs dáwiri 1 jıldan kem bolmawı kerek.",
       "short_alert": "Dem alıs dáwiri 1 jıldan kem: {names}",
       "w_month": "Grafikte dem alıs ayı: {month}.",
-      "w_comp": "Kompensaciyaǵa kóbi menen {max} kún múmkin, bul jerde {n} kún.",
-      "w_comp_none": "Kompensaciya múmkin emes: jámi kún 21 den aspaydı.",
       "months": {
         "m1": "yanvar",
         "m2": "fevral",
@@ -2351,7 +2348,12 @@
         "m10": "oktyabr",
         "m11": "noyabr",
         "m12": "dekabr"
-      }
+      },
+      "comp_days": "Pulǵa, kún",
+      "later_days": "Keyin beriledi",
+      "comp_max": "Pulǵa eń kóbi {max} kún: tek staj hám jámáát kelisimi kúnleri, 21 kúnnen artıǵı (MK 234-statya).",
+      "comp_none": "Pulǵa almastırıp bolmaydı: 21 kúnnen artıq staj yamasa jámáát kelisimi kúni joq.",
+      "comp_over": "Pulǵa eń kóbi {max} kún almastırıladı (MK 234-statya)."
     },
     "form_41": {
       "off_title": "Esaptan shıǵarılǵan kúnler",

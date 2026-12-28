@@ -2326,14 +2326,13 @@
       "no_schedule": "Employee is not in the schedule",
       "load_failed": "The leave schedule did not load.",
       "first_days": "First part, days",
-      "first_ph": "At least {n}",
       "min_days": "The first part must be at least {n} days (Labor Code, Art. 231)",
+      "reserve_range": "The first part can be 1–{small} or {n}–{max} days: one part must be at least {n} days (Labor Code, Art. 231).",
+      "reserve_none": "{total} days cannot be split: one part must be at least {n} days (Labor Code, Art. 231).",
+      "reserve_keep": "{n} days are reserved: one of the remaining parts must be at least {n} days.",
+      "reserve_date": "The reserved {n} days must be granted in this work year, before {date} (Labor Code, Art. 230).",
       "max_days": "The first part must be less than the total of {n} days",
       "rest_empty": "Enter the first part to see the remaining days.",
-      "transfer": "Grant later",
-      "transfer_hint": "The employee keeps the days",
-      "compensation": "Cash compensation",
-      "compensation_hint": "Only days above 21 (Labor Code, Art. 234)",
       "second_from": "Second part date",
       "second_date": "The second part must start after the first part ends",
       "w_default": "The schedule has the standard {n} days. If there are extra days, correct the schedule first or choose “Enter manually”.",
@@ -2349,8 +2348,6 @@
       "short": "The leave period must be at least 1 year.",
       "short_alert": "Leave period is under 1 year: {names}",
       "w_month": "Leave month in the schedule: {month}.",
-      "w_comp": "At most {max} days can be compensated, here it is {n}.",
-      "w_comp_none": "Compensation is not possible: the total does not exceed 21 days.",
       "months": {
         "m1": "January",
         "m2": "February",
@@ -2364,7 +2361,12 @@
         "m10": "October",
         "m11": "November",
         "m12": "December"
-      }
+      },
+      "comp_days": "Paid out, days",
+      "later_days": "Granted later",
+      "comp_max": "Up to {max} days can be paid out: only seniority and collective agreement days above 21 (Labor Code, Art. 234).",
+      "comp_none": "Nothing can be paid out: no seniority or collective agreement days above 21.",
+      "comp_over": "At most {max} days can be paid out (Labor Code, Art. 234)."
     },
     "form_41": {
       "off_title": "Days excluded from the count",

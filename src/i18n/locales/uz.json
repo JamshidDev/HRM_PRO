@@ -2342,14 +2342,13 @@
       "no_schedule": "Grafikda bu xodim yo'q",
       "load_failed": "Ta'tillar grafigi yuklanmadi.",
       "first_days": "Birinchi qism, kun",
-      "first_ph": "Kamida {n}",
       "min_days": "Birinchi qism kamida {n} kun bo'lishi kerak (MK 231-modda)",
+      "reserve_range": "Birinchi qism 1–{small} yoki {n}–{max} kun bo'lishi mumkin: bitta qism kamida {n} kun bo'lishi kerak (MK 231-modda).",
+      "reserve_none": "{total} kunni bo'lib bo'lmaydi: bitta qism kamida {n} kun bo'lishi kerak (MK 231-modda).",
+      "reserve_keep": "{n} kun zaxirada: qolgan qismlardan biri kamida {n} kun bo'lib berilishi kerak.",
+      "reserve_date": "Zaxiradagi {n} kun shu ish yilida, {date} dan oldin berilishi kerak (MK 230-modda).",
       "max_days": "Birinchi qism jami {n} kundan kam bo'lishi kerak",
       "rest_empty": "Birinchi qism kiritilgach, qolgan kun shu yerda chiqadi.",
-      "transfer": "Keyin beriladi",
-      "transfer_hint": "Kunlar xodimda qoladi",
-      "compensation": "Pullik kompensatsiya",
-      "compensation_hint": "Faqat 21 kundan ortig'i (MK 234-modda)",
       "second_from": "Ikkinchi qism sanasi",
       "second_date": "Ikkinchi qism birinchi qism tugaganidan keyin bo'lishi kerak",
       "w_default": "Grafikda faqat standart {n} kun turibdi. Qo'shimcha kunlari bo'lsa, avval grafikni to'g'rilang yoki «Qo'lda kiritish»ni tanlang.",
@@ -2365,8 +2364,6 @@
       "short": "Ta'til davri 1 yildan kam bo'lmasligi kerak.",
       "short_alert": "Ta'til davri 1 yildan kam: {names}",
       "w_month": "Grafikda ta'til oyi: {month}.",
-      "w_comp": "Kompensatsiyaga ko'pi bilan {max} kun mumkin, bu yerda {n} kun.",
-      "w_comp_none": "Kompensatsiya mumkin emas: jami kun 21 dan oshmaydi.",
       "months": {
         "m1": "yanvar",
         "m2": "fevral",
@@ -2380,7 +2377,12 @@
         "m10": "oktabr",
         "m11": "noyabr",
         "m12": "dekabr"
-      }
+      },
+      "comp_days": "Pulga, kun",
+      "later_days": "Keyin beriladi",
+      "comp_max": "Pulga ko'pi bilan {max} kun: faqat staj va jamoa kelishuvi kunlari, 21 kundan ortig'i (MK 234-modda).",
+      "comp_none": "Pulga almashtirib bo'lmaydi: 21 kundan ortiq staj yoki jamoa kelishuvi kuni yo'q.",
+      "comp_over": "Pulga ko'pi bilan {max} kun almashtiriladi (MK 234-modda)."
     },
     "form_41": {
       "off_title": "Hisobdan chiqarilgan kunlar",
