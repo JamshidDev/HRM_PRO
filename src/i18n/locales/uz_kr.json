@@ -5037,7 +5037,9 @@
       "notConfirmed": "Тасдиқланмаган",
       "uploads": "та юкланган",
       "uploadOpen": "Юклаш очиқ",
-      "uploadClosed": "Юклаш ёпиқ"
+      "uploadClosed": "Юклаш ёпиқ",
+      "uploadOpenUntil": "Юклаш очиқ — {date} гача",
+      "deadlinePassed": "Муддат тугади"
     },
     "name": "Ҳисобот юклаш",
     "latest": "Охирги",
@@ -5167,6 +5169,35 @@
     "bulkSkipped": "{n} та корхона ўтказиб юборилди (хато ёки маълумот йўқ)",
     "openAll": "Ҳаммасини очиш",
     "closeAll": "Ҳаммасини ёпиш",
+    "openPeriod": {
+      "title": "Ҳисобот юклашни очиш",
+      "months": "Ойлар",
+      "selectAll": "Ҳаммасини белгилаш",
+      "deadline": "Муддат (шу сана ҳам киради)",
+      "open": "Очиш",
+      "cancel": "Бекор",
+      "selectMonths": "Камида битта ой танланг",
+      "selectDeadline": "Муддатни танланг"
+    },
+    "statusHistory": {
+      "button": "Очиш тарихи",
+      "title": "Ҳисобот юклаш — очиш тарихи",
+      "search": "Корхона бўйича қидириш",
+      "total": "Жами",
+      "columns": {
+        "organization": "Корхона",
+        "period": "Давр",
+        "action": "Амал",
+        "deadline": "Муддат",
+        "causer": "Ким",
+        "createdAt": "Вақт"
+      },
+      "action": {
+        "open": "Очилди",
+        "close": "Ёпилди",
+        "deadlineUpdate": "Муддат янгиланди"
+      }
+    },
     "participation": {
       "markOn": "Ҳисобот юклайди",
       "markOff": "Ҳисобот юкламайди",

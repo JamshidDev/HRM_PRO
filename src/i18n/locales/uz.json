@@ -5329,7 +5329,9 @@
       "notConfirmed": "Tasdiqlanmagan",
       "uploads": "ta yuklangan",
       "uploadOpen": "Yuklash ochiq",
-      "uploadClosed": "Yuklash yopiq"
+      "uploadClosed": "Yuklash yopiq",
+      "uploadOpenUntil": "Yuklash ochiq — {date} gacha",
+      "deadlinePassed": "Muddat tugadi"
     },
     "name": "Hisobot yuklash",
     "latest": "Oxirgi",
@@ -5467,6 +5469,35 @@
     "bulkSkipped": "{n} ta korxona o'tkazib yuborildi (xato yoki ma'lumot yo'q)",
     "openAll": "Hammasini ochish",
     "closeAll": "Hammasini yopish",
+    "openPeriod": {
+      "title": "Hisobot yuklashni ochish",
+      "months": "Oylar",
+      "selectAll": "Hammasini belgilash",
+      "deadline": "Muddat (shu sana ham kiradi)",
+      "open": "Ochish",
+      "cancel": "Bekor",
+      "selectMonths": "Kamida bitta oy tanlang",
+      "selectDeadline": "Muddatni tanlang"
+    },
+    "statusHistory": {
+      "button": "Ochish tarixi",
+      "title": "Hisobot yuklash — ochish tarixi",
+      "search": "Korxona bo'yicha qidirish",
+      "total": "Jami",
+      "columns": {
+        "organization": "Korxona",
+        "period": "Davr",
+        "action": "Amal",
+        "deadline": "Muddat",
+        "causer": "Kim",
+        "createdAt": "Vaqt"
+      },
+      "action": {
+        "open": "Ochildi",
+        "close": "Yopildi",
+        "deadlineUpdate": "Muddat yangilandi"
+      }
+    },
     "participation": {
       "markOn": "Hisobot yuklaydi",
       "markOff": "Hisobot yuklamaydi",

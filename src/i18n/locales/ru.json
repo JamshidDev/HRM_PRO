@@ -5315,7 +5315,9 @@
       "notConfirmed": "Не подтверждён",
       "uploads": "загружено",
       "uploadOpen": "Загрузка открыта",
-      "uploadClosed": "Загрузка закрыта"
+      "uploadClosed": "Загрузка закрыта",
+      "uploadOpenUntil": "Загрузка открыта — до {date}",
+      "deadlinePassed": "Срок истёк"
     },
     "name": "Загрузить отчёт",
     "latest": "Последняя",
@@ -5445,6 +5447,35 @@
     "bulkSkipped": "Пропущено организаций: {n} (ошибка или нет данных)",
     "openAll": "Открыть все",
     "closeAll": "Закрыть все",
+    "openPeriod": {
+      "title": "Открыть загрузку отчётов",
+      "months": "Месяцы",
+      "selectAll": "Выбрать все",
+      "deadline": "Срок (включая эту дату)",
+      "open": "Открыть",
+      "cancel": "Отмена",
+      "selectMonths": "Выберите хотя бы один месяц",
+      "selectDeadline": "Выберите срок"
+    },
+    "statusHistory": {
+      "button": "История открытий",
+      "title": "Загрузка отчётов — история открытий",
+      "search": "Поиск по организации",
+      "total": "Всего",
+      "columns": {
+        "organization": "Организация",
+        "period": "Период",
+        "action": "Действие",
+        "deadline": "Срок",
+        "causer": "Кто",
+        "createdAt": "Время"
+      },
+      "action": {
+        "open": "Открыто",
+        "close": "Закрыто",
+        "deadlineUpdate": "Срок обновлён"
+      }
+    },
     "participation": {
       "markOn": "Сдаёт отчёт",
       "markOff": "Не сдаёт отчёт",
