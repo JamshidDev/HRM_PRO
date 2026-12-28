@@ -11,6 +11,7 @@
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import LoadError from './LoadError.vue'
+  import NewBadge from './NewBadge.vue'
   import OrganizationList from './OrganizationList.vue'
   import SelectionBar from './SelectionBar.vue'
   import StatusChip from './StatusChip.vue'
@@ -47,7 +48,7 @@
   )
 
   const selectedIndex = computed(() => {
-    const i = store.list.findIndex((v) => v.id === store.selectedId)
+    const i = store.list.findIndex((v) => v.user_id === store.selectedId)
     return i < 0 ? null : i
   })
 
@@ -77,9 +78,8 @@
 
   const oneOrg = computed(() => store.params.organization_id !== null)
 
-  // Javobsiz murojaat necha kundan beri kutyapti (to'liq sutka).
-  const waitDays = (v) =>
-    v.status === SUPPORT_STATUS.answered ? 0 : Math.max(0, dayjs().diff(v.created_at, 'day'))
+  // Eng eski javobsiz xabar necha kundan beri kutyapti (to'liq sutka).
+  const waitDays = (v) => (v.waiting_since ? Math.max(0, dayjs().diff(v.waiting_since, 'day')) : 0)
   const LATE_DAYS = 3
   const waitClass = (v) => {
     const days = waitDays(v)
@@ -206,13 +206,13 @@
         >
           <button
             v-for="(item, i) in store.list"
-            :key="item.id"
+            :key="item.user_id"
             type="button"
             class="request-item grid-item grid-press"
-            :class="store.selectedId === item.id && 'is-selected'"
+            :class="store.selectedId === item.user_id && 'is-selected'"
             :style="{ '--i': Math.min(i, 10) }"
-            :aria-pressed="store.selectedId === item.id"
-            @click="store.open(item.id)"
+            :aria-pressed="store.selectedId === item.user_id"
+            @click="store.open(item.user_id)"
           >
             <WorkerAvatar :name="item.worker" />
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -224,11 +224,11 @@
                 <span
                   class="shrink-0 text-xs tabular-nums"
                   :class="waitClass(item)"
-                  :title="Utils.dateTimeShortLabel(item.created_at)"
+                  :title="Utils.dateTimeShortLabel(item.waiting_since || item.last_at)"
                 >{{
                   waitDays(item)
                     ? $t('supportRequestsPage.waiting', { n: waitDays(item) })
-                    : timeLabel(item.created_at)
+                    : timeLabel(item.last_at)
                 }}</span>
               </span>
               <!-- Bitta korxona tanlanganda uning nomi har qatorda takrorlanmaydi, o'rniga matn ikki qator. -->
@@ -238,13 +238,14 @@
                   :class="[
                     oneOrg ? 'line-clamp-2 min-h-9 break-words' : 'truncate',
                     item.status === SUPPORT_STATUS.new ? 'text-textColor1' : 'text-textColor3',
-                    !item.text && 'italic'
+                    !item.last_text && 'italic'
                   ]"
-                >{{ item.text || $t('supportRequestsPage.onlyFiles') }}</span>
+                >{{ item.last_text || $t('supportRequestsPage.onlyFiles') }}</span>
                 <span v-if="oneOrg" class="flex h-5 shrink-0 items-center gap-2 text-xs text-textColor3">
                   <span v-if="item.files_count" class="flex items-center gap-0.5 tabular-nums">
                     <n-icon size="14"><Attach16Regular /></n-icon>{{ item.files_count }}
                   </span>
+                  <NewBadge v-if="item.new_count > 1" :count="item.new_count" soft />
                   <StatusChip :status="item.status" />
                 </span>
               </span>
@@ -255,6 +256,7 @@
                 <span v-if="item.files_count" class="flex shrink-0 items-center gap-0.5 tabular-nums">
                   <n-icon size="14"><Attach16Regular /></n-icon>{{ item.files_count }}
                 </span>
+                <NewBadge v-if="item.new_count > 1" :count="item.new_count" soft />
                 <StatusChip class="shrink-0" :status="item.status" />
               </span>
             </span>

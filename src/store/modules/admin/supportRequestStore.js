@@ -27,11 +27,12 @@ export const useSupportRequestStore = defineStore('supportRequestStore', {
     orgPicked: false,
     params: { page: 1, per_page: 20, search: '', status: 0, organization_id: null },
 
+    // Tanlangan yozishma — xodimning user_id si.
     selectedId: null,
     detail: null,
     detailLoading: false,
     detailError: false,
-    // Yozilayotgan javob har murojaat uchun alohida — boshqasiga adashib ketmasin.
+    // Yozilayotgan javob har yozishma uchun alohida — boshqasiga adashib ketmasin.
     drafts: {},
     sendingId: null,
 
@@ -42,9 +43,9 @@ export const useSupportRequestStore = defineStore('supportRequestStore', {
     templateDeleting: false
   }),
   getters: {
-    // Ro'yxatdagi keyingi javobsiz murojaat: joriydan pastdagisi, bo'lmasa boshidan.
+    // Ro'yxatdagi keyingi javobsiz yozishma: joriydan pastdagisi, bo'lmasa boshidan.
     nextUnanswered(state) {
-      const i = state.list.findIndex((v) => v.id === state.selectedId)
+      const i = state.list.findIndex((v) => v.user_id === state.selectedId)
       return [...state.list.slice(i + 1), ...state.list.slice(0, Math.max(i, 0))].find(
         (v) => v.status !== SUPPORT_STATUS.answered
       )
@@ -145,8 +146,8 @@ export const useSupportRequestStore = defineStore('supportRequestStore', {
     },
     // «Yangi» tabida ochilgan murojaat «Ko'rildi» bo'lib filtrdan chiqadi — javob yozilayotganda qatori yo'qolmasin.
     keepSelected(rows) {
-      const i = this.list.findIndex((v) => v.id === this.selectedId)
-      if (i < 0 || rows.some((v) => v.id === this.selectedId)) return rows
+      const i = this.list.findIndex((v) => v.user_id === this.selectedId)
+      if (i < 0 || rows.some((v) => v.user_id === this.selectedId)) return rows
       return [...rows.slice(0, i), this.list[i], ...rows.slice(i)]
     },
     reload() {
@@ -208,9 +209,12 @@ export const useSupportRequestStore = defineStore('supportRequestStore', {
         })
     },
     // Ochilgan/javob berilgan murojaat ro'yxatda va korxona sanog'ida ham yangilanadi.
-    syncRow({ id, status }) {
-      const row = this.list.find((v) => v.id === id)
-      if (!row || row.status === status) return
+    syncRow({ user_id, status }) {
+      const row = this.list.find((v) => v.user_id === user_id)
+      if (!row) return
+      // Ochilgan yozishmada yangi (ko'rilmagan) xabar qolmaydi.
+      row.new_count = 0
+      if (row.status === status) return
       if (row.status === SUPPORT_STATUS.new) {
         const org = this.organizations.find((v) => v.organization_id === row.organization_id)
         if (org?.new_count) org.new_count--
@@ -222,6 +226,7 @@ export const useSupportRequestStore = defineStore('supportRequestStore', {
         if (status === SUPPORT_STATUS.viewed) this.unansweredTotal++
       }
       row.status = status
+      if (status === SUPPORT_STATUS.answered) row.waiting_since = null
     },
     _reply() {
       const id = this.selectedId
@@ -230,7 +235,8 @@ export const useSupportRequestStore = defineStore('supportRequestStore', {
       this.sendingId = id
       actionSeq++
       return $ApiService.supportRequestService
-        ._reply({ id, data: { text } })
+        // Ekranda ko'ringan oxirgi xabar: undan keyin kelgani javobsiz bo'lib qoladi.
+        ._reply({ id, data: { text, last_request_id: this.detail?.last_request_id } })
         .then((res) => {
           delete this.drafts[id]
           this.syncRow(res.data.data)
