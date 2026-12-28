@@ -109,7 +109,13 @@ const toggleRow = (item) => {
   if (store.selectedOrgs.length === 1) {
     store.allowedSource = store.selectedOrgs[0].allowed_source ?? 3
     store.reportsEnabled = store.selectedOrgs[0].reports_enabled ?? true
+    store.requireAllForms = store.selectedOrgs[0].require_all_forms ?? false
   }
+}
+
+// «Hammasi yuklanmasa tasdiqlab bo'lmaydi» toggle (saqlashda qo'llaniladi).
+const toggleRequireAll = () => {
+  store.requireAllForms = !store.requireAllForms
 }
 
 // Radio: node + barcha childlarini tanlash/olib tashlash
@@ -342,6 +348,26 @@ const onReset = () => store._delete()
                   </div>
                 </label>
               </div>
+            </div>
+
+            <n-divider class="!my-0" />
+
+            <!-- Tasdiqlash qoidasi: 4 shakl hammasi yuklanmasa tasdiqlab bo'lmaydi -->
+            <div>
+              <label
+                class="flex items-start gap-2 cursor-pointer"
+                @click="toggleRequireAll"
+              >
+                <n-checkbox :checked="store.requireAllForms" class="mt-0.5 flex-shrink-0" />
+                <div>
+                  <div class="text-sm font-medium text-textColor1">
+                    {{ $t('uploadSourceConfig.requireAllForms') }}
+                  </div>
+                  <div class="text-xs text-textColor3 mt-0.5">
+                    {{ $t('uploadSourceConfig.requireAllFormsDesc') }}
+                  </div>
+                </div>
+              </label>
             </div>
 
             <n-divider class="!my-0" />
