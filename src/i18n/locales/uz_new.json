@@ -5033,12 +5033,17 @@
       "evening": "Xayrli keç, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan köraman?",
-      "getReference": "Buyruqni qanday imzolayman?",
-      "workedDaysShort": "Men kimman?",
-      "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni işga qanday qabul qilaman?"
+      "whoAmI": "Men kimman?",
+      "whatCanIDo": "Nimalar qila olaman?",
+      "atWork": "Bugun neçta odam işda?",
+      "onLeave": "Kimlar ta'tilda?",
+      "mySchedule": "Iş grafigimni körsat"
+    },
+    "newChat": {
+      "clear": "Tozalaş",
+      "hint": "Suhbatni tozalab, yangisini boşlaş. Eski savollar çat tarixida qoladi",
+      "summarizing": "Oldingi suhbat xulosasi olinmoqda...",
+      "previous": "Oldingi suhbatdan:"
     },
     "card": {
       "steps": "{n} qadam",

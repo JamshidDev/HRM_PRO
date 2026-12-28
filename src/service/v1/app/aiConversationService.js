@@ -17,11 +17,19 @@ const speech = async (payload) => {
 const like = async (payload) => {
   return await axios.post(`/v1/ai/questions/${payload.id}/like`, payload.data)
 }
+const newChat = async () => {
+  return await axios.post(`/v1/ai/new-chat`)
+}
+const suggestions = async (payload) => {
+  return await axios.post(`/v1/ai/suggestions`, payload.data)
+}
 
 export default {
   conversation,
   questions,
   list,
   like,
-  speech
+  speech,
+  newChat,
+  suggestions
 }

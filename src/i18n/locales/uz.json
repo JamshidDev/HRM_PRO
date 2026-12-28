@@ -4916,12 +4916,17 @@
       "evening": "Xayrli kech, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
-      "getReference": "Buyruqni qanday imzolayman?",
-      "workedDaysShort": "Men kimman?",
-      "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+      "whoAmI": "Men kimman?",
+      "whatCanIDo": "Nimalar qila olaman?",
+      "atWork": "Bugun nechta odam ishda?",
+      "onLeave": "Kimlar ta'tilda?",
+      "mySchedule": "Ish grafigimni ko'rsat"
+    },
+    "newChat": {
+      "clear": "Tozalash",
+      "hint": "Suhbatni tozalab, yangisini boshlash. Eski savollar chat tarixida qoladi",
+      "summarizing": "Oldingi suhbat xulosasi olinmoqda...",
+      "previous": "Oldingi suhbatdan:"
     },
     "card": {
       "steps": "{n} qadam",
