@@ -19,7 +19,13 @@
     }))
   )
 
-  // n-data-table ustunlari — 5 ta asosiy + har ved uchun bitta (marta = oy soni).
+  // Ved summasini minglik ajratgich bilan ko'rsatadi (qiymat yo'q → 0).
+  const fmtAmount = (v) => {
+    const n = Number(v) || 0
+    return n ? n.toLocaleString('ru-RU') : 0
+  }
+
+  // n-data-table ustunlari — 5 ta asosiy + har ved uchun bitta (summa).
   const columns = computed(() => {
     const base = [
       {
@@ -75,8 +81,8 @@
         ]),
       key: `ved_${c.code}`,
       width: 120,
-      align: 'center',
-      render: (row) => row.veds?.[c.code] ?? 0
+      align: 'right',
+      render: (row) => fmtAmount(row.veds?.[c.code])
     }))
     return [...base, ...veds]
   })

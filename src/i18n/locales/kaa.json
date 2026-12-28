@@ -7181,6 +7181,8 @@
     "onecDesc": "Excel den júklew bloklanǵan",
     "noneOption": "Ulıwma júklemeydi",
     "noneDesc": "Esabat ulıwma júklenbeydi (ana shólkem júkleydi)",
+    "requireAllForms": "Hámmesi júklenbegenshe tastıyıqlawǵa ruxsat etilmesin",
+    "requireAllFormsDesc": "Aylıq esabat, INPS 4-qosımsha, 5-qosımsha hám tólemler — tórtewi de júklenbegenshe shólkem esabatı tastıyıqlanbaydı",
     "reset": "Standart",
     "resetHint": "«Standart» basılsa, sheklew alıp taslanadı hám «Ekewi de» jaǵdayına qaytadı.",
     "saved": "Saqlandı",

@@ -7380,6 +7380,8 @@
     "onecDesc": "Excel dan yuklash bloklangan",
     "noneOption": "Umuman yuklamaydi",
     "noneDesc": "Hisobot umuman yuklanmaydi (ota korxona yuklaydi)",
+    "requireAllForms": "Hammasi yuklanmasa tasdiqlab bo‘lmasin",
+    "requireAllFormsDesc": "Oylik hisobot, INPS 4-ilova, 5-ilova va to‘lovlar — to‘rttasi ham yuklanmaguncha korxona hisoboti tasdiqlanmaydi",
     "reset": "Standart",
     "resetHint": "«Standart» bosilsa, cheklov olib tashlanadi va «Ikkalasi» holatiga qaytadi.",
     "saved": "Saqlandi",

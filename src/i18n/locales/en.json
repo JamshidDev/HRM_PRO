@@ -7255,6 +7255,8 @@
     "onecDesc": "Upload from Excel is blocked",
     "noneOption": "Does not upload",
     "noneDesc": "Report is not uploaded at all (parent organization uploads it)",
+    "requireAllForms": "Block confirmation until all forms are uploaded",
+    "requireAllFormsDesc": "The organization report cannot be confirmed until all four forms are uploaded: monthly report, INPS annex 4, annex 5 and payments",
     "reset": "Default",
     "resetHint": "«Default» removes the restriction and returns to «Both».",
     "saved": "Saved",
