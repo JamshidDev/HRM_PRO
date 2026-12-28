@@ -1,11 +1,12 @@
 <script setup>
-  import { ErrorCircle16Filled } from '@vicons/fluent'
   import { useWorkerProfileStore, useComponentStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import icons from '@/assets/icons'
   import { UIDayPicker, UIProfileButton, UIFigBlock, UIFigField } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
+  import ExperienceAdvice from '@/components/worker/ui/shared/ExperienceAdvice.vue'
   import { continuousWarning } from '@/utils/careerStaj.js'
+  import { useDaysOff } from '@/composables/useDaysOff.js'
 
   /** Figma "Shaxsiy ma'lumotlar" bloki (node 2586:200189) */
   const store = useWorkerProfileStore()
@@ -50,7 +51,10 @@
     },
     { immediate: true }
   )
-  const experienceAdvice = computed(() => continuousWarning(careers.value, store.payload.experience_date))
+  const daysOff = useDaysOff()
+  const experienceAdvice = computed(() =>
+    daysOff.value ? continuousWarning(careers.value, store.payload.experience_date, daysOff.value) : null
+  )
 
   const isFutureDate = (ts) => ts > Date.now()
 
@@ -173,14 +177,7 @@
             <span class="flex items-center justify-between gap-2">
               <span class="flex items-center gap-1.5">
                 {{ Utils.timeOnlyDate(store.payload.experience_date) || '—' }}
-                <n-tooltip v-if="experienceAdvice" trigger="hover" :style="{ maxWidth: '320px' }">
-                  <template #trigger>
-                    <button type="button" class="flex cursor-help text-warning" :aria-label="experienceAdvice">
-                      <n-icon size="16"><ErrorCircle16Filled /></n-icon>
-                    </button>
-                  </template>
-                  {{ experienceAdvice }}
-                </n-tooltip>
+                <ExperienceAdvice v-if="experienceAdvice" :advice="experienceAdvice" />
               </span>
               <span v-if="railwayExperience" class="text-xs text-textColor2 whitespace-nowrap">
                 {{ railwayExperience }}
@@ -198,8 +195,8 @@
               {{ railwayExperience }}
             </span>
             <span v-if="experienceAdvice" class="flex items-start gap-1 pl-1 text-xs text-textColor2">
-              <n-icon size="14" class="mt-px shrink-0 text-warning"><ErrorCircle16Filled /></n-icon>
-              {{ experienceAdvice }}
+              <ExperienceAdvice :advice="experienceAdvice" />
+              {{ experienceAdvice.text }}
             </span>
           </div>
         </UIFigField>
