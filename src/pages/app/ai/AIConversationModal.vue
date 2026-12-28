@@ -3,6 +3,7 @@
   import { onKeyStroke } from '@vueuse/core'
   import { useAIConversationStore } from '@/store/modules/index.js'
   import ConversationView from './ui/ConversationView.vue'
+  import NewChatButton from './ui/NewChatButton.vue'
   import aiAssistantIcon from '@/assets/images/content/ai-assistant.svg?url'
   import extendIcon from '@/assets/icons/extend.png'
   import { AppPaths } from '@/utils/AppPaths.js'
@@ -47,6 +48,7 @@
               </h3>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+              <NewChatButton class="bg-surface-ground hover:bg-surface-line" />
               <div
                 @click="openFullPage"
                 class="w-12 h-12 rounded-full bg-surface-ground hover:bg-surface-line flex items-center justify-center cursor-pointer shrink-0 transition-colors"

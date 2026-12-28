@@ -4732,12 +4732,17 @@
       "evening": "Qayırlı kesh, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
-      "getReference": "Buyruqni qanday imzolayman?",
-      "workedDaysShort": "Men kimman?",
-      "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+      "whoAmI": "Men kimman?",
+      "whatCanIDo": "Nimalar qila olaman?",
+      "atWork": "Bugun nechta odam ishda?",
+      "onLeave": "Kimlar ta'tilda?",
+      "mySchedule": "Ish grafigimni ko'rsat"
+    },
+    "newChat": {
+      "clear": "Tazalaw",
+      "hint": "Sáwbetti tazalap, jańasın baslaw. Eski sorawlar chat tariyxında qaladı",
+      "summarizing": "Aldıńǵı sáwbet juwmaǵı alınbaqta...",
+      "previous": "Aldıńǵı sáwbetten:"
     },
     "card": {
       "steps": "{n} qadam",

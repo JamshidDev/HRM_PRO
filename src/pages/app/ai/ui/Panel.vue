@@ -20,11 +20,10 @@
     store.questions()
   }
 
-  const onNewChat = () => {
-    store.historyMode = false
-    store.questionParams.date = store.today
-    store.questionParams.page = 1
-    store.questions()
+  const onNewChat = async () => {
+    await store.newChat()
+    store.listParams.page = 1
+    store.getList()
   }
 
   const filteredList = computed(() => {
@@ -86,6 +85,7 @@
 
     <button
       type="button"
+      :disabled="store.loading || store.newChatLoading"
       @click="onNewChat"
       class="new-chat-btn flex items-center justify-center gap-2 w-full rounded-xl py-2.5 mb-3 text-white font-medium text-base bg-primary hover:opacity-90 transition-opacity cursor-pointer shrink-0"
     >
