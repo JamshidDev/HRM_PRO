@@ -5141,7 +5141,9 @@
       "notConfirmed": "Tastıyıqlanbaǵan",
       "uploads": "júklengen",
       "uploadOpen": "Júklew ashıq",
-      "uploadClosed": "Júklew jabıq"
+      "uploadClosed": "Júklew jabıq",
+      "uploadOpenUntil": "Júklew ashıq — {date} shekem",
+      "deadlinePassed": "Múddet pitti"
     },
     "name": "Esabat júklew",
     "latest": "Sońǵı",
@@ -5279,6 +5281,35 @@
     "bulkSkipped": "{n} kárxana ótkerip jiberildi (qáte yamasa maǵlıwmat joq)",
     "openAll": "Barlıǵın ashıw",
     "closeAll": "Barlıǵın jabıw",
+    "openPeriod": {
+      "title": "Esabat júklewdi ashıw",
+      "months": "Aylar",
+      "selectAll": "Barlıǵın belgilew",
+      "deadline": "Múddet (usı sáne de kiredi)",
+      "open": "Ashıw",
+      "cancel": "Biykar",
+      "selectMonths": "Keminde bir ay saylań",
+      "selectDeadline": "Múddetti saylań"
+    },
+    "statusHistory": {
+      "button": "Ashıw tariyxı",
+      "title": "Esabat júklew — ashıw tariyxı",
+      "search": "Shólkem boyınsha izlew",
+      "total": "Jámi",
+      "columns": {
+        "organization": "Shólkem",
+        "period": "Dáwir",
+        "action": "Háreket",
+        "deadline": "Múddet",
+        "causer": "Kim",
+        "createdAt": "Waqıt"
+      },
+      "action": {
+        "open": "Ashıldı",
+        "close": "Jabıldı",
+        "deadlineUpdate": "Múddet jańalandı"
+      }
+    },
     "participation": {
       "markOn": "Esabat júkleydi",
       "markOff": "Esabat júklemeydi",

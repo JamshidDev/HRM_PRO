@@ -85,7 +85,7 @@
           type="info"
           size="small"
           :loading="store.bulkOpenLoading"
-          @click="store._openMany(true)"
+          @click="store.openOpenPeriod([...store.confirmSelected])"
         >
           <template #icon>
             <n-icon><LockOpen20Regular /></n-icon>

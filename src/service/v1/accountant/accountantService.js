@@ -54,6 +54,12 @@ const _updateStatus = async (payload) => {
   return await axios.post(`/v1/economist/upload-statuses`, payload.data)
 }
 
+// Ochish/yopish tarixi (status-log) — davr-status o'zgarishlari (ochildi/yopildi/
+// muddat yangilandi) bo'yicha paginatsiyalangan ro'yxat.
+const _statusHistory = async (payload) => {
+  return await axios.get(`/v1/economist/upload-status-history`, { params: payload?.params })
+}
+
 // Yuklangan hisobotni o'chirish (upload id bo'yicha) — ma'lumot satrlari + soft-delete.
 const _deleteUpload = async (payload) => {
   return await axios.delete(`/v1/economist/upload/${payload.id}`, { silentSuccess: true })
@@ -187,6 +193,7 @@ export default {
   _confirm,
   _cancelConfirm,
   _updateStatus,
+  _statusHistory,
   _deleteUpload,
   _downloadUploadFile,
   _reportStatus,

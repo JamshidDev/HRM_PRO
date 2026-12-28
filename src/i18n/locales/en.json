@@ -5304,7 +5304,9 @@
       "notConfirmed": "Not confirmed",
       "uploads": "uploaded",
       "uploadOpen": "Upload open",
-      "uploadClosed": "Upload closed"
+      "uploadClosed": "Upload closed",
+      "uploadOpenUntil": "Upload open — until {date}",
+      "deadlinePassed": "Deadline passed"
     },
     "name": "Upload report",
     "latest": "Latest",
@@ -5434,6 +5436,35 @@
     "bulkSkipped": "{n} organizations skipped (error or no data)",
     "openAll": "Open all",
     "closeAll": "Close all",
+    "openPeriod": {
+      "title": "Open report upload",
+      "months": "Months",
+      "selectAll": "Select all",
+      "deadline": "Deadline (this date included)",
+      "open": "Open",
+      "cancel": "Cancel",
+      "selectMonths": "Select at least one month",
+      "selectDeadline": "Select a deadline"
+    },
+    "statusHistory": {
+      "button": "Open history",
+      "title": "Report upload — open history",
+      "search": "Search by organization",
+      "total": "Total",
+      "columns": {
+        "organization": "Organization",
+        "period": "Period",
+        "action": "Action",
+        "deadline": "Deadline",
+        "causer": "Who",
+        "createdAt": "Time"
+      },
+      "action": {
+        "open": "Opened",
+        "close": "Closed",
+        "deadlineUpdate": "Deadline updated"
+      }
+    },
     "participation": {
       "markOn": "Submits report",
       "markOff": "Does not submit",
