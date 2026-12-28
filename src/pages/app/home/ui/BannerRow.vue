@@ -38,7 +38,7 @@
       fireworks: true
     },
     SHOW_YEAR_REVIEW
-      ? { key: 'year-review', alt: "HRM PRO: 2026-yil yakunlari, ko'rish" }
+      ? { key: 'year-review', alt: "HRM PRO: 2026-yil yakunlari, köriş" }
       : { key: 'railway-day', image: railwayDayBanner, alt: "Temiryo'lchilar kuni muborak" }
   ]
 

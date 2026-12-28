@@ -110,7 +110,7 @@
     </span>
     <span class="year-banner__text">
       HRM PRO<br />2026-yil<br />yakunlari<br />
-      <span class="year-banner__more">Ko'rish</span>
+      <span class="year-banner__more">Köriş</span>
     </span>
   </span>
 </template>
