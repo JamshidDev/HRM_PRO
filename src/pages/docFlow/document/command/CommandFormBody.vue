@@ -10,6 +10,8 @@
   import { filterPerson } from '@/utils/personFilter.js'
   import { signersToRequest, viewersLast } from '@/utils/signerRoute.js'
   import ApiService from '@/service/ApiService.js'
+  import VacationGrantForm from '@/pages/docFlow/document/command/ui/vacation/VacationGrantForm.vue'
+  import { FULL_TYPE, GRANT_TYPES, LEFTOVER_TYPE, PART_TYPE } from '@/pages/docFlow/document/command/ui/vacation/vacationGrant.js'
   import VacationForm_41 from '@/pages/docFlow/document/command/ui/VacationForm_41.vue'
   import { UIDayPicker, UISelect, SuperSelect } from '@/components/index.js'
   import EmptyForm from '@/pages/docFlow/document/command/ui/EmptyForm.vue'
@@ -83,11 +85,37 @@
   // Buyruqni bekor qilish — xodim EMAS, bekor qilinadigan buyruq tanlanadi.
   const CANCEL_COMMAND_TYPE = 75
 
+  // Grafiksiz saqlangan eski mehnat ta'tili — o'z eski formasida ochiladi (tiklangan holat bo'yicha).
+  const isLegacyVacation =
+    isEdit.value &&
+    (store.payload.command_type === PART_TYPE
+      ? Boolean(store.payload.worker)
+      : store.payload.command_type === FULL_TYPE && !store.vacations.some((v) => v.full))
+  // Mehnat ta'tili (41 va 46) ro'yxatda bitta tur, varianti forma ichida tanlanadi.
+  const isVacationGrant = computed(() => !isLegacyVacation && GRANT_TYPES.includes(store.payload.command_type))
+  const typeValue = computed(() => (isVacationGrant.value ? FULL_TYPE : store.payload.command_type))
+  const typeOptions = computed(() =>
+    componentStore.commandTypeList
+      .filter((v) => ![PART_TYPE, LEFTOVER_TYPE].includes(v.id) || v.id === typeValue.value)
+      .map((v) => (v.id === FULL_TYPE && !isLegacyVacation ? { ...v, name: `${v.id} - ${t('commandPage.vacation.type')}` } : v))
+  )
+  const onPickType = (v) => {
+    store.payload.command_type = v
+    onChangeCommandType()
+  }
+  // Variant almashsa xodimlar va kiritilgan ma'lumot joyida qoladi.
+  const onVacationVariant = (v) => {
+    store.payload.command_type = v
+    store.payload.basis = null
+    prevCommandType = v
+  }
+
   // command ids of only a single select
   const commandIdList = [32, 33, 34, 35, 36, 37, 38, 39]
   const singleSelectCommands = [
-    32, 33, 34, 35, 36, 37, 38, 39, 44, 43, 45, 46, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
-    59, 60, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 89
+    32, 33, 34, 35, 36, 37, 38, 39, 44, 43, 45, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
+    59, 60, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 89,
+    ...(isLegacyVacation ? [PART_TYPE] : [])
   ]
 
   // 75 da xodim select'i ko'rsatilmaydi — xodim bekor qilinayotgan buyruqdan olinadi.
@@ -129,6 +157,7 @@
   const cancelForm_32 = ref(null)
   const cancelCommandForm_34 = ref(null)
   const vacationForm_41 = ref(null)
+  const vacationGrant = ref(null)
   const vacationForm_43 = ref(null)
   const vacationForm_44 = ref(null)
   const vacationForm_45 = ref(null)
@@ -342,7 +371,13 @@
   }
 
   // «Asos» faqat erkin buyruqdan (90) boshqa turlarda; standart matn uchun forma ma'lumoti.
-  const showBasis = computed(() => Boolean(store.payload.command_type) && !isFreeCommand.value)
+  // Qisman mehnat ta'tilida asos har xodimning kartasida.
+  const showBasis = computed(
+    () =>
+      Boolean(store.payload.command_type) &&
+      !isFreeCommand.value &&
+      !(isVacationGrant.value && store.payload.command_type === PART_TYPE)
+  )
   // Ko'rishda «Asos» bo'sh bo'lsa — shablondagi standart matn bilan to'ldiriladi.
   const basisField = ref(null)
   const fillDefaultBasis = async (data) => {
@@ -390,7 +425,9 @@
           }
           let validate = null
 
-          if ([34, 35, 39].includes(store.payload.command_type)) {
+          if (isVacationGrant.value) {
+            validate = vacationGrant.value?.onSubmit(mainData)
+          } else if ([34, 35, 39].includes(store.payload.command_type)) {
             validate = await cancelCommandForm_34.value?.onSubmit(mainData)
           } else if (commandIdList.includes(store.payload.command_type)) {
             validate = await cancelForm_32.value?.onSubmit(mainData)
@@ -946,14 +983,14 @@
             <div class="col-span-12 @4xl:col-span-8">
               <n-form-item :label="$t(`documentPage.command.form.type`)" path="command_type">
                 <n-select
-                  v-model:value="store.payload.command_type"
+                  :value="typeValue"
                   :disabled="isEdit || lockedByApplication"
                   filterable
-                  :options="componentStore.commandTypeList"
+                  :options="typeOptions"
                   label-field="name"
                   value-field="id"
                   :loading="componentStore.commandTypeLoading"
-                  @update:value="onChangeCommandType"
+                  @update:value="onPickType"
                 />
               </n-form-item>
             </div>
@@ -1065,7 +1102,10 @@
           </div>
         </div>
         <div class="col-span-12 mt-2">
-          <template v-if="store.payload.command_type === 41">
+          <template v-if="isVacationGrant">
+            <VacationGrantForm ref="vacationGrant" :readonly="readonly" :locked="isEdit" @type="onVacationVariant" />
+          </template>
+          <template v-else-if="store.payload.command_type === 41">
             <VacationForm_41 ref="vacationForm_41" />
           </template>
           <template v-else-if="[34, 35, 39].includes(store.payload.command_type)">

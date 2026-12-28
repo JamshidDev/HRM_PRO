@@ -22,9 +22,9 @@ const _vacationLeftovers = async (payload) => {
   return await axios.get(`/v1/hr/vacations/leftovers`, { params: payload.params })
 }
 
-// Ta'tillar grafigidagi ish yillari va kunlar (46-buyruq).
+// Ta'tillar grafigidagi ish yillari, kunlar va berilgan qismlar (mehnat ta'tili buyrug'i).
 const _schedulePeriods = async (payload) => {
-  return await axios.get(`/v1/hr/vacations/schedule-periods`, { params: payload.params })
+  return await axios.post(`/v1/hr/vacations/schedule-periods`, payload.data, { silentSuccess: true })
 }
 
 const _reasonTypes = async (payload) => {
