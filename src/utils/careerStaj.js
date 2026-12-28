@@ -60,7 +60,7 @@ export const totalStaj = (rows) => {
   return sum
 }
 
-// Ishlar orasidagi bir necha kunlik tanaffus xato emas — shu kungacha farq belgilanmaydi.
+// Uzluksiz va umumiy staj orasidagi shu kungacha farq belgilanmaydi.
 const STAJ_DIFF_TOLERANCE_DAYS = 31
 
 // Uzluksiz staj umumiydan necha kun katta (ruxsat etilgan farq ichida yoki qator yo'q — 0).
@@ -73,18 +73,44 @@ export const continuousExcessDays = (rows, experienceDate) => {
   return excess > STAJ_DIFF_TOLERANCE_DAYS ? excess : 0
 }
 
+// Ishlar orasidagi uzilish shu ish kunigacha bo'lsa staj uzluksiz (yakshanba va dam olish kunlari sanalmaydi).
+export const GAP_LIMIT_DAYS = 21
+
+// Oxirgi ish kuni (a) va yangi ish boshi (b) orasidagi kunlar: yakshanba va `holidays` kunlari ayriladi.
+export const gapBreakdown = (a, b, daysOff = []) => {
+  const calendar = Math.max(0, b.diff(a, 'day') - 1)
+  // a dan keyingi birinchi yakshanbagacha 7 - a.day() kun.
+  const firstSunday = 7 - a.day()
+  const sundays = calendar < firstSunday ? 0 : Math.floor((calendar - firstSunday) / 7) + 1
+  const from = a.format('YYYY-MM-DD')
+  const to = b.format('YYYY-MM-DD')
+  const seen = new Set()
+  const holidays = daysOff.filter(({ date }) => {
+    if (date <= from || date >= to || seen.has(date) || dayjs(date).day() === 0) return false
+    seen.add(date)
+    return true
+  })
+  return {
+    calendar,
+    sundays,
+    sundayDates: Array.from({ length: sundays }, (_, i) => a.add(firstSunday + i * 7, 'day').format('YYYY-MM-DD')),
+    holidays,
+    counted: calendar - sundays - holidays.length
+  }
+}
+
 // Kiritilgan sanadan keyin uzilish bo'lsa — uzilish davri va tavsiya etiladigan sana (oxirgi uzluksiz davr boshi).
-export const continuousAdvice = (rows, experienceDate) => {
+export const continuousAdvice = (rows, experienceDate, daysOff = []) => {
   const merged = mergedSpans(rows)
   const start = dayjs(experienceDate).startOf('day')
   if (!experienceDate || !start.isValid() || !merged.length) return null
-  const gapDays = (a, b) => b.diff(a, 'day')
+  const isBroken = (a, b) => gapBreakdown(a, b, daysOff).counted > GAP_LIMIT_DAYS
   let i = merged.length - 1
   // Hozir ishlamayotgan xodimga tavsiya berilmaydi.
-  if (gapDays(merged[i][1], dayjs().startOf('day')) > STAJ_DIFF_TOLERANCE_DAYS) return null
-  while (i > 0 && gapDays(merged[i - 1][1], merged[i][0]) <= STAJ_DIFF_TOLERANCE_DAYS) i -= 1
+  if (isBroken(merged[i][1], dayjs().startOf('day'))) return null
+  while (i > 0 && !isBroken(merged[i - 1][1], merged[i][0])) i -= 1
   const to = merged[i][0]
-  if (gapDays(start, to) <= STAJ_DIFF_TOLERANCE_DAYS) return null
+  if (!isBroken(start, to)) return null
   const prevEnd = i > 0 ? merged[i - 1][1] : null
   const from = prevEnd && prevEnd.isAfter(start) ? prevEnd : start
   // Eski yozuvlarda faqat yil bo'lgan (1-yanvar yoki bir kunlik qator) — bunday chetdan sana tavsiya qilinmaydi.
@@ -94,23 +120,31 @@ export const continuousAdvice = (rows, experienceDate) => {
     return r.in_staj && r.to_date && d.isSame(dayjs(r.to_date), 'day') && !d.isBefore(from) && !d.isAfter(to)
   })
   const exact = !oneDayRow && !isYearOnly(to) && !(prevEnd && isYearOnly(prevEnd))
-  return { from: from.format('YYYY-MM-DD'), to: to.format('YYYY-MM-DD'), exact }
+  return {
+    from: from.format('YYYY-MM-DD'),
+    to: to.format('YYYY-MM-DD'),
+    exact,
+    // Uzilish oldingi ish joyidan emas, kiritilgan staj sanasidan boshlangan.
+    fromEntered: from !== prevEnd,
+    ...gapBreakdown(from, to, daysOff)
+  }
 }
 
-// Ogohlantirish matni: aniq uzilish — tavsiya bilan; noaniq sanalar — faqat uzluksiz staj umumiydan katta bo'lsa.
-export const continuousWarning = (rows, experienceDate) => {
+// Ogohlantirish { text, gap }: aniq uzilish — hisob-kitobi bilan; noaniq sanalar — faqat uzluksiz staj umumiydan katta bo'lsa.
+export const continuousWarning = (rows, experienceDate, daysOff = []) => {
   const { t } = i18n.global
-  const a = continuousAdvice(rows, experienceDate)
+  const a = continuousAdvice(rows, experienceDate, daysOff)
   const period = a && { from: Utils.timeOnlyDate(a.from), to: Utils.timeOnlyDate(a.to) }
-  if (a?.exact) return t('oldCareerPage.continuousAdvice', period)
+  if (a?.exact) return { text: t('oldCareerPage.continuousAdvice', period), gap: a }
   if (!continuousExcessDays(rows, experienceDate)) return null
-  if (a) return t('oldCareerPage.continuousInexact', period)
+  if (a) return { text: t('oldCareerPage.continuousInexact', period), gap: null }
   // Farq kartada ko'ringan yil/oydan olinadi — matn ekrandagi raqamlarga mos chiqsin.
   const months = (v) => (v ? v.y * 12 + v.m : 0)
   const diff = Math.max(1, months(diffYmd(experienceDate)) - months(totalStaj(rows)))
-  return t('oldCareerPage.continuousTooBig', {
+  const text = t('oldCareerPage.continuousTooBig', {
     diff: formatYmd({ y: Math.trunc(diff / 12), m: diff % 12 }, false)
   })
+  return { text, gap: null }
 }
 
 // Umumiy va uzluksiz staj kartalari (profil va ko'rish oynasi uchun bir xil).
