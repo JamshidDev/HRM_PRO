@@ -1,3 +1,4 @@
+import { signersToRequest } from '@/utils/signerRoute.js'
 import { defineStore } from 'pinia'
 import Utils from '@/utils/Utils.js'
 import { loadLiveRouteSequential } from '@/utils/liveRouteMode.js'
@@ -160,10 +161,7 @@ const storeOptions = {
           finance_id: this.payload.finance_id || undefined,
           department_id:
             this.payload.department_id.length > 0 ? this.payload.department_id[0].id : undefined,
-          confirmations: this.sortableConfirmations.map((v, idx) => ({
-            id: v.id,
-            order: this.oneByOne ? idx + 1 : 1
-          }))
+          confirmations: signersToRequest(this.sortableConfirmations, this.oneByOne)
         }
       }
 

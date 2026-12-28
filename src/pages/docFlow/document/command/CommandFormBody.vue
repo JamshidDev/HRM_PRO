@@ -7,6 +7,7 @@
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
   import { filterPerson } from '@/utils/personFilter.js'
+  import { signersToRequest, viewersLast } from '@/utils/signerRoute.js'
   import ApiService from '@/service/ApiService.js'
   import VacationForm_41 from '@/pages/docFlow/document/command/ui/VacationForm_41.vue'
   import { UIDayPicker, UISelect, SuperSelect } from '@/components/index.js'
@@ -362,9 +363,6 @@
     new Promise((resolve) => {
       formRef.value?.validate(async (error) => {
         validationComponent()
-        // Tanishuvchilar ham `confirmations` da ketadi — `role: 'view'`, navbatda turmaydi.
-        const signers = store.sortableConfirmations.filter((v) => v.role !== 'view')
-        const viewers = store.sortableConfirmations.filter((v) => v.role === 'view')
         accountantTouched.value = true
         if (accountantMissing.value) {
           editingSigners.value = true
@@ -377,14 +375,7 @@
             director_id: store.payload.director_id,
             finance_id: store.payload.finance_id || undefined,
             organization_id: store.payload.organization_id?.[0]?.id,
-            confirmations: [
-              ...signers.map((v, idx) => ({
-                id: v.id,
-                order: store.oneByOne ? idx + 1 : 1,
-                role: 'sign'
-              })),
-              ...viewers.map((v) => ({ id: v.id, order: 1, role: 'view' }))
-            ],
+            confirmations: signersToRequest(store.sortableConfirmations, store.oneByOne),
             command_number: store.payload.command_number,
             command_type: store.payload.command_type,
             workers: store.payload.worker ? [store.payload.worker] : store.payload.workers,
@@ -769,7 +760,7 @@
     ensureAccountant()
   }
 
-  // Buxgalter alohida tanlanmaydi — kelishuvchilar tarkibida; shablon talab qilsa majburiy.
+  // Shablon talab qilsa buxgalter marshrutda bo'lishi shart — kelishuvchi yoki tanishuvchi.
   const ACCOUNTANT_KIND = 'accountant'
   const accountantRequired = ref(false)
   const accountantTouched = ref(false)
@@ -779,15 +770,15 @@
   const accountantMissing = computed(
     () =>
       accountantRequired.value &&
-      !store.sortableConfirmations.some((v) => v.role !== 'view' && accountantIds.value.has(v.id))
+      !store.sortableConfirmations.some((v) => accountantIds.value.has(v.id))
   )
-  // Yangi buyruqda korxona buxgalteri kelishuvchilarga oldindan qo'shiladi.
+  // Yangi buyruqda korxona buxgalteri tanishuvchi bo'lib oldindan qo'shiladi.
   const ensureAccountant = () => {
     if (isEdit.value || !accountantMissing.value) return
     const acc = confirmationList.value.find((v) => v.kind === ACCOUNTANT_KIND)
     if (!acc || store.payload.confirmations.includes(acc.id)) return
     store.payload.confirmations = [...store.payload.confirmations, acc.id]
-    fillSortableConfirmations()
+    fillSortableConfirmations('view')
   }
   watch(
     () => store.payload.command_type,
@@ -806,7 +797,7 @@
   )
   // Avval tanlanganlar o'z o'rni va roli bilan qoladi, yangilari kelishuvchilar oxiriga qo'shiladi.
   // Ilgari ro'yxat har safar qaytadan tuzilib, sudrab berilgan tartib yo'qolardi.
-  const fillSortableConfirmations = () => {
+  const fillSortableConfirmations = (role = 'sign') => {
     const selected = store.payload.confirmations
     const kept = store.sortableConfirmations.filter((v) => selected.includes(v.id))
     const keptIds = kept.map((v) => v.id)
@@ -814,7 +805,7 @@
       .filter((v) => selected.includes(v.id) && !keptIds.includes(v.id))
       .map((v) => ({
         id: v.id,
-        role: 'sign',
+        role,
         data: {
           firstName: v.first_name,
           lastName: v.last_name,
@@ -823,9 +814,8 @@
           position: v?.position || ''
         }
       }))
-    // Yangilar kelishuvchi — tanishuvchilardan oldin, ular doim oxirida turadi.
-    const viewers = kept.filter((v) => v.role === 'view')
-    store.sortableConfirmations = [...kept.filter((v) => v.role !== 'view'), ...added, ...viewers]
+    // Tanishuvchilar doim oxirida turadi.
+    store.sortableConfirmations = viewersLast([...kept, ...added])
   }
   const onRemoveEv = (id) => {
     store.sortableConfirmations = store.sortableConfirmations.filter((v) => v.id !== id)

@@ -1,3 +1,4 @@
+import { signersToRequest } from '@/utils/signerRoute.js'
 import { defineStore } from 'pinia'
 import Utils from '@/utils/Utils.js'
 import { loadLiveRouteSequential } from '@/utils/liveRouteMode.js'
@@ -187,10 +188,7 @@ const storeOptions = {
             this.payload.department_id.length > 0 ? this.payload.department_id[0].id : null,
           vacation_main_day: this.payload.vacation_main_day || 0,
           additional_vacation_day: this.payload.additional_vacation_day || 0,
-          confirmations: this.sortableConfirmations.map((v, idx) => ({
-            id: v.id,
-            order: this.oneByOne ? idx + 1 : 1
-          }))
+          confirmations: signersToRequest(this.sortableConfirmations, this.oneByOne)
         }
       }
       delete data.pin
