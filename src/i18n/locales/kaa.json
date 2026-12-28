@@ -1847,6 +1847,7 @@
         "second_day": "Tarmaq jámáát kelisimine (jámáát yamasa miynet shártnamasına) muwapıq",
         "additional": "Qosımshalar",
         "calculateVacation": "Dem alıstı esaplaw",
+        "dayUnit": "kún",
         "no-calculate": "Dem alıs kúni esaplanbaǵan!",
         "all_day": "Dem alıs kúni",
         "contract_to_date": "Shártnamanıń tamamlanıw sánesi",
@@ -9339,5 +9340,13 @@
     "confirm": "Tekseriw",
     "audit": "{n} minut ashıq turadı · kóriwler dizimge alınadı"
   },
-  "impersonation": {"login": "Kirish", "banner": "{name} atınan kirilgen", "exit": "Chiqish"}
+  "impersonation": {"login": "Kirish", "banner": "{name} atınan kirilgen", "exit": "Chiqish"},
+  "medal3d": {
+    "front": "Aldı",
+    "back": "Artı",
+    "zoomIn": "Úlkeytiw",
+    "zoomOut": "Kishireytiw",
+    "open": "Basıń: 3D kórinis",
+    "error": "3D kórinis ashılmadı"
+  }
 }

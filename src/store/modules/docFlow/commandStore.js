@@ -513,6 +513,9 @@ const commandStoreOptions = {
     // Ro'yxat so'rovi raqami — kech kelgan eski javob yangi qidiruv natijasini bosib ketmasin.
     listReqId: 0,
     workerList: [],
+    // Yuklangan barcha xodimlar (id → option): qidiruvdan keyin `workerList` almashsa ham
+    // tanlangan xodim topiladi.
+    knownWorkers: {},
     workerParams: {
       organization_id: null,
       page: 1,
@@ -590,11 +593,23 @@ const commandStoreOptions = {
           this.workerVacationLoading = false
         })
     },
-    _additionalData(params, callback) {
+    rememberWorkers(list) {
+      for (const v of list) this.knownWorkers[v.id] = v
+    },
+    workerById(id) {
+      return this.workerList.find((v) => v.id === id) ?? this.knownWorkers[id]
+    },
+    // `onFinish` xatoda ham chaqiriladi — aks holda formadagi spinner to'xtamaydi.
+    _additionalData(params, callback, onFinish) {
       const id = this.payload.worker
-      $ApiService.commandService._additionalData({ id, params }).then((res) => {
-        callback?.(res.data)
-      })
+      $ApiService.commandService
+        ._additionalData({ id, params })
+        .then((res) => {
+          callback?.(res.data)
+        })
+        .finally(() => {
+          onFinish?.()
+        })
     },
     // Pensioner rejimida ro'yxat `/hrm/pensioner` sahifasi bilan AYNI endpointdan
     // keladi (org-scope backendda xodimlardek qo'llanadi), ustiga tanlangan
@@ -625,6 +640,7 @@ const commandStoreOptions = {
           this.workerList = infinity
             ? Array.from(new Map([...this.workerList, ...data].map((v) => [v.id, v])).values())
             : Array.from(new Map([...data].map((v) => [v.id, v])).values())
+          this.rememberWorkers(this.workerList)
         })
         .finally(() => {
           // Eskirgan so'rov `loading`ni o'chirmasin.
@@ -687,6 +703,7 @@ const commandStoreOptions = {
           this.workerList = infinity
             ? Array.from(new Map([...this.workerList, ...data].map((v) => [v.id, v])).values())
             : Array.from(new Map([...data].map((v) => [v.id, v])).values())
+          this.rememberWorkers(this.workerList)
         })
         .finally(() => {
           // Eskirgan so'rov `loading`ni o'chirmasin.
@@ -787,7 +804,7 @@ const commandStoreOptions = {
       const selected = new Set(
         [...(this.payload.workers || []), this.payload.worker].filter(Boolean)
       )
-      state.workerList = clone(this.workerList.filter((v) => selected.has(v.id)))
+      state.workerList = clone([...selected].map((id) => this.workerById(id)).filter(Boolean))
       state.cancelCommandList = clone(
         this.cancelCommandList.filter((v) => v.id === this.payload.cancel_command_id)
       )
@@ -798,6 +815,8 @@ const commandStoreOptions = {
         if (state?.[key] !== undefined) this[key] = clone(state[key])
       }
       this.workerList = clone(state?.workerList || [])
+      this.knownWorkers = {}
+      this.rememberWorkers(this.workerList)
       this.totalWorker = this.workerList.length
       this.cancelCommandList = clone(state?.cancelCommandList || [])
       const orgId = this.payload.organization_id?.[0]?.id ?? null
@@ -918,11 +937,12 @@ const commandStoreOptions = {
           this.deleteLoading = false
         })
     },
-    _calculateVacation(data, idx) {
+    _calculateVacation(data, idx, isActual = () => true) {
       this.calculateLoading = true
       $ApiService.vacationService
         ._vacationCalculate({ data: { worker_positions: [data] } })
         .then((res) => {
+          if (!isActual()) return
           const data = res.data.data[0]
           this.vacations[idx].result = {
             ...data,
@@ -965,6 +985,7 @@ const commandStoreOptions = {
       this.payload.command_type = type
       this.recipientType = 'worker'
       this.workerList = [option]
+      this.rememberWorkers(this.workerList)
       this.totalWorker = 1
       this.payload.workers = [wp.id]
       if (type === 73) {
@@ -991,6 +1012,7 @@ const commandStoreOptions = {
       for (const key of FORM_STATE_KEYS) this[key] = fresh[key]
       this.extraConfirmations = []
       this.workerList = []
+      this.knownWorkers = {}
       this.totalWorker = 0
       this.workerParams.page = 1
       this.workerParams.search = null
@@ -1277,6 +1299,19 @@ const commandStoreOptions = {
       this.form_32.pension_coefficient.year = 1
       this.form_32.pension_coefficient.coefficient = 10
       this.form_32.warning_date = today
+    },
+    // Xodim almashganda: «Qo'shimchalar» va ularning kun/davrlari oldingi xodimniki — tozalanadi.
+    resetAdditional() {
+      for (const [form, initial] of [
+        [this.form_32, initialPayload32()],
+        [this.form_34, initialPayload34()]
+      ]) {
+        form.command_additional = []
+        form.pension_count = initial.pension_count
+        form.pension_coefficient = { ...initial.pension_coefficient, coefficient: 10 }
+        form.salary_withholding = initial.salary_withholding
+        form.compensation = initial.compensation
+      }
     },
     lastVacation(callback) {
       let data = {

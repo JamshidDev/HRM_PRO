@@ -4,6 +4,7 @@
   // - sichqoncha ustida kursor tomonga buriladi, yorug'lik kursor ortidan yuradi;
   // - bir marta bosilganda tebranadi;
   // - ikki marta bosilganda to'liq aylanadi (oldi, orqasi, yana oldi), keyin tebranib to'xtaydi.
+  // `open3d`: bosilganda tebranmaydi, `open` hodisasi chiqadi (3D oyna ochiladi).
   // Yaltirash elektron hujjatlardagi ID karta (`IdRailWay.vue`) kabi.
   // Orqa tomoni rasmi (`<nom>Back.webp`) bo'lmasa, oddiy rasm bo'lib turadi.
   import MedalImage from './MedalImage.vue'
@@ -12,8 +13,10 @@
     medal: { type: Object, required: true },
     size: { type: Number, default: 72 },
     enter: { type: Boolean, default: false },
-    delay: { type: Number, default: 0 }
+    delay: { type: Number, default: 0 },
+    open3d: { type: Boolean, default: false }
   })
+  const emit = defineEmits(['open'])
 
   const MAX_TILT = 22 // daraja
 
@@ -33,6 +36,7 @@
   let lastClick = -Infinity
 
   const onClick = (e) => {
+    if (props.open3d) return emit('open')
     // Harakat tugaguncha qayta boshlanmaydi (medal yarim yo'lda sakramasin)
     if (spinning.value || swing.value === 'wait') return
     const isDouble = e.timeStamp - lastClick < DOUBLE_MS

@@ -1538,7 +1538,11 @@ export default {
   form_62: {
     from: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
     to: { type: 'number', required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
-    reason: { required: true, message: t(`rules.requiredField`), trigger: triggerEvents }
+    reason: { required: true, message: t(`rules.requiredField`), trigger: triggerEvents },
+    // Tur bo'yicha ko'ringan maydonlargina tekshiriladi: temir yo'l korxonasi + bo'lim yoki boshqa korxona.
+    work_place_id: { key: 'work_place_id', type: 'array', required: true, message: t(`rules.requiredField`), trigger: 'change' },
+    department_id: { key: 'department_id', type: 'array', required: true, message: t(`rules.requiredField`), trigger: 'change' },
+    to_organization: { required: true, whitespace: true, message: t(`rules.requiredField`), trigger: triggerEvents }
   },
   // 56 — Ishlanmaydigan kunlarda ishga jalb etish.
   form_56: {

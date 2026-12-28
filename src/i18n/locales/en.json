@@ -1860,6 +1860,7 @@
         "second_day": "Under the sectoral collective agreement (collective or employment contract)",
         "additional": "Attachments",
         "calculateVacation": "Calculate vacation",
+        "dayUnit": "days",
         "no-calculate": "Vacation days not calculated!",
         "all_day": "Vacation days",
         "contract_to_date": "Contract end date",
@@ -9373,5 +9374,13 @@
       "viewed": "Unanswered",
       "answered": "Answered"
     }
+  },
+  "medal3d": {
+    "front": "Front",
+    "back": "Back",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "open": "Click for 3D view",
+    "error": "The 3D view did not open"
   }
 }

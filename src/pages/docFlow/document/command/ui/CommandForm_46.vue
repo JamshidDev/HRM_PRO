@@ -72,18 +72,34 @@
     }
   }
 
-  const onRemove = (id) => {
-    store.form_46.addList = store.form_46.addList.filter((v) => v.id !== id)
+  // Asosiy kun yoki qo'shimchalar o'zgarsa hisoblangan kunlar eskiradi — qayta hisoblanadi yoki qo'lda
+  // yoziladi. Davr va staj kunlarga bog'liq emas; birinchi qism kiritilgan bo'lsa sanalar ham o'sha
+  // qism bo'yicha — ular qoladi.
+  let calcRequest = 0
+  const clearResult = () => {
+    calcRequest++
+    const { result, half_one_day } = store.form_46
+    result.all_day = null
+    if (half_one_day) return
+    datesRequest++
+    result.to = null
+    result.work_day = null
+    holidays.value = []
   }
 
-  const onChange = (id) => {
-    if (!id) return
-    if (!store.form_46.addList.some((x) => x.id === id)) {
-      const item = additionalOptions.value.find((x) => x.id === id)
-      store.form_46.addList.push({ ...item, day: 0 })
-    }
-    // Select faqat qo'shish uchun — tanlov tozalanadi, o'chirilgan band qayta tanlanadi.
-    nextTick(() => (store.form_46.additional = null))
+  const onRemove = (id) => {
+    store.form_46.addList = store.form_46.addList.filter((v) => v.id !== id)
+    clearResult()
+  }
+
+  // Tanlangan bandlar selectda belgilangan (✓) turadi: belgi qo'yilsa qator qo'shiladi, olinsa o'chadi.
+  const onChange = (ids) => {
+    const kept = store.form_46.addList.filter((x) => ids.includes(x.id))
+    const added = additionalOptions.value
+      .filter((v) => ids.includes(v.id) && !kept.some((x) => x.id === v.id))
+      .map((v) => ({ ...v, day: 0 }))
+    store.form_46.addList = [...kept, ...added]
+    clearResult()
   }
 
   const onCalculate = () => {
@@ -99,10 +115,13 @@
       second_day: secondDay(),
       additional: additionalItems()
     }
+    const request = ++calcRequest
     store.calculateLoading = true
     $ApiService.vacationService
       ._vacationCalculate({ data: { worker_positions: [data] }, silent: true })
       .then((res) => {
+        // Hisoblash paytida kunlar o'zgartirilgan bo'lsa eski javob yozilmaydi.
+        if (request !== calcRequest) return
         $Toast.success(t('message.successDone'))
         if (res.data.data?.[0]) {
           const v = res.data.data?.[0]
@@ -142,8 +161,8 @@
   }
 
   watchEffect(() => {
-    store.form_46.half_two_day =
-      Number(store.form_46.result.all_day) - Number(store.form_46.half_one_day)
+    const { result, half_one_day } = store.form_46
+    store.form_46.half_two_day = result.all_day ? Number(result.all_day) - Number(half_one_day) : null
   })
 
   // Sanalar serverda hisoblanadi — bayramlar ta'tilni uzaytiradi, ishga chiqish ish kuniga tushadi.
@@ -217,7 +236,13 @@
         path="main_day"
         :rule-path="validationRules.rulesNames.requiredNumberField"
       >
-        <n-input-number class="w-full" min="0" max="100" v-model:value="store.form_46.main_day" />
+        <n-input-number
+          class="w-full"
+          min="0"
+          max="100"
+          v-model:value="store.form_46.main_day"
+          @update:value="clearResult"
+        />
       </n-form-item>
     </div>
     <div class="col-span-12 @xl:col-span-12 @4xl:col-span-8">
@@ -227,8 +252,10 @@
         path="additional"
       >
         <n-select
-          v-model:value="store.form_46.additional"
+          :value="store.form_46.addList.map((v) => v.id)"
+          multiple
           filterable
+          max-tag-count="responsive"
           :options="additionalOptions"
           label-field="name"
           value-field="id"
@@ -243,8 +270,16 @@
           class="flex justify-between items-center w-full bg-surface-section border border-surface-line mt-2 px-2 py-1 rounded-md"
         >
           <span class="text-xs font-semibold">{{ itemName(subItem) }}</span>
-          <span class="w-[150px] min-w-[120px] flex gap-4">
-            <n-input-number v-model:value="subItem.day" :min="0" :precision="0"></n-input-number>
+          <span class="w-[160px] shrink-0 flex gap-4">
+            <n-input-number
+              v-model:value="subItem.day"
+              :min="0"
+              :precision="0"
+              :input-props="{ style: 'text-align: right' }"
+              @update:value="clearResult"
+            >
+              <template #suffix>{{ $t('documentPage.command.form.dayUnit') }}</template>
+            </n-input-number>
             <n-button @click="onRemove(subItem.id)" circle type="error" secondary>
               <template #icon>
                 <DismissCircle20Filled />

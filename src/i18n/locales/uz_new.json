@@ -1891,6 +1891,7 @@
         "second_day": "Tarmoq jamoa kelişuvi (jamoa yoki mehnat şartnomasi)ga muvofiq",
         "additional": "Qöşimçalar",
         "calculateVacation": "Ta'tilni hisoblaş",
+        "dayUnit": "kun",
         "no-calculate": "Ta'til kuni hisoblanmagan!",
         "all_day": "Ta'til kuni",
         "contract_to_date": "Şartnomani tugaş sanasi",
@@ -9827,5 +9828,13 @@
       "viewed": "Javobsiz",
       "answered": "Javob berildi"
     }
+  },
+  "medal3d": {
+    "front": "Oldi",
+    "back": "Orqasi",
+    "zoomIn": "Kattalaştiriş",
+    "zoomOut": "Kiçraytiriş",
+    "open": "Bosing: 3D köriniş",
+    "error": "3D köriniş oçilmadi"
   }
 }

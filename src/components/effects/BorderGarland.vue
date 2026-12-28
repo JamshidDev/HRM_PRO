@@ -173,8 +173,7 @@ const shape = computed(() => {
       y: num(p.y + Math.cos(p.a) * off),
       // Uchi shox yo'nalishi bo'ylab pastga + yon tomonga og'gan
       angle: num((p.a * 180) / Math.PI - 90 + sd * rr(20, 50)),
-      color: BULB_COLORS[li % BULB_COLORS.length],
-      delay: num((li % 2) * 0.9 + rr(0, 0.25))
+      color: BULB_COLORS[li % BULB_COLORS.length]
     })
     li++
   }
@@ -218,7 +217,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="rootRef" class="border-garland" aria-hidden="true">
-    <svg v-if="shape" :width="box.w" :height="box.h">
+    <svg v-if="shape" class="border-garland__base" :width="box.w" :height="box.h">
       <defs>
         <radialGradient v-for="(c, k) in TONES" :id="'bgBall-' + k" :key="k" cx="0.35" cy="0.3" r="0.8">
           <stop offset="0" :stop-color="c[0]" />
@@ -273,19 +272,43 @@ onBeforeUnmount(() => {
         :y="l.y"
         :angle="l.angle"
         :color="l.color"
-        :delay="l.delay"
       />
     </svg>
+    <!-- Yongan chiroqlar: ikki guruh navbat bilan miltillaydi -->
+    <template v-if="shape">
+      <svg
+        v-for="group in 2"
+        :key="group"
+        class="lights-lit"
+        :class="{ 'lights-lit--odd': group === 2 }"
+        :width="box.w"
+        :height="box.h"
+      >
+        <LightBulb
+          v-for="(l, i) in shape.lights.filter((_, n) => n % 2 === group - 1)"
+          :key="i"
+          :x="l.x"
+          :y="l.y"
+          :angle="l.angle"
+          :color="l.color"
+          lit
+        />
+      </svg>
+    </template>
   </div>
 </template>
 
 <style scoped>
 .border-garland {
   pointer-events: none;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
   /* Faqat CHAP tomon kesiladi (karta chap chetidan 12px ichkarida — yumaloq burchak oldida); tepa / o'ng / past
      tomonda ignalar chetdan chiqib tura oladi. Karta eni o'zgarganda pastki qism shu bilan silliq ochiladi / yopiladi */
   clip-path: inset(-60px -60px -60px 12px);
+}
+
+/* Soya faqat qimirlamaydigan qatlamda: bir marta chiziladi */
+.border-garland__base {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
 }
 
 .border-garland svg {

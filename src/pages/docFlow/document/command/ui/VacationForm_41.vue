@@ -35,36 +35,46 @@
       .filter((v) => v.id !== SECOND_DAY_ID)
       .map((v) => ({ id: v.id, value: v.day ?? 0 }))
 
-  const onChange = (id, idx) => {
+  // Sana, asosiy kun yoki qo'shimchalar o'zgarsa eski hisob yaroqsiz: qayta hisoblash talab qilinadi.
+  const clearResult = (idx) => {
+    store.vacations[idx].result = null
+  }
+  // Tanlangan bandlar selectda belgilangan (✓) turadi: belgi qo'yilsa qator qo'shiladi, olinsa o'chadi.
+  const onChange = (ids, idx) => {
     const details = store.vacations[idx]
-    if (details.additional && !details.addList.some((x) => x.id === details.additional)) {
-      const v = additionalOptions.value.find((v) => v.id === details.additional)
-      details.addList.push({
-        ...v,
-        day: 0
-      })
-    }
-    // Select faqat qo'shish uchun — tanlov tozalanadi, o'chirilgan band qayta tanlanadi.
-    nextTick(() => (details.additional = null))
+    const kept = details.addList.filter((x) => ids.includes(x.id))
+    const added = additionalOptions.value
+      .filter((v) => ids.includes(v.id) && !kept.some((x) => x.id === v.id))
+      .map((v) => ({ ...v, day: 0 }))
+    details.addList = [...kept, ...added]
+    clearResult(idx)
   }
   const onRemove = (id, idx) => {
     store.vacations[idx].addList = store.vacations[idx].addList.filter((x) => x.id !== id)
+    clearResult(idx)
   }
   const onRemoveWorker = (id) => {
     store.vacations = store.vacations.filter((v) => v.id !== id)
     store.payload.workers = store.payload.workers.filter((workerId) => workerId !== id)
   }
+  const calcData = (details) => ({
+    id: details.id,
+    from: Utils.timeToZone(details.from),
+    main_day: details.main_day,
+    second_day: getSecondDay(details),
+    additional: getAdditional(details)
+  })
   const onCalculate = (idx) => {
     const details = store.vacations[idx]
     if (details.main_day && details.from) {
-      const data = {
-        id: details.id,
-        from: Utils.timeToZone(details.from),
-        main_day: details.main_day,
-        second_day: getSecondDay(details),
-        additional: getAdditional(details)
+      const data = calcData(details)
+      const sent = JSON.stringify(data)
+      // Javob kelguncha forma o'zgargan bo'lsa, eski javob yozilmaydi.
+      const isActual = () => {
+        const current = store.vacations[idx]
+        return Boolean(current) && JSON.stringify(calcData(current)) === sent
       }
-      store._calculateVacation(data, idx)
+      store._calculateVacation(data, idx, isActual)
     } else {
       $Alert.validation(t('documentPage.command.form.isNotValid'))
     }
@@ -152,6 +162,7 @@
           class="w-full"
           v-model:value="item.from"
           mode="day"
+          @update:value="clearResult(idx)"
         />
       </n-form-item>
     </div>
@@ -161,7 +172,12 @@
         :label="$t(`documentPage.command.form.main_day`)"
         path="main_day"
       >
-        <n-input class="w-full" type="text" v-model:value="item.main_day" />
+        <n-input
+          class="w-full"
+          type="text"
+          v-model:value="item.main_day"
+          @update:value="clearResult(idx)"
+        />
       </n-form-item>
     </div>
     <div class="col-span-12 @xl:col-span-6 @4xl:col-span-8">
@@ -171,13 +187,15 @@
         path="additional"
       >
         <n-select
-          v-model:value="item.additional"
+          :value="item.addList.map((v) => v.id)"
+          multiple
           filterable
+          max-tag-count="responsive"
           :options="additionalOptions"
           label-field="name"
           value-field="id"
           :loading="componentStore.enumLoading"
-          @update:value="onChange(item.id, idx)"
+          @update:value="(ids) => onChange(ids, idx)"
         />
       </n-form-item>
     </div>
@@ -187,8 +205,16 @@
           class="flex justify-between items-center w-full bg-surface-section border border-surface-line mt-2 px-2 py-1 rounded-md"
         >
           <span class="text-xs font-semibold">{{ itemName(subItem) }}</span>
-          <span class="w-[150px] min-w-[120px] flex gap-4">
-            <n-input-number v-model:value="subItem.day" :min="0" :precision="0"></n-input-number>
+          <span class="w-[160px] shrink-0 flex gap-4">
+            <n-input-number
+              v-model:value="subItem.day"
+              :min="0"
+              :precision="0"
+              :input-props="{ style: 'text-align: right' }"
+              @update:value="clearResult(idx)"
+            >
+              <template #suffix>{{ $t('documentPage.command.form.dayUnit') }}</template>
+            </n-input-number>
             <n-button @click="onRemove(subItem.id, idx)" circle type="error" secondary>
               <template #icon>
                 <DismissCircle20Filled />
