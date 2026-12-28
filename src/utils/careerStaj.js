@@ -93,7 +93,6 @@ export const gapBreakdown = (a, b, daysOff = []) => {
   return {
     calendar,
     sundays,
-    sundayDates: Array.from({ length: sundays }, (_, i) => a.add(firstSunday + i * 7, 'day').format('YYYY-MM-DD')),
     holidays,
     counted: calendar - sundays - holidays.length
   }

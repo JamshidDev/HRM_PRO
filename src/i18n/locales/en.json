@@ -3134,7 +3134,6 @@
     "gapCounted": "Counted break",
     "gapAllowed": "Allowed break: up to {n} days",
     "gapSuggest": "We recommend setting the continuous experience date to {to}. If the employee worked or did military service in this period, add it to the work history.",
-    "gapNote": "This is a recommendation. Changing the date is optional.",
     "continuousSince": "since {date}",
     "afterCurrent": "Current job started on {date} — only periods up to this date can be added",
     "period": "From - to"

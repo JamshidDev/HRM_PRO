@@ -3157,7 +3157,6 @@
     "gapCounted": "Hisoblangan uzilish",
     "gapAllowed": "Ruxsat etilgan uzilish: {n} kungacha",
     "gapSuggest": "Uzluksiz staj sanasini {to} qilib kiritish tavsiya etiladi. Agar xodim bu davrda ishlagan yoki harbiy xizmatda bo‘lgan bo‘lsa, uni mehnat faoliyatiga kiriting.",
-    "gapNote": "Bu tavsiya. Sanani o‘zgartirish majburiy emas.",
     "continuousSince": "{date} dan",
     "afterCurrent": "Joriy ish joyi {date} dan boshlangan — faqat shu sanagacha bo'lgan davr kiritiladi",
     "period": "Qachondan-qachongacha"
