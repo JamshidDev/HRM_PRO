@@ -98,6 +98,14 @@ export const eventMeta = {
     text: 'text-fig-text-red',
     dot: 'bg-fig-red-100 text-fig-text-red'
   },
+  // Imzosiz to'g'ridan-to'g'ri tasdiqlash (HR «Tasdiqlash» tugmasi) — imzolovchilar holati o'zgarmaydi.
+  document_confirmed: {
+    icon: Checkmark16Filled,
+    action: 'documentPage.signature.approval.verbs.document_confirmed',
+    badge: 'documentPage.signature.approval.badges.document_confirmed',
+    text: 'text-fig-chip-green-text',
+    dot: 'bg-fig-chip-green text-fig-chip-green-text'
+  },
   // Ariza: xodim qoralamani yaratdi / imzolab tasdiqladi (keyin ariza HR'ga ketadi).
   created: {
     icon: DocumentAdd16Regular,

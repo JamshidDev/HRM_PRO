@@ -229,7 +229,10 @@
                   </n-ellipsis>
                 </span>
               </div>
-              <div v-else class="flex items-center gap-1.5 mt-1 min-w-0">
+              <div
+                v-else-if="row.type !== 'document_confirmed'"
+                class="flex items-center gap-1.5 mt-1 min-w-0"
+              >
                 <span
                   class="shrink-0 text-[10px] font-medium rounded-full px-1.5 py-px bg-surface-ground text-textColor2"
                 >
