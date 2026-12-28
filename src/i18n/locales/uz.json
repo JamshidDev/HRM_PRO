@@ -3130,7 +3130,6 @@
     "days": "{n} kun",
     "deadlineLeft": "Mehnat faoliyatini tahrirlash {date} gacha ruxsat etilgan. Qolgan vaqt:",
     "deadlineOver": "Mehnat faoliyatini tahrirlash muddati tugadi",
-    "continuousSince": "Uzluksiz ish staji: {date} dan",
     "edited": "O'zgartirilgan",
     "command": "Asoslovchi buyruq",
     "commandIn": "Kirish",
@@ -3787,7 +3786,36 @@
     "tabs": {
       "general": "Umumiy",
       "movement": "Kadrlar harakati",
-      "attendance": "Davomat va ta'til"
+      "attendance": "Davomat va ta'til",
+      "structure": "Tashkilot daraxti"
+    },
+    "orgTree": {
+      "beta": "Sinov rejimida, ayrim xatoliklar bo'lishi mumkin",
+      "cards": "Kartalar",
+      "fullscreen": "To'liq ekran",
+      "exitFullscreen": "To'liq ekrandan chiqish",
+      "boxes": "Bloklar",
+      "spread": "Yoyilgan",
+      "flow": "Oqim",
+      "circles": "Doiralar",
+      "full": "To'liq",
+      "back": "Orqaga",
+      "path": "Joylashuv",
+      "search": "Korxona yoki bo'lim qidirish",
+      "sameLevel": "Eng quyi daraja. Shu darajadagi boshqalar:",
+      "branch": "Quyi korxonalari bor korxona",
+      "org": "Korxona",
+      "dept": "Bo'lim",
+      "orgs": "Korxonalar soni",
+      "depts": "Bo'limlar soni",
+      "workers": "Xodimlar soni",
+      "allOrgs": "Barcha korxonalar",
+      "zoomIn": "Kattalashtirish",
+      "zoomOut": "Kichiklashtirish",
+      "fit": "Hammasini ko'rsatish",
+      "download": "PDF yuklab olish",
+      "pdfError": "PDF tayyorlab bo'lmadi. Qayta urinib ko'ring",
+      "loadError": "Daraxtni yuklab bo'lmadi"
     },
     "vacation": {
       "statusTitle": "Ta'til holati: turlari kesimida"
@@ -4888,12 +4916,17 @@
       "evening": "Xayrli kech, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
-      "getReference": "Buyruqni qanday imzolayman?",
-      "workedDaysShort": "Men kimman?",
-      "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+      "whoAmI": "Men kimman?",
+      "whatCanIDo": "Nimalar qila olaman?",
+      "atWork": "Bugun nechta odam ishda?",
+      "onLeave": "Kimlar ta'tilda?",
+      "mySchedule": "Ish grafigimni ko'rsat"
+    },
+    "newChat": {
+      "clear": "Tozalash",
+      "hint": "Suhbatni tozalab, yangisini boshlash. Eski savollar chat tarixida qoladi",
+      "summarizing": "Oldingi suhbat xulosasi olinmoqda...",
+      "previous": "Oldingi suhbatdan:"
     },
     "card": {
       "steps": "{n} qadam",

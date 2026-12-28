@@ -7,9 +7,31 @@ import { useAppSetting } from '@/utils/index.js'
 import { v4 as uuidv4 } from 'uuid'
 import Utils from '@/utils/Utils.js'
 import { dpopProof } from '@/service/dpop.js'
+import { AppPaths } from '@/utils/AppPaths.js'
 const apiUrl = import.meta.env.VITE_API_URL
 
 const { t } = i18n.global
+
+// Tozalangan suhbat chegarasi (shu kungi oxirgi savol id'si) — sahifa yangilansa ham eski xabarlar qaytmasin.
+const clearedKey = () => `ai-chat-cleared:${useAccountStore().account?.uuid ?? ''}`
+const clearedId = (date) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(clearedKey()))
+    return saved?.date === date ? Number(saved.id) || 0 : 0
+  } catch {
+    return 0
+  }
+}
+
+// Aida o'zbek, rus va ingliz tillarida javob beradi.
+const aidaLang = () => (['ru', 'en'].includes(i18n.global.locale) ? i18n.global.locale : 'uz')
+
+// Foydalanuvchi turgan HRM sahifasi; AI sahifasining o'zi hisobga olinmaydi.
+const currentPage = () => {
+  const path = window.location.pathname
+  return path.startsWith(AppPaths.AIConversation) ? undefined : path
+}
+
 export const useAIConversationStore = defineStore('AIConversationStore', {
   state: () => ({
     loading: false,
@@ -54,7 +76,11 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
 
     voiceMode: false,
     audio: null,
-    speakingKey: null
+    speakingKey: null,
+
+    suggestions: [],
+    newChatLoading: false,
+    chatSummary: null
   }),
   actions: {
     openModal() {
@@ -78,10 +104,12 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
       const render = () => {
         if (botIndex === null) botIndex = this.messages.length
         this.messages[botIndex] = { ...msg, key: msg.key }
-        this.scrollContainer?.scrollTo({
-          top: this.scrollContainer.scrollHeight,
-          behavior: 'smooth'
-        })
+        nextTick(() =>
+          this.scrollContainer?.scrollTo({
+            top: this.scrollContainer.scrollHeight,
+            behavior: 'smooth'
+          })
+        )
       }
       while (true) {
         const { done, value } = await reader.read()
@@ -139,7 +167,11 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
     async conversation(data) {
       this.loading = true
       try {
-        const response = await this.aidaFetch('ask', JSON.stringify(data), 'application/json')
+        const response = await this.aidaFetch(
+          'ask',
+          JSON.stringify({ ...data, sahifa: currentPage() }),
+          'application/json'
+        )
         await this.readAidaStream(response)
       } catch (error) {
         console.error('AI stream error:', error)
@@ -158,6 +190,54 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
         time: Utils.timeOnlyHour(new Date())
       })
       await this.conversation({ question: variant.nomi, amal_id: variant.id })
+    },
+
+    // Taklif chipi: tayyor savol bir bosishda yuboriladi.
+    async sendSuggestion(text) {
+      if (this.loading) return
+      this.payload.question = text
+      await this.sendMessage()
+    },
+
+    // Foydalanuvchi roliga va odatiga mos savollar; kelmasa — umumiylari ko'rinadi.
+    async loadSuggestions() {
+      try {
+        const res = await $ApiService.aiConversationService.suggestions({
+          data: { til: aidaLang(), sahifa: currentPage() }
+        })
+        this.suggestions = Array.isArray(res.data?.data) ? res.data.data : []
+      } catch {
+        this.suggestions = []
+      }
+    },
+
+    // «Tozalash»: ekran darhol bo'shaydi, Aida eski suhbat xulosasini yangisiga o'tkazadi.
+    // Eski savollar chat tarixida qoladi.
+    async newChat() {
+      if (this.loading || this.newChatLoading) return
+      this.stopSpeaking()
+      const lastId = Math.max(
+        clearedId(this.today),
+        ...(this.historyMode ? this.archiveMessage : this.messages).map((m) => Number(m.id) || 0)
+      )
+      localStorage.setItem(clearedKey(), JSON.stringify({ date: this.today, id: lastId }))
+      this.historyMode = false
+      this.archiveMessage = []
+      this.questionParams.date = this.today
+      this.questionParams.page = 1
+      this.totalQuestion = 0
+      this.messages = []
+      this.chatSummary = null
+      this.newChatLoading = true
+      try {
+        const res = await $ApiService.aiConversationService.newChat()
+        this.chatSummary = res.data?.data?.xulosa || null
+      } catch (error) {
+        console.error('AI new chat error:', error)
+      } finally {
+        this.newChatLoading = false
+      }
+      this.loadSuggestions()
     },
 
     // Ovozli savol: 16 kHz mono Int16 PCM → Aida; javob xabari qaytadi.
@@ -242,13 +322,15 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
         .then(async (res) => {
           let data = []
           // Backend sana bo'yicha massiv qaytaradi (paginatsiyasiz).
-          const list = Array.isArray(res.data.data) ? res.data.data : res.data.data?.data || []
+          const all = Array.isArray(res.data.data) ? res.data.data : res.data.data?.data || []
+          const after = this.historyMode ? 0 : clearedId(this.questionParams.date)
+          const list = after ? all.filter((item) => Number(item.id) > after) : all
           ;[...list].reverse().forEach((item) => {
             data.push(this.generateMessage(item.question, false, item))
             data.push(this.generateMessage(item.answer, true, item))
           })
 
-          this.totalQuestion = res.data.data?.total ?? list.length
+          this.totalQuestion = after ? list.length : (res.data.data?.total ?? list.length)
 
           this.messages = infinity ? [...data, ...this.messages] : data
 

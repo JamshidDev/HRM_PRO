@@ -2998,7 +2998,6 @@
     "days": "{n} kún",
     "deadlineLeft": "Miynet iskerligin ózgertiwge {date} shekem ruqsat etilgen. Qalǵan waqıt:",
     "deadlineOver": "Miynet iskerligin ózgertiw múddeti tamamlandı",
-    "continuousSince": "Úzliksiz jumıs staji: {date} den",
     "edited": "O'zgertilgen",
     "command": "Tiykarlawshı buyrıq",
     "commandIn": "Kiriw",
@@ -3655,7 +3654,36 @@
     "tabs": {
       "general": "Ulıwma",
       "movement": "Kadrlar háreketi",
-      "attendance": "Qatnasıq hám dem alıs"
+      "attendance": "Qatnasıq hám dem alıs",
+      "structure": "Shólkem teregi"
+    },
+    "orgTree": {
+      "beta": "Sınaw rejiminde, ayırım qátelikler bolıwı múmkin",
+      "cards": "Kartalar",
+      "fullscreen": "Tolıq ekran",
+      "exitFullscreen": "Tolıq ekrannan shıǵıw",
+      "boxes": "Bloklar",
+      "spread": "Jayılǵan",
+      "flow": "Aǵım",
+      "circles": "Sheńberler",
+      "full": "Tolıq",
+      "back": "Artqa",
+      "path": "Jaylasıw",
+      "search": "Kárxana yamasa bólim izlew",
+      "sameLevel": "Eń tómengi dáreje. Usı dárejedegi basqalar:",
+      "branch": "Tómengi kárxanaları bar kárxana",
+      "org": "Kárxana",
+      "dept": "Bólim",
+      "orgs": "Kárxanalar sanı",
+      "depts": "Bólimler sanı",
+      "workers": "Xızmetkerler sanı",
+      "allOrgs": "Barlıq kárxanalar",
+      "zoomIn": "Úlkeytiw",
+      "zoomOut": "Kishireytiw",
+      "fit": "Hámmesin kórsetiw",
+      "download": "PDF júklep alıw",
+      "pdfError": "PDF tayarlap bolmadı. Qayta urınıp kóriń",
+      "loadError": "Terekti júklep bolmadı"
     },
     "vacation": {
       "statusTitle": "Dem alıs jaǵdayı: túrleri kesiminde"
@@ -4704,12 +4732,17 @@
       "evening": "Qayırlı kesh, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
-      "getReference": "Buyruqni qanday imzolayman?",
-      "workedDaysShort": "Men kimman?",
-      "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+      "whoAmI": "Men kimman?",
+      "whatCanIDo": "Nimalar qila olaman?",
+      "atWork": "Bugun nechta odam ishda?",
+      "onLeave": "Kimlar ta'tilda?",
+      "mySchedule": "Ish grafigimni ko'rsat"
+    },
+    "newChat": {
+      "clear": "Tazalaw",
+      "hint": "Sáwbetti tazalap, jańasın baslaw. Eski sorawlar chat tariyxında qaladı",
+      "summarizing": "Aldıńǵı sáwbet juwmaǵı alınbaqta...",
+      "previous": "Aldıńǵı sáwbetten:"
     },
     "card": {
       "steps": "{n} qadam",
