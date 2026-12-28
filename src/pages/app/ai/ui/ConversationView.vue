@@ -4,6 +4,7 @@
   import Keyboard from './Keyboard.vue'
   import Message from './Message.vue'
   import Disclaimer from './Disclaimer.vue'
+  import NewChatButton from './NewChatButton.vue'
   import Panel from './Panel.vue'
   import SuggestionChips from './SuggestionChips.vue'
   import TypingIndicator from './TypingIndicator.vue'
@@ -72,8 +73,11 @@
 
   onMounted(() => {
     containerScrollEv()
+    store.historyMode = false
     store.questionParams.date = store.today
+    store.questionParams.page = 1
     store.questions()
+    store.loadSuggestions()
   })
 
   onUnmounted(() => {
@@ -114,6 +118,7 @@
             </span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
+            <NewChatButton class="page-header-btn" />
             <div
               @click="backToModal"
               class="page-header-btn w-12 h-12 rounded-full flex items-center justify-center cursor-pointer shrink-0 transition-colors"
@@ -143,6 +148,18 @@
         >
           <Disclaimer :show-panel="showPanel" />
           <n-spin :show="store.questionLoading" class="w-full">
+            <div
+              v-if="!store.historyMode && (store.newChatLoading || store.chatSummary)"
+              class="mb-6 rounded-2xl border border-surface-line px-4 py-3 text-sm text-secondary"
+            >
+              <template v-if="store.newChatLoading">
+                {{ $t('aiConversation.newChat.summarizing') }}
+              </template>
+              <template v-else>
+                <p class="font-medium mb-1">{{ $t('aiConversation.newChat.previous') }}</p>
+                <p>{{ store.chatSummary }}</p>
+              </template>
+            </div>
             <template v-for="message in store.messages" :key="message.key">
               <Message :data="message" :show-panel="showPanel" />
             </template>
@@ -155,7 +172,10 @@
           class="absolute bottom-2 flex flex-col items-center gap-4"
           :class="showPanel ? 'left-0 right-0' : 'left-4 right-4'"
         >
-          <SuggestionChips v-if="store.messages.length === 0" :show-panel="showPanel" />
+          <SuggestionChips
+            v-if="store.messages.length === 0 && !store.questionLoading"
+            :show-panel="showPanel"
+          />
           <Keyboard :show-panel="showPanel" class="w-full max-w-[800px]" />
         </div>
       </div>

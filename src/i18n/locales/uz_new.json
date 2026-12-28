@@ -1293,7 +1293,12 @@
     },
     "name": "Xodimlar",
     "filter": {
-      "groups": { "work": "Iş joyi", "personal": "Şaxsiy", "address": "Manzil", "commands": "Buyruqlar" },
+      "groups": {
+        "work": "Iş joyi",
+        "personal": "Şaxsiy",
+        "address": "Manzil",
+        "commands": "Buyruqlar"
+      },
       "awards": "Mukofotlar",
       "awardTypes": {
         "order": "Orden",
@@ -3205,7 +3210,6 @@
     "days": "{n} kun",
     "deadlineLeft": "Mehnat faoliyatini tahrirlaş {date} gaça ruxsat etilgan. Qolgan vaqt:",
     "deadlineOver": "Mehnat faoliyatini tahrirlaş muddati tugadi",
-    "continuousSince": "{date} dan",
     "edited": "Özgartirilgan",
     "command": "Asoslovçi buyruq",
     "commandIn": "Kiriş",
@@ -3221,6 +3225,7 @@
     "continuousTooBig": "Uzluksiz staj umumiy stajdan {diff} katta. Uzluksiz staj sanasini va mehnat faoliyatidagi davrlarni qayta tekşiring.",
     "continuousAdvice": "Mehnat faoliyatida uziliş bor: {from} – {to}. Uzluksiz staj sanasini {to} qilib kiritiş tavsiya etiladi. Agar xodim bu davrda işlagan yoki harbiy xizmatda bölgan bölsa, uni mehnat faoliyatiga kiriting.",
     "continuousInexact": "{from} – {to} oraliğidagi iş joylarining sanasi aniq emas (1-yanvar yoki boşlaniş va tugaş bir kun). Avval ularni mehnat faoliyatida töğrilang, keyin uzluksiz staj sanasini tekşiring.",
+    "continuousSince": "{date} dan",
     "afterCurrent": "Joriy iş joyi {date} dan boşlangan — faqat şu sanagaça bölgan davr kiritiladi",
     "period": "Qaçondan-qaçongaça"
   },
@@ -3861,7 +3866,36 @@
     "tabs": {
       "general": "Umumiy",
       "movement": "Kadrlar harakati",
-      "attendance": "Davomat va ta'til"
+      "attendance": "Davomat va ta'til",
+      "structure": "Taşkilot daraxti"
+    },
+    "orgTree": {
+      "beta": "Sinov rejimida, ayrim xatoliklar bölişi mumkin",
+      "cards": "Kartalar",
+      "fullscreen": "Töliq ekran",
+      "exitFullscreen": "Töliq ekrandan çiqiş",
+      "boxes": "Bloklar",
+      "spread": "Yoyilgan",
+      "flow": "Oqim",
+      "circles": "Doiralar",
+      "full": "Töliq",
+      "back": "Orqaga",
+      "path": "Joylaşuv",
+      "search": "Korxona yoki bölim qidiriş",
+      "sameLevel": "Eng quyi daraja. Şu darajadagi boşqalar:",
+      "branch": "Quyi korxonalari bor korxona",
+      "org": "Korxona",
+      "dept": "Bölim",
+      "orgs": "Korxonalar soni",
+      "depts": "Bölimlar soni",
+      "workers": "Xodimlar soni",
+      "allOrgs": "Barça korxonalar",
+      "zoomIn": "Kattalaştiriş",
+      "zoomOut": "Kiçiklaştiriş",
+      "fit": "Hammasini körsatiş",
+      "download": "PDF yuklab oliş",
+      "pdfError": "PDF tayyorlab bölmadi. Qayta urinib köring",
+      "loadError": "Daraxtni yuklab bölmadi"
     },
     "vacation": {
       "statusTitle": "Ta'til holati: turlari kesimida"
@@ -5001,12 +5035,17 @@
       "evening": "Xayrli keç, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan köraman?",
-      "getReference": "Buyruqni qanday imzolayman?",
-      "workedDaysShort": "Men kimman?",
-      "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni işga qanday qabul qilaman?"
+      "whoAmI": "Men kimman?",
+      "whatCanIDo": "Nimalar qila olaman?",
+      "atWork": "Bugun neçta odam işda?",
+      "onLeave": "Kimlar ta'tilda?",
+      "mySchedule": "Iş grafigimni körsat"
+    },
+    "newChat": {
+      "clear": "Tozalaş",
+      "hint": "Suhbatni tozalab, yangisini boşlaş. Eski savollar çat tarixida qoladi",
+      "summarizing": "Oldingi suhbat xulosasi olinmoqda...",
+      "previous": "Oldingi suhbatdan:"
     },
     "card": {
       "steps": "{n} qadam",

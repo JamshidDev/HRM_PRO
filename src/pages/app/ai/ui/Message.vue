@@ -91,6 +91,19 @@
           </template>
         </div>
 
+        <div v-if="isBot && meta?.takliflar?.length" class="flex flex-wrap gap-2 mt-3">
+          <button
+            v-for="text in meta.takliflar"
+            :key="text"
+            type="button"
+            :disabled="store.loading"
+            @click="store.sendSuggestion(text)"
+            class="ai-chip rounded-full px-3 py-1 text-sm cursor-pointer disabled:opacity-50"
+          >
+            {{ text }}
+          </button>
+        </div>
+
         <div
           v-if="data?.time"
           class="flex items-center justify-start border-t mt-3 pt-1.5"
