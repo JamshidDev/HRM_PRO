@@ -9775,5 +9775,13 @@
       "viewed": "Javobsiz",
       "answered": "Javob berildi"
     }
+  },
+  "medal3d": {
+    "front": "Oldi",
+    "back": "Orqasi",
+    "zoomIn": "Kattalaştiriş",
+    "zoomOut": "Kiçraytiriş",
+    "open": "Bosing: 3D köriniş",
+    "error": "3D köriniş oçilmadi"
   }
 }

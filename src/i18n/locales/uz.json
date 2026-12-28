@@ -9521,5 +9521,13 @@
       "viewed": "Javobsiz",
       "answered": "Javob berildi"
     }
+  },
+  "medal3d": {
+    "front": "Oldi",
+    "back": "Orqasi",
+    "zoomIn": "Kattalashtirish",
+    "zoomOut": "Kichraytirish",
+    "open": "Bosing: 3D ko'rinish",
+    "error": "3D ko'rinish ochilmadi"
   }
 }

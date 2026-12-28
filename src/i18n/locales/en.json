@@ -9321,5 +9321,13 @@
       "viewed": "Unanswered",
       "answered": "Answered"
     }
+  },
+  "medal3d": {
+    "front": "Front",
+    "back": "Back",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "open": "Click for 3D view",
+    "error": "The 3D view did not open"
   }
 }

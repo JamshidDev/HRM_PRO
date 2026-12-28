@@ -9287,5 +9287,13 @@
     "confirm": "Tekseriw",
     "audit": "{n} minut ashıq turadı · kóriwler dizimge alınadı"
   },
-  "impersonation": {"login": "Kirish", "banner": "{name} atınan kirilgen", "exit": "Chiqish"}
+  "impersonation": {"login": "Kirish", "banner": "{name} atınan kirilgen", "exit": "Chiqish"},
+  "medal3d": {
+    "front": "Aldı",
+    "back": "Artı",
+    "zoomIn": "Úlkeytiw",
+    "zoomOut": "Kishireytiw",
+    "open": "Basıń: 3D kórinis",
+    "error": "3D kórinis ashılmadı"
+  }
 }
