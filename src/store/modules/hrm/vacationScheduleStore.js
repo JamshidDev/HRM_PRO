@@ -679,15 +679,10 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         })
     },
     currentPeriod() {
-      return (
-        this.work.card?.periods.find((x) => x.id === this.work.periodId) ||
-        (this.work.virtual?.id === this.work.periodId ? this.work.virtual : null)
-      )
+      return this.work.card?.periods.find((x) => x.id === this.work.periodId) ?? null
     },
     pickPeriod(p) {
       this.work.periodId = p?.id ?? null
-      // Buyruqlar bo'yicha o'tgan davr — grafikda hali yo'q, saqlanganda qo'shiladi.
-      this.work.virtual = p?.virtual ? p : null
       this.work.form = p
         ? {
             month: p.month || null,
@@ -710,25 +705,15 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
         .filter(([, v]) => Number(v) > 0)
         .map(([id, v]) => ({ id: id === 'second_day' ? id : Number(id), value: Number(v) }))
       this.work.saving = true
-      const svc = $ApiService.vacationScheduleService
-      const rowId = p.virtual
-        ? svc
-            ._addPeriod({
-              id: this.activeId,
-              workerId: this.work.workerId,
-              data: { kind: 2, period_from: p.period_from, period_to: p.period_to, month: data.month }
-            })
-            .then((res) => res.data.data.id)
-        : Promise.resolve(p.id)
-      return rowId
-        .then((rid) => svc._savePeriod({ id: this.activeId, rowId: rid, data }).then(() => rid))
-        .then(async (rid) => {
+      return $ApiService.vacationScheduleService
+        ._savePeriod({ id: this.activeId, rowId: p.id, data })
+        .then(async () => {
           this._workSummary()
           if (next) {
             await this._workWorkers()
             if (await this.stepWorker(1)) return
           } else this._workWorkers()
-          await this._workCard(rid)
+          await this._workCard(p.id)
         })
         .finally(() => {
           this.work.saving = false

@@ -5365,7 +5365,7 @@
       "monthRequired": "Ta'til oyini tanlang",
       "overlap": "Bu davr xodimning mavjud ta'til davri bilan kesişadi",
       "zeroDays": "Ta'til kunlari 0 bölişi mumkin emas",
-      "addHint": "Eski davr — xodim oldingi iş yili uçun olmay qolgan ta'tili. Davr sanalarini kiriting (iş yili sanadan aniqlanadi) va ta'til şu grafik yilining qaysi oyida berilişini tanlang.",
+      "addHint": "Davr sanalarini kiriting (iş yili sanadan aniqlanadi) va ta'til şu grafik yilining qaysi oyida berilişini tanlang. Oldingi iş yili uçun olinmay qolgan ta'til ham şu yerda kiritiladi.",
       "addSummary": "{workYear} iş yili uçun ta'til {month} da beriladi",
       "periodTo": "Davr tugaş sanasi"
     },
