@@ -53,6 +53,16 @@
     { deep: true }
   )
 
+  // Ovozli panel ochilganda suhbat maydoni o'zgaradi — oxirgi javob ko'rinib qolsin.
+  watch(
+    () => store.voiceMode,
+    async () => {
+      await nextTick()
+      const el = chatContainer.value
+      el?.scrollTo({ top: el.scrollHeight })
+    }
+  )
+
   const containerScrollEv = () => {
     const container = chatContainer.value
     store.scrollContainer = container
@@ -139,12 +149,11 @@
         </div>
       </div>
 
-      <VoiceMode v-if="store.voiceMode" />
       <div class="w-full max-w-[1200px] relative flex-1 min-h-0 flex flex-col mx-auto">
         <div
           ref="chatContainer"
           class="scroll-container w-full max-w-[800px] mx-auto relative flex flex-col overflow-y-auto overflow-x-hidden pt-6 overscroll-none flex-1 min-h-0"
-          :class="showPanel ? 'pb-24' : 'pb-28'"
+          :class="store.voiceMode ? '' : showPanel ? 'pb-24' : 'pb-28'"
         >
           <Disclaimer :show-panel="showPanel" />
           <n-spin :show="store.questionLoading" class="w-full">
@@ -168,7 +177,11 @@
           </n-spin>
         </div>
 
+        <div v-if="store.voiceMode" class="shrink-0 pt-2 pb-4" :class="showPanel ? '' : 'px-4'">
+          <VoiceMode class="w-full max-w-[800px] mx-auto" />
+        </div>
         <div
+          v-else
           class="absolute bottom-2 flex flex-col items-center gap-4"
           :class="showPanel ? 'left-0 right-0' : 'left-4 right-4'"
         >
