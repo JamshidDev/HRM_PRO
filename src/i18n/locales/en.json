@@ -7563,6 +7563,7 @@
       "published": "Published"
     },
     "table": {
+      "noTitle": "Untitled",
       "status": "Status",
       "views": "Views"
     },

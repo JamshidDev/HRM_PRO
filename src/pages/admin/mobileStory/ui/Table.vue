@@ -23,7 +23,7 @@
     { id: 'en', name: t('content.en') }
   ]
 
-  const rowTitle = (row) => row?.title?.[lang.value] || row?.title?.uz
+  const rowTitle = (row) => row?.title?.[lang.value] || row?.title?.uz || row?.title?.ru || row?.title?.en
 
   const openStory = (id) => {
     store._openEdit(id)
@@ -120,7 +120,11 @@
     </template>
 
     <template #cell-title="{ row }">
-      <UITableNameCell :name="rowTitle(row)" @click="openStory(row.id)" />
+      <UITableNameCell
+        :name="rowTitle(row) || $t('mobileStoryPage.table.noTitle')"
+        :class="{ 'opacity-60 italic': !rowTitle(row) }"
+        @click="openStory(row.id)"
+      />
     </template>
 
     <template #cell-status="{ row }">
