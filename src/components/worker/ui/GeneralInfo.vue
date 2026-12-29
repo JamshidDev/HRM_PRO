@@ -113,12 +113,14 @@
             :label="$t('content.name')"
             :value="`${item.university.name} (${item?.university?.education?.name})`"
           />
+          <InfoBox v-if="item.degree?.name" :label="$t('universityPage.form.degree')" :value="item.degree.name" />
           <InfoBox :label="$t('workerView.general.specialty')" :value="item.speciality?.name" />
           <InfoBox
             :label="$t('workerView.general.educationPeriod')"
             :value="`${Utils.timeOnlyDate(item.from_date)} - ${Utils.timeOnlyDate(item.to_date)}`"
           />
           <InfoBox :label="$t('content.organization')" :value="item.university?.type?.name" />
+          <InfoBox v-if="item.number" :label="$t('universityPage.form.number')" :value="item.number" />
         </div>
         <template v-if="item.file" #footer>
           <n-button size="small" class="!rounded-full !text-white" type="primary" @click="onDownload(item.file)">

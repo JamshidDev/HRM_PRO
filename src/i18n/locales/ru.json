@@ -3355,6 +3355,8 @@
     "createTitle": "Добавить высшее образование",
     "updateTitle": "Редактировать высшее образование",
     "form": {
+      "degree": "Степень",
+      "number": "Номер диплома",
       "university_id": "Вуз",
       "speciality_id": "Специальность",
       "from_date": "С",

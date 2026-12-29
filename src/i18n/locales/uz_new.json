@@ -2543,7 +2543,7 @@
       "off_title": "Hisobdan çiqarilgan kunlar",
       "off_count": "{n} dam kuni",
       "year_list": "{year}-yilda olgan ta'tillari",
-      "last_none": "Tizimda avvalgi ta'til buyrug'i yöq",
+      "last_none": "Tizimda avvalgi ta'til buyruği yöq",
       "last": "Oxirgi ta'til",
       "add_days": "Qöşimça kun",
       "days_ph": "Kun",
@@ -2554,7 +2554,7 @@
       "off_weekend": "Dam oliş kuni",
       "no_extra": "Qöşimça kunlar yöq",
       "last_none_from": "Ta'til davri xodim işga kirgan sanadan boşlanadi.",
-      "last_none_fix": "Avval ta'til olgan bölsa, davrni qölda tög'rilang.",
+      "last_none_fix": "Avval ta'til olgan bölsa, davrni qölda töğrilang.",
       "calc": "Hisoblaş"
     },
     "form_43": {
@@ -3448,6 +3448,8 @@
     "createTitle": "Oliygoh ma'lumotini qöşiş",
     "updateTitle": "Oliygoh ma'lumotini tahrirlaş",
     "form": {
+      "degree": "Daraja",
+      "number": "Diplom raqami",
       "university_id": "Universitet",
       "speciality_id": "Mutaxassislik",
       "from_date": "Qaçondan",
@@ -5208,7 +5210,7 @@
     },
     "newChat": {
       "clear": "Tozalaş",
-      "hint": "Suhbatni tozalab, yangisini boşlaş. Eski savollar çat tarixida qoladi",
+      "hint": "Suhbatni tozalab, yangisini boşlaş. Eski savollar chat tarixida qoladi",
       "summarizing": "Oldingi suhbat xulosasi olinmoqda...",
       "previous": "Oldingi suhbatdan:"
     },
@@ -5884,12 +5886,12 @@
       "selectDeadline": "Muddatni tanlang"
     },
     "statusHistory": {
-      "button": "Oçiş tariхi",
-      "title": "Hisobot yuklaş — oçiş tariхi",
-      "search": "Korхona bo'yiça qidiriş",
+      "button": "Oçiş tarixi",
+      "title": "Hisobot yuklaş — oçiş tarixi",
+      "search": "Korxona böyiça qidiriş",
       "total": "Jami",
       "columns": {
-        "organization": "Korхona",
+        "organization": "Korxona",
         "period": "Davr",
         "action": "Amal",
         "deadline": "Muddat",
@@ -7817,8 +7819,8 @@
     "onecDesc": "Excel dan yuklaş bloklangan",
     "noneOption": "Umuman yuklamaydi",
     "noneDesc": "Hisobot umuman yuklanmaydi (ota korxona yuklaydi)",
-    "requireAllForms": "Hammasi yuklanmasa tasdiqlab bo‘lmasin",
-    "requireAllFormsDesc": "Oylik hisobot, INPS 4-ilova, 5-ilova va to‘lovlar — to‘rttasi ham yuklanmaguncha korxona hisoboti tasdiqlanmaydi",
+    "requireAllForms": "Hammasi yuklanmasa tasdiqlab bölmasin",
+    "requireAllFormsDesc": "Oylik hisobot, INPS 4-ilova, 5-ilova va tölovlar — törttasi ham yuklanmagunça korxona hisoboti tasdiqlanmaydi",
     "reset": "Standart",
     "resetHint": "«Standart» bosilsa, çeklov olib taşlanadi va «Ikkalasi» holatiga qaytadi.",
     "saved": "Saqlandi",

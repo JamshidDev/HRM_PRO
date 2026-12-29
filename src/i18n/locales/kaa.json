@@ -3238,6 +3238,8 @@
     "createTitle": "Joqarı oqıw ornı maǵlıwmatın qosıw",
     "updateTitle": "Joqarı oqıw ornı maǵlıwmatın ózgertiw",
     "form": {
+      "degree": "Dáreje",
+      "number": "Diplom nomeri",
       "university_id": "Universitet",
       "speciality_id": "Qánigelik",
       "from_date": "Qashannan",

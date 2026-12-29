@@ -3347,6 +3347,8 @@
     "createTitle": "Add higher education",
     "updateTitle": "Edit higher education",
     "form": {
+      "degree": "Degree",
+      "number": "Diploma number",
       "university_id": "University",
       "speciality_id": "Specialty",
       "from_date": "From",

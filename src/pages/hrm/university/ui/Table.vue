@@ -29,6 +29,8 @@
     store.elementId = v.id
     store.specialityList = [v.speciality]
     store.universityList = [v.university]
+    store.payload.degree = v.degree?.id ?? null
+    store.payload.number = v.number ?? null
     store.payload.university_id = v.university.id
     store.payload.speciality_id = v.speciality.id
     store.payload.from_date = new Date(v.from_date).getTime()
@@ -50,6 +52,11 @@
 
   const columns = computed(() => [
     {
+      key: 'degree',
+      title: t('universityPage.form.degree'),
+      width: 130
+    },
+    {
       key: 'university.name',
       title: t('universityPage.form.university_id'),
       minWidth: 100
@@ -68,6 +75,11 @@
       key: 'to_date',
       title: t('universityPage.form.to_date'),
       width: 120
+    },
+    {
+      key: 'number',
+      title: t('universityPage.form.number'),
+      width: 140
     },
     {
       key: 'file',
@@ -102,6 +114,14 @@
       :loading="store.loading"
     >
       <template #empty><UIProfileEmpty /></template>
+
+      <template #cell-degree="{ row }">
+        <span class="text-sm">{{ row.degree?.name }}</span>
+      </template>
+
+      <template #cell-number="{ row }">
+        <span class="text-sm">{{ row.number }}</span>
+      </template>
 
       <template #cell-from_date="{ value }">
         <span class="text-sm">{{ Utils.timeOnlyDate(value) }}</span>
