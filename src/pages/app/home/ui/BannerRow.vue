@@ -16,6 +16,7 @@
   import BannerFireworks from '@/components/effects/BannerFireworks.vue'
   import railwayDayBanner from '@/assets/images/home/banner-railway-day.jpg'
   import YearReviewBanner from './yearReview/YearReviewBanner.vue'
+  import { useAccountStore } from '@/store/modules/index.js'
   import { useAppSetting } from '@/utils/AppSetting.js'
 
   // «2026-yil yakunlari» (DAS-22522) banneri; false qilinsa, o'rniga «Temiryo'lchilar kuni» chiqadi
@@ -25,8 +26,9 @@
 
   // Taklif oynasi har foydalanuvchiga bir marta ('later'), banner esa slaydlar ochilmaguncha qimirlaydi ('seen').
   // Kalitda faqat id bor: bitta kompyuterda bir necha kishi ishlaydi
+  const accountStore = useAccountStore()
   const inviteKey = () => {
-    const userId = localStorage.getItem(useAppSetting.accountUserId)
+    const userId = accountStore.account?.id ?? localStorage.getItem(useAppSetting.accountUserId)
     return userId ? `${useAppSetting.yearReviewInviteKey}:${userId}` : null
   }
   const inviteState = ref(inviteKey() && localStorage.getItem(inviteKey()))
