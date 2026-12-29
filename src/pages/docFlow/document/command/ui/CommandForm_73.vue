@@ -6,7 +6,7 @@
     PersonNote20Regular,
     DismissCircle16Regular,
     Eye24Regular,
-    Info20Filled
+    ChevronDown16Regular
   } from '@vicons/fluent'
   import Utils from '../../../../../utils/Utils.js'
   import i18n from '@/i18n/index.js'
@@ -60,7 +60,15 @@
 
   const options = financialAidReasons(t)
 
+  // Sabablar ro'yxati ochiq turgan xodim qatori (bir vaqtda bittasi).
+  const openReasonIdx = ref(null)
+  const onToggleReasons = (index, show) => {
+    if (show) openReasonIdx.value = index
+    else if (openReasonIdx.value === index) openReasonIdx.value = null
+  }
+
   const onSelectReason = (index, v) => {
+    openReasonIdx.value = null
     store.workerData[index].reason = v
   }
 
@@ -137,12 +145,18 @@
             v-model:value="item.reason"
             clearable
           />
-          <n-popover placement="bottom" trigger="click">
+          <n-popover
+            :show="openReasonIdx === idx"
+            placement="bottom"
+            trigger="click"
+            @update:show="(v) => onToggleReasons(idx, v)"
+          >
             <template #trigger>
-              <n-button type="primary" secondary round>
+              <n-button type="primary" secondary icon-placement="right">
                 <template #icon>
-                  <Info20Filled />
+                  <n-icon><ChevronDown16Regular /></n-icon>
                 </template>
+                {{ $t('content.choose') }}
               </n-button>
             </template>
             <div class="max-w-[400px] h-[300px] overflow-y-auto">

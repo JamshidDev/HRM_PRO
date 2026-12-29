@@ -207,7 +207,10 @@ export const useMonthReportStore = defineStore('monthReportStore', {
         })
     },
     _onVedReportPage(p) {
-      this.vedReportParams.page = p
+      // UIPagination { page, per_page } obyekt emitadi — ikkala maydonni ham yozamiz
+      // (avval butun obyekt .page'ga tushib qolib, № ustuni va matn NaN bo'lib ketardi).
+      this.vedReportParams.page = p.page
+      this.vedReportParams.per_page = p.per_page
       this._vedReport()
     },
     _vedReportExport() {

@@ -3,6 +3,7 @@
   import { UIDayPicker, SuperSelect } from '@/components/index.js'
   import Utils from '@/utils/Utils.js'
   import validationRules from '@/utils/validationRules.js'
+  import { withDateOrder } from './dateOrderRules.js'
   import { ArrowSyncCircle20Regular } from '@vicons/fluent'
   import { useDebounceFn } from '@vueuse/core'
   import ApiService from '@/service/ApiService.js'
@@ -10,6 +11,7 @@
   // 76 kasbga qayta tayyorlash · 77 malaka oshirish (masofadan) · 78 malaka oshirishga yuborish (hujjatgina).
   const store = useCommandFormStore()
   const formRef = ref(null)
+  const rules = withDateOrder(validationRules.form_76, () => store.form_76.from)
 
   const showProfession = computed(() => store.payload.command_type === 76)
   const showActing = computed(() => store.payload.command_type !== 77)
@@ -164,7 +166,7 @@
   <n-form
     ref="formRef"
     :model="store.form_76"
-    :rules="validationRules.form_76"
+    :rules="rules"
     class="grid grid-cols-12 mb-8 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
   >
     <div class="col-span-12 @xl:col-span-6 @4xl:col-span-3">

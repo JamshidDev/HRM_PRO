@@ -3,10 +3,12 @@
   import { useCommandFormStore } from '@/pages/docFlow/document/command/commandFormStore.js'
   import Utils from '@/utils/Utils.js'
   import validationRules from '@/utils/validationRules.js'
+  import { withDateOrder } from './dateOrderRules.js'
 
   // 60 — Harbiy yig'inga yuborish (hujjatgina; muddat from–to).
   const store = useCommandFormStore()
   const formRef = ref(null)
+  const rules = withDateOrder(validationRules.form_60, () => store.form_60.from)
 
   const onSubmit = async (mainData) => {
     let data = null
@@ -38,7 +40,7 @@
   <n-form
     ref="formRef"
     :model="store.form_60"
-    :rules="validationRules.form_60"
+    :rules="rules"
     class="grid grid-cols-12 mb-8 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
   >
     <div class="col-span-12 @xl:col-span-6 @4xl:col-span-4">

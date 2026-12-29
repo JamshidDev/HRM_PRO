@@ -155,8 +155,7 @@ export const buildWreath = () => {
       y: num(y),
       // Chet shoxidagi bilan bir xil: uchi pastga, navbat bilan chapga / o'ngga og'gan
       angle: num((n % 2 ? 1 : -1) * r(20, 50)),
-      color: BULB_COLORS[n % BULB_COLORS.length],
-      delay: num((n % 2) * 0.9 + r(0, 0.25))
+      color: BULB_COLORS[n % BULB_COLORS.length]
     })
     n++
   }

@@ -6,12 +6,20 @@
   import i18n from '@/i18n/index.js'
   import { UIDayPicker, UISelect, UIDepartmentSelect } from '@/components/index.js'
   import validationRules from '@/utils/validationRules.js'
+  import { withDateOrder } from './dateOrderRules.js'
 
   const store = useCommandFormStore()
   const componentStore = useComponentStore()
   const { t } = i18n.global
   const clipboardStore = ref(null)
   const formRefs = ref([])
+  const rowRules = (item) => withDateOrder(validationRules.form_62, () => item.from)
+
+  // Daraxt select'lar formaga «change» yubormaydi — tanlangach qizil xato shu yerda tozalanadi.
+  const recheckField = async (idx, field) => {
+    await nextTick()
+    formRefs.value[idx]?.validate(undefined, (rule) => rule?.key === field).catch(() => {})
+  }
 
   const onRemoveWorker = (id) => {
     store.vacations62 = store.vacations62.filter((v) => v.id !== id)
@@ -19,7 +27,6 @@
   }
 
   const onCopy = (v) => {
-    console.log(v)
     clipboardStore.value = v
     $Toast.info(t('content.successCopied'))
   }
@@ -92,6 +99,7 @@
     store.vacations62[index].work_place_id = v
     // Bo'lim daraxtini UIDepartmentSelect o'zi yuklaydi (source=all — begona korxona ham).
     store.vacations62[index].department_id = []
+    recheckField(index, 'work_place_id')
   }
 
   const getLastVacation = (v) => {
@@ -122,7 +130,7 @@
     :key="idx"
     :ref="(el) => (formRefs[idx] = el)"
     :model="item"
-    :rules="validationRules.form_62"
+    :rules="rowRules(item)"
     class="grid grid-cols-12 mb-8 gap-x-4 border border-surface-line p-2 rounded-md bg-surface-ground"
   >
     <div class="col-span-12">
@@ -242,11 +250,7 @@
 
     <template v-if="item.organizationType === 1">
       <div class="col-span-12 @xl:col-span-6">
-        <n-form-item
-          :show-feedback="false"
-          :label="$t(`commandPage.form_62.to_organization`)"
-          path="to_organization"
-        >
+        <n-form-item :label="$t(`commandPage.form_62.to_organization`)" path="work_place_id">
           <UISelect
             :options="componentStore.allStructureList"
             :model-v="item.work_place_id"
@@ -261,27 +265,20 @@
         </n-form-item>
       </div>
       <div class="col-span-12 @xl:col-span-6">
-        <n-form-item
-          :show-feedback="false"
-          :label="$t(`commandPage.form_62.department_id`)"
-          path="department_id"
-        >
+        <n-form-item :label="$t(`commandPage.form_62.department_id`)" path="department_id">
           <UIDepartmentSelect
             v-model="item.department_id"
             :organization="item.work_place_id"
             source="all"
             return-object
+            @change="recheckField(idx, 'department_id')"
           />
         </n-form-item>
       </div>
     </template>
     <template v-else>
       <div class="col-span-12">
-        <n-form-item
-          :show-feedback="false"
-          :label="$t(`commandPage.form_62.to_organization`)"
-          path="to_organization"
-        >
+        <n-form-item :label="$t(`commandPage.form_62.to_organization`)" path="to_organization">
           <n-input class="w-full" type="text" v-model:value="item.to_organization" />
         </n-form-item>
       </div>

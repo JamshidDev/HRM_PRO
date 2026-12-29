@@ -22,17 +22,28 @@
     { label: t('mobileStoryPage.status.draft'), value: 1 },
     { label: t('mobileStoryPage.status.published'), value: 2 }
   ]
-  const rules = {
+  // Hamma rasm «To'liq rasm» rejimida bo'lsa, matn rasmning o'zida — sarlavha ixtiyoriy.
+  // Bitta bo'lsa ham «Telefon maketi» (yoki hali rasm yo'q / faqat video) — majburiy.
+  // BACKEND: POST / PUT `/v1/admin/mobile-stories` hali `title` siz saqlamaydi (28.12 da so'raldi).
+  const titleRequired = computed(() => {
+    const images = store.displaySlides.filter((s) => s.media_type === 'image')
+    return !images.length || images.some((s) => s.fit !== 'full')
+  })
+  const rules = computed(() => ({
     'title.uz': {
-      required: true,
+      required: titleRequired.value,
       trigger: ['blur', 'input'],
       message: t('mobileStoryPage.form.titleRequired')
     }
-  }
+  }))
+  // Ixtiyoriy bo'lganda oldingi «majburiy» xatosi qolib ketmasin.
+  watch(titleRequired, (v) => {
+    if (!v) formRef.value?.restoreValidation()
+  })
 
   const onSubmit = () => {
     // Qo'lda tekshiruv — Naive nested-path (title.uz) validatsiyasiga tayanmaymiz.
-    if (!store.payload.title?.uz || !store.payload.title.uz.trim()) {
+    if (titleRequired.value && !store.payload.title?.uz?.trim()) {
       activeLang.value = 'uz' // xato maydonini ko'rsatish uchun uz tabiga qaytamiz
       formRef.value?.validate(() => {})
       return

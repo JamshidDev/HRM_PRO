@@ -2,7 +2,8 @@
   import { UIPageFilter, UIYearMonth } from '@/components/index.js'
   import {
     ClipboardTaskListLtr20Regular,
-    History24Regular
+    History24Regular,
+    LockOpen24Regular
   } from '@vicons/fluent'
   import { useAccountStore, useUploadReportStore } from '@/store/modules/index.js'
 
@@ -28,6 +29,12 @@
   const onPullHistory = () => {
     if (!accStore.checkAction(accStore.pn.economistUploadsRead)) return
     store.openPullHistory()
+  }
+
+  // Ochish tarixi (status-log) — ochildi/yopildi/muddat yangilandi modali.
+  const onStatusHistory = () => {
+    if (!accStore.checkAction(accStore.pn.economistUploadsRead)) return
+    store.openStatusHistory()
   }
 
   const canRead = computed(() => accStore.checkPermission(accStore.pn.economistUploadsRead))
@@ -63,6 +70,13 @@
         {{ $t('uploadReport.pullHistory.button') }}
         <template #icon>
           <History24Regular />
+        </template>
+      </n-button>
+
+      <n-button v-if="canRead" secondary class="ui-page-action-button w-full! md:w-auto!" @click="onStatusHistory">
+        {{ $t('uploadReport.statusHistory.button') }}
+        <template #icon>
+          <LockOpen24Regular />
         </template>
       </n-button>
 

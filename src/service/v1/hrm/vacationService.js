@@ -22,6 +22,11 @@ const _vacationLeftovers = async (payload) => {
   return await axios.get(`/v1/hr/vacations/leftovers`, { params: payload.params })
 }
 
+// Ta'tillar grafigidagi ish yillari, kunlar va berilgan qismlar (mehnat ta'tili buyrug'i).
+const _schedulePeriods = async (payload) => {
+  return await axios.post(`/v1/hr/vacations/schedule-periods`, payload.data, { silentSuccess: true })
+}
+
 const _reasonTypes = async (payload) => {
   return await axios.get(`/v1/hr/enums/reason-types`, { params: payload.params })
 }
@@ -35,7 +40,14 @@ const _lastOne = async (payload) => {
   return await axios.post(`/v1/hr/vacations/create`, payload.data)
 }
 
+// Oxirgi mehnat ta'tili — faqat tasdiqlangan buyruqlar bo'yicha (41-buyruq formasi).
+const _lastAnnual = async (payload) => {
+  return await axios.post(`/v1/hr/vacations/last-annual`, payload.data, { silentSuccess: true })
+}
+
 export default {
+  _schedulePeriods,
+  _lastAnnual,
   _vacationCalculate,
   _vacationDates,
   _vacationLeftovers,

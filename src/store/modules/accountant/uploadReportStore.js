@@ -41,6 +41,9 @@ export const useUploadReportStore = defineStore('uploadReport', {
     selectedIndex: null,
     selectedId: null,
     selectedOrgName: null,
+    // Tanlangan korxonaning joriy davr yuklash muddati (ISO datetime | null).
+    // Ochiq + muddat bor bo'lsa OrgHeader'da «... gacha» + ortga sanash ko'rsatiladi.
+    selectedOrgDeadline: null,
     // Tanlangan korxona uchun ruxsat etilgan manba (1=Excel, 2=1C, 3=ikkala) —
     // tanlash paytida tugundan to'g'ridan-to'g'ri olinadi (strukturani qayta qidirmasdan).
     selectedOrgAllowedSource: 3,
@@ -99,6 +102,27 @@ export const useUploadReportStore = defineStore('uploadReport', {
     bulkConfirmLoading: false,
     // «Hammasini ochish/yopish» — tanlangan korxonalar davrini ommaviy ochish/yopish.
     bulkOpenLoading: false,
+    // Ochish modali (ko'p-oylik + muddat) — bitta yoki bir nechta korxona uchun.
+    openPeriodVisible: false,
+    openPeriodLoading: false,
+    openPeriod: {
+      organization_ids: [], // bo'sh bo'lsa — joriy tanlangan korxona (params.organization_id)
+      months: [], // belgilangan oylar (1..12)
+      deadline: null // NDatePicker timestamp (ms) yoki null
+    },
+    // Ochish tarixi (status-log) modal — ochildi/yopildi/muddat yangilandi.
+    statusHistoryVisible: false,
+    statusHistoryLoading: false,
+    statusHistoryRows: [],
+    statusHistoryTotal: 0,
+    statusHistoryParams: {
+      organization_id: null,
+      year: null,
+      month: null,
+      search: null,
+      page: 1,
+      per_page: 20
+    },
     // Ko'p-oylik ZIP yuklab olish (bitta korxona, oy oralig'i).
     reportZipVisible: false,
     reportZipLoading: false,
@@ -248,6 +272,105 @@ export const useUploadReportStore = defineStore('uploadReport', {
           this.bulkOpenLoading = false
         })
     },
+    // Ochish modalini ochish. ids — ochiladigan korxonalar (bo'sh bo'lsa joriy
+    // tanlangan korxona ishlatiladi). Joriy oy default belgilanadi.
+    openOpenPeriod(ids = []) {
+      const list = Array.isArray(ids) ? [...ids] : ids ? [ids] : []
+      this.openPeriod = {
+        organization_ids: list,
+        months: this.params.month ? [this.params.month] : [],
+        deadline: null
+      }
+      this.openPeriodVisible = true
+    },
+    // Ochish modali «Ochish» — tanlangan oylar + muddat bilan davrni ochadi.
+    // deadline — modalda ms (NDatePicker), bu yerda 'YYYY-MM-DD' ga aylantiriladi.
+    _submitOpenPeriod() {
+      const op = this.openPeriod
+      const ids = op.organization_ids?.length
+        ? [...op.organization_ids]
+        : this.params.organization_id
+          ? [this.params.organization_id]
+          : []
+      if (!ids.length || !op.months?.length || !op.deadline || !this.params.year) return
+      // ms → 'YYYY-MM-DD' (mahalliy sana; NDatePicker type="date" kun aniqligini qaytaradi).
+      const d = new Date(op.deadline)
+      const deadline = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+        d.getDate()
+      ).padStart(2, '0')}`
+      this.openPeriodLoading = true
+      const data = {
+        organization_ids: ids,
+        year: this.params.year,
+        months: [...op.months],
+        status: true,
+        deadline
+      }
+      $ApiService.accountantService
+        ._updateStatus({ data })
+        .then((res) => {
+          const skipped = res?.data?.data?.skipped ?? []
+          if (skipped.length) {
+            $Toast.warning(t('uploadReport.bulkSkipped', { n: skipped.length }))
+          } else {
+            $Toast.success(t('content.success'))
+          }
+          this.openPeriodVisible = false
+          this.clearConfirmSelected()
+          this._structures()
+          if (this.params.organization_id) this._cards()
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.openPeriodLoading = false
+        })
+    },
+    // --- Ochish tarixi (status-log) ---
+    openStatusHistory() {
+      this.statusHistoryVisible = true
+      this.statusHistoryParams = {
+        organization_id: null,
+        year: null,
+        month: null,
+        search: null,
+        page: 1,
+        per_page: 20
+      }
+      this.statusHistoryRows = []
+      this.statusHistoryTotal = 0
+      this._statusHistory()
+    },
+    _statusHistory() {
+      this.statusHistoryLoading = true
+      const p = this.statusHistoryParams
+      const params = {
+        organization_id: p.organization_id || undefined,
+        year: p.year || undefined,
+        month: p.month || undefined,
+        search: p.search?.trim() || undefined,
+        page: p.page,
+        per_page: p.per_page
+      }
+      $ApiService.accountantService
+        ._statusHistory({ params })
+        .then((res) => {
+          const d = res.data.data ?? {}
+          this.statusHistoryRows = d.data ?? []
+          this.statusHistoryTotal = d.total ?? 0
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.statusHistoryLoading = false
+        })
+    },
+    _onStatusHistoryPage(page) {
+      this.statusHistoryParams.page = page
+      this._statusHistory()
+    },
+    _changeStatusHistoryFilter() {
+      this.statusHistoryParams.page = 1
+      this._statusHistory()
+    },
     _structures() {
       this.structuresLoading = true
       const params = {
@@ -271,14 +394,33 @@ export const useUploadReportStore = defineStore('uploadReport', {
             if (this.params.organization_id === only.id) {
               this.orgStatus = only.uploadStatus
               this.isBlocked = !only.uploadStatus
+              this.selectedOrgDeadline = only.upload_deadline ?? null
             } else {
               this.onChangeStructure(only)
+            }
+          } else if (this.params.organization_id) {
+            // Tanlangan korxona daraxt ichida (nested) — refreshdan keyin uning
+            // holati/muddatini yangilaymiz (panel ochiq qoladi).
+            const node = this._findOrgNode(list, this.params.organization_id)
+            if (node) {
+              this.orgStatus = node.uploadStatus
+              this.isBlocked = !node.uploadStatus
+              this.selectedOrgDeadline = node.upload_deadline ?? null
             }
           }
         })
         .finally(() => {
           this.structuresLoading = false
         })
+    },
+    // Daraxtdan korxona tugunini id bo'yicha topish (rekursiv).
+    _findOrgNode(list, id) {
+      for (const n of list || []) {
+        if (n.id === id) return n
+        const f = n.children?.length ? this._findOrgNode(n.children, id) : null
+        if (f) return f
+      }
+      return null
     },
     // Yuklama backendda `done=2` (jarayonda) bo'lib qaytadi, so'ng fonda `done=3`
     // (muvaffaqiyat) bo'ladi. Polling o'rniga bir marta kechiktirilgan qayta
@@ -613,6 +755,7 @@ export const useUploadReportStore = defineStore('uploadReport', {
       this.params.organization_id = this.params.organization_id === v.id ? null : v.id
       if (this.params.organization_id) {
         this.selectedOrgName = v.name
+        this.selectedOrgDeadline = v.upload_deadline ?? null
         // Manba cheklovini tugunning o'zidan olamiz (structure allowed_source) — modal
         // shu asosda Excel/1C tanlovini ko'rsatadi (taqiqlangan manba ko'rinmaydi).
         this.selectedOrgAllowedSource = v.allowed_source ?? 3
@@ -620,6 +763,7 @@ export const useUploadReportStore = defineStore('uploadReport', {
         this._loadOnesCodes(this.params.organization_id)
         this._loadAnomalySummary(false)
       } else {
+        this.selectedOrgDeadline = null
         this.selectedOrgAllowedSource = 3
         this.onesCodes = []
         this.anomalySummary = { duplicate_pinfl: 0, missing_code: 0, total: 0 }

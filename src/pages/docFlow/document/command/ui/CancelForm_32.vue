@@ -75,6 +75,13 @@
   const compensationLoading = ref(false)
   const salaryWithholdingLoading = ref(false)
 
+  const loadingRefs = {
+    [typeConfig.pensionCount]: pensionCountLoading,
+    [typeConfig.pensionCoefficient]: pensionCoefficientLoading,
+    [typeConfig.compensation]: compensationLoading,
+    [typeConfig.salaryWithHolding]: salaryWithholdingLoading
+  }
+
   const showPension = computed(() =>
     Boolean(store.form_32.command_additional.find((v) => v === typeConfig.pensionCount))
   )
@@ -101,15 +108,15 @@
       salaryWithholdingLoading.value = paramType === typeConfig.salaryWithHolding
       store._additionalData({ type: paramType }, (res) => {
         const { data, type } = res.data
+        // Ma'lumot topilmasa maydonlar bo'sh qoladi, qo'lda to'ldiriladi.
+        if (!data) return
 
         if (type === typeConfig.pensionCount) {
           store.form_32.pension_count.year = data.year
           store.form_32.pension_count.count = data.count
-          pensionCountLoading.value = false
         } else if (type === typeConfig.pensionCoefficient) {
           store.form_32.pension_coefficient.year = data.year
           store.form_32.pension_coefficient.coefficient = data.coefficient
-          pensionCoefficientLoading.value = false
         } else if (type === typeConfig.compensation) {
           store.form_32.compensation.period1 = data.period1
             ? new Date(data.period1).getTime()
@@ -118,7 +125,6 @@
             ? new Date(data.period2).getTime()
             : null
           store.form_32.compensation.rest_day = data.rest_day
-          compensationLoading.value = false
         } else if (type === typeConfig.salaryWithHolding) {
           store.form_32.salary_withholding.period1 = data.period1
             ? new Date(data.period1).getTime()
@@ -131,8 +137,9 @@
           store.form_32.salary_withholding.used_day =
             (Number(data.all_day) || 0) + (Number(data.rest_day) || 0)
           store.form_32.salary_withholding.month = data.month
-          salaryWithholdingLoading.value = false
         }
+      }, () => {
+        loadingRefs[paramType].value = false
       })
     }
   )
@@ -473,7 +480,7 @@
         <div v-if="!isExpiryCommand" class="col-span-12 @xl:col-span-6 @4xl:col-span-2">
           <n-form-item
             :show-feedback="false"
-            :label="$t(`documentPage.command.form.rest_day`)"
+            :label="$t(`content.month`)"
             path="salary_withholding.month"
           >
             <n-select

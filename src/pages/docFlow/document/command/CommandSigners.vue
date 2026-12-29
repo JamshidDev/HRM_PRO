@@ -29,7 +29,7 @@
 <template>
   <div class="flex flex-col gap-2">
     <!-- Yuborish tartibi: almashtirgich va uning izohi -->
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-0.5">
       <div class="text-xs text-textColor3 min-w-0 flex-1 basis-[260px] leading-snug">
         {{
           $t(

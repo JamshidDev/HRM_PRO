@@ -49,6 +49,7 @@ export const useComponentStore = defineStore('componentStore', {
     academicTitleList: [],
     contractTypeList: [],
     educationList: [],
+    universityDegrees: [], // bakalavr / magistratura (DAS-22677)
     partyList: [],
     rankList: [],
     groupList: [],
@@ -505,6 +506,7 @@ export const useComponentStore = defineStore('componentStore', {
           this.academicTitleList = res.data.data.academic_titles
           this.contractTypeList = res.data.data.contract_types
           this.educationList = res.data.data.educations
+          this.universityDegrees = res.data.data.university_degrees || []
           this.partyList = res.data.data.parties
           this.groupList = res.data.data.groups
           this.rankList = res.data.data.ranks

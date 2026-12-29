@@ -18,6 +18,7 @@ export const useAppSetting = {
   lastActivityKey: 'app-last-activity',
   accountUserId: 'account-user-id',
   telegramPopup: 'telegramPopup',
+  yearReviewInviteKey: 'year-review-2026-invite',
   noAvailableImage: '/no-picture.png',
   appLogoUrl: '/main-logo.svg',
   datePicketFormat: 'dd.MM.yyyy',

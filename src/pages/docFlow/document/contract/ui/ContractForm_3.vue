@@ -7,6 +7,7 @@
   import { filterPerson } from '@/utils/personFilter.js'
   import UIHelper from '@/utils/UIHelper.js'
   import { UIDayPicker, UIFigField, UISegmentTabs, UISignerList } from '@/components/index.js'
+  import { viewersLast } from '@/utils/signerRoute.js'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
@@ -106,7 +107,7 @@
     ensureAccountant()
   }
 
-  // Buxgalter alohida tanlanmaydi — kelishuvchilar tarkibida; shablon talab qilsa majburiy (buyruqdagidek).
+  // Shablon talab qilsa buxgalter marshrutda bo'lishi shart — kelishuvchi yoki tanishuvchi (buyruqdagidek).
   const accountantRequired = ref(false)
   const accountantMissing = computed(() => {
     if (!accountantRequired.value || !store.payload.command_status) return false
@@ -120,13 +121,13 @@
     validator: () =>
       !accountantMissing.value || new Error(t('documentPage.command.form.accountantRequired'))
   }
-  // Yangi buyruqda korxona buxgalteri oldindan qo'shiladi.
+  // Yangi buyruqda korxona buxgalteri tanishuvchi bo'lib oldindan qo'shiladi.
   const ensureAccountant = () => {
     if (store.editId || !accountantMissing.value) return
     const acc = confirmationList.value.find((v) => v.kind === ACCOUNTANT_KIND)
     if (!acc || store.payload.confirmations.includes(acc.id)) return
     store.payload.confirmations = [...store.payload.confirmations, acc.id]
-    fillSortableConfirmations()
+    fillSortableConfirmations('view')
   }
   watch(
     () => [store.payload.command_type, store.payload.command_status],
@@ -144,7 +145,7 @@
   )
 
   // Avval tanlanganlar o'z o'rnida qoladi, yangilari oxiriga qo'shiladi.
-  const fillSortableConfirmations = () => {
+  const fillSortableConfirmations = (role = 'sign') => {
     const selected = store.payload.confirmations
     const kept = store.sortableConfirmations.filter((v) => selected.includes(v.id))
     const keptIds = kept.map((v) => v.id)
@@ -152,6 +153,7 @@
       .filter((v) => selected.includes(v.id) && !keptIds.includes(v.id))
       .map((v) => ({
         id: v.id,
+        role,
         data: {
           firstName: v.first_name,
           lastName: v.last_name,
@@ -160,7 +162,7 @@
           position: v?.position || ''
         }
       }))
-    store.sortableConfirmations = [...kept, ...added]
+    store.sortableConfirmations = viewersLast([...kept, ...added])
   }
   const onRemoveEv = (id) => {
     store.sortableConfirmations = store.sortableConfirmations.filter((v) => v.id !== id)
@@ -360,7 +362,7 @@
       </div>
 
       <!-- Buyruqlardagi (CommandSigners.vue) ko'rinish: yuborish tartibi almashtirgichi
-           izohi bilan, ro'yxat — umumiy UISignerList. Shartnomada tanishuvchi yo'q. -->
+           izohi bilan, ro'yxat — umumiy UISignerList (kelishuvchi / tanishuvchi). -->
       <div v-if="store.sortableConfirmations?.length" class="flex flex-col gap-2 w-full">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
           <div class="text-xs text-textColor3 min-w-0 flex-1 basis-[260px] leading-snug">
@@ -378,7 +380,6 @@
         <UISignerList
           :items="store.sortableConfirmations"
           :sequential="store.oneByOne"
-          :allow-viewers="false"
           @update:items="onSignersUpdate"
         />
       </div>

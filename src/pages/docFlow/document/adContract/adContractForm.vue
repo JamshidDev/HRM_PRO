@@ -1,4 +1,5 @@
 <script setup>
+  import { viewersLast } from '@/utils/signerRoute.js'
   import { useDocumentDateLimit } from '@/composables/useDocumentDateLimit.js'
   import { UIDayPicker, UISegmentTabs, UISelect, UISignerList } from '@/components/index.js'
   import UIHelper from '@/utils/UIHelper.js'
@@ -403,6 +404,7 @@
       .filter((v) => selected.includes(v.id) && !keptIds.includes(v.id))
       .map((v) => ({
         id: v.id,
+        role: 'sign',
         data: {
           firstName: v.first_name,
           lastName: v.last_name,
@@ -411,7 +413,7 @@
           position: v?.position || ''
         }
       }))
-    store.sortableConfirmations = [...kept, ...added]
+    store.sortableConfirmations = viewersLast([...kept, ...added])
   }
   const onRemoveEv = (id) => {
     store.sortableConfirmations = store.sortableConfirmations.filter((v) => v.id !== id)
@@ -981,7 +983,7 @@
               </n-form-item>
             </div>
             <!-- Buyruqlardagi (CommandSigners.vue) ko'rinish: yuborish tartibi almashtirgichi
-                 izohi bilan, ro'yxat — umumiy UISignerList. Kelishuvda tanishuvchi yo'q. -->
+                 izohi bilan, ro'yxat — umumiy UISignerList (kelishuvchi / tanishuvchi). -->
             <div v-if="store.sortableConfirmations?.length" class="col-span-12 flex flex-col gap-2">
               <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
                 <div class="text-xs text-textColor3 min-w-0 flex-1 basis-[260px] leading-snug">
@@ -998,7 +1000,6 @@
               <UISignerList
                 :items="store.sortableConfirmations"
                 :sequential="store.oneByOne"
-                :allow-viewers="false"
                 @update:items="onSignersUpdate"
               />
             </div>

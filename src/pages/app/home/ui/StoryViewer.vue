@@ -391,7 +391,7 @@
                   <!-- Maket: faol kartada qora shisha kartochka (24/30 + 16/24),
                        qo'shnilarda oq kartochka. -->
                   <div v-if="item.story.title || item.story.subtitle" class="story-viewer__caption">
-                    <p class="story-viewer__caption-title line-clamp-2">
+                    <p v-if="item.story.title" class="story-viewer__caption-title line-clamp-2">
                       {{ item.story.title }}
                     </p>
                     <p v-if="item.story.subtitle" class="story-viewer__caption-text line-clamp-3">

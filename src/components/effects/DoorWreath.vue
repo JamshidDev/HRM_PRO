@@ -48,7 +48,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     :style="{ width: size + 'px', transformOrigin: origin, '--dir': direction }"
     aria-hidden="true"
   >
-    <svg :viewBox="`0 0 ${WW} ${WH}`" :width="size" :height="(size * WH) / WW">
+    <svg class="door-wreath__base" :viewBox="`0 0 ${WW} ${WH}`" :width="size" :height="(size * WH) / WW">
       <defs>
         <radialGradient id="dwBase" :cx="CX" :cy="CY" :r="R + 11" gradientUnits="userSpaceOnUse">
           <stop offset="0.55" stop-color="#0d2a1a" />
@@ -146,10 +146,33 @@ onBeforeUnmount(() => clearTimeout(timer))
         :y="l.y"
         :angle="l.angle"
         :color="l.color"
-        :delay="l.delay"
         :scale="WW / size"
       />
+    </svg>
 
+    <!-- Yongan chiroqlar: ikki guruh navbat bilan miltillaydi -->
+    <svg
+      v-for="group in 2"
+      :key="group"
+      class="door-wreath__over lights-lit"
+      :class="{ 'lights-lit--odd': group === 2 }"
+      :viewBox="`0 0 ${WW} ${WH}`"
+      :width="size"
+      :height="(size * WH) / WW"
+    >
+      <LightBulb
+        v-for="(l, i) in w.lights.filter((_, n) => n % 2 === group - 1)"
+        :key="i"
+        :x="l.x"
+        :y="l.y"
+        :angle="l.angle"
+        :color="l.color"
+        :scale="WW / size"
+        lit
+      />
+    </svg>
+
+    <svg class="door-wreath__over door-wreath__bow" :viewBox="`0 0 ${WW} ${WH}`" :width="size" :height="(size * WH) / WW">
       <!-- Baxmal bant: uchlar → halqalar → ichki soya → yaltiroq → tugun -->
       <path :d="BOW.tails" fill="url(#dwVelvet)" stroke="#5c0c1a" stroke-width="0.5" />
       <path :d="BOW.tailShine" fill="none" stroke="#e8586e" stroke-width="0.9" stroke-linecap="round" opacity="0.55" />
@@ -173,7 +196,17 @@ onBeforeUnmount(() => clearTimeout(timer))
 .door-wreath {
   pointer-events: none;
   animation: door-wreath-idle 5s ease-in-out infinite;
+}
+
+/* Soya qimirlamaydigan qatlamlarda: chiroqlar miltillaganda qayta hisoblanmaydi */
+.door-wreath__base,
+.door-wreath__bow {
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+.door-wreath__over {
+  position: absolute;
+  inset: 0;
 }
 
 .door-wreath svg {
