@@ -9992,5 +9992,13 @@
     "zoomOut": "Kiçraytiriş",
     "open": "Bosing: 3D köriniş",
     "error": "3D köriniş oçilmadi"
+  },
+  "yearReview": {
+    "line1": "2026-yil",
+    "line2": "yakunlari",
+    "open": "Köriş",
+    "alt": "HRM PRO: 2026-yil yakunlari, köriş",
+    "inviteTitle": "2026-yil yakunlari tayyor!",
+    "inviteText": "HRM PRO bu yil nimalarga erişdi? 1 daqiqada körib çiqing."
   }
 }
