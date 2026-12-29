@@ -17,8 +17,8 @@
   import railwayDayBanner from '@/assets/images/home/banner-railway-day.jpg'
   import YearReviewBanner from './yearReview/YearReviewBanner.vue'
 
-  // «2026-yil yakunlari» (DAS-22522): raqamlar hali test bazadan, shuning uchun faqat lokal ishga tushirishda ko'rinadi
-  const SHOW_YEAR_REVIEW = import.meta.env.DEV
+  // «2026-yil yakunlari» (DAS-22522) banneri; false qilinsa, o'rniga «Temiryo'lchilar kuni» chiqadi
+  const SHOW_YEAR_REVIEW = true
   const YearReview = defineAsyncComponent(() => import('./yearReview/YearReview.vue'))
 
   const BANNERS = [
