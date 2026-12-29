@@ -4,6 +4,8 @@
   import i18n from '@/i18n/index.js'
   import VoiceOrb from './VoiceOrb.vue'
   import { playCue } from './voiceCues.js'
+  import { createBargeIn } from './bargeIn.js'
+  import { createLiveText } from './liveText.js'
 
   const { t } = i18n.global
   const store = useAIConversationStore()
@@ -12,11 +14,14 @@
   const state = ref('idle') // idle | listening | thinking | speaking | error
   const muted = ref(false)
   const caption = ref('')
+  const liveText = ref('') // foydalanuvchi gapi — aytilayotganda yozilib boradi
+  const liveRef = ref(null)
 
   const SPEECH_RMS = 0.02 // gap boshlandi deb hisoblanadigan ovoz darajasi
   const SILENCE_MS = 1200 // gapdan keyingi jimlik — yuborish signali
   const MAX_MS = 60_000 // Aida STT chegarasi
   const MIN_SPEECH_MS = 500
+  const PREROLL = 8 // gapirish paytida saqlanadigan oxirgi bo'laklar (~0.7 s): so'z boshi yo'qolmasin
 
   let ctx = null
   let micStream = null
@@ -30,6 +35,17 @@
   let outAnalyser = null
   let raf = 0
   let closed = false
+  let interrupted = false // Aida gapi foydalanuvchi ovozi bilan to'xtatilgan (audio pauzada)
+  const barge = createBargeIn()
+  const live = createLiveText({
+    send: (parts) => store.transcribe(toPcm16(parts, ctx.sampleRate)),
+    onText: (text) => (liveText.value = text)
+  })
+  // Uzun gapda oxirgi so'zlar ko'rinib tursin.
+  watch(liveText, async () => {
+    await nextTick()
+    if (liveRef.value) liveRef.value.scrollTop = liveRef.value.scrollHeight
+  })
   let vadMuteUntil = 0 // signal tovushi mikrofonga gap bo'lib tushmasligi uchun
   const freq = new Uint8Array(128)
   const wave = new Uint8Array(256)
@@ -64,6 +80,9 @@
     recorder.onaudioprocess = (e) => {
       if (state.value === 'listening' && !muted.value && speechStart) {
         chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))
+      } else if (state.value === 'speaking' && !muted.value) {
+        chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))
+        if (chunks.length > PREROLL) chunks.shift()
       }
       e.outputBuffer.getChannelData(0).fill(0)
     }
@@ -77,7 +96,35 @@
     chunks = []
     speechStart = 0
     lastVoice = 0
+    interrupted = false
+    live.reset()
     state.value = 'listening'
+  }
+
+  // Aida gapirayotganda gap eshitildi: ovoz darhol pauza, gap oxirigacha yozib olinadi.
+  const interrupt = (now) => {
+    audioEl.pause()
+    interrupted = true
+    speechStart = now
+    lastVoice = now
+    live.reset()
+    state.value = 'listening'
+  }
+
+  // Shovqin bo'lib chiqsa — Aida gapini to'xtagan joyidan davom ettiradi.
+  const resumeSpeaking = async () => {
+    interrupted = false
+    if (!audioEl) return listen()
+    chunks = []
+    speechStart = 0
+    barge.reset()
+    state.value = 'speaking'
+    try {
+      await audioEl.play()
+    } catch {
+      stopSpeaking()
+      listen()
+    }
   }
 
   // Float32 (ctx.sampleRate) → 16 kHz Int16 PCM.
@@ -104,15 +151,28 @@
 
   const finishUtterance = async () => {
     const parts = chunks
+    const heard = liveText.value
     chunks = []
+    live.reset()
+    liveText.value = heard // javob kelguncha gapi ko'rinib turadi
     state.value = 'thinking'
     caption.value = ''
     const pcm = toPcm16(parts, ctx.sampleRate)
     // Backend 0.5 s dan qisqa yozuvni rad etadi — yubormay qayta tinglaymiz.
-    if (pcm.length < 8000) return listen()
+    if (pcm.length < 8000) return interrupted ? resumeSpeaking() : listen()
     playCue('send')
     const msg = await store.sendVoice(pcm)
     if (closed) return
+    liveText.value = '' // endi gap suhbatning o'zida turibdi
+    // «Senga gapirmayapman», «yopil» — ovozli suhbat yopiladi, mikrofon o'chadi.
+    if (msg?.meta?.tur === 'yop') return close()
+    if (interrupted) {
+      if (!msg?.meta || msg.meta.tur === 'eshitilmadi') return resumeSpeaking()
+      stopSpeaking()
+      interrupted = false
+    }
+    // «To'xta» — javob o'qilmaydi, darhol tinglanadi.
+    if (msg?.meta?.tur === 'toxta') return listen('listen')
     if (!msg?.id) {
       caption.value = t('aiConversation.voice.tooShort')
       listen()
@@ -136,6 +196,9 @@
         stopSpeaking()
         listen('listen')
       }
+      chunks = []
+      speechStart = 0
+      barge.reset()
       state.value = 'speaking'
       await audioEl.play()
     } catch (e) {
@@ -176,6 +239,10 @@
 
   // VAD: gap boshlanishi va undan keyingi jimlikni kuzatadi.
   const tickVad = (now) => {
+    if (state.value === 'speaking' && audioEl && !muted.value && micAnalyser) {
+      if (barge.push(rms(), now)) interrupt(now)
+      return
+    }
     if (state.value !== 'listening' || muted.value || !micAnalyser || now < vadMuteUntil) return
     const level = rms()
     if (level > SPEECH_RMS) {
@@ -186,12 +253,16 @@
       lastVoice = now
     }
     if (speechStart) {
+      live.tick(chunks, 4096 / ctx.sampleRate, now, now - lastVoice > 250)
       const spoke = lastVoice - speechStart
-      if ((now - lastVoice > SILENCE_MS && spoke > MIN_SPEECH_MS) || now - speechStart > MAX_MS) {
+      const pause = interrupted ? 700 : SILENCE_MS
+      const enough = interrupted || spoke > MIN_SPEECH_MS // «to'xta» yarim soniyadan qisqa
+      if ((now - lastVoice > pause && enough) || now - speechStart > MAX_MS) {
         finishUtterance()
-      } else if (now - lastVoice > SILENCE_MS) {
+      } else if (now - lastVoice > pause) {
         speechStart = 0
         chunks = []
+        live.reset()
       }
     }
   }
@@ -239,6 +310,7 @@
     if (muted.value) {
       speechStart = 0
       chunks = []
+      live.reset()
     }
   }
 
@@ -263,6 +335,7 @@
 
   onBeforeUnmount(() => {
     closed = true
+    live.reset()
     cancelAnimationFrame(raf)
     stopSpeaking()
     recorder?.disconnect()
@@ -273,9 +346,7 @@
 </script>
 
 <template>
-  <div
-    class="voice-dock absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-4 pb-6 pt-16"
-  >
+  <div class="voice-dock">
     <button
       type="button"
       class="voice-dock__orb"
@@ -286,53 +357,64 @@
       <VoiceOrb
         :levels="levels"
         :state="muted && state === 'listening' ? 'idle' : state"
-        :size="148"
+        :size="56"
       />
     </button>
 
-    <p class="voice-dock__state" aria-live="polite">{{ stateLabel }}</p>
-    <p v-if="caption" class="voice-dock__caption">{{ caption }}</p>
-
-    <div class="voice-dock__bar">
-      <button
-        type="button"
-        @click="toggleMute"
-        :disabled="state === 'error'"
-        ref="micBtnRef"
-        class="voice-dock__btn voice-dock__btn--mic"
-        :class="muted ? 'is-muted' : state === 'listening' ? 'is-live' : ''"
-        :aria-pressed="muted"
-        :title="$t(muted ? 'aiConversation.voice.unmute' : 'aiConversation.voice.mute')"
+    <div class="voice-dock__body">
+      <p
+        class="voice-dock__state"
+        :class="{ 'voice-dock__state--small': liveText || caption }"
+        role="status"
       >
-        <n-icon size="20">
-          <MicOff24Regular v-if="muted" />
-          <Mic24Regular v-else />
-        </n-icon>
-      </button>
-      <span class="voice-dock__label">{{ $t('aiConversation.voice.title') }}</span>
-      <button
-        type="button"
-        @click="close"
-        class="voice-dock__btn voice-dock__btn--end"
-        :title="$t('aiConversation.voice.end')"
-      >
-        <n-icon size="20"><Dismiss24Regular /></n-icon>
-      </button>
+        {{ stateLabel }}
+      </p>
+      <p v-if="liveText" ref="liveRef" class="voice-dock__live">{{ liveText }}</p>
+      <p v-else-if="caption" class="voice-dock__caption">{{ caption }}</p>
     </div>
+
+    <button
+      type="button"
+      @click="toggleMute"
+      :disabled="state === 'error'"
+      ref="micBtnRef"
+      class="voice-dock__btn voice-dock__btn--mic"
+      :class="muted ? 'is-muted' : state === 'listening' ? 'is-live' : ''"
+      :aria-pressed="muted"
+      :aria-label="$t(muted ? 'aiConversation.voice.unmute' : 'aiConversation.voice.mute')"
+      :title="$t(muted ? 'aiConversation.voice.unmute' : 'aiConversation.voice.mute')"
+    >
+      <n-icon size="20">
+        <MicOff24Regular v-if="muted" />
+        <Mic24Regular v-else />
+      </n-icon>
+    </button>
+    <button
+      type="button"
+      @click="close"
+      class="voice-dock__btn voice-dock__btn--end"
+      :aria-label="$t('aiConversation.voice.end')"
+      :title="$t('aiConversation.voice.end')"
+    >
+      <n-icon size="20"><Dismiss24Regular /></n-icon>
+    </button>
   </div>
 </template>
 
 <style scoped>
-  /* Pastki panel: chat yuqorida ko'rinib qoladi, panel fonga yumshoq eriydi. */
+  /* Yozish maydoni o'rnidagi ixcham panel: suhbatning ustiga chiqmaydi. */
   .voice-dock {
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      var(--surface-ground) 22%,
-      var(--surface-ground)
-    );
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 84px;
+    padding: 12px;
+    border-radius: 28px;
+    border: 1px solid var(--surface-line);
+    background: var(--surface-section);
   }
   .voice-dock__orb {
+    flex-shrink: 0;
     border-radius: 50%;
     cursor: pointer;
     background: none;
@@ -341,50 +423,48 @@
     transition: transform 0.25s ease;
   }
   .voice-dock__orb:active {
-    transform: scale(0.97);
+    transform: scale(0.95);
   }
   .voice-dock__orb:focus-visible {
     outline: 2px solid var(--primary-color);
-    outline-offset: 6px;
+    outline-offset: 3px;
+  }
+  .voice-dock__body {
+    flex: 1;
+    min-width: 0;
   }
   .voice-dock__state {
-    margin-top: 14px;
     font-size: 15px;
     font-weight: 500;
+    line-height: 1.4;
     color: var(--color-textColor0);
-    min-height: 22px;
   }
-  .voice-dock__caption {
-    margin-top: 6px;
-    max-width: 560px;
-    text-align: center;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--color-textColor2);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .voice-dock__bar {
-    margin-top: 18px;
-    width: 100%;
-    max-width: 800px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 8px;
-    border-radius: 28px;
-    border: 1px solid var(--surface-line);
-    background: var(--surface-section);
-  }
-  .voice-dock__label {
-    flex: 1;
-    font-size: 14px;
+  .voice-dock__state--small {
+    font-size: 12px;
     color: var(--color-textColor3);
   }
+  /* Gap yozilib boradi; uzun bo'lsa oxirgi uch qatori ko'rinadi. */
+  .voice-dock__live {
+    margin-top: 2px;
+    max-height: calc(3 * 1.45em);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    scrollbar-width: none;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-textColor0);
+  }
+  .voice-dock__live::-webkit-scrollbar {
+    display: none;
+  }
+  .voice-dock__caption {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-textColor2);
+  }
   .voice-dock__btn {
+    flex-shrink: 0;
     width: 40px;
     height: 40px;
     border-radius: 50%;

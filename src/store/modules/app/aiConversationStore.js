@@ -254,6 +254,17 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
       }
     },
 
+    // Gapirayotganda ko'rsatiladigan matn (faqat tanish — savol yuborilmaydi, tarixga yozilmaydi).
+    async transcribe(pcm) {
+      const response = await this.aidaFetch(
+        'voice/transcribe',
+        pcm.buffer,
+        'application/octet-stream'
+      )
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      return String((await response.json())?.data?.text ?? '')
+    },
+
     // TTS audio blob URL (ovozli rejim analizator bilan o'zi ijro etadi).
     async speechUrl(id) {
       const res = await $ApiService.aiConversationService.speech({ id })
