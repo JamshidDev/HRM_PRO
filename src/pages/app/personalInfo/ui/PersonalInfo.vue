@@ -418,9 +418,9 @@
                     <div class="font-semibold text-base leading-5 text-fig-text-primary break-words">{{ fullName }}</div>
                     <div v-if="card?.post_name" class="text-xs text-textColor3 line-clamp-2">{{ card.post_name }}</div>
                   </div>
-                  <WorkerMedals :awards="awards" large :max="4" :size="56" class="ml-auto max-md:hidden" />
+                  <WorkerMedals :awards="awards" large :max="6" :size="56" class="ml-auto max-md:hidden" />
                 </div>
-                <WorkerMedals :awards="awards" large :max="4" class="md:hidden justify-center" />
+                <WorkerMedals :awards="awards" large :max="6" class="md:hidden justify-center !gap-2" />
                 <div v-if="summaryRows.length" class="grid md:grid-cols-2 gap-0.5">
                   <div v-for="r in summaryRows" :key="r.key" class="pi-aside-row info-box-ground">
                     <div class="pi-aside-icon">
@@ -592,7 +592,7 @@
           </div>
         </div>
 
-        <WorkerMedals :awards="awards" large :max="4" class="justify-center" />
+        <WorkerMedals :awards="awards" large :max="6" class="justify-center !gap-2" />
 
         <div v-if="summaryRows.length" class="flex flex-col gap-0.5 shrink-0">
           <div v-for="r in summaryRows" :key="r.key" class="pi-aside-row info-box-ground">

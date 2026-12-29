@@ -22,10 +22,14 @@ const models = byName(
 const AWARDS = [
   [24, 'dostlik', /d[oў]stlik\W* o?rden|д[ўу]стлик[^а-я]* орден/],
   [44, 'shuhrat', /shu[hx]rat\W* medal|шу[ҳх]рат[^а-я]* медал/],
-  [104, 'faxriyTemiryolchi', /faxriy temir ?yol ?chi|фахрий темир ?й[ўу]л ?чи/]
+  [104, 'faxriyTemiryolchi', /faxriy temir ?yol ?chi|фахрий темир ?й[ўу]л ?чи/],
+  // id'si hali noma'lum (null): faqat nomidan taniladi. Yubileyga berilgan pul yoki sovg'a medal emas.
+  [null, 'konstitutsiya30', /^(?!.*(pul |sov[gğ]a|munosabat|пул |сов[ғг]а|муносабат)).*(konstitutsiya\D*30|конституция\D*30)/],
+  [null, 'konstitutsiya25', /^(?!.*(pul |sov[gğ]a|munosabat|пул |сов[ғг]а|муносабат)).*(konstitutsiya\D*25|конституция\D*25)/],
+  [null, 'sogliqniSaqlash', /so[gğ]li[qk]ni sa[qk]lash alochi|со[ғг]ли[қк]ни са[қк]лаш аъ?лочи/]
 ]
 // Nomi o'xshash, lekin boshqa mukofot: «Oliy darajali “Do'stlik” ordeni», yorliq va diplomlar
-const OTHER = /oliy darajali|олий даражали|yorliq|yorliğ|ёрли|diplom|диплом/
+const OTHER = /oliy darajali|олий даражали|yorli[qgğ]|ёрли|diplom|диплом/
 
 // Eski yozuvlarda mukofot nomi qo'lda yozilgan: turli apostroflar, «x/h», kirill.
 const normalize = (name) =>
