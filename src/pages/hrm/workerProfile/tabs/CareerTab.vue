@@ -18,7 +18,8 @@
   import createForm from '@/pages/hrm/oldCareer/ui/createForm.vue'
   import { useServerCountdown } from '@/composables/useServerCountdown.js'
   import { CAREER_EDIT_DEADLINE } from '@/utils/careerEditDeadline.js'
-  import { diffYmd, formatYmd, stajCards as buildStajCards } from '@/utils/careerStaj.js'
+  import { useDaysOff } from '@/composables/useDaysOff.js'
+  import { continuousWarning, diffYmd, formatYmd, stajCards as buildStajCards } from '@/utils/careerStaj.js'
 
   /** Figma "Ish faoliyati" bobi (node 2667:253173) */
   const { t } = i18n.global
@@ -77,6 +78,13 @@
     )
   )
 
+  const daysOff = useDaysOff()
+  const stajAdvice = computed(() =>
+    daysOff.value && profileReady.value
+      ? continuousWarning(careerStore.unifiedList, store.data?.experience_date, daysOff.value)
+      : null
+  )
+
   const onAdd = () => {
     careerStore.visibleType = true
     careerStore.resetForm()
@@ -129,7 +137,7 @@
 
 <template>
   <div class="flex flex-col gap-5 w-full">
-    <StajCards :cards="stajCards" :loading="stajLoading" />
+    <StajCards :cards="stajCards" :loading="stajLoading" :advice="stajAdvice" />
     <div v-if="profileLoading" class="grid grid-cols-1 xl:grid-cols-2 gap-4 w-full">
       <PositionBlockSkeleton kind="contract" />
       <PositionBlockSkeleton kind="current" />

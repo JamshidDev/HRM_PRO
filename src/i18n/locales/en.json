@@ -2244,6 +2244,7 @@
           "route_submitted": "confirmed and submitted",
           "route_returned": "returned for correction",
           "route_approved": "approved — the application took effect",
+          "document_confirmed": "approved the document without e-signatures",
           "submitted": "confirmed — the application was sent to HR",
           "created": "created the application (draft)",
           "sent": "— sent for signing",
@@ -2264,6 +2265,7 @@
           "route_submitted": "Submitted",
           "route_returned": "Returned",
           "route_approved": "Approved",
+          "document_confirmed": "Approved",
           "submitted": "Confirmed",
           "created": "Created",
           "sent": "Sent",
@@ -3123,6 +3125,17 @@
     "continuousTooBig": "Continuous experience exceeds total experience by {diff}. Recheck the continuous experience date and the work history periods.",
     "continuousAdvice": "There is a break in the work history: {from} – {to}. We recommend setting the continuous experience date to {to}. If the employee worked or did military service in this period, add it to the work history.",
     "continuousInexact": "Job dates within {from} – {to} are inexact (1 January, or the same start and end day). Correct them in the work history first, then recheck the continuous experience date.",
+    "gapTitle": "There is a break in the work history",
+    "gapEnteredDate": "Entered experience date",
+    "gapLastDay": "Last working day",
+    "gapNextStart": "New job started",
+    "gapBetween": "Days in between",
+    "gapSundays": "Sundays",
+    "gapHolidays": "Holidays and days off",
+    "gapCounted": "Counted break",
+    "gapAllowed": "Allowed break: up to {n} days",
+    "gapSuggest": "We recommend setting the continuous experience date to {to}. If the employee worked or did military service in this period, add it to the work history.",
+    "gapNote": "This is a recommendation. Changing the date is optional.",
     "continuousSince": "since {date}",
     "afterCurrent": "Current job started on {date} — only periods up to this date can be added",
     "period": "From - to"
@@ -4895,12 +4908,17 @@
       "evening": "Good evening, {n}"
     },
     "suggestions": {
-      "leaveBalance": "How do I apply for leave?",
-      "lastSalary": "Where can I see my payslip?",
-      "getReference": "How do I sign an order?",
-      "workedDaysShort": "Who am I?",
-      "workSchedule": "Where is the vacation schedule?",
-      "workedDays": "How do I hire a new employee?"
+      "whoAmI": "Who am I?",
+      "whatCanIDo": "What can I do?",
+      "atWork": "How many people are at work today?",
+      "onLeave": "Who is on leave?",
+      "mySchedule": "Show my work schedule"
+    },
+    "newChat": {
+      "clear": "Clear",
+      "hint": "Clear the chat and start a new one. Past questions stay in the history",
+      "summarizing": "Summarizing the previous chat...",
+      "previous": "From the previous chat:"
     },
     "card": {
       "steps": "{n} steps",
@@ -5287,7 +5305,9 @@
       "notConfirmed": "Not confirmed",
       "uploads": "uploaded",
       "uploadOpen": "Upload open",
-      "uploadClosed": "Upload closed"
+      "uploadClosed": "Upload closed",
+      "uploadOpenUntil": "Upload open — until {date}",
+      "deadlinePassed": "Deadline passed"
     },
     "name": "Upload report",
     "latest": "Latest",
@@ -5417,6 +5437,35 @@
     "bulkSkipped": "{n} organizations skipped (error or no data)",
     "openAll": "Open all",
     "closeAll": "Close all",
+    "openPeriod": {
+      "title": "Open report upload",
+      "months": "Months",
+      "selectAll": "Select all",
+      "deadline": "Deadline (this date included)",
+      "open": "Open",
+      "cancel": "Cancel",
+      "selectMonths": "Select at least one month",
+      "selectDeadline": "Select a deadline"
+    },
+    "statusHistory": {
+      "button": "Open history",
+      "title": "Report upload — open history",
+      "search": "Search by organization",
+      "total": "Total",
+      "columns": {
+        "organization": "Organization",
+        "period": "Period",
+        "action": "Action",
+        "deadline": "Deadline",
+        "causer": "Who",
+        "createdAt": "Time"
+      },
+      "action": {
+        "open": "Opened",
+        "close": "Closed",
+        "deadlineUpdate": "Deadline updated"
+      }
+    },
     "participation": {
       "markOn": "Submits report",
       "markOff": "Does not submit",
@@ -5470,6 +5519,8 @@
       "department": "Department",
       "position": "Position",
       "monthsCount": "Months count",
+      "marta": "Times",
+      "summa": "Amount",
       "times": "Times",
       "amount": "Amount",
       "export": "Export to Excel",
@@ -7238,6 +7289,8 @@
     "onecDesc": "Upload from Excel is blocked",
     "noneOption": "Does not upload",
     "noneDesc": "Report is not uploaded at all (parent organization uploads it)",
+    "requireAllForms": "Block confirmation until all forms are uploaded",
+    "requireAllFormsDesc": "The organization report cannot be confirmed until all four forms are uploaded: monthly report, INPS annex 4, annex 5 and payments",
     "reset": "Default",
     "resetHint": "«Default» removes the restriction and returns to «Both».",
     "saved": "Saved",

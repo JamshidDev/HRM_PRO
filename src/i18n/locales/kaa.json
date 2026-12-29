@@ -2231,6 +2231,7 @@
           "route_submitted": "tastıyıqlap jiberdi",
           "route_returned": "dúzetiw ushın qaytardı",
           "route_approved": "tastıyıqladı — arza kúshke kirdi",
+          "document_confirmed": "hújjetti elektron imzasız tastıyıqladı",
           "submitted": "tastıyıqladı — arza kadrlar bólimine jiberildi",
           "created": "arzanı jarattı (qaralama)",
           "sent": "— qol qoyıwǵa jiberildi",
@@ -2251,6 +2252,7 @@
           "route_submitted": "Jiberildi",
           "route_returned": "Qaytarıldı",
           "route_approved": "Tastıyıqlandı",
+          "document_confirmed": "Tastıyıqlandı",
           "submitted": "Tastıyıqladı",
           "created": "Jarattı",
           "sent": "Jiberildi",
@@ -3014,6 +3016,17 @@
     "continuousTooBig": "Úzliksiz staj ulıwma stajdan {diff} úlken. Úzliksiz staj sánesin hám miynet xızmetindegi dáwirlerdi qayta tekseriń.",
     "continuousAdvice": "Miynet xızmetinde úzilis bar: {from} – {to}. Úzliksiz staj sánesin {to} dep kirgiziw usınıs etiledi. Eger xızmetker bul dáwirde islegen yamasa áskeriy xızmette bolǵan bolsa, onı miynet xızmetine kirgiziń.",
     "continuousInexact": "{from} – {to} aralıǵındaǵı jumıs orınlarınıń sánesi anıq emes (1-yanvar yamasa baslanıwı hám tamamlanıwı bir kún). Aldın olardı miynet xızmetinde durıslań, keyin úzliksiz staj sánesin tekseriń.",
+    "gapTitle": "Miynet xızmetinde úzilis bar",
+    "gapEnteredDate": "Kirgizilgen staj sánesi",
+    "gapLastDay": "Aqırǵı jumıs kúni",
+    "gapNextStart": "Jańa jumıs baslanǵan",
+    "gapBetween": "Aradaǵı kúnler",
+    "gapSundays": "Ekshembiler",
+    "gapHolidays": "Bayram hám dem alıs kúnleri",
+    "gapCounted": "Esaplanǵan úzilis",
+    "gapAllowed": "Ruqsat etilgen úzilis: {n} kúnge shekem",
+    "gapSuggest": "Úzliksiz staj sánesin {to} dep kirgiziw usınıs etiledi. Eger xızmetker bul dáwirde islegen yamasa áskeriy xızmette bolǵan bolsa, onı miynet xızmetine kirgiziń.",
+    "gapNote": "Bul usınıs. Sáneni ózgertiw májbúriy emes.",
     "continuousSince": "{date} dan",
     "afterCurrent": "Házirgi jumıs ornı {date} dan baslanǵan — tek usı sánege shekemgi dáwir kiritiledi",
     "period": "Qashannan-qashanǵa shekem"
@@ -4733,12 +4746,17 @@
       "evening": "Qayırlı kesh, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
-      "getReference": "Buyruqni qanday imzolayman?",
-      "workedDaysShort": "Men kimman?",
-      "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+      "whoAmI": "Men kimman?",
+      "whatCanIDo": "Nimalar qila olaman?",
+      "atWork": "Bugun nechta odam ishda?",
+      "onLeave": "Kimlar ta'tilda?",
+      "mySchedule": "Ish grafigimni ko'rsat"
+    },
+    "newChat": {
+      "clear": "Tazalaw",
+      "hint": "Sáwbetti tazalap, jańasın baslaw. Eski sorawlar chat tariyxında qaladı",
+      "summarizing": "Aldıńǵı sáwbet juwmaǵı alınbaqta...",
+      "previous": "Aldıńǵı sáwbetten:"
     },
     "card": {
       "steps": "{n} qadam",
@@ -5124,7 +5142,9 @@
       "notConfirmed": "Tastıyıqlanbaǵan",
       "uploads": "júklengen",
       "uploadOpen": "Júklew ashıq",
-      "uploadClosed": "Júklew jabıq"
+      "uploadClosed": "Júklew jabıq",
+      "uploadOpenUntil": "Júklew ashıq — {date} shekem",
+      "deadlinePassed": "Múddet pitti"
     },
     "name": "Esabat júklew",
     "latest": "Sońǵı",
@@ -5262,6 +5282,35 @@
     "bulkSkipped": "{n} kárxana ótkerip jiberildi (qáte yamasa maǵlıwmat joq)",
     "openAll": "Barlıǵın ashıw",
     "closeAll": "Barlıǵın jabıw",
+    "openPeriod": {
+      "title": "Esabat júklewdi ashıw",
+      "months": "Aylar",
+      "selectAll": "Barlıǵın belgilew",
+      "deadline": "Múddet (usı sáne de kiredi)",
+      "open": "Ashıw",
+      "cancel": "Biykar",
+      "selectMonths": "Keminde bir ay saylań",
+      "selectDeadline": "Múddetti saylań"
+    },
+    "statusHistory": {
+      "button": "Ashıw tariyxı",
+      "title": "Esabat júklew — ashıw tariyxı",
+      "search": "Shólkem boyınsha izlew",
+      "total": "Jámi",
+      "columns": {
+        "organization": "Shólkem",
+        "period": "Dáwir",
+        "action": "Háreket",
+        "deadline": "Múddet",
+        "causer": "Kim",
+        "createdAt": "Waqıt"
+      },
+      "action": {
+        "open": "Ashıldı",
+        "close": "Jabıldı",
+        "deadlineUpdate": "Múddet jańalandı"
+      }
+    },
     "participation": {
       "markOn": "Esabat júkleydi",
       "markOff": "Esabat júklemeydi",
@@ -5324,6 +5373,8 @@
       "department": "Bólim",
       "position": "Lawazım",
       "monthsCount": "Aylar sanı",
+      "marta": "Ret",
+      "summa": "Summa",
       "times": "Ret",
       "amount": "Summa",
       "export": "Excelge júklew",
@@ -7164,6 +7215,8 @@
     "onecDesc": "Excel den júklew bloklanǵan",
     "noneOption": "Ulıwma júklemeydi",
     "noneDesc": "Esabat ulıwma júklenbeydi (ana shólkem júkleydi)",
+    "requireAllForms": "Hámmesi júklenbegenshe tastıyıqlawǵa ruxsat etilmesin",
+    "requireAllFormsDesc": "Aylıq esabat, INPS 4-qosımsha, 5-qosımsha hám tólemler — tórtewi de júklenbegenshe shólkem esabatı tastıyıqlanbaydı",
     "reset": "Standart",
     "resetHint": "«Standart» basılsa, sheklew alıp taslanadı hám «Ekewi de» jaǵdayına qaytadı.",
     "saved": "Saqlandı",

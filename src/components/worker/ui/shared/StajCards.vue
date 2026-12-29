@@ -1,8 +1,12 @@
 <script setup>
+  import ExperienceAdvice from './ExperienceAdvice.vue'
+
   // Umumiy / uzluksiz staj kartalari (careerStaj.stajCards natijasi).
   defineProps({
     cards: { type: Array, default: () => [] },
-    loading: { type: Boolean, default: false }
+    loading: { type: Boolean, default: false },
+    // Uzluksiz staj ogohlantirishi (continuousWarning natijasi).
+    advice: { type: Object, default: null }
   })
 </script>
 
@@ -27,7 +31,10 @@
         <span class="truncate">{{ c.title }}</span>
         <span v-if="c.hint" class="shrink-0">{{ c.hint }}</span>
       </div>
-      <span class="text-sm font-semibold leading-5 text-fig-text-primary">{{ c.value }}</span>
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm font-semibold leading-5 text-fig-text-primary">{{ c.value }}</span>
+        <ExperienceAdvice v-if="advice && c.key === 'continuous'" :advice="advice" />
+      </div>
     </div>
   </div>
 </template>

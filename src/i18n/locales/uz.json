@@ -2260,6 +2260,7 @@
           "route_submitted": "tasdiqlab yubordi",
           "route_returned": "tuzatish uchun qaytardi",
           "route_approved": "tasdiqladi — ariza kuchga kirdi",
+          "document_confirmed": "hujjatni elektron imzosiz tasdiqladi",
           "submitted": "tasdiqladi — ariza kadrlar bo'limiga yuborildi",
           "created": "arizani yaratdi (qoralama)",
           "sent": "— imzolashga yuborildi",
@@ -2280,6 +2281,7 @@
           "route_submitted": "Yuborildi",
           "route_returned": "Qaytarildi",
           "route_approved": "Tasdiqlandi",
+          "document_confirmed": "Tasdiqlandi",
           "submitted": "Tasdiqladi",
           "created": "Yaratdi",
           "sent": "Yuborildi",
@@ -3146,6 +3148,17 @@
     "continuousTooBig": "Uzluksiz staj umumiy stajdan {diff} katta. Uzluksiz staj sanasini va mehnat faoliyatidagi davrlarni qayta tekshiring.",
     "continuousAdvice": "Mehnat faoliyatida uzilish bor: {from} – {to}. Uzluksiz staj sanasini {to} qilib kiritish tavsiya etiladi. Agar xodim bu davrda ishlagan yoki harbiy xizmatda bo‘lgan bo‘lsa, uni mehnat faoliyatiga kiriting.",
     "continuousInexact": "{from} – {to} oralig‘idagi ish joylarining sanasi aniq emas (1-yanvar yoki boshlanish va tugash bir kun). Avval ularni mehnat faoliyatida to‘g‘rilang, keyin uzluksiz staj sanasini tekshiring.",
+    "gapTitle": "Mehnat faoliyatida uzilish bor",
+    "gapEnteredDate": "Kiritilgan staj sanasi",
+    "gapLastDay": "Oxirgi ish kuni",
+    "gapNextStart": "Yangi ish boshlangan",
+    "gapBetween": "Oradagi kunlar",
+    "gapSundays": "Yakshanbalar",
+    "gapHolidays": "Bayram va dam olish kunlari",
+    "gapCounted": "Hisoblangan uzilish",
+    "gapAllowed": "Ruxsat etilgan uzilish: {n} kungacha",
+    "gapSuggest": "Uzluksiz staj sanasini {to} qilib kiritish tavsiya etiladi. Agar xodim bu davrda ishlagan yoki harbiy xizmatda bo‘lgan bo‘lsa, uni mehnat faoliyatiga kiriting.",
+    "gapNote": "Bu tavsiya. Sanani o‘zgartirish majburiy emas.",
     "continuousSince": "{date} dan",
     "afterCurrent": "Joriy ish joyi {date} dan boshlangan — faqat shu sanagacha bo'lgan davr kiritiladi",
     "period": "Qachondan-qachongacha"
@@ -4917,12 +4930,17 @@
       "evening": "Xayrli kech, {n}"
     },
     "suggestions": {
-      "leaveBalance": "Ta'tilga ariza qanday yoziladi?",
-      "lastSalary": "Oylik varaqamni qayerdan ko'raman?",
-      "getReference": "Buyruqni qanday imzolayman?",
-      "workedDaysShort": "Men kimman?",
-      "workSchedule": "Ta'til grafigi qayerda?",
-      "workedDays": "Yangi xodimni ishga qanday qabul qilaman?"
+      "whoAmI": "Men kimman?",
+      "whatCanIDo": "Nimalar qila olaman?",
+      "atWork": "Bugun nechta odam ishda?",
+      "onLeave": "Kimlar ta'tilda?",
+      "mySchedule": "Ish grafigimni ko'rsat"
+    },
+    "newChat": {
+      "clear": "Tozalash",
+      "hint": "Suhbatni tozalab, yangisini boshlash. Eski savollar chat tarixida qoladi",
+      "summarizing": "Oldingi suhbat xulosasi olinmoqda...",
+      "previous": "Oldingi suhbatdan:"
     },
     "card": {
       "steps": "{n} qadam",
@@ -5312,7 +5330,9 @@
       "notConfirmed": "Tasdiqlanmagan",
       "uploads": "ta yuklangan",
       "uploadOpen": "Yuklash ochiq",
-      "uploadClosed": "Yuklash yopiq"
+      "uploadClosed": "Yuklash yopiq",
+      "uploadOpenUntil": "Yuklash ochiq — {date} gacha",
+      "deadlinePassed": "Muddat tugadi"
     },
     "name": "Hisobot yuklash",
     "latest": "Oxirgi",
@@ -5450,6 +5470,35 @@
     "bulkSkipped": "{n} ta korxona o'tkazib yuborildi (xato yoki ma'lumot yo'q)",
     "openAll": "Hammasini ochish",
     "closeAll": "Hammasini yopish",
+    "openPeriod": {
+      "title": "Hisobot yuklashni ochish",
+      "months": "Oylar",
+      "selectAll": "Hammasini belgilash",
+      "deadline": "Muddat (shu sana ham kiradi)",
+      "open": "Ochish",
+      "cancel": "Bekor",
+      "selectMonths": "Kamida bitta oy tanlang",
+      "selectDeadline": "Muddatni tanlang"
+    },
+    "statusHistory": {
+      "button": "Ochish tarixi",
+      "title": "Hisobot yuklash — ochish tarixi",
+      "search": "Korxona bo'yicha qidirish",
+      "total": "Jami",
+      "columns": {
+        "organization": "Korxona",
+        "period": "Davr",
+        "action": "Amal",
+        "deadline": "Muddat",
+        "causer": "Kim",
+        "createdAt": "Vaqt"
+      },
+      "action": {
+        "open": "Ochildi",
+        "close": "Yopildi",
+        "deadlineUpdate": "Muddat yangilandi"
+      }
+    },
     "participation": {
       "markOn": "Hisobot yuklaydi",
       "markOff": "Hisobot yuklamaydi",
@@ -5513,6 +5562,8 @@
       "department": "Bo'lim",
       "position": "Lavozim",
       "monthsCount": "Oylar soni",
+      "marta": "Marta",
+      "summa": "Summa",
       "times": "Marta",
       "amount": "Summa",
       "export": "Excelga yuklash",
@@ -7363,6 +7414,8 @@
     "onecDesc": "Excel dan yuklash bloklangan",
     "noneOption": "Umuman yuklamaydi",
     "noneDesc": "Hisobot umuman yuklanmaydi (ota korxona yuklaydi)",
+    "requireAllForms": "Hammasi yuklanmasa tasdiqlab bo‘lmasin",
+    "requireAllFormsDesc": "Oylik hisobot, INPS 4-ilova, 5-ilova va to‘lovlar — to‘rttasi ham yuklanmaguncha korxona hisoboti tasdiqlanmaydi",
     "reset": "Standart",
     "resetHint": "«Standart» bosilsa, cheklov olib tashlanadi va «Ikkalasi» holatiga qaytadi.",
     "saved": "Saqlandi",
