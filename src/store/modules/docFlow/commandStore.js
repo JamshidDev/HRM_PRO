@@ -937,26 +937,6 @@ const commandStoreOptions = {
           this.deleteLoading = false
         })
     },
-    _calculateVacation(data, idx, isActual = () => true) {
-      this.calculateLoading = true
-      $ApiService.vacationService
-        ._vacationCalculate({ data: { worker_positions: [data] } })
-        .then((res) => {
-          if (!isActual()) return
-          const data = res.data.data[0]
-          this.vacations[idx].result = {
-            ...data,
-            all_day: data.all_day.toString(),
-            period_from: new Date(data.period_from).getTime(),
-            period_to: new Date(data.period_to).getTime(),
-            to: new Date(data.to).getTime(),
-            work_day: new Date(data.work_day).getTime()
-          }
-        })
-        .finally(() => {
-          this.calculateLoading = false
-        })
-    },
     openVisible(data) {
       this.visible = data
     },

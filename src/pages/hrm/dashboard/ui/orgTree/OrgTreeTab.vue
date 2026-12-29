@@ -4,14 +4,12 @@
   import icons from '@/assets/icons'
   import { UISegmentTabs } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
-  import { useAccountStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import OrgTreeCards from './OrgTreeCards.vue'
   import OrgTreeFull from './OrgTreeFull.vue'
   import { ancestors, loadOrgTree, normalize } from './treeData.js'
 
   const { t } = i18n.global
-  const accStore = useAccountStore()
 
   const tree = shallowRef(null)
   const current = shallowRef(null)
@@ -29,7 +27,6 @@
     failed.value = false
     try {
       const result = await loadOrgTree({
-        withDepartments: accStore.canView(accStore.pn.hrDepartments),
         rootName: t('dashboardPage.orgTree.allOrgs')
       })
       tree.value = result

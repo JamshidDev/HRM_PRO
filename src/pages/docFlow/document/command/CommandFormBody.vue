@@ -6,8 +6,12 @@
   import { useCommandFormStore } from './commandFormStore.js'
   import { NAvatar, NSwitch } from 'naive-ui'
   import Utils from '@/utils/Utils.js'
+  import i18n from '@/i18n/index.js'
   import { filterPerson } from '@/utils/personFilter.js'
+  import { signersToRequest, viewersLast } from '@/utils/signerRoute.js'
   import ApiService from '@/service/ApiService.js'
+  import VacationGrantForm from '@/pages/docFlow/document/command/ui/vacation/VacationGrantForm.vue'
+  import { FULL_TYPE, GRANT_TYPES, LEFTOVER_TYPE, PART_TYPE } from '@/pages/docFlow/document/command/ui/vacation/vacationGrant.js'
   import VacationForm_41 from '@/pages/docFlow/document/command/ui/VacationForm_41.vue'
   import { UIDayPicker, UISelect, SuperSelect } from '@/components/index.js'
   import EmptyForm from '@/pages/docFlow/document/command/ui/EmptyForm.vue'
@@ -74,17 +78,44 @@
   const signerEditorOpen = computed(() => !isEdit.value || editingSigners.value)
   const isWide = computed(() => props.wide && !isEdit.value)
 
+  const { t } = i18n.global
   const store = useCommandFormStore()
   const componentStore = useComponentStore()
 
   // Buyruqni bekor qilish — xodim EMAS, bekor qilinadigan buyruq tanlanadi.
   const CANCEL_COMMAND_TYPE = 75
 
+  // Grafiksiz saqlangan eski mehnat ta'tili — o'z eski formasida ochiladi (tiklangan holat bo'yicha).
+  const isLegacyVacation =
+    isEdit.value &&
+    (store.payload.command_type === PART_TYPE
+      ? Boolean(store.payload.worker)
+      : store.payload.command_type === FULL_TYPE && !store.vacations.some((v) => v.full))
+  // Mehnat ta'tili (41 va 46) ro'yxatda bitta tur, varianti forma ichida tanlanadi.
+  const isVacationGrant = computed(() => !isLegacyVacation && GRANT_TYPES.includes(store.payload.command_type))
+  const typeValue = computed(() => (isVacationGrant.value ? FULL_TYPE : store.payload.command_type))
+  const typeOptions = computed(() =>
+    componentStore.commandTypeList
+      .filter((v) => ![PART_TYPE, LEFTOVER_TYPE].includes(v.id) || v.id === typeValue.value)
+      .map((v) => (v.id === FULL_TYPE && !isLegacyVacation ? { ...v, name: `${v.id} - ${t('commandPage.vacation.type')}` } : v))
+  )
+  const onPickType = (v) => {
+    store.payload.command_type = v
+    onChangeCommandType()
+  }
+  // Variant almashsa xodimlar va kiritilgan ma'lumot joyida qoladi.
+  const onVacationVariant = (v) => {
+    store.payload.command_type = v
+    store.payload.basis = null
+    prevCommandType = v
+  }
+
   // command ids of only a single select
   const commandIdList = [32, 33, 34, 35, 36, 37, 38, 39]
   const singleSelectCommands = [
-    32, 33, 34, 35, 36, 37, 38, 39, 44, 43, 45, 46, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
-    59, 60, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 89
+    32, 33, 34, 35, 36, 37, 38, 39, 44, 43, 45, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
+    59, 60, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 89,
+    ...(isLegacyVacation ? [PART_TYPE] : [])
   ]
 
   // 75 da xodim select'i ko'rsatilmaydi — xodim bekor qilinayotgan buyruqdan olinadi.
@@ -126,6 +157,7 @@
   const cancelForm_32 = ref(null)
   const cancelCommandForm_34 = ref(null)
   const vacationForm_41 = ref(null)
+  const vacationGrant = ref(null)
   const vacationForm_43 = ref(null)
   const vacationForm_44 = ref(null)
   const vacationForm_45 = ref(null)
@@ -259,7 +291,33 @@
       )
     ]
   }
+  // Bitta buyruqda ko'pi bilan 30 xodim; 26-turning o'z chegarasi bor (CommandForm_26).
+  const MAX_WORKERS = 30
+  const ORG_TRANSFER_TYPE = 26
+  const limitWorkers = () => {
+    const { command_type, workers } = store.payload
+    if (!command_type || command_type === ORG_TRANSFER_TYPE || workers.length <= MAX_WORKERS) return
+    // Avval tanlanganlar (ma'lumoti kiritilgan) qoladi, ro'yxat yangilari bilan to'ldiriladi.
+    const known = new Set(store.vacations.map((v) => v.id))
+    store.payload.workers = [
+      ...workers.filter((id) => known.has(id)),
+      ...workers.filter((id) => !known.has(id))
+    ].slice(0, MAX_WORKERS)
+    $Alert.warning(t('commandPage.form_26.max_workers', { max: MAX_WORKERS }))
+  }
+
+  // Tanlangan har bir xodimga qator: borlari saqlanadi, yangilari qo'shiladi, olib tashlanganlari o'chadi.
+  const syncRows = (rows, makeRow) => {
+    const ids = store.payload.workers
+    const old = new Set(rows.map((v) => v.id))
+    const added = ids.filter((id) => !old.has(id))
+    const kept = rows.filter((v) => ids.includes(v.id))
+    if (!added.length && kept.length === rows.length) return rows
+    return [...kept, ...added.map(makeRow)]
+  }
+
   const onChangeWorkers = () => {
+    limitWorkers()
     generationVacation55()
     generationVacation()
     generationVacation62()
@@ -313,7 +371,13 @@
   }
 
   // «Asos» faqat erkin buyruqdan (90) boshqa turlarda; standart matn uchun forma ma'lumoti.
-  const showBasis = computed(() => Boolean(store.payload.command_type) && !isFreeCommand.value)
+  // Qisman mehnat ta'tilida asos har xodimning kartasida.
+  const showBasis = computed(
+    () =>
+      Boolean(store.payload.command_type) &&
+      !isFreeCommand.value &&
+      !(isVacationGrant.value && store.payload.command_type === PART_TYPE)
+  )
   // Ko'rishda «Asos» bo'sh bo'lsa — shablondagi standart matn bilan to'ldiriladi.
   const basisField = ref(null)
   const fillDefaultBasis = async (data) => {
@@ -341,9 +405,6 @@
     new Promise((resolve) => {
       const run = async (error) => {
         validationComponent()
-        // Tanishuvchilar ham `confirmations` da ketadi — `role: 'view'`, navbatda turmaydi.
-        const signers = store.sortableConfirmations.filter((v) => v.role !== 'view')
-        const viewers = store.sortableConfirmations.filter((v) => v.role === 'view')
         accountantTouched.value = true
         if (accountantMissing.value) {
           editingSigners.value = true
@@ -356,14 +417,7 @@
             director_id: store.payload.director_id,
             finance_id: store.payload.finance_id || undefined,
             organization_id: store.payload.organization_id?.[0]?.id,
-            confirmations: [
-              ...signers.map((v, idx) => ({
-                id: v.id,
-                order: store.oneByOne ? idx + 1 : 1,
-                role: 'sign'
-              })),
-              ...viewers.map((v) => ({ id: v.id, order: 1, role: 'view' }))
-            ],
+            confirmations: signersToRequest(store.sortableConfirmations, store.oneByOne),
             command_number: store.payload.command_number,
             command_type: store.payload.command_type,
             workers: store.payload.worker ? [store.payload.worker] : store.payload.workers,
@@ -371,7 +425,9 @@
           }
           let validate = null
 
-          if ([34, 35, 39].includes(store.payload.command_type)) {
+          if (isVacationGrant.value) {
+            validate = vacationGrant.value?.onSubmit(mainData)
+          } else if ([34, 35, 39].includes(store.payload.command_type)) {
             validate = await cancelCommandForm_34.value?.onSubmit(mainData)
           } else if (commandIdList.includes(store.payload.command_type)) {
             validate = await cancelForm_32.value?.onSubmit(mainData)
@@ -606,6 +662,8 @@
       store.payload.worker = null
     }
 
+    limitWorkers()
+
     if (store.payload.command_type === 41) {
       fillVacation()
     } else if (store.payload.command_type === 55) {
@@ -643,15 +701,6 @@
     },
     { immediate: true }
   )
-
-  // Xodim qatorlari: tanlanganlarning har biriga bitta qator («Barchasini tanlash»da ham).
-  // Bor qatorlar kiritilgan qiymatlari bilan qoladi, olib tashlangan xodimniki o'chadi.
-  const syncRows = (rows, makeRow) => {
-    const ids = store.payload.workers
-    const kept = rows.filter((v) => ids.includes(v.id))
-    const keptIds = new Set(kept.map((v) => v.id))
-    return [...kept, ...ids.filter((id) => !keptIds.has(id)).map(makeRow)]
-  }
 
   // vacation 41
   const vacationRow = (id) => ({
@@ -714,40 +763,34 @@
     store.vacations62 = store.payload.workers.map(vacationRow62)
   }
 
+  const DATA_FIELDS = {
+    71: {
+      by_whom: null,
+      reason: 'Ishdagi yutuqlari uchun',
+      gift: null,
+      gift_type: null,
+      award_id: null
+    },
+    72: {
+      reason: null,
+      fine: null,
+      fine_type: null
+    },
+    73: {
+      reason: null,
+      type: null,
+      amount: null,
+      base: null
+    },
+    81: {
+      experience_year: null,
+      experience_month: null
+    }
+  }
   const generationData = (isFill = false) => {
     if (!store.payload.command_type) return
-    const typeId = store.payload.command_type
-
-    const objectSchema = {
-      71: {
-        by_whom: null,
-        reason: 'Ishdagi yutuqlari uchun',
-        gift: null,
-        gift_type: null,
-        award_id: null
-      },
-      72: {
-        reason: null,
-        fine: null,
-        fine_type: null
-      },
-      73: {
-        reason: null,
-        type: null,
-        amount: null,
-        base: null
-      },
-      81: {
-        experience_year: null,
-        experience_month: null
-      }
-    }
-
-    const makeRow = (id) => ({
-      worker: store.workerById(id),
-      id,
-      ...(objectSchema[typeId] || {})
-    })
+    const fields = DATA_FIELDS[store.payload.command_type]
+    const makeRow = (id) => ({ worker: store.workerById(id), id, ...fields })
     store.workerData = isFill
       ? store.payload.workers.map(makeRow)
       : syncRows(store.workerData, makeRow)
@@ -793,7 +836,7 @@
     ensureAccountant()
   }
 
-  // Buxgalter alohida tanlanmaydi — kelishuvchilar tarkibida; shablon talab qilsa majburiy.
+  // Shablon talab qilsa buxgalter marshrutda bo'lishi shart — kelishuvchi yoki tanishuvchi.
   const ACCOUNTANT_KIND = 'accountant'
   const accountantRequired = ref(false)
   const accountantTouched = ref(false)
@@ -803,15 +846,15 @@
   const accountantMissing = computed(
     () =>
       accountantRequired.value &&
-      !store.sortableConfirmations.some((v) => v.role !== 'view' && accountantIds.value.has(v.id))
+      !store.sortableConfirmations.some((v) => accountantIds.value.has(v.id))
   )
-  // Yangi buyruqda korxona buxgalteri kelishuvchilarga oldindan qo'shiladi.
+  // Yangi buyruqda korxona buxgalteri tanishuvchi bo'lib oldindan qo'shiladi.
   const ensureAccountant = () => {
     if (isEdit.value || !accountantMissing.value) return
     const acc = confirmationList.value.find((v) => v.kind === ACCOUNTANT_KIND)
     if (!acc || store.payload.confirmations.includes(acc.id)) return
     store.payload.confirmations = [...store.payload.confirmations, acc.id]
-    fillSortableConfirmations()
+    fillSortableConfirmations('view')
   }
   watch(
     () => store.payload.command_type,
@@ -830,7 +873,7 @@
   )
   // Avval tanlanganlar o'z o'rni va roli bilan qoladi, yangilari kelishuvchilar oxiriga qo'shiladi.
   // Ilgari ro'yxat har safar qaytadan tuzilib, sudrab berilgan tartib yo'qolardi.
-  const fillSortableConfirmations = () => {
+  const fillSortableConfirmations = (role = 'sign') => {
     const selected = store.payload.confirmations
     const kept = store.sortableConfirmations.filter((v) => selected.includes(v.id))
     const keptIds = kept.map((v) => v.id)
@@ -838,7 +881,7 @@
       .filter((v) => selected.includes(v.id) && !keptIds.includes(v.id))
       .map((v) => ({
         id: v.id,
-        role: 'sign',
+        role,
         data: {
           firstName: v.first_name,
           lastName: v.last_name,
@@ -847,9 +890,8 @@
           position: v?.position || ''
         }
       }))
-    // Yangilar kelishuvchi — tanishuvchilardan oldin, ular doim oxirida turadi.
-    const viewers = kept.filter((v) => v.role === 'view')
-    store.sortableConfirmations = [...kept.filter((v) => v.role !== 'view'), ...added, ...viewers]
+    // Tanishuvchilar doim oxirida turadi.
+    store.sortableConfirmations = viewersLast([...kept, ...added])
   }
   const onRemoveEv = (id) => {
     store.sortableConfirmations = store.sortableConfirmations.filter((v) => v.id !== id)
@@ -917,7 +959,7 @@
         <!--      Command header-->
         <div class="col-span-12">
           <div
-            class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
+            class="form-card grid grid-cols-12 gap-2 border border-surface-line border-dashed px-3 py-2 rounded-md bg-surface-ground"
           >
             <div class="col-span-6 @4xl:col-span-2">
               <n-form-item
@@ -941,14 +983,14 @@
             <div class="col-span-12 @4xl:col-span-8">
               <n-form-item :label="$t(`documentPage.command.form.type`)" path="command_type">
                 <n-select
-                  v-model:value="store.payload.command_type"
+                  :value="typeValue"
                   :disabled="isEdit || lockedByApplication"
                   filterable
-                  :options="componentStore.commandTypeList"
+                  :options="typeOptions"
                   label-field="name"
                   value-field="id"
                   :loading="componentStore.commandTypeLoading"
-                  @update:value="onChangeCommandType"
+                  @update:value="onPickType"
                 />
               </n-form-item>
             </div>
@@ -957,7 +999,7 @@
 
         <div v-if="!isFreeCommand" class="col-span-12">
           <div
-            class="mt-6 grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
+            class="mt-2 form-card grid grid-cols-12 gap-2 border border-surface-line border-dashed px-3 py-2 rounded-md bg-surface-ground"
           >
             <div
               class="col-span-12 @xl:col-span-6 flex"
@@ -1059,8 +1101,11 @@
             </div>
           </div>
         </div>
-        <div class="col-span-12 mt-4">
-          <template v-if="store.payload.command_type === 41">
+        <div class="col-span-12 mt-2">
+          <template v-if="isVacationGrant">
+            <VacationGrantForm ref="vacationGrant" :readonly="readonly" :locked="isEdit" @type="onVacationVariant" />
+          </template>
+          <template v-else-if="store.payload.command_type === 41">
             <VacationForm_41 ref="vacationForm_41" />
           </template>
           <template v-else-if="[34, 35, 39].includes(store.payload.command_type)">
@@ -1187,7 +1232,7 @@
           </template>
           <div
             v-if="showBasis"
-            class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground mt-4"
+            class="form-card grid grid-cols-12 gap-2 border border-surface-line border-dashed px-3 py-2 rounded-md bg-surface-ground mt-2 first:mt-0"
           >
             <CommandBasisField ref="basisField" :get-data="basisData" />
           </div>
@@ -1195,9 +1240,9 @@
       </div>
       <!-- Imzolovchilar. To'liq ekranda — o'ng ustun, skrollda yopishib turadi. -->
       <div
-        class="col-span-12 mt-6"
+        class="col-span-12 mt-2"
         :class="{
-          'mb-6': !isEdit,
+          'mb-2': !isEdit,
           '@7xl:col-span-5 @7xl:mt-0 @7xl:self-start @7xl:sticky @7xl:top-0 @7xl:max-h-[calc(100dvh-110px)] @7xl:overflow-y-auto @7xl:overflow-x-hidden @7xl:mb-0':
             isWide
         }"
@@ -1209,7 +1254,7 @@
           {{ $t('documentPage.command.dataTab.sectionSigners') }}
         </div>
         <div
-          class="grid grid-cols-12 gap-x-4 border border-surface-line border-dashed p-2 rounded-md bg-surface-ground"
+          class="form-card grid grid-cols-12 gap-2 border border-surface-line border-dashed px-3 py-2 rounded-md bg-surface-ground"
         >
           <div class="col-span-12">
             <n-form-item :label="$t(`documentPage.command.form.director_id`)" path="director_id">
@@ -1229,7 +1274,7 @@
             </n-form-item>
           </div>
           <!-- Tahrirda kelishuvchilar faqat ko'rinadi; qalam bosilsa — shu yerda tahrirlanadi. -->
-          <div v-if="!signerEditorOpen" class="col-span-12 pb-2">
+          <div v-if="!signerEditorOpen" class="col-span-12">
             <CommandSignersSummary
               :can-edit="canEditSigners && !readonly"
               @edit="editingSigners = true"
@@ -1265,7 +1310,6 @@
             >
               <n-select
                 :disabled="!store.payload.director_id"
-                size="large"
                 value-field="id"
                 multiple
                 v-model:value="store.payload.confirmations"
@@ -1281,7 +1325,7 @@
               />
             </n-form-item>
           </div>
-          <div v-if="signerEditorOpen && store.sortableConfirmations?.length" class="col-span-12 pb-1">
+          <div v-if="signerEditorOpen && store.sortableConfirmations?.length" class="col-span-12">
             <CommandSigners />
           </div>
         </div>
@@ -1294,5 +1338,21 @@
   /* Faqat ko'rish rejimi — maydonlar o'qiladi, lekin o'zgartirilmaydi. */
   .command-form-body.is-readonly :deep(form) {
     pointer-events: none;
+  }
+  /* Xato matni uchun joy faqat xato chiqqanda ochiladi — karta ixcham turadi. */
+  .form-card :deep(.n-form-item-feedback-wrapper) {
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+  }
+  /* Kechikish: maydondan chiqib tugma bosilganda u kursor ostidan siljib ketmasin. */
+  .form-card :deep(.n-form-item-feedback-wrapper:has(.n-form-item-feedback)) {
+    max-height: 60px;
+    transition: max-height 0.15s ease 0.3s;
+  }
+  /* Kelishuvchi qatori: chekkasi yuqoridagi input'lar bilan bir chiziqda. */
+  .form-card :deep(.signer-row) {
+    padding: 4px 12px;
+    border-radius: 8px;
   }
 </style>

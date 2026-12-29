@@ -8,67 +8,69 @@
     advice: { type: Object, required: true }
   })
 
-  // Uzoq uzilishda yakshanbalar faqat soni bilan ko'rsatiladi.
-  const MAX_SUNDAY_DATES = 6
   const gap = computed(() => props.advice.gap)
-  const sundayDates = computed(() =>
-    gap.value.sundayDates.length > MAX_SUNDAY_DATES ? '' : gap.value.sundayDates.map(Utils.timeOnlyDate).join(', ')
-  )
+
+  // Uzilish bitta yil ichida bo'lsa sanalar yilsiz (kk.oo) yoziladi.
+  const shortDate = (d) => {
+    const full = Utils.timeOnlyDate(d)
+    return gap.value.from.slice(0, 4) === gap.value.to.slice(0, 4) ? full.slice(0, 5) : full
+  }
+  // Bir xil nomli bayramlar bitta qatorda.
+  const holidayGroups = computed(() => {
+    const groups = new Map()
+    gap.value.holidays.forEach((h) => groups.set(h.name, [...(groups.get(h.name) ?? []), shortDate(h.date)]))
+    return [...groups].map(([name, dates]) => ({ name, dates: dates.join(', ') }))
+  })
 </script>
 
 <template>
-  <n-popover trigger="click" placement="bottom" :style="{ width: '340px', maxWidth: 'calc(100vw - 32px)' }">
+  <n-popover trigger="click" placement="bottom" :style="{ width: '300px', maxWidth: 'calc(100vw - 32px)', padding: '10px 12px' }">
     <template #trigger>
       <button type="button" class="flex shrink-0 cursor-pointer text-warning" :aria-label="advice.text">
         <n-icon size="16"><ErrorCircle16Filled /></n-icon>
       </button>
     </template>
-    <div v-if="gap" class="flex flex-col gap-2 text-xs text-fig-text-primary">
-      <div class="flex items-center gap-1.5 text-sm font-semibold">
-        <n-icon size="16" class="shrink-0 text-warning"><ErrorCircle16Filled /></n-icon>
-        {{ $t('oldCareerPage.gapTitle') }}
-      </div>
-      <div class="flex flex-col gap-1">
-        <div class="flex justify-between gap-3">
-          <span class="text-fig-text-secondary">
-            {{ $t(gap.fromEntered ? 'oldCareerPage.gapEnteredDate' : 'oldCareerPage.gapLastDay') }}
+    <div v-if="gap" class="flex flex-col gap-1.5 text-xs leading-4 text-fig-text-primary">
+      <div>
+        <div class="font-semibold">{{ $t('oldCareerPage.gapTitle') }}</div>
+        <div class="text-fig-text-secondary">
+          <span :title="$t(gap.fromEntered ? 'oldCareerPage.gapEnteredDate' : 'oldCareerPage.gapLastDay')">
+            {{ Utils.timeOnlyDate(gap.from) }}
           </span>
-          <span class="shrink-0 font-medium">{{ Utils.timeOnlyDate(gap.from) }}</span>
-        </div>
-        <div class="flex justify-between gap-3">
-          <span class="text-fig-text-secondary">{{ $t('oldCareerPage.gapNextStart') }}</span>
-          <span class="shrink-0 font-medium">{{ Utils.timeOnlyDate(gap.to) }}</span>
+          →
+          <span :title="$t('oldCareerPage.gapNextStart')">{{ Utils.timeOnlyDate(gap.to) }}</span>
         </div>
       </div>
-      <div class="flex flex-col gap-1 border-t border-surface-line pt-2">
+      <div class="flex flex-col gap-0.5 border-t border-surface-line pt-1.5">
         <div class="flex justify-between gap-3">
-          <span class="text-fig-text-secondary">{{ $t('oldCareerPage.gapBetween') }}</span>
+          <span>{{ $t('oldCareerPage.gapBetween') }}</span>
           <span class="shrink-0 font-medium">{{ gap.calendar }}</span>
         </div>
         <div class="flex justify-between gap-3">
-          <span class="text-fig-text-secondary">{{ $t('oldCareerPage.gapSundays') }}</span>
+          <span>{{ $t('oldCareerPage.gapSundays') }}</span>
           <span class="shrink-0 font-medium">{{ gap.sundays ? `−${gap.sundays}` : 0 }}</span>
         </div>
-        <div v-if="sundayDates" class="text-fig-text-secondary">{{ sundayDates }}</div>
         <div class="flex justify-between gap-3">
-          <span class="text-fig-text-secondary">{{ $t('oldCareerPage.gapHolidays') }}</span>
+          <span>{{ $t('oldCareerPage.gapHolidays') }}</span>
           <span class="shrink-0 font-medium">{{ gap.holidays.length ? `−${gap.holidays.length}` : 0 }}</span>
         </div>
-        <ul v-if="gap.holidays.length" class="flex max-h-48 flex-col gap-0.5 overflow-y-auto text-fig-text-secondary">
-          <li v-for="h in gap.holidays" :key="h.date">{{ Utils.timeOnlyDate(h.date) }} — {{ h.name }}</li>
-        </ul>
+        <div
+          v-if="holidayGroups.length"
+          class="flex max-h-24 flex-col overflow-y-auto text-[11px] text-fig-text-secondary"
+        >
+          <span v-for="h in holidayGroups" :key="h.name">{{ h.name }}: {{ h.dates }}</span>
+        </div>
       </div>
-      <div class="flex items-baseline justify-between gap-3 border-t border-surface-line pt-2">
-        <span class="font-semibold">{{ $t('oldCareerPage.gapCounted') }}</span>
-        <span class="shrink-0 text-sm font-semibold">
+      <div class="flex justify-between gap-3 border-t border-surface-line pt-1.5 font-semibold">
+        <span>{{ $t('oldCareerPage.gapCounted') }}</span>
+        <span class="shrink-0" :title="$t('oldCareerPage.gapAllowed', { n: GAP_LIMIT_DAYS })">
           {{ $t('oldCareerPage.days', { n: gap.counted }) }}
+          <span class="font-normal text-fig-text-secondary">(≤ {{ GAP_LIMIT_DAYS }})</span>
         </span>
       </div>
-      <div class="text-fig-text-secondary">{{ $t('oldCareerPage.gapAllowed', { n: GAP_LIMIT_DAYS }) }}</div>
-      <div class="rounded-lg bg-surface-section p-2">
+      <div class="text-fig-text-secondary">
         {{ $t('oldCareerPage.gapSuggest', { to: Utils.timeOnlyDate(gap.to) }) }}
       </div>
-      <div class="text-fig-text-secondary">{{ $t('oldCareerPage.gapNote') }}</div>
     </div>
     <div v-else class="text-xs">{{ advice.text }}</div>
   </n-popover>

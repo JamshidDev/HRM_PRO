@@ -22,8 +22,6 @@ export const useDocumentRouteStore = defineStore('documentRouteStore', {
     directorAfterSigners: false
   }),
   getters: {
-    // Buyruqda tanishuvchi roli yo'q — faqat kelishuvchilar.
-    allowViewers: (state) => state.model !== Utils.documentModels.command,
     // Eski hujjatda rahbar navbatsiz; yangisida — kelishuvchilardan keyin (Arizadagidek).
     directorAnytime: (state) => !state.directorAfterSigners
   },

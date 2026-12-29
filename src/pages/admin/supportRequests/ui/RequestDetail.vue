@@ -27,7 +27,7 @@
   const NEAR_BOTTOM = 120
   const scrollRef = ref(null)
   watch(
-    () => [store.detail?.id, store.detail?.replies?.length],
+    () => [store.detail?.user_id, store.detail?.messages?.length],
     async ([id], [oldId]) => {
       const box = scrollRef.value
       const near = !box || box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_BOTTOM
@@ -92,7 +92,7 @@
             icon-placement="right"
             :aria-label="$t('supportRequestsPage.nextUnanswered')"
             :title="store.nextUnanswered.worker || $t('supportRequestsPage.unknownWorker')"
-            @click="store.open(store.nextUnanswered.id)"
+            @click="store.open(store.nextUnanswered.user_id)"
           >
             <template #icon><ArrowRight20Regular /></template>
             <span class="hidden md:inline">{{ $t('supportRequestsPage.nextUnanswered') }}</span>
@@ -112,59 +112,57 @@
         <div v-else class="flex flex-col gap-3 p-4" :class="hasAi && 'pb-20'">
           <n-skeleton v-if="!store.detail" class="rounded-2xl!" height="88px" width="60%" />
           <template v-else>
-            <div class="bubble self-start rounded-bl-md bg-[var(--chat-bubble-in-bg)]">
-              <p v-if="store.detail.text" class="bubble__text text-textColor0">{{ store.detail.text }}</p>
-              <div v-if="store.detail.files.length" class="flex flex-col gap-2">
-                <button
-                  v-for="file in store.detail.files"
-                  :key="file.id"
-                  type="button"
-                  :disabled="!file.url"
-                  class="group flex w-[300px] max-w-full cursor-pointer items-center gap-3 rounded-xl bg-surface-ground/60 p-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
-                  @click="openSafeUrl(file.url)"
-                >
-                  <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-fig-red-100 text-fig-red">
-                    <n-icon size="22"><DocumentPdf20Regular /></n-icon>
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block truncate text-[13px] leading-[18px] font-medium text-textColor0">{{ file.name }}</span>
-                    <span class="block text-xs text-textColor3">PDF · {{ formatFileSize(file.size) }}</span>
-                  </span>
-                  <n-icon size="18" class="shrink-0 text-textColor3 transition-colors group-hover:text-primary">
-                    <ArrowDownload20Regular />
-                  </n-icon>
-                </button>
+            <!-- Xabar va javoblar vaqt tartibida; id'lar turlicha jadvaldan — kalitda turi ham bor. -->
+            <template v-for="message in store.detail.messages" :key="`${message.type}-${message.id}`">
+              <div v-if="message.type === 'reply'" class="bubble self-end rounded-br-md bg-[var(--chat-bubble-own-bg)]">
+                <div v-if="message.author" class="text-xs leading-4 font-semibold text-[var(--chat-bubble-own-accent)]">
+                  {{ message.author }}
+                </div>
+                <p class="bubble__text text-[var(--chat-bubble-own-text)]">{{ message.text }}</p>
+                <div class="text-right text-[11px] leading-4 text-[var(--chat-bubble-own-muted)] tabular-nums">
+                  {{ Utils.dateTimeShortLabel(message.created_at) }}
+                </div>
               </div>
-              <n-collapse v-if="store.detail.edits?.length">
-                <n-collapse-item :title="$t('supportRequestsPage.oldTexts')" name="edits">
-                  <p
-                    v-for="(edit, i) in store.detail.edits"
-                    :key="i"
-                    class="bubble__text mt-1 border-l-2 border-surface-line pl-3 text-textColor2"
+              <div v-else class="bubble self-start rounded-bl-md bg-[var(--chat-bubble-in-bg)]">
+                <p v-if="message.text" class="bubble__text text-textColor0">{{ message.text }}</p>
+                <div v-if="message.files.length" class="flex flex-col gap-2">
+                  <button
+                    v-for="file in message.files"
+                    :key="file.id"
+                    type="button"
+                    :disabled="!file.url"
+                    class="group flex w-[300px] max-w-full cursor-pointer items-center gap-3 rounded-xl bg-surface-ground/60 p-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+                    @click="openSafeUrl(file.url)"
                   >
-                    {{ edit.old_text }}
-                  </p>
-                </n-collapse-item>
-              </n-collapse>
-              <div class="text-right text-[11px] leading-4 text-textColor3 tabular-nums">
-                <template v-if="store.detail.edited_at">{{ $t('supportRequestsPage.edited') }} · </template>
-                {{ Utils.dateTimeShortLabel(store.detail.created_at) }}
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-fig-red-100 text-fig-red">
+                      <n-icon size="22"><DocumentPdf20Regular /></n-icon>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate text-[13px] leading-[18px] font-medium text-textColor0">{{ file.name }}</span>
+                      <span class="block text-xs text-textColor3">PDF · {{ formatFileSize(file.size) }}</span>
+                    </span>
+                    <n-icon size="18" class="shrink-0 text-textColor3 transition-colors group-hover:text-primary">
+                      <ArrowDownload20Regular />
+                    </n-icon>
+                  </button>
+                </div>
+                <n-collapse v-if="message.edits?.length">
+                  <n-collapse-item :title="$t('supportRequestsPage.oldTexts')" name="edits">
+                    <p
+                      v-for="(edit, i) in message.edits"
+                      :key="i"
+                      class="bubble__text mt-1 border-l-2 border-surface-line pl-3 text-textColor2"
+                    >
+                      {{ edit.old_text }}
+                    </p>
+                  </n-collapse-item>
+                </n-collapse>
+                <div class="text-right text-[11px] leading-4 text-textColor3 tabular-nums">
+                  <template v-if="message.edited_at">{{ $t('supportRequestsPage.edited') }} · </template>
+                  {{ Utils.dateTimeShortLabel(message.created_at) }}
+                </div>
               </div>
-            </div>
-
-            <div
-              v-for="reply in store.detail.replies"
-              :key="reply.id"
-              class="bubble self-end rounded-br-md bg-[var(--chat-bubble-own-bg)]"
-            >
-              <div v-if="reply.author" class="text-xs leading-4 font-semibold text-[var(--chat-bubble-own-accent)]">
-                {{ reply.author }}
-              </div>
-              <p class="bubble__text text-[var(--chat-bubble-own-text)]">{{ reply.text }}</p>
-              <div class="text-right text-[11px] leading-4 text-[var(--chat-bubble-own-muted)] tabular-nums">
-                {{ Utils.dateTimeShortLabel(reply.created_at) }}
-              </div>
-            </div>
+            </template>
           </template>
         </div>
       </div>

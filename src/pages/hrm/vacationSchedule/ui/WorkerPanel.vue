@@ -47,28 +47,10 @@
       componentStore._enums()
   })
 
-  const histSel = ref(null)
+  // Davri kiritilmagan qatorda forma ochilmaydi — avval davr qo'shiladi.
   const period = computed(
-    () =>
-      card.value?.periods.find((p) => p.id === work.value.periodId) ||
-      (histSel.value && work.value.periodId === histSel.value.id ? histPeriod(histSel.value) : null)
+    () => card.value?.periods.find((p) => p.id === work.value.periodId && p.period_from) ?? null
   )
-  // Buyruqlar bo'yicha o'tgan davr ham oddiy davr formasida ochiladi; saqlanganda grafikka qo'shiladi.
-  function histPeriod(h) {
-    return {
-      id: h.id,
-      kind: 2,
-      period_from: h.period_from,
-      period_to: h.period_to,
-      month: null,
-      main_day: 21,
-      rest_day: 0,
-      additional: [],
-      used: h.entitled,
-      locked: false,
-      virtual: true
-    }
-  }
   // «2026-03-01» → «2026–27» (davr qaysi ish yiliga tegishli).
   const workYear = (d) => (d ? `${String(d).slice(0, 4)}–${String(Number(String(d).slice(0, 4)) + 1).slice(2)}` : '')
   const canWrite = computed(
@@ -83,22 +65,12 @@
     () => !period.value || period.value.locked || !canWrite.value || yearTaken.value
   )
 
-  // Davrlar: grafik qatorlari + oxirgi 2 ta o'tgan (buyruqlar bo'yicha) davr; qolganlari yashiriladi.
-  const HISTORY_SHOWN = 2
-  const rows = computed(() => {
-    if (!card.value) return []
-    const own = card.value.periods.map((p) => ({ ...p, history: false }))
-    const hist = card.value.history.slice(0, HISTORY_SHOWN).map((h) => ({
-      id: `h-${h.period_from}`,
-      period_from: h.period_from,
-      period_to: h.period_to,
-      entitled: h.used,
-      left: 0,
-      history: true
-    }))
-    return [...own, ...hist].sort((a, b) => (a.period_from < b.period_from ? 1 : -1))
-  })
-
+  // Davrlar — faqat grafikda saqlanganlari; buyruqlardan olinmaydi.
+  const rows = computed(() =>
+    (card.value?.periods ?? [])
+      .filter((p) => p.period_from)
+      .sort((a, b) => (a.period_from < b.period_from ? 1 : -1))
+  )
 
   // Birinchi ish yili davri uchun 6 oy to'ladigan sana (MK 227); boshqa davrlarda — null.
   const sixMonthDate = (periodFrom) => {
@@ -188,10 +160,8 @@
   }
   watch(
     () => work.value.periodId,
-    (id) => {
+    () => {
       tried.value = false
-      // Saqlangach davr grafikka qo'shiladi — tanlov oddiy davrga o'tadi.
-      if (histSel.value && id !== histSel.value.id) histSel.value = null
     }
   )
   const invalid = computed(
@@ -245,7 +215,7 @@
   const onRemove = (r) =>
     confirmDelete({ message: t('content.confirmDelete'), onConfirm: () => store._removePeriod(r.id) })
 
-  // Davr select'i: grafik davrlari, buyruqlar bo'yicha o'tganlar (o'chirilgan) va «Boshqa davr».
+  // Davr select'i: grafik davrlari va «Boshqa davr».
   const CUSTOM = '__custom'
   const custom = ref(false)
   const newFrom = ref(null)
@@ -264,12 +234,9 @@
   const periodOptions = computed(() => [
     // «Boshqa davr» — birinchi.
     { value: CUSTOM, label: t('vacationSchedule.work.customPeriod'), disabled: card.value?.locked || !canWrite.value || Boolean(planned.value) },
-    // Davri o'chirilgan joriy qator tanlovda ko'rsatilmaydi.
-    ...rows.value.filter((r) => r.period_from).map((r) => ({
+    ...rows.value.map((r) => ({
       value: r.id,
       label: periodText(r.period_from, r.period_to),
-      // Grafikda yo'q o'tgan davr yil band bo'lsa qo'shilmaydi.
-      disabled: r.history && Boolean(planned.value),
       row: r
     }))
   ])
@@ -310,23 +277,14 @@
     }
     custom.value = false
     const row = rows.value.find((r) => r.id === v)
-    // Buyruqlar bo'yicha o'tgan davr — xuddi shu forma, saqlanganda grafikka qo'shiladi.
-    if (row?.history) {
-      histSel.value = row
-      store.pickPeriod(histPeriod(row))
-      return
-    }
-    histSel.value = null
     store.pickPeriod(row)
   }
-  // Band davrlar (grafik + buyruqlar bo'yicha o'tganlar): yangi davr ular bilan kesishmasin.
+  // Band davrlar: yangi davr ular bilan kesishmasin.
   const taken = computed(() =>
-    [...(card.value?.periods ?? []), ...(card.value?.history ?? [])]
-      .filter((p) => p.period_from)
-      .map((p) => ({
-        from: p.period_from.slice(0, 10),
-        to: (p.period_to ?? addYears(p.period_from, 1)).slice(0, 10)
-      }))
+    rows.value.map((p) => ({
+      from: p.period_from.slice(0, 10),
+      to: (p.period_to ?? addYears(p.period_from, 1)).slice(0, 10)
+    }))
   )
   const ymd = (ts) => dayjs(ts).format('YYYY-MM-DD')
   const hireDate = computed(() => card.value?.worker?.hire_date?.slice(0, 10) ?? null)
@@ -373,7 +331,6 @@
     () => [work.value.workerId, store.activeId],
     () => {
       custom.value = false
-      histSel.value = null
     }
   )
   // Joriy davri yo'q xodimda darhol yangi davr kiritish ochiladi.
@@ -413,7 +370,8 @@
               <div class="flex items-center gap-1">
                 <n-select
                   class="w-[380px]! max-w-full"
-                  :value="custom ? CUSTOM : (histSel?.id ?? work.periodId)"
+                  :value="custom ? CUSTOM : (period?.id ?? null)"
+                  :placeholder="$t('vacationSchedule.work.pickPeriod')"
                   :options="periodOptions"
                   :render-label="renderPeriod"
                   @update:value="onPickPeriod"
