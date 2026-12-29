@@ -43,6 +43,11 @@ export const addDays = (ms, n) => {
   const d = new Date(ms)
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime()
 }
+// Ish yilining oxirgi kuni: undan keyin farzandlar uchun kun kuyadi (MK 239, 401).
+export const yearEndOf = (period) => {
+  const d = new Date(toMs(period?.period_from))
+  return new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1).getTime()
+}
 export const periodLabel = (p) => `${dmy(p.period_from)} – ${dmy(p.period_to)}`
 
 // 14 kunlik qism olinmaguncha qoldiqda 14 kun zaxira turadi.
@@ -65,6 +70,12 @@ const REASON_TEXTS = {
   7: 'ta’til haqida kech xabardor qilinganlik yoki ta’til puli o‘z vaqtida to‘lanmaganlik',
   8: 'jadvaldagi muddat kelishuv bilan o‘zgartirilganligi'
 }
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+// Hujjatdagi sana: «2027-yil 8-fevral».
+const dayText = (v) => {
+  const [y, m, d] = String(v).slice(0, 10).split('-').map(Number)
+  return `${y}-yil ${d}-${MONTHS[m - 1]}`
+}
 export const basisText = ({ reason, social, order }) => {
   const articles = [...new Set([REASON_ARTICLES[reason], 231, ...(social ? [401] : [])].filter(Boolean))].sort(
     (a, b) => a - b
@@ -72,8 +83,9 @@ export const basisText = ({ reason, social, order }) => {
   const cause = REASON_TEXTS[reason]
   return [
     `Mehnat kodeksining ${articles.join(', ')}-${articles.length > 1 ? 'moddalari' : 'moddasi'}${cause ? ` (${cause})` : ''}`,
-    order?.number && order?.date && `${dmy(order.date)}-yildagi ${order.number}-sonli ta’til buyrug‘i`,
-    'xodimning arizasi'
+    order?.number && order?.date && `${dayText(order.date)}dagi ${order.number}-sonli ta’til buyrug‘i`,
+    'xodimning arizasi',
+    'ta’tillar jadvali'
   ]
     .filter(Boolean)
     .join(', ')

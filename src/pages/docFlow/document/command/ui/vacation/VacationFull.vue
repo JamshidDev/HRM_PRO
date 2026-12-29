@@ -5,7 +5,7 @@
   import VacationCard from './VacationCard.vue'
   import VacationDates from './VacationDates.vue'
   import VacationPeriodSelect from './VacationPeriodSelect.vue'
-  import { isoDay, MIN_LEAVE, num, SOCIAL_IDS } from './vacationGrant.js'
+  import { isoDay, MIN_LEAVE, num, SOCIAL_IDS, yearEndOf } from './vacationGrant.js'
   import { useLeaveDates } from './useLeaveDates.js'
 
   const props = defineProps({
@@ -28,6 +28,7 @@
   const sum = (items) => items.reduce((acc, v) => acc + num(v.value), 0)
   // Farzandlar uchun kun faqat arizada so'ralsa qo'shiladi (MK 401) — majburlanmaydi.
   const socialDays = computed(() => sum((period.value?.additional ?? []).filter((v) => SOCIAL_IDS.includes(v.id))))
+  const isLate = computed(() => Boolean(!props.readonly && period.value && form.from && form.from > yearEndOf(period.value)))
   const days = computed(() => (period.value ? period.value.all_days - (form.with_social ? 0 : socialDays.value) : 0))
   const extra = computed(() => sum(period.value?.additional ?? []) - (form.with_social ? 0 : socialDays.value))
 
@@ -43,6 +44,9 @@
     form.with_social = v
     schedule()
   }
+  // Ish yili tugagan — belgi olinadi, sanalar qayta hisoblanadi.
+  watch(isLate, (v) => v && form.with_social && onSocial(false), { immediate: true })
+
   // Oyi tanlangan eng eski olinmagan davr, bo'lmasa — eng eskisi.
   const applyPeriods = () => {
     if (!props.periods || props.readonly) return
@@ -138,7 +142,7 @@
         </div>
       </div>
     </div>
-    <n-checkbox v-if="socialDays" :checked="form.with_social" size="small" @update:checked="onSocial">
+    <n-checkbox v-if="socialDays && !isLate" :checked="form.with_social" size="small" @update:checked="onSocial">
       <span class="text-xs">{{ $t('commandPage.vacation.with_social', { n: socialDays }) }}</span>
     </n-checkbox>
     <VacationDates

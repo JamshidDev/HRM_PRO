@@ -9,7 +9,7 @@
   import { useLeaveDates } from './useLeaveDates.js'
   import {
     addDays, allowedRanges, basisText, DAY_IDS, dmy, GROUPS, isAllowed, isLabour, isoDay, MAIN, MIN_LEAVE, MIN_PART,
-    num, REASON_ARTICLES, SECOND_DAY, SOCIAL_IDS, SOCIAL_MIN, toMs, totalOf, valueOf
+    num, REASON_ARTICLES, SECOND_DAY, SOCIAL_IDS, SOCIAL_MIN, toMs, totalOf, valueOf, yearEndOf
   } from './vacationGrant.js'
 
   const props = defineProps({
@@ -51,10 +51,7 @@
   const items = computed(() => period.value?.items ?? [])
   // Eski buyruqda kunlar turi yozilmagan: faqat jami qoldiq aniq, uni HR turlarga erkin bo'ladi.
   const unknown = computed(() => items.value.some((v) => !v.split))
-  const yearEnd = computed(() => {
-    const d = new Date(toMs(period.value?.period_from))
-    return new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1).getTime()
-  })
+  const yearEnd = computed(() => yearEndOf(period.value))
   const isLate = computed(() => Boolean(period.value && form.from && form.from > yearEnd.value))
   const left = computed(() => (period.value ? Math.max(0, period.value.all_days - period.value.used) : 0))
   // Hamma tur doim ko'rinadi; grafikda kuni yo'q tur o'chiq turadi.
