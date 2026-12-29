@@ -7,6 +7,13 @@
    */
   import logo from '@/assets/images/yearReview/uty.webp'
 
+  const props = defineProps({
+    /** Hali ko'rilmagan: «meni och» degandek quti vaqti-vaqti bilan qimirlab turadi */
+    nudge: { type: Boolean, default: false },
+    /** «Ko'rish» yozuvisiz: taklif oynasida o'z tugmasi bor */
+    plain: { type: Boolean, default: false }
+  })
+
   const LAYERS = 15
   const DEPTH = 1 / 300 // qatlamlar orasi, logotip eniga nisbatan
   const FIRST_DELAY = 3000
@@ -15,6 +22,13 @@
   const HOVER_SPIN = 1600
   const SPINS = 3 // to'xtovsiz aylansa, ochiq turgan sahifa doim yuk bo'lardi
 
+  // Silkinish: qisqa harakat, keyin tinch turish. Orada hech narsa ishlamaydi, sahifaga yuk bo'lmaydi
+  const NUDGE_EVERY = 4000
+  const NUDGE = [0, -2, 2, -2, 2, -1.2, 1.2, 0].map((deg, i) => ({
+    transform: `rotate(${deg}deg) scale(${i % 7 ? 1.02 : 1})`
+  }))
+
+  const rootRef = ref(null)
   const canvasRef = ref(null)
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -72,6 +86,22 @@
     if (left) timer = setTimeout(() => spin(SPIN, () => autoSpin(left - 1, PAUSE)), delay)
   }
 
+  let nudgeTimer = 0
+  const nudgeBox = () => {
+    const box = rootRef.value?.parentElement // bannerning yumaloq qutisi
+    if (box && !document.hidden && !box.matches(':hover')) {
+      box.animate(NUDGE, { duration: 700, easing: 'ease-in-out' })
+    }
+  }
+  watch(
+    () => props.nudge,
+    (on) => {
+      clearInterval(nudgeTimer)
+      if (on && !still) nudgeTimer = setInterval(nudgeBox, NUDGE_EVERY)
+    },
+    { immediate: true }
+  )
+
   const onHover = () => {
     if (!still) spin(HOVER_SPIN)
   }
@@ -99,18 +129,19 @@
   onBeforeUnmount(() => {
     cancelAnimationFrame(raf)
     clearTimeout(timer)
+    clearInterval(nudgeTimer)
     sizeObserver?.disconnect()
   })
 </script>
 
 <template>
-  <span class="year-banner" @mouseenter="onHover">
+  <span ref="rootRef" class="year-banner" @mouseenter="onHover">
     <span class="year-banner__coin" aria-hidden="true">
       <canvas ref="canvasRef" class="year-banner__logo"></canvas>
     </span>
     <span class="year-banner__text">
-      HRM PRO<br />2026-yil<br />yakunlari<br />
-      <span class="year-banner__more">Köriş</span>
+      HRM PRO<br />{{ $t('yearReview.line1') }}<br />{{ $t('yearReview.line2') }}<br v-if="!plain" />
+      <span v-if="!plain" class="year-banner__more">{{ $t('yearReview.open') }}</span>
     </span>
   </span>
 </template>

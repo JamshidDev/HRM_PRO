@@ -16,6 +16,8 @@ export const useUniversityStore = defineStore('universityStore', {
     allLoading: false,
     payload: {
       uuid: null,
+      degree: null,
+      number: null,
       university_id: null,
       speciality_id: null,
       from_date: null,
@@ -99,6 +101,8 @@ export const useUniversityStore = defineStore('universityStore', {
     resetForm() {
       this.elementId = null
       this.payload.uuid = null
+      this.payload.degree = null
+      this.payload.number = null
       this.payload.university_id = null
       this.payload.speciality_id = null
       this.payload.from_date = null

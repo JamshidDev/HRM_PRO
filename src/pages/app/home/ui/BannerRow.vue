@@ -16,10 +16,28 @@
   import BannerFireworks from '@/components/effects/BannerFireworks.vue'
   import railwayDayBanner from '@/assets/images/home/banner-railway-day.jpg'
   import YearReviewBanner from './yearReview/YearReviewBanner.vue'
+  import { useAccountStore } from '@/store/modules/index.js'
+  import { useAppSetting } from '@/utils/AppSetting.js'
 
   // «2026-yil yakunlari» (DAS-22522) banneri; false qilinsa, o'rniga «Temiryo'lchilar kuni» chiqadi
   const SHOW_YEAR_REVIEW = true
   const YearReview = defineAsyncComponent(() => import('./yearReview/YearReview.vue'))
+  const YearReviewInvite = defineAsyncComponent(() => import('./yearReview/YearReviewInvite.vue'))
+
+  // Taklif oynasi har foydalanuvchiga bir marta ('later'), banner esa slaydlar ochilmaguncha qimirlaydi ('seen').
+  // Kalitda faqat id bor: bitta kompyuterda bir necha kishi ishlaydi
+  const accountStore = useAccountStore()
+  const inviteKey = () => {
+    const userId = accountStore.account?.id ?? localStorage.getItem(useAppSetting.accountUserId)
+    return userId ? `${useAppSetting.yearReviewInviteKey}:${userId}` : null
+  }
+  const inviteState = ref(inviteKey() && localStorage.getItem(inviteKey()))
+  const showInvite = ref(SHOW_YEAR_REVIEW && !!inviteKey() && !inviteState.value)
+  const endInvite = (state) => {
+    showInvite.value = false
+    inviteState.value = state
+    if (inviteKey()) localStorage.setItem(inviteKey(), state)
+  }
 
   const BANNERS = [
     {
@@ -38,7 +56,7 @@
       fireworks: true
     },
     SHOW_YEAR_REVIEW
-      ? { key: 'year-review', alt: "HRM PRO: 2026-yil yakunlari, köriş" }
+      ? { key: 'year-review' }
       : { key: 'railway-day', image: railwayDayBanner, alt: "Temiryo'lchilar kuni muborak" }
   ]
 
@@ -51,9 +69,13 @@
    */
   const images = BANNERS.filter((v) => v.image).map((v) => v.image)
   const yearReviewFrom = ref(null) // banner o'rni; bor bo'lsa «Yil yakunlari» oynasi ochiq
+  const openYearReview = (from) => {
+    endInvite('seen')
+    yearReviewFrom.value = from
+  }
   const openBanner = (banner, event) => {
     if (banner.key === 'year-review') {
-      yearReviewFrom.value = event.currentTarget.getBoundingClientRect()
+      openYearReview(event.currentTarget.getBoundingClientRect())
       return
     }
     window.$openViewer?.(images, images.indexOf(banner.image), { rounded: true })
@@ -68,10 +90,10 @@
       type="button"
       class="banner"
       :class="{ 'banner--gradient': banner.gradient }"
-      :aria-label="banner.alt"
+      :aria-label="banner.alt ?? $t('yearReview.alt')"
       @click="openBanner(banner, $event)"
     >
-      <YearReviewBanner v-if="banner.key === 'year-review'" />
+      <YearReviewBanner v-if="banner.key === 'year-review'" :nudge="inviteState !== 'seen'" />
       <img
         v-else
         :src="banner.image"
@@ -80,6 +102,7 @@
       />
       <BannerFireworks v-if="banner.fireworks" />
     </button>
+    <YearReviewInvite v-if="showInvite" @open="openYearReview" @done="endInvite('later')" />
     <YearReview v-if="yearReviewFrom" :from="yearReviewFrom" @close="yearReviewFrom = null" />
   </div>
 </template>

@@ -1,8 +1,9 @@
 <script setup>
   /**
    * «2026-yil yakunlari» oynasi (DAS-22522). Slaydlar shadow DOM ichida: ularning uslubi ilovaga,
-   * ilovaniki ularga ta'sir qilmaydi. Mazmuni: `yearReviewDeck.js`.
+   * ilovaniki ularga ta'sir qilmaydi. Mazmuni: `yearReviewDeck.js`, matnlari: `yearReviewText.js`.
    */
+  import i18n from '@/i18n/index.js'
   import { mountYearReview } from './yearReviewDeck.js'
 
   const props = defineProps({
@@ -32,6 +33,7 @@
     if (app) app.inert = true
     destroy = mountYearReview(host.value.attachShadow({ mode: 'open' }), {
       from: props.from,
+      locale: i18n.global.locale,
       onClose: () => emit('close')
     })
   })

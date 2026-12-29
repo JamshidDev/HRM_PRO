@@ -2,11 +2,14 @@
   import { UIDayPicker } from '@/components/index.js'
   import validationRules from '@/utils/validationRules.js'
   import { CloudLink16Regular } from '@vicons/fluent'
-  import { useUniversityStore } from '@/store/modules/index.js'
+  import { useComponentStore, useUniversityStore } from '@/store/modules/index.js'
   import Utils from '@/utils/Utils.js'
   import UIHelper from "@utils/UIHelper.js"
 
   const store = useUniversityStore()
+  const componentStore = useComponentStore()
+  // Backend `university_degrees` ni bermasa (eski versiya), daraja va diplom raqami ko'rinmaydi va yuborilmaydi
+  const hasDegrees = computed(() => componentStore.universityDegrees.length > 0)
   const formRef = ref(null)
   const inputFileRef = ref(null)
 
@@ -17,6 +20,10 @@
         formData.append('uuid', store.uuid)
         formData.append('university_id', store.payload.university_id)
         formData.append('speciality_id', store.payload.speciality_id)
+        if (hasDegrees.value) {
+          formData.append('degree', store.payload.degree)
+          formData.append('number', store.payload.number?.trim() ?? '')
+        }
         formData.append('from_date', Utils.timeToZone(store.payload.from_date))
         formData.append('to_date', Utils.timeToZone(store.payload.to_date))
 
@@ -39,6 +46,10 @@
     inputFileRef.value.click()
   }
 
+  onMounted(() => {
+    if (!hasDegrees.value && !componentStore.enumLoading) componentStore._enums()
+  })
+
   const onFocusUniversity = () => {
     if (store.visibleType || store.universityList.length > 1) return
     store.payload.university_id = null
@@ -57,6 +68,19 @@
 <template>
   <div style="height: calc(100vh - 120px)" class="overflow-y-auto">
     <n-form :autofocus="false" ref="formRef" :rules="validationRules.common" :model="store.payload">
+      <n-form-item
+        v-if="hasDegrees"
+        :label="$t(`universityPage.form.degree`)"
+        path="degree"
+        :rule-path="validationRules.rulesNames.requiredNumberField"
+      >
+        <n-select
+          v-model:value="store.payload.degree"
+          :options="componentStore.universityDegrees"
+          label-field="name"
+          value-field="id"
+        />
+      </n-form-item>
       <n-form-item
         :autofocus="false"
         :label="$t(`universityPage.form.university_id`)"
@@ -121,6 +145,10 @@
           v-model:value="store.payload.to_date"
           mode="day"
         />
+      </n-form-item>
+      <!-- Eski diplom raqamida kirill harfi bo'lishi mumkin -->
+      <n-form-item v-if="hasDegrees" :label="$t(`universityPage.form.number`)" path="number">
+        <n-input v-model:value="store.payload.number" class="skip-format" :maxlength="20" clearable />
       </n-form-item>
       <n-form-item :label="$t(`content.file`)" path="file">
         <n-button @click="onFile" style="width: 100%">
