@@ -3347,6 +3347,8 @@
     "createTitle": "Add higher education",
     "updateTitle": "Edit higher education",
     "form": {
+      "degree": "Degree",
+      "number": "Diploma number",
       "university_id": "University",
       "speciality_id": "Specialty",
       "from_date": "From",
@@ -9536,5 +9538,13 @@
     "zoomOut": "Zoom out",
     "open": "Click for 3D view",
     "error": "The 3D view did not open"
+  },
+  "yearReview": {
+    "line1": "2026",
+    "line2": "in review",
+    "open": "View",
+    "alt": "HRM PRO: 2026 in review, view",
+    "inviteTitle": "The 2026 review is ready!",
+    "inviteText": "What did HRM PRO achieve this year? Take a 1-minute look."
   }
 }
