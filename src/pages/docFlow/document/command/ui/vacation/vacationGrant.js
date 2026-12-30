@@ -46,7 +46,9 @@ export const addDays = (ms, n) => {
 // Ish yilining oxirgi kuni: undan keyin farzandlar uchun kun kuyadi (MK 239, 401).
 export const yearEndOf = (period) => {
   const d = new Date(toMs(period?.period_from))
-  return new Date(d.getFullYear() + 1, d.getMonth(), d.getDate() - 1).getTime()
+  const year = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()).getTime()
+  // Stajga kirmagan vaqtga cho'zilgan davr grafikdagi sanada tugaydi (MK 225).
+  return addDays(Math.max(year, toMs(period?.period_to) ?? 0), -1)
 }
 export const periodLabel = (p) => `${dmy(p.period_from)} – ${dmy(p.period_to)}`
 
