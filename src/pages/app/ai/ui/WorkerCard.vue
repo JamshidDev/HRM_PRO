@@ -86,13 +86,17 @@
 
       <div v-if="single" class="wcard__badges">
         <span class="wcard__badge" :class="w.telegram ? 'is-on' : ''">
-          Telegram {{ w.telegram ? '✓' : '—' }}
+          Telegram {{ w.telegram ? '✓' : '✕' }}
         </span>
         <span class="wcard__badge" :class="w.mobil ? 'is-on' : ''">
-          {{ $t('aiConversation.card.mobile') }} {{ w.mobil ? '✓' : '—' }}
+          {{ $t('aiConversation.card.mobile') }} {{ w.mobil ? '✓' : '✕' }}
         </span>
       </div>
     </div>
+
+    <p v-if="meta.jami > list.length" class="wcard-more">
+      {{ $t('aiConversation.card.more', { n: meta.jami - list.length }) }}
+    </p>
   </div>
 </template>
 
@@ -118,8 +122,16 @@
   .wcard:hover {
     border-color: #b2ddff;
   }
+  /* Bitta xodim: xabarning o'zi karta, ikkinchi ramka kerak emas. */
   .wcard.is-single {
-    padding: 14px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .wcard-more {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--color-textColor2);
   }
   .wcard__head {
     display: flex;
@@ -217,9 +229,15 @@
     color: #067647;
   }
 
-  [data-theme='dark'] .wcard {
+  @media (max-width: 479.98px) {
+    .wcard__open span {
+      display: none;
+    }
+  }
+
+  [data-theme='dark'] .wcard:not(.is-single) {
     background: rgba(255, 255, 255, 0.03);
-    border-color: #1849a9;
+    border-color: var(--surface-line);
   }
   [data-theme='dark'] .wcard__grid {
     border-color: rgba(255, 255, 255, 0.08);
@@ -228,5 +246,12 @@
   [data-theme='dark'] .wcard__avatar--empty {
     background: rgba(46, 144, 250, 0.16);
     color: #84caff;
+  }
+  [data-theme='dark'] .wcard__badge {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  [data-theme='dark'] .wcard__badge.is-on {
+    background: rgba(18, 183, 106, 0.16);
+    color: #75e0a7;
   }
 </style>

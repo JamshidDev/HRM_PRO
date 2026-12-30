@@ -5,6 +5,11 @@
       default: true
     }
   })
+
+  // Kutish 5 soniyadan oshsa, foydalanuvchi osilib qoldi deb o'ylamasin.
+  const slow = ref(false)
+  const timer = setTimeout(() => (slow.value = true), 5000)
+  onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
@@ -16,6 +21,9 @@
       <span class="typing-dot"></span>
       <span class="typing-dot"></span>
       <span class="typing-dot"></span>
+      <span class="ml-1.5 text-sm text-textColor2" role="status">
+        {{ $t(slow ? 'aiConversation.wait.slow' : 'aiConversation.wait.thinking') }}
+      </span>
     </div>
   </div>
 </template>

@@ -5166,6 +5166,55 @@
     "name": "Training center"
   },
   "aiConversation": {
+    "questions": {
+      "show": "Show questions",
+      "hide": "Hide questions"
+    },
+    "find": {
+      "title": "Search in chat",
+      "empty": "No results",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "edit": {
+      "action": "Edit and resend",
+      "title": "Editing question",
+      "cancel": "Cancel"
+    },
+    "menu": {
+      "title": "Actions",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "pinned": "Pinned",
+      "copy": "Copy chat"
+    },
+    "saved": {
+      "more": "{n} more",
+      "less": "Show less",
+      "title": "Saved questions",
+      "hint": "Press the star under a question to keep it here.",
+      "add": "Save question",
+      "remove": "Remove from saved"
+    },
+    "wait": {
+      "thinking": "Preparing the answer...",
+      "slow": "This is taking a little longer..."
+    },
+    "failed": {
+      "error": "No answer came. Your question is kept.",
+      "stopped": "The answer was stopped.",
+      "retry": "Try again"
+    },
+    "actions": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "like": "Good answer",
+      "dislike": "Bad answer",
+      "toEnd": "Go to the end",
+      "expand": "Open full page",
+      "collapse": "Back to the small window",
+      "close": "Close"
+    },
     "canIHelpYouToday": "How can I help you today?",
     "aiAssistant": "AI Assistant",
     "welcomeTo": "Welcome, {n}",
@@ -5174,20 +5223,45 @@
       "day": "Good afternoon, {n}",
       "evening": "Good evening, {n}"
     },
+    "topics": {
+      "forYou": "For you",
+      "attendance": "Attendance",
+      "leave": "Leave",
+      "orders": "Orders",
+      "workers": "Employees",
+      "me": "About me"
+    },
     "suggestions": {
-      "whoAmI": "Who am I?",
-      "whatCanIDo": "What can I do?",
+      "absent": "How many employees are absent today?",
+      "leaveSoon": "Who is going on leave soon?",
+      "leaveApply": "How do I apply for leave?",
+      "leaveDays": "What is the minimum annual leave?",
+      "orderCreate": "How do I create a new order?",
+      "orderLeave": "How do I create a leave order?",
+      "workerCount": "How many employees?",
+      "workerAge": "Show the number of employees by age",
+      "mySalary": "Where can I see my salary?",
       "atWork": "How many people are at work today?",
       "onLeave": "Who is on leave?",
-      "mySchedule": "Show my work schedule"
+      "mySchedule": "Show my work schedule",
+      "excused": "How many employees are absent for a valid reason today?",
+      "noSchedule": "How many employees have no work schedule?",
+      "orderTrip": "How do I create a business trip order?",
+      "orderSign": "How do I sign an order?",
+      "workerContract": "Show the number of employees by contract type",
+      "workerHire": "How do I make a contract with a new employee?",
+      "workerDismiss": "How do I terminate an employment contract?",
+      "myHr": "Who is my HR officer?",
+      "myLeave": "When is my leave?",
+      "myCertificate": "How do I get an employment certificate?"
     },
     "newChat": {
-      "clear": "Clear",
       "hint": "Clear the chat and start a new one. Past questions stay in the history",
       "summarizing": "Summarizing the previous chat...",
       "previous": "From the previous chat:"
     },
     "card": {
+      "more": "{n} more employees. Type a fuller name to find the right one.",
       "steps": "{n} steps",
       "next": "Next: ",
       "found": "{n} employees found for “{q}”",
@@ -5202,8 +5276,10 @@
       "mobile": "Mobile app"
     },
     "voice": {
+      "interrupt": "Interrupt",
+      "listenHint": "Stop talking and the question is sent",
       "listening": "Listening... click to stop",
-      "tooShort": "Recording too short — please repeat",
+      "tooShort": "Recording too short, please repeat",
       "micDenied": "Microphone access denied",
       "play": "Listen",
       "stop": "Stop",
@@ -5212,17 +5288,17 @@
       "voiceLabel": "voice",
       "title": "Voice chat",
       "state": {
+        "loading": "The answer is ready, loading the voice...",
         "idle": "Getting ready...",
-        "listening": "Listening — speak now",
+        "listening": "Listening, speak now",
         "thinking": "Thinking...",
-        "speaking": "Speaking — tap the circle to interrupt",
+        "speaking": "Speaking",
         "error": "Microphone unavailable"
       },
       "mute": "Mute microphone",
       "unmute": "Unmute microphone",
       "muted": "Microphone muted",
-      "end": "End",
-      "tapToInterrupt": "Tap to interrupt"
+      "end": "End"
     },
     "disclaimer": {
       "cardOne": "### 🧪 Test mode\n\nThis AI assistant is currently in **test mode**.  \nAnswers may be incomplete or _incorrect_.",
@@ -5231,11 +5307,15 @@
       "cardFour": "### 📌 Not official advice\n\nBot answers provided for **information only**.  \n_Cannot replace official legal advice._"
     },
     "form": {
+      "last7": "Last 7 days",
+      "older": "Older",
+      "emptyHistory": "No chats yet. Ask your first question.",
+      "send": "Send",
+      "questionCount": "Questions: {n}",
       "conversation": "Conversations",
       "goChat": "Return to chat",
       "feedback": "Thank you for feedback!",
       "askQuestion": "Enter your question...",
-      "askQuestionOrMic": "Type your question or hold the mic to speak...",
       "newChat": "New chat",
       "searchConversations": "Search conversations",
       "today": "Today",

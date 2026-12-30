@@ -16,6 +16,8 @@ export const useAppSetting = {
   tokenKey: 'app-token',
   // Oxirgi muvaffaqiyatli so'rov: `<token id>|<vaqt>` (features/sessionEnded).
   lastActivityKey: 'app-last-activity',
+  // AI chatda saqlangan savollar: `{ token: <token id>, items: [] }`, faqat shu seans uchun.
+  aiSavedKey: 'ai-saved-questions',
   accountUserId: 'account-user-id',
   telegramPopup: 'telegramPopup',
   yearReviewInviteKey: 'year-review-2026-invite',

@@ -58,7 +58,9 @@ function isIdleExpired() {
 
 // Ilova ochilishida, router'dan oldin: eskirgan token bilan so'rov yuborilmaydi, darhol login ochiladi.
 export function dropIdleSession() {
-  if (isIdleExpired()) localStorage.removeItem(useAppSetting.tokenKey)
+  if (!isIdleExpired()) return
+  localStorage.removeItem(useAppSetting.tokenKey)
+  localStorage.removeItem(useAppSetting.aiSavedKey)
 }
 
 // Ochiq qolgan tab: qaytilganda (fokus, uyg'onish) va har daqiqada tekshiriladi.
@@ -81,6 +83,7 @@ async function leaveToLogin() {
   if (isSessionEnded()) return
   leaving = true
   localStorage.removeItem(useAppSetting.tokenKey)
+  localStorage.removeItem(useAppSetting.aiSavedKey)
   controller.abort()
   import('@/store/modules/index.js').then((m) => m.useSocketStore?.().disconnect?.())
   const { default: router } = await import('@/router/index')
@@ -105,6 +108,7 @@ export function endSession(info = {}) {
   sessionEndedState.info = info
   sessionEndedState.seconds = SESSION_ENDED_SECONDS
   localStorage.removeItem(useAppSetting.tokenKey)
+  localStorage.removeItem(useAppSetting.aiSavedKey)
   controller.abort()
   import('@/store/modules/index.js').then((m) => m.useSocketStore?.().disconnect?.())
 
@@ -129,6 +133,7 @@ export function endSessionIfForeign(info = {}, tokenId) {
   if (!tokenId || String(tokenId) !== currentTokenId()) return
   if (!sessionConfirmed) {
     localStorage.removeItem(useAppSetting.tokenKey)
+    localStorage.removeItem(useAppSetting.aiSavedKey)
     import('@/router/index').then(({ default: router }) => {
       if (router.currentRoute.value.path !== AppPaths.Login) router.push(AppPaths.Login)
     })
