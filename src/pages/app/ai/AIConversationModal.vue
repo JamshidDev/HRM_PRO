@@ -3,6 +3,7 @@
   import { onKeyStroke } from '@vueuse/core'
   import { useAIConversationStore } from '@/store/modules/index.js'
   import ConversationView from './ui/ConversationView.vue'
+  import ChatSearchButton from './ui/ChatSearchButton.vue'
   import NewChatButton from './ui/NewChatButton.vue'
   import aiAssistantIcon from '@/assets/images/content/ai-assistant.svg?url'
   import extendIcon from '@/assets/icons/extend.png'
@@ -12,7 +13,10 @@
   const router = useRouter()
 
   onKeyStroke('Escape', () => {
-    if (store.visible) store.closeModal()
+    if (!store.visible) return
+    // Avval qidiruv yopiladi, keyin oyna.
+    if (store.searchOpen) store.searchOpen = false
+    else store.closeModal()
   })
 
   const openFullPage = () => {
@@ -41,6 +45,7 @@
                 :src="aiAssistantIcon"
                 alt=""
                 class="w-12 h-12 rounded-full object-cover select-none shrink-0"
+                :class="store.messages.length ? 'hidden sm:block' : ''"
                 draggable="false"
               />
               <h3 class="text-lg sm:text-2xl font-semibold text-primary truncate">
@@ -48,21 +53,28 @@
               </h3>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+              <ChatSearchButton class="bg-surface-ground hover:bg-surface-line" />
               <NewChatButton class="bg-surface-ground hover:bg-surface-line" />
-              <div
+              <button
+                type="button"
+                :title="$t('aiConversation.actions.expand')"
+                :aria-label="$t('aiConversation.actions.expand')"
+                class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-surface-ground hover:bg-surface-line flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 @click="openFullPage"
-                class="w-12 h-12 rounded-full bg-surface-ground hover:bg-surface-line flex items-center justify-center cursor-pointer shrink-0 transition-colors"
               >
                 <img :src="extendIcon" alt="" class="w-4 h-4 select-none" draggable="false" />
-              </div>
-              <div
+              </button>
+              <button
+                type="button"
+                :title="$t('aiConversation.actions.close')"
+                :aria-label="$t('aiConversation.actions.close')"
+                class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-surface-ground hover:bg-surface-line flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 @click="store.closeModal()"
-                class="w-12 h-12 rounded-full bg-surface-ground hover:bg-surface-line flex items-center justify-center cursor-pointer shrink-0 transition-colors"
               >
                 <n-icon size="24" class="text-textColor2">
                   <Dismiss24Regular />
                 </n-icon>
-              </div>
+              </button>
             </div>
           </div>
           <div class="flex-1 min-h-0">
@@ -97,15 +109,23 @@
     background: rgba(18, 121, 240, 0.14);
   }
 
-  .ai-conversation-fade-enter-active,
-  .ai-conversation-fade-leave-active {
+  /* AI tugmasi tomondan ochiladi; yopilishi tezroq. */
+  .ai-conversation-fade-enter-active {
     transition:
       opacity 0.2s ease,
-      transform 0.2s ease;
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .ai-conversation-fade-enter-from,
+  .ai-conversation-fade-leave-active {
+    transition:
+      opacity 0.16s ease,
+      transform 0.18s ease-in;
+  }
+  .ai-conversation-fade-enter-from {
+    opacity: 0;
+    transform: scale(0.86) translateY(24px);
+  }
   .ai-conversation-fade-leave-to {
     opacity: 0;
-    transform: scale(0.9) translateY(12px);
+    transform: scale(0.94) translateY(12px);
   }
 </style>

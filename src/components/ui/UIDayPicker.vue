@@ -351,7 +351,12 @@
     view.value = view.value.year(y)
     calView.value = 'months'
   }
-  const isMonthDisabled = (m) => isDisabled(view.value.month(m).startOf('month'))
+  // Kun / davr rejimida oy faqat hamma kuni yopiq bo'lsa yopiladi (1-kuni yopiq bo'lgani yetarli emas).
+  const isMonthDisabled = (m) => {
+    const first = view.value.month(m).startOf('month')
+    if (isMonth.value) return isDisabled(first)
+    return Array.from({ length: first.daysInMonth() }, (_, i) => first.add(i, 'day')).every(isDisabled)
+  }
   const onMonth = (m) => {
     if (isMonthDisabled(m)) return
     // Oy rejimi: bitta bosish — tanlandi va yopiladi.
@@ -541,7 +546,10 @@
     @update:show="onShowChange"
   >
     <template #trigger>
+      <!-- Maydon o'rniga o'z tugmasi: `#trigger` slot (bitta element). -->
+      <slot v-if="$slots.trigger" name="trigger" :open="show"></slot>
       <div
+        v-else
         v-bind="$attrs"
         class="ui-day-picker"
         :class="{

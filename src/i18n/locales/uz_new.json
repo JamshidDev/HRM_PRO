@@ -5193,6 +5193,55 @@
     "name": "Öquv markaz"
   },
   "aiConversation": {
+    "questions": {
+      "show": "Savollarni körsatiş",
+      "hide": "Savollarni yiğiş"
+    },
+    "find": {
+      "title": "Suhbatda qidiriş",
+      "empty": "Topilmadi",
+      "prev": "Yuqoridagi",
+      "next": "Pastdagi"
+    },
+    "edit": {
+      "action": "Tahrirlab qayta yuboriş",
+      "title": "Savolni tahrirlaş",
+      "cancel": "Bekor qiliş"
+    },
+    "menu": {
+      "title": "Amallar",
+      "pin": "Pin qiliş",
+      "unpin": "Pindan oliş",
+      "pinned": "Pin qilingan",
+      "copy": "Suhbatni nusxalaş"
+    },
+    "saved": {
+      "more": "Yana {n} ta",
+      "less": "Yiğiş",
+      "title": "Saqlangan savollar",
+      "hint": "Savolingiz ostidagi yulduzçani bosing, u şu yerda turadi.",
+      "add": "Savolni saqlaş",
+      "remove": "Saqlanganlardan oliş"
+    },
+    "wait": {
+      "thinking": "Javob tayyorlanmoqda...",
+      "slow": "Biroz köproq vaqt kerak bölyapti..."
+    },
+    "failed": {
+      "error": "Javob kelmadi. Savolingiz saqlanib turibdi.",
+      "stopped": "Javob töxtatildi.",
+      "retry": "Qayta uriniş"
+    },
+    "actions": {
+      "copy": "Nusxalaş",
+      "copied": "Nusxalandi",
+      "like": "Foydali javob",
+      "dislike": "Foydasiz javob",
+      "toEnd": "Oxiriga ötiş",
+      "expand": "Katta oynada oçiş",
+      "collapse": "Kiçik oynaga qaytiş",
+      "close": "Yopiş"
+    },
     "canIHelpYouToday": "Bugun sizga qanday yordam bera olaman?",
     "aiAssistant": "AI Yordamçi",
     "welcomeTo": "Xuş kelibsiz, {n}",
@@ -5201,20 +5250,45 @@
       "day": "Xayrli kun, {n}",
       "evening": "Xayrli keç, {n}"
     },
+    "topics": {
+      "forYou": "Siz uçun",
+      "attendance": "Davomat",
+      "leave": "Ta'til",
+      "orders": "Buyruqlar",
+      "workers": "Xodimlar",
+      "me": "Özim haqimda"
+    },
     "suggestions": {
-      "whoAmI": "Men kimman?",
-      "whatCanIDo": "Nimalar qila olaman?",
+      "absent": "Bugun neçta xodim işga kelmadi?",
+      "leaveSoon": "Yaqin kunlarda kim ta'tilga çiqadi?",
+      "leaveApply": "Ta'tilga qanday ariza beraman?",
+      "leaveDays": "Yillik ta'til kamida neça kun?",
+      "orderCreate": "Yangi buyruqni qanday yarataman?",
+      "orderLeave": "Ta'til buyruğini qanday yarataman?",
+      "workerCount": "Neçta xodim bor?",
+      "workerAge": "Xodimlar sonini yoş böyiça körsat",
+      "mySalary": "Oyligimni qayerda köraman?",
       "atWork": "Bugun neçta odam işda?",
       "onLeave": "Kimlar ta'tilda?",
-      "mySchedule": "Iş grafigimni körsat"
+      "mySchedule": "Iş grafigimni körsat",
+      "excused": "Bugun neçta xodim sababli kelmadi?",
+      "noSchedule": "Neçta xodimning iş grafigi kiritilmagan?",
+      "orderTrip": "Xizmat safari buyruğini qanday yarataman?",
+      "orderSign": "Buyruqni qanday imzolayman?",
+      "workerContract": "Xodimlar sonini şartnoma turi böyiça körsat",
+      "workerHire": "Yangi xodim bilan şartnomani qanday tuzaman?",
+      "workerDismiss": "Mehnat şartnomasini qanday bekor qilaman?",
+      "myHr": "Mas'ul kadrim kim?",
+      "myLeave": "Mening ta'tilim qaçon?",
+      "myCertificate": "Ma'lumotnomani qanday olaman?"
     },
     "newChat": {
-      "clear": "Tozalaş",
       "hint": "Suhbatni tozalab, yangisini boşlaş. Eski savollar chat tarixida qoladi",
       "summarizing": "Oldingi suhbat xulosasi olinmoqda...",
       "previous": "Oldingi suhbatdan:"
     },
     "card": {
+      "more": "Yana {n} ta xodim bor. Ismni töliqroq yozsangiz, aniq topiladi.",
       "steps": "{n} qadam",
       "next": "Keyin: ",
       "found": "«{q}» böyiça {n} ta xodim topildi",
@@ -5229,8 +5303,10 @@
       "mobile": "Mobil ilova"
     },
     "voice": {
+      "interrupt": "Gapini böliş",
+      "listenHint": "Gapirib bölgaç jim turing, savol özi yuboriladi",
       "listening": "Tinglayapman... töxtatiş uçun bosing",
-      "tooShort": "Yozuv juda qisqa — qaytadan gapiring",
+      "tooShort": "Yozuv juda qisqa, qaytadan gapiring",
       "micDenied": "Mikrofonga ruxsat berilmadi",
       "play": "Ovozda tinglaş",
       "stop": "Töxtatiş",
@@ -5239,17 +5315,17 @@
       "voiceLabel": "ovozli",
       "title": "Ovozli suhbat",
       "state": {
+        "loading": "Javob tayyor, ovozi yuklanmoqda...",
         "idle": "Tayyorlanmoqda...",
-        "listening": "Tinglayapman — gapiring",
+        "listening": "Tinglayapman, gapiring",
         "thinking": "Öylayapman...",
-        "speaking": "Gapiryapman — töxtatiş uçun doirani bosing",
+        "speaking": "Gapiryapman",
         "error": "Mikrofon işlamayapti"
       },
       "mute": "Mikrofonni öçiriş",
       "unmute": "Mikrofonni yoqiş",
       "muted": "Mikrofon öçiq",
-      "end": "Tugatiş",
-      "tapToInterrupt": "Töxtatiş uçun bosing"
+      "end": "Tugatiş"
     },
     "disclaimer": {
       "cardOne": "### 🧪 Test rejimi\n\nUşbu sun'iy intellekt yordamçisi hozirda **test rejimida** işlamoqda.  \nJavoblari hali töliq şakllanmagan va _notöğri bölişi mumkin_.",
@@ -5258,11 +5334,15 @@
       "cardFour": "### 📌 Rasmiy maslahat emas\n\nBot javoblari **faqat ma'lumot beriş maqsadida** şakllantirilgan.  \n_Ular rasmiy huquqiy maslahat örnini bosa olmaydi._"
     },
     "form": {
+      "last7": "Sönggi 7 kun",
+      "older": "Oldingi",
+      "emptyHistory": "Hali suhbat yöq. Birinçi savolingizni yozing.",
+      "send": "Yuboriş",
+      "questionCount": "{n} ta savol",
       "conversation": "Suhbatlar",
       "goChat": "Suhbatga qaytiş",
       "feedback": "Fikringiz uçun rahmat!",
       "askQuestion": "Savolingizni kiriting...",
-      "askQuestionOrMic": "Savolingizni yozing yoki mikrofonni bosib gapiring...",
       "newChat": "Yangi chat",
       "searchConversations": "Suhbatlarni qidiriş",
       "today": "Bugun",

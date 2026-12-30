@@ -15,7 +15,7 @@ const speech = async (payload) => {
   return await axios.post(`/v1/ai/questions/${payload.id}/speech`, {}, { responseType: 'blob' })
 }
 const like = async (payload) => {
-  return await axios.post(`/v1/ai/questions/${payload.id}/like`, payload.data)
+  return await axios.post(`/v1/ai/questions/${payload.id}/like`, payload.data, { silentSuccess: true })
 }
 const newChat = async () => {
   return await axios.post(`/v1/ai/new-chat`)

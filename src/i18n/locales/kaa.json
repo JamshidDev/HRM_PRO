@@ -4892,6 +4892,55 @@
     "name": "Oqıw orayı"
   },
   "aiConversation": {
+    "questions": {
+      "show": "Sorawlardı kórsetiw",
+      "hide": "Sorawlardı jıynaw"
+    },
+    "find": {
+      "title": "Sáwbetten izlew",
+      "empty": "Tabılmadı",
+      "prev": "Joqarıdaǵı",
+      "next": "Tómendegi"
+    },
+    "edit": {
+      "action": "Dúzetip qayta jiberiw",
+      "title": "Sorawdı dúzetiw",
+      "cancel": "Biykar etiw"
+    },
+    "menu": {
+      "title": "Ámeller",
+      "pin": "Pin qılıw",
+      "unpin": "Pinnen alıw",
+      "pinned": "Pin qılınǵan",
+      "copy": "Sáwbetti kóshiriw"
+    },
+    "saved": {
+      "more": "Jáne {n}",
+      "less": "Jıynaw",
+      "title": "Saqlanǵan sorawlar",
+      "hint": "Sorawıńız astındaǵı juldızshanı basıń, ol usı jerde turadı.",
+      "add": "Sorawdı saqlaw",
+      "remove": "Saqlanǵanlardan alıw"
+    },
+    "wait": {
+      "thinking": "Juwap tayarlanbaqta...",
+      "slow": "Azmaz kóbirek waqıt kerek bolıp atır..."
+    },
+    "failed": {
+      "error": "Juwap kelmedi. Sorawıńız saqlanıp tur.",
+      "stopped": "Juwap toqtatıldı.",
+      "retry": "Qayta urınıw"
+    },
+    "actions": {
+      "copy": "Kóshiriw",
+      "copied": "Kóshirildi",
+      "like": "Paydalı juwap",
+      "dislike": "Paydasız juwap",
+      "toEnd": "Aqırına ótiw",
+      "expand": "Úlken aynada ashıw",
+      "collapse": "Kishi aynaǵa qaytıw",
+      "close": "Jabıw"
+    },
     "canIHelpYouToday": "Búgin sizge qanday járdem bere alaman?",
     "aiAssistant": "AI Járdemshi",
     "welcomeTo": "Xosh keldińiz, {n}",
@@ -4900,20 +4949,45 @@
       "day": "Qayırlı kún, {n}",
       "evening": "Qayırlı kesh, {n}"
     },
+    "topics": {
+      "forYou": "Siz ushın",
+      "attendance": "Qatnasıw",
+      "leave": "Dem alıs",
+      "orders": "Buyrıqlar",
+      "workers": "Xızmetkerler",
+      "me": "Ózim haqqımda"
+    },
     "suggestions": {
-      "whoAmI": "Men kimman?",
-      "whatCanIDo": "Nimalar qila olaman?",
+      "absent": "Búgin neshe xızmetker jumısqa kelmedi?",
+      "leaveSoon": "Jaqın kúnlerde kim dem alısqa shıǵadı?",
+      "leaveApply": "Dem alısqa qalay arza beremen?",
+      "leaveDays": "Jıllıq dem alıs keminde neshe kún?",
+      "orderCreate": "Jańa buyrıqtı qalay jarataman?",
+      "orderLeave": "Dem alıs buyrıǵın qalay jarataman?",
+      "workerCount": "Neshe xızmetker bar?",
+      "workerAge": "Xızmetkerler sanın jas boyınsha kórset",
+      "mySalary": "Aylıǵımdı qayerde kóremen?",
       "atWork": "Bugun nechta odam ishda?",
       "onLeave": "Kimlar ta'tilda?",
-      "mySchedule": "Ish grafigimni ko'rsat"
+      "mySchedule": "Ish grafigimni ko'rsat",
+      "excused": "Búgin neshe xızmetker sebepli kelmedi?",
+      "noSchedule": "Neshe xızmetkerdiń jumıs grafigi kiritilmegen?",
+      "orderTrip": "Xızmet saparı buyrıǵın qalay jarataman?",
+      "orderSign": "Buyrıqqa qalay qol qoyaman?",
+      "workerContract": "Xızmetkerler sanın shártnama túri boyınsha kórset",
+      "workerHire": "Jańa xızmetker menen shártnamanı qalay dúzemen?",
+      "workerDismiss": "Miynet shártnamasın qalay biykar etemen?",
+      "myHr": "Juwapker kadrım kim?",
+      "myLeave": "Meniń dem alısım qashan?",
+      "myCertificate": "Maǵlıwmatnamanı qalay alaman?"
     },
     "newChat": {
-      "clear": "Tazalaw",
       "hint": "Sáwbetti tazalap, jańasın baslaw. Eski sorawlar chat tariyxında qaladı",
       "summarizing": "Aldıńǵı sáwbet juwmaǵı alınbaqta...",
       "previous": "Aldıńǵı sáwbetten:"
     },
     "card": {
+      "more": "Jáne {n} xızmetker bar. Atın tolıǵıraq jazsańız, anıq tabıladı.",
       "steps": "{n} qadam",
       "next": "Keyin: ",
       "found": "«{q}» bo'yicha {n} ta xodim topildi",
@@ -4928,8 +5002,10 @@
       "mobile": "Mobil ilova"
     },
     "voice": {
+      "interrupt": "Sózin bóliw",
+      "listenHint": "Sóylep bolǵan soń únsiz turıń, soraw ózi jiberiledi",
       "listening": "Tinglayapman... to'xtatish uchun bosing",
-      "tooShort": "Yozuv juda qisqa — qaytadan gapiring",
+      "tooShort": "Jazıw júdá qısqa, qaytadan sóyleń",
       "micDenied": "Mikrofonga ruxsat berilmadi",
       "play": "Ovozda tinglash",
       "stop": "To'xtatish",
@@ -4938,17 +5014,17 @@
       "voiceLabel": "ovozli",
       "title": "Ovozli suhbat",
       "state": {
+        "loading": "Juwap tayar, dawısı júklenbekte...",
         "idle": "Tayyorlanmoqda...",
-        "listening": "Tinglayapman — gapiring",
+        "listening": "Tıńlap atırman, sóyleń",
         "thinking": "O'ylayapman...",
-        "speaking": "Gapiryapman — to'xtatish uchun doirani bosing",
+        "speaking": "Sóylep atırman",
         "error": "Mikrofon ishlamayapti"
       },
       "mute": "Mikrofonni o'chirish",
       "unmute": "Mikrofonni yoqish",
       "muted": "Mikrofon o'chiq",
-      "end": "Tugatish",
-      "tapToInterrupt": "To'xtatish uchun bosing"
+      "end": "Tugatish"
     },
     "disclaimer": {
       "cardOne": "### 🧪 Test rejimi\n\nUsı jasalma intellekt járdemshisi házir **test rejiminde** islemekte.  \nJuwapları ele tolıq qáliplespegen hám _qáte bolıwı múmkin_.",
@@ -4957,11 +5033,15 @@
       "cardFour": "### 📌 Rásmiy másláhát emes\n\nBot juwapları **tek maǵlıwmat beriw maqsetinde** qáliplestirilgen.  \n_Olar rásmiy huqıqıy másláháttiń ornın basa almaydı._"
     },
     "form": {
+      "last7": "Sońǵı 7 kún",
+      "older": "Aldıńǵı",
+      "emptyHistory": "Ele sáwbet joq. Birinshi sorawıńızdı jazıń.",
+      "send": "Jiberiw",
+      "questionCount": "{n} soraw",
       "conversation": "Sáwbetler",
       "goChat": "Sáwbetke qaytıw",
       "feedback": "Pikirińiz ushın raxmet!",
       "askQuestion": "Sorawıńızdı kiritiń...",
-      "askQuestionOrMic": "Sorawıńızdı jazıń yamasa mikrofondı basıp sóyleń...",
       "newChat": "Jańa chat",
       "searchConversations": "Sáwbetlerdi izlew",
       "today": "Búgin",

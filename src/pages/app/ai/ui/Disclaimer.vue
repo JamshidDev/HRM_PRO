@@ -21,7 +21,7 @@
 </script>
 
 <template>
-  <div v-if="store.messages.length === 0" class="w-full flex flex-col items-center text-center">
+  <div v-if="store.messages.length === 0" class="ai-stagger w-full flex flex-col items-center text-center">
     <img
       :src="robotImage"
       alt="imageRobot"
