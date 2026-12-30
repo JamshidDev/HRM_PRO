@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="w-screen h-screen flex flex-col">
+  <div class="w-full h-screen flex flex-col">
     <ConversationView />
   </div>
 </template>

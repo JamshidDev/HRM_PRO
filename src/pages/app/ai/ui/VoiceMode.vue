@@ -9,7 +9,7 @@
   const store = useAIConversationStore()
 
   // Ovozli suhbat: tinglash → jimlikda yuborish → o'ylash → gapirish → yana tinglash.
-  const state = ref('idle') // idle | listening | thinking | speaking | error
+  const state = ref('idle') // idle | listening | thinking | loading | speaking | error
   const muted = ref(false)
   const caption = ref('')
 
@@ -39,6 +39,11 @@
   const stateLabel = computed(() => {
     if (muted.value && state.value === 'listening') return t('aiConversation.voice.muted')
     return t(`aiConversation.voice.state.${state.value}`)
+  })
+  // Shar uchun holat: ovoz yuklanayotganda ham «o'ylash» harakati davom etadi.
+  const orbState = computed(() => {
+    if (muted.value && state.value === 'listening') return 'idle'
+    return state.value === 'loading' ? 'thinking' : state.value
   })
 
   const ensureCtx = async () => {
@@ -114,7 +119,8 @@
     const msg = await store.sendVoice(pcm)
     if (closed) return
     if (!msg?.id) {
-      caption.value = t('aiConversation.voice.tooShort')
+      // null = so'rov yiqildi (sababi chatda ko'rinadi), id'siz javob = gap eshitilmadi.
+      caption.value = msg ? t('aiConversation.voice.tooShort') : ''
       listen()
       return
     }
@@ -122,9 +128,10 @@
   }
 
   const speak = async (id) => {
+    state.value = 'loading' // matn chatda chiqdi, ovozi yuklanyapti
     try {
       const url = await store.speechUrl(id)
-      if (closed) return
+      if (closed) return URL.revokeObjectURL(url)
       audioEl = new Audio(url)
       const src = ctx.createMediaElementSource(audioEl)
       outAnalyser = ctx.createAnalyser()
@@ -273,120 +280,157 @@
 </script>
 
 <template>
-  <div
-    class="voice-dock absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-4 pb-6 pt-16"
-  >
-    <button
-      type="button"
-      class="voice-dock__orb"
-      @click="onOrbClick"
-      :aria-label="state === 'speaking' ? $t('aiConversation.voice.tapToInterrupt') : stateLabel"
-      :title="state === 'speaking' ? $t('aiConversation.voice.tapToInterrupt') : ''"
-    >
-      <VoiceOrb
-        :levels="levels"
-        :state="muted && state === 'listening' ? 'idle' : state"
-        :size="148"
-      />
-    </button>
-
-    <p class="voice-dock__state" aria-live="polite">{{ stateLabel }}</p>
-    <p v-if="caption" class="voice-dock__caption">{{ caption }}</p>
-
-    <div class="voice-dock__bar">
+  <div class="voice-dock">
+    <div class="voice-dock__row">
       <button
         type="button"
-        @click="toggleMute"
-        :disabled="state === 'error'"
+        class="voice-dock__orb"
+        :disabled="!['speaking', 'listening'].includes(state)"
+        :aria-label="state === 'speaking' ? $t('aiConversation.voice.interrupt') : stateLabel"
+        @click="onOrbClick"
+      >
+        <VoiceOrb :levels="levels" :state="orbState" />
+      </button>
+
+      <div class="voice-dock__text">
+        <div aria-live="polite">
+          <Transition name="voice-text" mode="out-in">
+            <p :key="stateLabel" class="voice-dock__state">{{ stateLabel }}</p>
+          </Transition>
+        </div>
+        <p v-if="caption" class="voice-dock__caption">{{ caption }}</p>
+        <button
+          v-if="state === 'speaking'"
+          type="button"
+          class="voice-dock__interrupt"
+          @click="onOrbClick"
+        >
+          {{ $t('aiConversation.voice.interrupt') }}
+        </button>
+        <p v-else-if="state === 'listening' && !muted && !caption" class="voice-dock__caption">
+          {{ $t('aiConversation.voice.listenHint') }}
+        </p>
+      </div>
+
+      <button
         ref="micBtnRef"
+        type="button"
+        :disabled="state === 'error'"
         class="voice-dock__btn voice-dock__btn--mic"
         :class="muted ? 'is-muted' : state === 'listening' ? 'is-live' : ''"
         :aria-pressed="muted"
+        :aria-label="$t(muted ? 'aiConversation.voice.unmute' : 'aiConversation.voice.mute')"
         :title="$t(muted ? 'aiConversation.voice.unmute' : 'aiConversation.voice.mute')"
+        @click="toggleMute"
       >
-        <n-icon size="20">
+        <n-icon size="22">
           <MicOff24Regular v-if="muted" />
           <Mic24Regular v-else />
         </n-icon>
       </button>
-      <span class="voice-dock__label">{{ $t('aiConversation.voice.title') }}</span>
       <button
         type="button"
-        @click="close"
         class="voice-dock__btn voice-dock__btn--end"
+        :aria-label="$t('aiConversation.voice.end')"
         :title="$t('aiConversation.voice.end')"
+        @click="close"
       >
-        <n-icon size="20"><Dismiss24Regular /></n-icon>
+        <n-icon size="22"><Dismiss24Regular /></n-icon>
       </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-  /* Pastki panel: chat yuqorida ko'rinib qoladi, panel fonga yumshoq eriydi. */
+  /* Yozish maydoni o'rnida turadi: suhbat matnini yopmaydi. */
   .voice-dock {
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      var(--surface-ground) 22%,
-      var(--surface-ground)
-    );
-  }
-  .voice-dock__orb {
-    border-radius: 50%;
-    cursor: pointer;
-    background: none;
-    border: 0;
-    padding: 0;
-    transition: transform 0.25s ease;
-  }
-  .voice-dock__orb:active {
-    transform: scale(0.97);
-  }
-  .voice-dock__orb:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 6px;
-  }
-  .voice-dock__state {
-    margin-top: 14px;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--color-textColor0);
-    min-height: 22px;
-  }
-  .voice-dock__caption {
-    margin-top: 6px;
-    max-width: 560px;
-    text-align: center;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--color-textColor2);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .voice-dock__bar {
-    margin-top: 18px;
-    width: 100%;
-    max-width: 800px;
-    height: 56px;
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 8px;
-    border-radius: 28px;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 24px;
     border: 1px solid var(--surface-line);
     background: var(--surface-section);
   }
-  .voice-dock__label {
+  .voice-dock__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .voice-dock__orb {
+    flex-shrink: 0;
+    width: clamp(84px, 24vw, 128px);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+  }
+  .voice-dock__orb:disabled {
+    cursor: default;
+  }
+  .voice-dock__orb:not(:disabled):active {
+    transform: scale(0.97);
+  }
+  .voice-dock__orb:focus-visible,
+  .voice-dock__btn:focus-visible,
+  .voice-dock__interrupt:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+  .voice-text-enter-active,
+  .voice-text-leave-active {
+    transition:
+      opacity 0.14s ease,
+      transform 0.14s ease;
+  }
+  .voice-text-enter-from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  .voice-text-leave-to {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  .voice-dock__text {
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
     flex: 1;
+    min-width: 0;
+  }
+  .voice-dock__state {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-textColor0);
+  }
+  .voice-dock__caption {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-textColor2);
+  }
+  .voice-dock__interrupt {
+    margin-top: 8px;
+    padding: 6px 12px;
+    white-space: nowrap;
+    border-radius: 10px;
     font-size: 14px;
-    color: var(--color-textColor3);
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+  }
+  .voice-dock__interrupt:hover {
+    background: color-mix(in srgb, var(--primary-color) 20%, transparent);
   }
   .voice-dock__btn {
-    width: 40px;
-    height: 40px;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -397,10 +441,6 @@
       background-color 0.15s ease,
       color 0.15s ease;
   }
-  .voice-dock__btn:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
-  }
   .voice-dock__btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -408,6 +448,7 @@
   /* Faol mikrofon: ovoz darajasiga qarab kengayuvchi halqa (--lvl har kadrda yangilanadi). */
   .voice-dock__btn--mic {
     --lvl: 0;
+    margin-right: 6px;
     position: relative;
   }
   .voice-dock__btn--mic.is-live {
@@ -447,5 +488,25 @@
   .voice-dock__btn--end {
     background: var(--primary-color);
     color: #fff;
+  }
+  @media (max-width: 479.98px) {
+    .voice-dock {
+      padding: 12px;
+    }
+    .voice-dock__row {
+      gap: 8px;
+    }
+    .voice-dock__orb {
+      width: 72px;
+    }
+    .voice-dock__state {
+      font-size: 15px;
+    }
+    .voice-dock__caption {
+      font-size: 12px;
+    }
+    .voice-dock__btn--mic {
+      margin-right: 2px;
+    }
   }
 </style>
