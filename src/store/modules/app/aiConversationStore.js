@@ -243,6 +243,7 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
     },
 
     async conversation(data) {
+      this.voiceMode = false // matnli va ovozli savol bir vaqtda ketmasin
       this.loading = true
       try {
         const response = await this.aidaFetch(
@@ -294,6 +295,11 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
     // Eski kun ochiq bo'lsa, so'rovsiz bugungi suhbatga qaytadi (yangi savol eski kunga tushmasin).
     async leaveHistory() {
       if (!this.historyMode) return
+      // «Bugun» ochiq: ekrandagi suhbatning o'zi davom etadi.
+      if (this.questionParams.date === this.today && !this.questionLoading) {
+        this.historyMode = false
+        return
+      }
       questionsReqId++
       this.questionLoading = false
       this.stopSpeaking()
@@ -349,7 +355,7 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
       this.stopSpeaking()
       const lastId = Math.max(
         clearedId(this.today),
-        ...(this.historyMode ? this.archiveMessage : this.messages).map((m) => Number(m.id) || 0)
+        ...[...this.archiveMessage, ...this.messages].map((m) => Number(m.id) || 0)
       )
       localStorage.setItem(clearedKey(), JSON.stringify({ date: this.today, id: lastId }))
       this.historyMode = false
@@ -454,7 +460,10 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
     openDay(date) {
       if (this.loading || (this.historyMode && date === this.questionParams.date)) return
       this.cancelEdit()
-      if (!this.historyMode) this.archiveMessage = [...this.messages]
+      this.voiceMode = false // ovozli savol eski kunga tushmasin
+      // «Bugun» tarixdan ochilgan bo'lsa ham, unda berilgan savollar saqlanadi.
+      if (!this.historyMode || (this.questionParams.date === this.today && !this.questionLoading))
+        this.archiveMessage = [...this.messages]
       this.threadDir = date < this.questionParams.date ? -1 : 1
       this.historyMode = true
       this.questionParams.date = date
@@ -546,7 +555,8 @@ export const useAIConversationStore = defineStore('AIConversationStore', {
         if (this.listLoading) await listRequest
         while (this.totalList > this.list.length) {
           const loaded = this.list.length
-          this.listParams.page++
+          // Xatodan keyin ham sahifa tashlab ketilmasin.
+          this.listParams.page = Math.floor(loaded / this.listParams.per_page) + 1
           await this.getList(true)
           if (this.list.length === loaded) return
         }
