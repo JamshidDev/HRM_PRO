@@ -90,6 +90,22 @@
       store._docWorkers()
     }
   }
+  // Yuklangan ro'yxatda yo'q grafik alohida so'raladi (ro'yxat faqat birinchi 50 tasi).
+  const searching = ref(0)
+  const loadSchedule = async () => {
+    const { organization, year } = form.value
+    if (organization && !store.docYearId()) {
+      searching.value++
+      try {
+        await store._findGrafik(organization.id, year)
+      } finally {
+        searching.value--
+      }
+      if (form.value.organization?.id !== organization.id || form.value.year !== year) return
+    }
+    if (byWorkers.value) resetWorkers()
+    else store._docReadiness()
+  }
   const onChangeStructure = (v) => {
     const org = v?.[0] ? { id: v[0].id, name: v[0].name } : null
     if (org?.id === form.value.organization?.id) return
@@ -98,12 +114,11 @@
     onApprovers([])
     store._docPeople()
     setIds([])
-    resetWorkers()
+    loadSchedule()
   }
   const onYear = (v) => {
     form.value.year = v
-    if (byWorkers.value) resetWorkers()
-    else store._docReadiness()
+    loadSchedule()
   }
   const modeOptions = computed(() => [
     { value: 'departments', label: t('vacationSchedule.docs.forDepartments') },
@@ -120,7 +135,9 @@
     if ((ids?.length ?? 0) > LIMIT) $Toast.warning(t('vacationSchedule.docs.limit', { n: LIMIT }))
     setIds((ids ?? []).slice(0, LIMIT))
   }
-  const noSchedule = computed(() => Boolean(form.value.organization) && !store.docYearId())
+  const noSchedule = computed(
+    () => Boolean(form.value.organization) && !searching.value && !store.docYearId()
+  )
   const renderWorker = (option) => [
     h('div', { class: 'flex gap-2 my-1 items-center px-2' }, [
       h(NAvatar, {
@@ -216,9 +233,6 @@
     rows.value.per_page = v.per_page
     store._docRows()
   }
-  const blocked = computed(
-    () => Boolean(form.value.ids.length) && !store.docs.readinessLoading && !r.value?.ready
-  )
   const columns = computed(() => [
     { key: 'worker', title: t('content.worker'), minWidth: 240 },
     { key: 'table_number', title: t('vacationSchedule.docs.colTable'), width: 105 },
@@ -233,11 +247,6 @@
       ? `${Utils.timeOnlyDate(row.period_from)} – ${Utils.timeOnlyDate(row.period_to)}`
       : '—'
 
-  const onSubmit = (view) =>
-    formRef.value
-      ?.validate()
-      .then(() => (view ? store._previewDoc() : store._createDoc()))
-      .catch(() => {})
   // Bo'sh joy matni: nima tanlash kerakligi yoki nega ro'yxat bo'shligi.
   const emptyText = computed(() => {
     if (noSchedule.value) return t('vacationSchedule.docs.noSchedule', { year: form.value.year })
@@ -250,6 +259,24 @@
       r.value.in_docs ? 'vacationSchedule.docs.allInDocs' : 'vacationSchedule.docs.noWorkers'
     )
   })
+  // Hujjat tuzishga to'siq — formada emas, «Ko'rish»/«Saqlash» bosilganda chiqadi.
+  const denyReason = () => {
+    const v = r.value
+    if (!noSchedule.value && (!form.value.ids.length || !v || v.ready)) return ''
+    if (noSchedule.value || !v.workers) return emptyText.value
+    // Avval reja, undan o'tsa 100 talik chegara.
+    if (v.not_in_schedule) return t('vacationSchedule.docs.needSync', { n: v.not_in_schedule })
+    if (v.missing) return t('vacationSchedule.docs.notPlanned', { n: v.missing })
+    return t('vacationSchedule.docs.overLimit', { n: v.workers, limit: v.limit })
+  }
+  const onSubmit = (view) => {
+    const reason = denyReason()
+    if (reason) return $Toast.error(t('vacationSchedule.docs.notAllowed', { reason }))
+    formRef.value
+      ?.validate()
+      .then(() => (view ? store._previewDoc() : store._createDoc()))
+      .catch(() => {})
+  }
   watch(
     () => store.docs.visible,
     (v) => {
@@ -310,7 +337,6 @@
           <n-button
             class="no-scale"
             ghost
-            :disabled="blocked"
             :loading="store.docs.previewing"
             @click="onSubmit(true)"
           >
@@ -321,7 +347,6 @@
             class="no-scale"
             type="primary"
             data-modal-submit
-            :disabled="blocked"
             :loading="store.docs.saving"
             @click="onSubmit(false)"
           >
@@ -435,6 +460,10 @@
                     />
                   </n-form-item>
                 </div>
+                <!-- Xodim kesimi qachon kerakligi haqida izoh -->
+                <div v-if="byWorkers" class="col-span-12 mb-1">
+                  <VacationNote :text="$t('vacationSchedule.docs.workersInfo')" />
+                </div>
               </div>
             </div>
           </div>
@@ -460,18 +489,6 @@
                   @update:model-value="onDoc"
                 />
               </div>
-              <VacationNote
-                v-if="r?.missing"
-                small
-                danger
-                :text="$t('vacationSchedule.docs.notPlanned', { n: r.missing })"
-              />
-              <VacationNote
-                v-if="r?.not_in_schedule"
-                small
-                danger
-                :text="$t('vacationSchedule.docs.needSync', { n: r.not_in_schedule })"
-              />
               <p v-if="docTabs.length > 1" class="text-xs text-textColor3">
                 {{ r.documents[rows.part]?.title }}
               </p>
