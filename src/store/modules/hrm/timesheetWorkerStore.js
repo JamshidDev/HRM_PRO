@@ -75,6 +75,8 @@ export const useTimesheetWorkerStore = defineStore('timesheetWorkerStore', {
     // Tabelchi rejimi — hujjat aylanishidagi «Tabellar» sahifasidan ochilganda.
     // Bo'lim filtri korxonaning HAMMA bo'limi emas, faqat biriktirilganlari.
     timekeeperMode: false,
+    // Ta'til buyrug'i o'zgargan kunlar: `wpId` → kun → { day, status_id }.
+    leaveChanged: {},
     autoLoading: false,
     autoRules: null,
     // «Tabelchilar» tabi — tabel korxonasiga biriktirilgan mas'ul xodimlar.
@@ -383,8 +385,10 @@ export const useTimesheetWorkerStore = defineStore('timesheetWorkerStore', {
         // Yuborilganlar endi bazadagi holat; o'rtada o'zgargan katak kutishda qoladi.
         for (const p of items) {
           const key = `${p.id}|${p.day}`
+          const was = this.savedCells[key]?.[0]?.status_id
           this.saved[key] = cellKey(p.details)
           this.savedCells[key] = p.details.map((d) => ({ ...d }))
+          if (p.details[0]?.status_id !== was) delete this.leaveChanged[p.id]?.[p.day]
           if (this.pending[key] === p) delete this.pending[key]
         }
         // Ikkinchi tur saqlangach tozalanadi — keyingi to'ldirishlarga ergashmasin.
@@ -405,6 +409,7 @@ export const useTimesheetWorkerStore = defineStore('timesheetWorkerStore', {
     // Saqlangan tizim hisobi — «tizimdan farq» belgisi qayta ochilganda ham ko'rinsin.
     hydrateAuto(rows) {
       for (const w of rows ?? []) {
+        this.leaveChanged[w.id] = Object.fromEntries((w.leave_changed ?? []).map((d) => [d.day, d]))
         if (w.auto) this.applyAutoBase(w.id, w.auto.days ?? [], w.auto.continuation_days ?? [])
       }
     },

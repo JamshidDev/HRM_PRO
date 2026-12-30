@@ -4878,6 +4878,7 @@
       "content": "{count} ta katak saqlanmagan. Saqlaysizmi?",
       "discard": "Saqlamasdan yopish"
     },
+    "leaveChanged": { "ended": "Ta'til buyrug'i o'zgargan: bu kun endi ta'til emas", "type": "Ta'til buyrug'i o'zgargan: bu kun turi {type}" },
     "calcDiff": {
       "before": "Oldin",
       "unsaved": "Hali saqlanmagan",

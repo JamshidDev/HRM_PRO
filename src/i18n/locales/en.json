@@ -4858,6 +4858,7 @@
       "content": "{count} cells are not saved. Save them?",
       "discard": "Close without saving"
     },
+    "leaveChanged": { "ended": "The leave order has changed: this day is no longer leave", "type": "The leave order has changed: the type of this day is {type}" },
     "calcDiff": {
       "before": "Before",
       "unsaved": "Not saved yet",
