@@ -73,7 +73,14 @@ export const recallState = ({ leave, back }) => {
   const yearEnd = currentYearEnd(leave)
   const overdue = yearEndOf(leave) < toMs(leave.from)
   // Qolgan kun ta'til oxiridan sanaladi: kun soni sanalarga mos bo'lmagan ta'tillar ham bor.
-  const rest = Math.min(leave.all_day, daysBetween(isoDay(back), leave.to, leave.holidays))
+  const start = isoDay(back)
+  // Uzaytirishga sabab bo'lgan kunlar (kasallik va h.k.) ta'til kuni emas.
+  const lost = (leave.causes ?? []).reduce((acc, c) => {
+    const from = c.from > start ? c.from : start
+    const to = c.to < leave.to ? c.to : leave.to
+    return to < from ? acc : acc + daysBetween(from, to, leave.holidays)
+  }, 0)
+  const rest = Math.min(leave.all_day, daysBetween(start, leave.to, leave.holidays) - lost)
   const taken = leave.all_day - rest
   const separate = (leave.days ?? []).filter((v) => !isLabour(v.id))
   // Avval ijtimoiy va donor kunlari ishlatilgan hisoblanadi.
