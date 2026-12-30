@@ -65,6 +65,11 @@ const _workerCard = async (payload) => {
   return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/workers/${payload.workerId}`)
 }
 
+// Xodim grafigining o'zgarishlar tarixi.
+const _workerChanges = async (payload) => {
+  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/workers/${payload.workerId}/changes`)
+}
+
 const _savePeriod = async (payload) => {
   return await axios.put(
     `/v1/hr/vacation-schedule/${payload.id}/periods/${payload.rowId}`,
@@ -161,6 +166,7 @@ export default {
   _sync,
   _export,
   _workerCard,
+  _workerChanges,
   _savePeriod,
   _addPeriod,
   _removePeriod

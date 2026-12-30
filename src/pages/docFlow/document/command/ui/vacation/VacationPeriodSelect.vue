@@ -1,7 +1,7 @@
 <script setup>
   // Grafikdagi davrlar: sana oralig'i, reja oyi va ishlatilgan/jami kun.
   import i18n from '@/i18n/index.js'
-  import { periodLabel } from './vacationGrant.js'
+  import { periodLabel, planMonthText } from './vacationGrant.js'
 
   const props = defineProps({
     value: { type: Number, default: null },
@@ -27,7 +27,7 @@
     return h('div', { class: 'flex items-center gap-2 text-sm' }, [
       h('span', { class: 'w-[160px] shrink-0' }, label),
       // Oy tanlanmagan bo'lsa chiziqcha.
-      h('span', { class: 'w-[62px] shrink-0' }, period.month ? t(`commandPage.form_46.months.m${period.month}`) : '—'),
+      h('span', { class: 'w-[104px] shrink-0' }, planMonthText(period) || '—'),
       h(
         'span',
         { class: 'shrink-0', title: t('commandPage.form_46.opt_used_hint') },

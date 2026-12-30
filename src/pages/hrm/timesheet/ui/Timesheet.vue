@@ -545,6 +545,18 @@
       : t(actual?.length ? 'timesheetPage.calcDiff.typeOnly' : 'timesheetPage.calcDiff.cleared')
     return { mode, diff, text, system: label(baseDetails), entered: label(actual ?? []) }
   }
+  // Ta'til buyrug'i o'zgargan, katak esa eskicha qolgan kun; katak tuzatilishi bilan belgi yo'qoladi.
+  const leaveChange = (item, day) => {
+    const change = store.leaveChanged[item.id]?.[day.day]
+    if (!change) return null
+    const saved = store.savedCells[`${item.id}|${day.day}`]
+    const details = dayDetails(item, day)
+    if (saved && typeOf(details) !== typeOf(saved)) return null
+    if (!details?.length || details.some((d) => d.status_id === change.status_id)) return null
+    return change.status_id
+      ? t('timesheetPage.leaveChanged.type', { type: typeByIdOrNull(change.status_id)?.key ?? '' })
+      : t('timesheetPage.leaveChanged.ended')
+  }
   // Xodim bo'yicha tizimdan jami farq: soat, ish kuni («D» sanalmaydi) va o'zgargan kataklar soni.
   // «Umumiy ish kuni» bilan bir qoida (store `isWorkDay`): soati > 0 bo'lgan kun.
   const isWorkDetails = (list) => (list ?? []).some((d) => Number(d?.hours) > 0)
@@ -1166,8 +1178,10 @@
                   'is-empty': !dayDetails(item, day)?.length && !isWeekend(day),
                   'is-edited': cellDiff(item, day),
                   'is-check': store.calcBase[`${item.id}|${day.day}`]?.needs_check,
+                  'is-leave-changed': leaveChange(item, day),
                   'is-selected': isSelected(row, col)
                 }"
+                :title="leaveChange(item, day) ?? undefined"
                 :data-col="col"
                 :data-row="row"
                 class="ts-cell"
@@ -2187,6 +2201,10 @@
     border-width: 8px 8px 0 0;
     border-color: var(--fig-text-red) transparent transparent transparent;
     pointer-events: none;
+  }
+  /* Ta'til o'zgargan kun — pastki sariq chiziq, izoh hover'da. */
+  .ts-cell.is-leave-changed {
+    box-shadow: inset 0 -3px 0 0 var(--fig-icon-orange);
   }
   /* Jami ustunlarda tizim hisobidan farq — mayda, sonning ostida. */
   .ts-brow .ts-c-total {

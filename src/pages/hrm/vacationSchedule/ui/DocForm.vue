@@ -18,7 +18,7 @@
     Info16Regular,
     People20Regular
   } from '@vicons/fluent'
-  import { MONTH_KEYS } from './vacationScheduleUtils.js'
+  import { planMonthLabel } from './vacationScheduleUtils.js'
 
   const { t } = i18n.global
   const store = useVacationScheduleStore()
@@ -124,7 +124,6 @@
   })
   // O'ng panel: tanlangan bo'limlar xodimlari, hujjat jadvali ustunlari bilan.
   const rows = computed(() => store.docs.rows)
-  const monthName = (m) => (m ? t(`month.${MONTH_KEYS[m - 1]}`) : null)
   const period = (row) =>
     row.period_from ? `${Utils.timeOnlyDate(row.period_from)} – ${Utils.timeOnlyDate(row.period_to)}` : '—'
   const onChangePage = (v) => {
@@ -249,7 +248,7 @@
               <span class="text-sm tabular-nums text-fig-text-primary">{{ row.all_days ?? '—' }}</span>
             </template>
             <template #cell-month="{ row }">
-              <span v-if="row.month" class="text-sm text-fig-text-primary">{{ monthName(row.month) }}</span>
+              <span v-if="row.plan_month" class="text-sm text-fig-text-primary">{{ planMonthLabel(row.plan_month) }}</span>
               <span v-else class="text-xs font-medium text-fig-text-red">{{ $t('vacationSchedule.list.noMonth') }}</span>
             </template>
           </UITable>

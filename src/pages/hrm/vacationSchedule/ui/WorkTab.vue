@@ -7,7 +7,7 @@
   import searchIcon from '@/assets/icons/search.svg?url'
   import SchedulePanel from './SchedulePanel.vue'
   import Utils from '@/utils/Utils.js'
-  import { MONTH_KEYS } from './vacationScheduleUtils.js'
+  import { planMonthLabel } from './vacationScheduleUtils.js'
   import WorkFilter from './WorkFilter.vue'
   import WorkerPanel from './WorkerPanel.vue'
 
@@ -114,10 +114,10 @@
               <div class="flex shrink-0 flex-col items-end gap-1">
                 <UIBadge
                   class="vs-badge"
-                  v-if="row.month"
+                  v-if="row.plan_month"
                   :show-icon="false"
                   :type="Utils.colorTypes.secondary"
-                  :label="$t(`month.${MONTH_KEYS[row.month - 1]}`)"
+                  :label="planMonthLabel(row.plan_month)"
                 />
               </div>
             </button>

@@ -435,8 +435,10 @@
     inputFocused.value = false
     if (!inputText.value) {
       if (hasValue.value) onClear()
-    } else if (!parseTyped(inputText.value)) {
-      syncInput()
+    } else {
+      // Chala yoki yopiq sana maydonda qolib ketmasin.
+      const typed = parseTyped(inputText.value)
+      if (!typed || isDisabled(typed)) syncInput()
     }
     // Klaviatura bilan (Tab) maydondan chiqilsa — oyna yopiladi (Naive kabi); oyna ichidagi bosish — yopmaydi.
     if (show.value && !panelPressed) onShowChange(false)
@@ -1092,7 +1094,8 @@
   }
   /* Faqat raqam xira bo'ladi — «N kun» belgisi emas. */
   .udp-day.is-out > span:first-child {
-    opacity: 0.4;
+    /* Qo'shni oy kuni ham tanlanadi — yopiq kundan (0.3) aniq farq qilsin. */
+    opacity: 0.75;
     font-weight: 400;
   }
   /* Bugun — ostida nuqta */

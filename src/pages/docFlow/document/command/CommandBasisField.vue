@@ -2,6 +2,8 @@
   import { useCommandFormStore } from '@/pages/docFlow/document/command/commandFormStore.js'
   import { useNotify } from '@/composables/useNotify'
   import { UIChip } from '@/components/index.js'
+  import { extendItems } from '@/pages/docFlow/document/command/ui/vacation/vacationExtend.js'
+  import { recallItems } from '@/pages/docFlow/document/command/ui/vacation/vacationRecall.js'
   import i18n from '@/i18n/index.js'
   import {
     Bookmark16Regular,
@@ -11,7 +13,6 @@
     LockClosed16Regular,
     Save16Regular,
     Info16Regular,
-    CheckmarkCircle16Regular,
     Edit16Regular,
     Warning16Regular
   } from '@vicons/fluent'
@@ -44,9 +45,9 @@
   const STATE_META = {
     auto: { key: 'Auto', tone: 'neutral', icon: Info16Regular },
     empty: { key: 'Empty', tone: 'red', icon: Warning16Regular },
-    default: { key: 'Default', tone: 'green', icon: CheckmarkCircle16Regular },
     custom: { key: 'Custom', tone: 'brand', icon: Edit16Regular }
   }
+  // Standart matnda belgi ko'rsatilmaydi.
   const stateMeta = computed(() => STATE_META[state.value])
   const query = ref('')
   const filtered = computed(() => {
@@ -95,6 +96,7 @@
   // Panel ochilganda standart matn formaning joriy holatidan jimgina olinadi (maydonga yozilmaydi).
   const previewLoading = ref(false)
   let previewReq = 0
+  const vacationItems = () => recallItems(store) ?? extendItems(store)
   // Forma yuborishdagi kabi: `worker` — lavozim id'si.
   const formData = () => {
     const p = store.payload
@@ -104,7 +106,8 @@
       basis: undefined,
       organization_id: org,
       workers: p.worker ? [p.worker] : p.workers,
-      worker_position_id: p.worker || undefined
+      worker_position_id: p.worker || undefined,
+      worker_positions: vacationItems()
     }
   }
   const previewDefault = async (fill = false) => {
@@ -132,10 +135,10 @@
     query.value = ''
     if (!defaultText.value) previewDefault()
   })
-  // Tur yoki xodim tanlanganda maydon standart asos bilan to'ldiriladi.
+  // Tur, xodim yoki ta'til ma'lumoti o'zgarganda maydon standart asos bilan to'ldiriladi.
   let fillTimer = null
   watch(
-    () => [type.value, store.payload.worker, JSON.stringify(store.payload.workers || [])],
+    () => [type.value, store.payload.worker, JSON.stringify([store.payload.workers || [], vacationItems()])],
     () => {
       clearTimeout(fillTimer)
       fillTimer = setTimeout(() => previewDefault(true), 300)
@@ -201,7 +204,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="pl-0.5 text-sm text-textColor1">{{ $t('documentPage.command.basis.label') }}</span>
-        <span :title="$t(`documentPage.command.basis.state${stateMeta.key}`)">
+        <span v-if="state !== 'default'" :title="$t(`documentPage.command.basis.state${stateMeta.key}`)">
           <UIChip :tone="stateMeta.tone" :icon="stateMeta.icon" compact :label="$t(`documentPage.command.basis.chip${stateMeta.key}`)" />
         </span>
       </div>

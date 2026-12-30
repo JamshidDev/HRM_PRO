@@ -11,7 +11,7 @@
   } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
-  import { MONTH_KEYS } from './vacationScheduleUtils.js'
+  import { MONTH_KEYS, planMonthLabel } from './vacationScheduleUtils.js'
 
   const { t } = i18n.global
   const store = useVacationScheduleStore()
@@ -328,8 +328,9 @@
           />
         </template>
         <template #cell-month="{ row }">
-          <span v-if="row.month" class="text-sm text-fig-text-primary">
-            {{ $t(`month.${MONTH_KEYS[row.month - 1]}`) }}
+          <span v-if="row.plan_month" class="flex flex-col text-sm text-fig-text-primary">
+            {{ planMonthLabel(row.plan_month) }}
+            <span v-if="row.moved" class="text-xs text-fig-chip-amber-text">{{ $t('vacationSchedule.changes.moved') }}</span>
           </span>
         </template>
       </UITable>

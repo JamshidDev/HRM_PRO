@@ -1,5 +1,6 @@
 // Ta'tillar grafigi: oy kalitlari va davr matni.
 import { Utils } from '@utils'
+import i18n from '@/i18n/index.js'
 
 export const MONTH_KEYS = [
   'january',
@@ -15,6 +16,12 @@ export const MONTH_KEYS = [
   'november',
   'december'
 ]
+
+// «2027-03» → «Mart 2027».
+export const planMonthLabel = (v) => {
+  const [y, m] = String(v ?? '').split('-').map(Number)
+  return y && m ? `${i18n.global.t(`month.${MONTH_KEYS[m - 1]}`)} ${y}` : ''
+}
 
 // «2027-03-01» → «01.03.2027»; davr: «01.03.2027 – 29.02.2028».
 export const dmy = (d) => (d ? Utils.timeOnlyDate(d) : '')
