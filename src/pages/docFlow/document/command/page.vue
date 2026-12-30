@@ -23,9 +23,9 @@
     return [number, row?.type?.name].filter(Boolean).join(': ') || undefined
   }
 
-  const openCommand = (id) => {
+  const openCommand = (id, tab) => {
     const row = store.list.find((x) => x.id === id)
-    officeAppRef.value.openPdf(id, Utils.documentModels.command, undefined, commandTitle(row))
+    officeAppRef.value.openPdf(id, Utils.documentModels.command, undefined, commandTitle(row), tab)
   }
 
   const updateDocument = (v) => {

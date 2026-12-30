@@ -13,13 +13,14 @@
   const emits = defineEmits(['signatureEv'])
 
   // `title` — ixtiyoriy sarlavha. Berilmasa: shu hujjat qayta ochilsa eskisi qoladi, boshqasida tozalanadi.
-  const openPdf = (document_id, model, signatureId, title) => {
+  // `tab` — ochiladigan tab: 'document' (standart) yoki 'data' («Ma'lumotlar» formasi).
+  const openPdf = (document_id, model, signatureId, title, tab) => {
     pdfViewerStore.title =
       title ?? (pdfViewerStore.document_id === document_id ? pdfViewerStore.title : null)
     pdfViewerStore.model = model
     pdfViewerStore.signatureId = signatureId
     payload.value = { document_id, model }
-    pdfSignatureRef.value.getDocument(document_id, model)
+    pdfSignatureRef.value.getDocument(document_id, model, tab)
   }
 
   const openWord = (document_id, model) => {

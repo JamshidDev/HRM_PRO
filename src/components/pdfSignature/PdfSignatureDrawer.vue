@@ -599,14 +599,14 @@
 
   const MIN_LOADING_TIME = 1000
 
-  const getDocument = async (document_id, model) => {
+  const getDocument = async (document_id, model, tab = 'document') => {
     store.document_id = document_id
     store.model = model
     store._resetForm()
     resendActionsVisible.value = false
     leftPanelVisible.value = false
     rightPanelVisible.value = false
-    activeTab.value = 'document'
+    activeTab.value = tab
 
     store.visible = true
     store.loading = true
