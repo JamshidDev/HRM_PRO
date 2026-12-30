@@ -11,6 +11,8 @@
   import { signersToRequest, viewersLast } from '@/utils/signerRoute.js'
   import ApiService from '@/service/ApiService.js'
   import VacationGrantForm from '@/pages/docFlow/document/command/ui/vacation/VacationGrantForm.vue'
+  import VacationRecallForm from '@/pages/docFlow/document/command/ui/vacation/VacationRecallForm.vue'
+  import { RECALL_TYPE, recallItems } from '@/pages/docFlow/document/command/ui/vacation/vacationRecall.js'
   import { FULL_TYPE, GRANT_TYPES, LEFTOVER_TYPE, PART_TYPE } from '@/pages/docFlow/document/command/ui/vacation/vacationGrant.js'
   import VacationForm_41 from '@/pages/docFlow/document/command/ui/VacationForm_41.vue'
   import { UIDayPicker, UISelect, SuperSelect } from '@/components/index.js'
@@ -91,6 +93,9 @@
     (store.payload.command_type === PART_TYPE
       ? Boolean(store.payload.worker)
       : store.payload.command_type === FULL_TYPE && !store.vacations.some((v) => v.full))
+  // Bitta xodimli eski «Chaqirib olish» — eski formasida ochiladi.
+  const isLegacyRecall = isEdit.value && store.payload.command_type === RECALL_TYPE && Boolean(store.payload.worker)
+  const isVacationRecall = computed(() => !isLegacyRecall && store.payload.command_type === RECALL_TYPE)
   // Mehnat ta'tili (41 va 46) ro'yxatda bitta tur, varianti forma ichida tanlanadi.
   const isVacationGrant = computed(() => !isLegacyVacation && GRANT_TYPES.includes(store.payload.command_type))
   const typeValue = computed(() => (isVacationGrant.value ? FULL_TYPE : store.payload.command_type))
@@ -113,9 +118,10 @@
   // command ids of only a single select
   const commandIdList = [32, 33, 34, 35, 36, 37, 38, 39]
   const singleSelectCommands = [
-    32, 33, 34, 35, 36, 37, 38, 39, 44, 43, 45, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
+    32, 33, 34, 35, 36, 37, 38, 39, 43, 45, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
     59, 60, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 89,
-    ...(isLegacyVacation ? [PART_TYPE] : [])
+    ...(isLegacyVacation ? [PART_TYPE] : []),
+    ...(isLegacyRecall ? [RECALL_TYPE] : [])
   ]
 
   // 75 da xodim select'i ko'rsatilmaydi — xodim bekor qilinayotgan buyruqdan olinadi.
@@ -158,6 +164,7 @@
   const cancelCommandForm_34 = ref(null)
   const vacationForm_41 = ref(null)
   const vacationGrant = ref(null)
+  const vacationRecall = ref(null)
   const vacationForm_43 = ref(null)
   const vacationForm_44 = ref(null)
   const vacationForm_45 = ref(null)
@@ -396,7 +403,8 @@
       ...p,
       organization_id: p.organization_id?.[0]?.id,
       workers: p.worker ? [p.worker] : p.workers,
-      worker_position_id: p.worker || undefined
+      worker_position_id: p.worker || undefined,
+      worker_positions: recallItems(store)
     }
   }
 
@@ -427,6 +435,8 @@
 
           if (isVacationGrant.value) {
             validate = vacationGrant.value?.onSubmit(mainData)
+          } else if (isVacationRecall.value) {
+            validate = vacationRecall.value?.onSubmit(mainData)
           } else if ([34, 35, 39].includes(store.payload.command_type)) {
             validate = await cancelCommandForm_34.value?.onSubmit(mainData)
           } else if (commandIdList.includes(store.payload.command_type)) {
@@ -676,7 +686,7 @@
       generationData(true)
     }
 
-    if ([44, 43, 48, 58, CANCEL_COMMAND_TYPE].includes(store.payload.command_type)) {
+    if ([43, 48, 58, CANCEL_COMMAND_TYPE].includes(store.payload.command_type)) {
       componentStore.reasonTypes = []
       componentStore._reasonTypes(store.payload.command_type)
     }
@@ -1104,6 +1114,9 @@
         <div class="col-span-12 mt-2">
           <template v-if="isVacationGrant">
             <VacationGrantForm ref="vacationGrant" :readonly="readonly" :locked="isEdit" @type="onVacationVariant" />
+          </template>
+          <template v-else-if="isVacationRecall">
+            <VacationRecallForm ref="vacationRecall" :readonly="readonly" />
           </template>
           <template v-else-if="store.payload.command_type === 41">
             <VacationForm_41 ref="vacationForm_41" />

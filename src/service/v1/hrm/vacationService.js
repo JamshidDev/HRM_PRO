@@ -27,6 +27,11 @@ const _schedulePeriods = async (payload) => {
   return await axios.post(`/v1/hr/vacations/schedule-periods`, payload.data, { silentSuccess: true })
 }
 
+// Chaqirib olish mumkin bo'lgan ta'tillar va ulardagi bayramlar (44-buyruq).
+const _recallable = async (payload) => {
+  return await axios.post(`/v1/hr/vacations/recallable`, payload.data, { silentSuccess: true })
+}
+
 const _reasonTypes = async (payload) => {
   return await axios.get(`/v1/hr/enums/reason-types`, { params: payload.params })
 }
@@ -46,6 +51,7 @@ const _lastAnnual = async (payload) => {
 }
 
 export default {
+  _recallable,
   _schedulePeriods,
   _lastAnnual,
   _vacationCalculate,

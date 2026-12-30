@@ -16,6 +16,8 @@
     loading: { type: Boolean, default: false },
     ready: { type: Boolean, default: false },
     days: { type: Number, default: 0 },
+    // Hisobdan chiqarilgan kunlar belgisi.
+    offDays: { type: Boolean, default: true },
     // Forma holati: period, from, to, work_day, days_off, collapsed.
     form: { type: Object, required: true }
   })
@@ -70,7 +72,7 @@
         </UIChip>
       </button>
       <slot name="status" />
-      <VacationOffDays :days="form.days_off" :loading="loading" />
+      <VacationOffDays v-if="offDays" :days="form.days_off" :loading="loading" />
       <!-- Ko'k — ta'til bor (joriy yil kunlari soni bilan), kulrang — yo'q -->
       <template v-if="!readonly">
         <n-popover v-if="last !== undefined" trigger="click" placement="bottom-end" :show-arrow="false">
@@ -121,7 +123,7 @@
         {{ $t(`commandPage.vacation.${ready ? 'ready' : loading ? 'calculating' : 'not_filled'}`) }}
       </n-tag>
       <span v-for="v in summary" :key="v.key" class="text-textColor2">
-        <template v-if="v.key !== 'days'">{{ $t(`commandPage.vacation.sum_${v.key}`) }} </template>
+        <span v-if="v.key !== 'days'" class="mr-1">{{ $t(`commandPage.vacation.sum_${v.key}`) }}</span>
         <b class="font-semibold text-textColor1">
           {{ v.key === 'days' ? $t('commandPage.form_46.days', { n: v.value }) : v.value }}
         </b>
