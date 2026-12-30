@@ -21,6 +21,7 @@
   } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
   import SchedulePanel from './SchedulePanel.vue'
+  import ScheduleChanges from './ScheduleChanges.vue'
   import i18n from '@/i18n/index.js'
   import {
     LEGAL_CAP,
@@ -31,7 +32,8 @@
     SOCIAL_MIN,
     addYears,
     dmy,
-    periodText
+    periodText,
+    planMonthLabel
   } from './vacationScheduleUtils.js'
 
   const { t } = i18n.global
@@ -95,6 +97,8 @@
     if (!y || !period.value) return []
     return MONTH_KEYS.map((k, i) => ({ label: t(`month.${k}`), value: i + 1 }))
   })
+  // Buyruq bilan boshqa yilga surilgan oy o'z yili bilan ko'rsatiladi.
+  const monthYear = computed(() => (period.value?.moved_by && period.value.plan_month?.slice(0, 4)) || card.value?.year)
   const periodTip = computed(() => sixMonthTip(period.value?.period_from, form.value?.month))
 
   const SECOND = 'second_day'
@@ -448,7 +452,7 @@
                 $t('vacationSchedule.work.yearTaken', {
                   year: card.year,
                   period: periodText(planned.period_from, planned.period_to),
-                  month: $t(`month.${MONTH_KEYS[planned.month - 1]}`)
+                  month: planMonthLabel(planned.plan_month)
                 })
               }}
             </span>
@@ -472,14 +476,14 @@
             <template v-if="!custom && period && form">
               <!-- Asosiy maydonlar: yorliq tepada, maydon to'liq kenglikda (UIFigField) -->
               <div class="grid grid-cols-1 gap-3">
-                <UIFigField :label="`${$t('vacationSchedule.grid.vacationMonth')} · ${card.year}`" editing required>
+                <UIFigField :label="`${$t('vacationSchedule.grid.vacationMonth')} · ${monthYear}`" editing required>
                   <!-- Oy bir bosishda tanlanadi -->
                   <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
                     <button
                       v-for="m in monthOptions"
                       :key="m.value"
                       type="button"
-                      :disabled="locked"
+                      :disabled="locked || Boolean(period.moved_by)"
                       :aria-pressed="form.month === m.value"
                       class="flex h-9 items-center justify-between gap-1 rounded-lg border px-2.5 text-sm transition-colors disabled:cursor-not-allowed"
                       :class="[
@@ -488,7 +492,7 @@
                           : tried && monthMissing
                             ? 'border-fig-br-error bg-fig-block text-fig-text-primary'
                             : 'border-fig-br-disable bg-fig-block text-fig-text-primary enabled:hover:bg-fig-bg-tertiary',
-                        locked && form.month !== m.value ? 'opacity-50' : ''
+                        (locked || period.moved_by) && form.month !== m.value ? 'opacity-50' : ''
                       ]"
                       @click="pickMonth(m.value)"
                     >
@@ -496,6 +500,9 @@
                       <n-icon v-if="form.month === m.value" class="shrink-0" :size="18"><CheckmarkCircle20Filled /></n-icon>
                     </button>
                   </div>
+                  <span v-if="period.moved_by" class="pl-1 text-xs text-fig-chip-amber-text">
+                    {{ $t('vacationSchedule.changes.movedBy', { month: planMonthLabel(period.plan_month), number: period.moved_by.number || '—' }) }}
+                  </span>
                   <span v-if="tried && monthMissing" class="pl-1 text-xs text-fig-text-red">
                     {{ $t('vacationSchedule.work.monthRequired') }}
                   </span>
@@ -768,6 +775,8 @@
               </span>
             </div>
           </SchedulePanel>
+
+          <ScheduleChanges :year-id="store.activeId" :card="card" />
         </div>
       </div>
     </n-spin>

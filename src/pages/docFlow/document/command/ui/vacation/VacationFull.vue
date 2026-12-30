@@ -5,7 +5,7 @@
   import VacationCard from './VacationCard.vue'
   import VacationDates from './VacationDates.vue'
   import VacationPeriodSelect from './VacationPeriodSelect.vue'
-  import { isoDay, MIN_LEAVE, num, SOCIAL_IDS, yearEndOf } from './vacationGrant.js'
+  import { isoDay, MIN_LEAVE, num, planMonthOf, planMonthText, SOCIAL_IDS, yearEndOf } from './vacationGrant.js'
   import { useLeaveDates } from './useLeaveDates.js'
 
   const props = defineProps({
@@ -76,8 +76,8 @@
     const items = []
     if (!p.month && p.all_days === MIN_LEAVE && !p.additional.length)
       items.push(t('commandPage.vacation.w_default', { n: MIN_LEAVE }))
-    if (p.month && form.from && new Date(form.from).getMonth() + 1 !== p.month)
-      items.push(t('commandPage.form_46.w_month', { month: t(`commandPage.form_46.months.m${p.month}`) }))
+    if (p.month && form.from && isoDay(form.from).slice(0, 7) !== planMonthOf(p))
+      items.push(t('commandPage.form_46.w_month', { month: planMonthText(p) }))
     return items
   })
 

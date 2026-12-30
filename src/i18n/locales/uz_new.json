@@ -5422,6 +5422,7 @@
     }
   },
   "vacationSchedule": {
+    "changes": {"title": "Özgarişlar tarixi", "empty": "Özgariş yöq", "create": "Davr qöşildi", "update": "Özgartirildi", "delete": "Davr öçirildi", "restore": "Davr tiklandi", "byCommand": "№ {number} buyruq bilan", "moved": "Buyruq bilan köçirilgan", "movedBy": "{month} oyiga köçirilgan · № {number} buyruq", "plan_month": "Ta'til oyi", "period_from": "Iş yili boşi", "period_to": "Iş yili oxiri", "all_days": "Jami kun", "main_day": "Asosiy kun", "additional": "Qöşimça kunlar"},
     "docs": {
       "needYear": "Yilni tanlang",
       "sectionDoc": "Hujjat ma'lumotlari",

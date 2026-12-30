@@ -1,5 +1,6 @@
 // Mehnat ta'tili (41 — to'liq, 46 — qisman) formasining sof qoidalari — backend vacation-grant.rules bilan bir xil.
 import Utils from '@/utils/Utils.js'
+import i18n from '@/i18n/index.js'
 
 export const FULL_TYPE = 41
 export const PART_TYPE = 46
@@ -49,6 +50,12 @@ export const yearEndOf = (period) => {
   const year = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()).getTime()
   // Stajga kirmagan vaqtga cho'zilgan davr grafikdagi sanada tugaydi (MK 225).
   return addDays(Math.max(year, toMs(period?.period_to) ?? 0), -1)
+}
+// Reja oyi yili bilan: «2027-03» → «mart 2027»; eski serverda faqat oy keladi.
+export const planMonthOf = (p) => p.plan_month ?? (p.month ? `${p.year}-${String(p.month).padStart(2, '0')}` : null)
+export const planMonthText = (p) => {
+  const v = planMonthOf(p)
+  return v ? `${i18n.global.t(`commandPage.form_46.months.m${Number(v.slice(5))}`)} ${v.slice(0, 4)}` : ''
 }
 export const periodLabel = (p) => `${dmy(p.period_from)} – ${dmy(p.period_to)}`
 
