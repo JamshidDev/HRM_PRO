@@ -141,7 +141,7 @@
               :loading="store.yearsLoading"
               filterable
               :placeholder="$t('content.organization')"
-              @update:value="store.selectYear"
+              @update:value="store.openGrafik"
             />
           </div>
           <div class="col-span-12">

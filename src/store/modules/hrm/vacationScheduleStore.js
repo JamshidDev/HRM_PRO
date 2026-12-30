@@ -152,6 +152,8 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     activeId: null,
     // Yil almashganda yangi yilga o'tadigan tanlov va filtrlar.
     keep: null,
+    // Yil/korxona so'rovi tartib raqami: faqat oxirgi tanlov ochiladi.
+    openSeq: 0,
     // Tanlangan yil (grafigi bo'lmasa ham saqlanadi).
     year: null,
     // Grafigi yo'q yilda tanlangan korxona: { id, name }.
@@ -282,11 +284,20 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     // ---- Tanlangan grafik ----
     // Korxona grafiklari (yil tanlovi uchun); berilgan yoki eng oxirgi yil tanlanadi.
     _years(selectId = null) {
+      const seq = this.openSeq
+      const stale = () => seq !== this.openSeq
       this.yearsLoading = true
       return $ApiService.vacationScheduleService
         ._index({ params: { page: 1, per_page: 50 } })
         .then((res) => {
-          this.years = [...res.data.data.data].sort((a, b) => b.year - a.year)
+          const list = res.data.data.data
+          if (stale()) {
+            // Kutish paytida boshqa yil tanlangan: ro'yxat to'ldiriladi, tanlov o'zgarmaydi.
+            const rest = this.years.filter((v) => !list.some((n) => n.id === v.id))
+            this.years = [...list, ...rest].sort((a, b) => b.year - a.year)
+            return
+          }
+          this.years = [...list].sort((a, b) => b.year - a.year)
           const keep = this.years.find((v) => v.id === (selectId ?? this.activeId))
           if (!keep && !selectId && this.canWrite())
             return this.openOrgYear(useAccountStore().account?.organization, this.defaultYear())
@@ -295,7 +306,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           if (id !== this.activeId || selectId) this.selectYear(id)
         })
         .finally(() => {
-          this.yearsLoading = false
+          if (!stale()) this.yearsLoading = false
         })
     },
     ownOrgId() {
@@ -308,33 +319,43 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       return (list.find((v) => v.organization?.id === orgId) ?? list[0])?.id ?? null
     },
     selectYearValue(year) {
-      if (year === this.activeYear) return
+      // Boshqa yil hali ochilayotgan bo'lsa, avvalgi yilga qaytish ham ishlaydi.
+      if (year === this.activeYear && !this.yearsLoading) return
       const org = this.activeOrg ?? useAccountStore().account?.organization
       // Korxona o'sha-o'sha: tanlangan xodim, bo'lim va filtrlar yangi yilda ham qoladi.
       const { workerId, department_id, lastIdx, params } = this.work
       const page = params.state === 'all' && !params.month ? params.page : 1
-      this.keep = {
+      return this.openOrgYear(org, year, {
         work: { workerId, department_id, lastIdx, params: { ...params, page } },
         gridParams: { ...this.grid.params, page: 1 }
-      }
-      return this.openOrgYear(org, year).finally(() => (this.keep = null))
+      })
     },
     // Korxona+yil grafigini ochadi; yil almashsa ham korxona o'zgarmaydi.
-    async openOrgYear(org, year) {
+    async openOrgYear(org, year, keep = null) {
+      // Tez-tez almashtirilsa faqat oxirgi tanlov ochiladi.
+      const seq = ++this.openSeq
+      const stale = () => seq !== this.openSeq
+      this.keep = keep
       const own = !org || org.id === this.ownOrgId()
       this.yearsLoading = true
       try {
         const found = await this._findGrafik(org?.id ?? this.ownOrgId(), year)
+        if (stale()) return
         // O'z korxonasi: borida yangi xodimlar qo'shiladi; yangi grafik faqat joriy va kelasi yilga yaratiladi.
-        if (own && this.canWrite() && (found || this.canCreateYear(year))) return await this._ensure(year)
+        if (own && this.canWrite() && (found || this.canCreateYear(year)))
+          return await this._ensure(year, found, stale)
         // Boshqa korxona grafigi ham hozirgi shtat bilan to'ldiriladi.
         if (found && this.canWrite()) await $ApiService.vacationScheduleService._sync({ id: found.id })
+        if (stale()) return
         this.year = year
         // Grafik bo'lmasa ham korxona xodimlari bo'sh grafik bilan chiqadi.
         this.org = found ? null : org
         this.selectYear(found?.id ?? null)
       } finally {
-        this.yearsLoading = false
+        if (!stale()) {
+          this.keep = null
+          this.yearsLoading = false
+        }
       }
     },
     // Ro'yxatning birinchi 50 tasiga kirmagan grafik alohida so'raladi.
@@ -370,17 +391,24 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       return year === now || year === now + 1
     },
     // Korxona+yil grafigini yaratadi yoki shtat bilan to'ldiradi, keyin u tanlanadi.
-    _ensure(year) {
+    _ensure(year, found, stale) {
       this.year = year
-      this.yearsLoading = true
+      this.org = useAccountStore().account?.organization ?? null
       return $ApiService.vacationScheduleService
         ._ensure({ data: { year } })
-        .then((res) => this._years(res.data.data.id))
-        .then(() => this._findGrafik(this.ownOrgId(), year))
-        .catch(() => this.selectYear(this.pickGrafik(year)))
-        .finally(() => {
-          this.yearsLoading = false
+        .then((res) => (stale() ? null : this._years(res.data.data.id)))
+        .then(() => (stale() ? null : this._findGrafik(this.ownOrgId(), year)))
+        .catch(() => {
+          // Boshqa korxona grafigi emas, o'ziniki (bo'lmasa bo'sh holat) ochiladi.
+          if (!stale()) this.selectYear(found?.id ?? null)
         })
+    },
+    // Foydalanuvchi grafikni bevosita tanladi: kutilayotgan yil so'rovi bekor.
+    openGrafik(id) {
+      this.openSeq++
+      this.yearsLoading = false
+      this.keep = null
+      this.selectYear(id)
     },
     selectYear(id) {
       const keep = this.keep
@@ -819,7 +847,11 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
     },
     // Qidiruv: raqam — JSHSHIR/tabel, matn — F.I.Sh. bo'yicha aniq moslik.
     _gridRows() {
-      this.grid.loading = true
+      const grid = this.grid
+      const seq = (grid.seq = (grid.seq ?? 0) + 1)
+      // Eski yil, korxona yoki filtr javobi kech kelsa — tashlanadi.
+      const stale = () => grid !== this.grid || seq !== grid.seq
+      grid.loading = true
       const params = Object.fromEntries(
         Object.entries(this.grid.params).filter(([, v]) => v !== null && v !== '' && v !== 'all')
       )
@@ -828,7 +860,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
       const id = this.grid.id
       return (id ? svc._rows({ id, params }) : svc._staff({ params: { ...params, organization_id: this.activeOrgId ?? undefined } }))
         .then((res) => {
-          if (id !== this.grid.id) return
+          if (stale()) return
           // Boshqa sahifada qilingan, hali saqlanmagan o'zgarishlar ham ko'rinadi.
           this.grid.rows = res.data.data.data.map((v) =>
             this.viewRow({ ...v, ...(this.grid.dirty[v.id] || {}) })
@@ -836,7 +868,7 @@ export const useVacationScheduleStore = defineStore('vacationScheduleStore', {
           this.grid.total = res.data.data.total
         })
         .finally(() => {
-          if (id === this.grid.id) this.grid.loading = false
+          if (!stale()) grid.loading = false
         })
     },
     refreshCounters() {
