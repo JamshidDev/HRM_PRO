@@ -12,6 +12,8 @@
   import ApiService from '@/service/ApiService.js'
   import VacationGrantForm from '@/pages/docFlow/document/command/ui/vacation/VacationGrantForm.vue'
   import VacationRecallForm from '@/pages/docFlow/document/command/ui/vacation/VacationRecallForm.vue'
+  import VacationExtendForm from '@/pages/docFlow/document/command/ui/vacation/VacationExtendForm.vue'
+  import { EXTEND_TYPE, extendItems } from '@/pages/docFlow/document/command/ui/vacation/vacationExtend.js'
   import { RECALL_TYPE, recallItems } from '@/pages/docFlow/document/command/ui/vacation/vacationRecall.js'
   import { FULL_TYPE, GRANT_TYPES, LEFTOVER_TYPE, PART_TYPE } from '@/pages/docFlow/document/command/ui/vacation/vacationGrant.js'
   import VacationForm_41 from '@/pages/docFlow/document/command/ui/VacationForm_41.vue'
@@ -96,6 +98,9 @@
   // Bitta xodimli eski «Chaqirib olish» — eski formasida ochiladi.
   const isLegacyRecall = isEdit.value && store.payload.command_type === RECALL_TYPE && Boolean(store.payload.worker)
   const isVacationRecall = computed(() => !isLegacyRecall && store.payload.command_type === RECALL_TYPE)
+  // Bitta xodimli eski «Uzaytirish» — eski formasida ochiladi.
+  const isLegacyExtend = isEdit.value && store.payload.command_type === EXTEND_TYPE && Boolean(store.payload.worker)
+  const isVacationExtend = computed(() => !isLegacyExtend && store.payload.command_type === EXTEND_TYPE)
   // Mehnat ta'tili (41 va 46) ro'yxatda bitta tur, varianti forma ichida tanlanadi.
   const isVacationGrant = computed(() => !isLegacyVacation && GRANT_TYPES.includes(store.payload.command_type))
   const typeValue = computed(() => (isVacationGrant.value ? FULL_TYPE : store.payload.command_type))
@@ -118,10 +123,11 @@
   // command ids of only a single select
   const commandIdList = [32, 33, 34, 35, 36, 37, 38, 39]
   const singleSelectCommands = [
-    32, 33, 34, 35, 36, 37, 38, 39, 43, 45, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
+    32, 33, 34, 35, 36, 37, 38, 39, 45, 47, 49, 48, 50, 51, 52, 53, 54, 74, 56, 57, 58,
     59, 60, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 89,
     ...(isLegacyVacation ? [PART_TYPE] : []),
-    ...(isLegacyRecall ? [RECALL_TYPE] : [])
+    ...(isLegacyRecall ? [RECALL_TYPE] : []),
+    ...(isLegacyExtend ? [EXTEND_TYPE] : [])
   ]
 
   // 75 da xodim select'i ko'rsatilmaydi — xodim bekor qilinayotgan buyruqdan olinadi.
@@ -165,6 +171,7 @@
   const vacationForm_41 = ref(null)
   const vacationGrant = ref(null)
   const vacationRecall = ref(null)
+  const vacationExtend = ref(null)
   const vacationForm_43 = ref(null)
   const vacationForm_44 = ref(null)
   const vacationForm_45 = ref(null)
@@ -404,7 +411,7 @@
       organization_id: p.organization_id?.[0]?.id,
       workers: p.worker ? [p.worker] : p.workers,
       worker_position_id: p.worker || undefined,
-      worker_positions: recallItems(store)
+      worker_positions: recallItems(store) ?? extendItems(store)
     }
   }
 
@@ -437,6 +444,8 @@
             validate = vacationGrant.value?.onSubmit(mainData)
           } else if (isVacationRecall.value) {
             validate = vacationRecall.value?.onSubmit(mainData)
+          } else if (isVacationExtend.value) {
+            validate = vacationExtend.value?.onSubmit(mainData)
           } else if ([34, 35, 39].includes(store.payload.command_type)) {
             validate = await cancelCommandForm_34.value?.onSubmit(mainData)
           } else if (commandIdList.includes(store.payload.command_type)) {
@@ -686,7 +695,7 @@
       generationData(true)
     }
 
-    if ([43, 48, 58, CANCEL_COMMAND_TYPE].includes(store.payload.command_type)) {
+    if ([48, 58, CANCEL_COMMAND_TYPE].includes(store.payload.command_type)) {
       componentStore.reasonTypes = []
       componentStore._reasonTypes(store.payload.command_type)
     }
@@ -1117,6 +1126,9 @@
           </template>
           <template v-else-if="isVacationRecall">
             <VacationRecallForm ref="vacationRecall" :readonly="readonly" />
+          </template>
+          <template v-else-if="isVacationExtend">
+            <VacationExtendForm ref="vacationExtend" :readonly="readonly" />
           </template>
           <template v-else-if="store.payload.command_type === 41">
             <VacationForm_41 ref="vacationForm_41" />

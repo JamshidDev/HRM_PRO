@@ -2403,6 +2403,54 @@
     }
   },
   "commandPage": {
+    "vacation_extend": {
+      "not_allowed": "Buyruq çiqmaydi",
+      "blocked": "Buyruq çiqmaydi: {names}",
+      "no_leave": "Xodimda uzaytiriş mumkin bölgan mehnat ta'tili yöq",
+      "leave_ph": "Qaysi ta'til uzaytiriladi",
+      "s_cause": "Uzaytiriş sababi",
+      "reason": "Sabab",
+      "reason_ph": "Sababni tanlang",
+      "reason_required": "Sabab tanlanmagan",
+      "dates_required": "Sabab boşlangan va tugagan sana kiritilmagan",
+      "no_days": "Bu davrda ta'til kuni yöq",
+      "from": "{period}, dan",
+      "to": "gaça (şu kun ham kiradi)",
+      "doc_ph": "Raqamini kiriting",
+      "letter": "Xodim arizasi sanasi",
+      "s_term": "Yangi muddat",
+      "unused": "Foydalanilmagan kunlar",
+      "term": "Uzaytirilgan muddat",
+      "back_required": "Işga çiqiş sanasi tanlanmagan",
+      "b_early": "Sabab {from} da, ta'til boşlanişidan ({start}) oldin yuzaga kelgan (MK 229)",
+      "b_used": "{from} – {to} davri uçun ta'til allaqaçon uzaytirilgan",
+      "b_leave": "Xodimning {from} – {to} kunlarida ta'tili bor (№ {number}), {n} kun ustma-ust tuşadi",
+      "b_trip": "Xodimning {from} – {to} kunlarida xizmat safari bor (№ {number}), {n} kun ustma-ust tuşadi",
+      "w_social": "Ta'tilning {n} kuni ijtimoiy ta'til, MK 229 faqat mehnat ta'tilini uzaytirişni nazarda tutadi",
+      "reasons": {
+        "sick": "Vaqtinça mehnatga qobiliyatsizlik",
+        "maternity": "Homiladorlik va tuğiş ta'tili boşlanişi",
+        "study": "Öquv ta'tiliga töğri kelişi",
+        "duty": "Davlat yoki jamoat majburiyatini bajariş",
+        "agreement": "Jamoa şartnomasidagi boşqa hol"
+      },
+      "periods": {
+        "none": "Sabab davri",
+        "sick": "Kasallik davri",
+        "maternity": "Homiladorlik va tuğiş ta'tili",
+        "study": "Öquv ta'tili davri",
+        "duty": "Majburiyat davri",
+        "agreement": "Sabab davri"
+      },
+      "docs": {
+        "none": "Hujjat raqami",
+        "sick": "Kasallik varaqasi raqami",
+        "maternity": "Tibbiy hujjat raqami",
+        "study": "Çaqiruv xati raqami",
+        "duty": "Çaqiruv hujjati raqami",
+        "agreement": "Şartnoma bandi"
+      }
+    },
     "vacation_recall": {
       "load_failed": "Ta'tillar yuklanmadi",
       "not_on_leave": "Ta'tilda emas",

@@ -2,6 +2,7 @@
   import { useCommandFormStore } from '@/pages/docFlow/document/command/commandFormStore.js'
   import { useNotify } from '@/composables/useNotify'
   import { UIChip } from '@/components/index.js'
+  import { extendItems } from '@/pages/docFlow/document/command/ui/vacation/vacationExtend.js'
   import { recallItems } from '@/pages/docFlow/document/command/ui/vacation/vacationRecall.js'
   import i18n from '@/i18n/index.js'
   import {
@@ -95,6 +96,7 @@
   // Panel ochilganda standart matn formaning joriy holatidan jimgina olinadi (maydonga yozilmaydi).
   const previewLoading = ref(false)
   let previewReq = 0
+  const vacationItems = () => recallItems(store) ?? extendItems(store)
   // Forma yuborishdagi kabi: `worker` — lavozim id'si.
   const formData = () => {
     const p = store.payload
@@ -105,7 +107,7 @@
       organization_id: org,
       workers: p.worker ? [p.worker] : p.workers,
       worker_position_id: p.worker || undefined,
-      worker_positions: recallItems(store)
+      worker_positions: vacationItems()
     }
   }
   const previewDefault = async (fill = false) => {
@@ -133,10 +135,10 @@
     query.value = ''
     if (!defaultText.value) previewDefault()
   })
-  // Tur, xodim yoki chaqirib olish ma'lumoti o'zgarganda maydon standart asos bilan to'ldiriladi.
+  // Tur, xodim yoki ta'til ma'lumoti o'zgarganda maydon standart asos bilan to'ldiriladi.
   let fillTimer = null
   watch(
-    () => [type.value, store.payload.worker, JSON.stringify([store.payload.workers || [], recallItems(store)])],
+    () => [type.value, store.payload.worker, JSON.stringify([store.payload.workers || [], vacationItems()])],
     () => {
       clearTimeout(fillTimer)
       fillTimer = setTimeout(() => previewDefault(true), 300)

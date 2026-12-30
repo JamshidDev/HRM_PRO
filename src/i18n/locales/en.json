@@ -2309,6 +2309,54 @@
     }
   },
   "commandPage": {
+    "vacation_extend": {
+      "not_allowed": "Order not possible",
+      "blocked": "Order not possible: {names}",
+      "no_leave": "The employee has no annual leave that can be extended",
+      "leave_ph": "Which leave is extended",
+      "s_cause": "Reason for extension",
+      "reason": "Reason",
+      "reason_ph": "Select a reason",
+      "reason_required": "No reason selected",
+      "dates_required": "Start and end dates of the reason are missing",
+      "no_days": "There are no leave days in this period",
+      "from": "{period}, from",
+      "to": "to (inclusive)",
+      "doc_ph": "Enter the number",
+      "letter": "Employee application date",
+      "s_term": "New term",
+      "unused": "Unused days",
+      "term": "Extended term",
+      "back_required": "No return date selected",
+      "b_early": "The reason arose on {from}, before the leave started ({start}) (Labour Code 229)",
+      "b_used": "The leave has already been extended for {from} – {to}",
+      "b_leave": "The employee is on leave {from} – {to} (№ {number}), overlapping days: {n}",
+      "b_trip": "The employee is on a business trip {from} – {to} (№ {number}), overlapping days: {n}",
+      "w_social": "Social leave days: {n}. Labour Code 229 provides for extending annual leave only",
+      "reasons": {
+        "sick": "Temporary incapacity for work",
+        "maternity": "Start of maternity leave",
+        "study": "Coincides with study leave",
+        "duty": "Performing state or public duties",
+        "agreement": "Other case under the collective agreement"
+      },
+      "periods": {
+        "none": "Reason period",
+        "sick": "Sickness period",
+        "maternity": "Maternity leave",
+        "study": "Study leave period",
+        "duty": "Duty period",
+        "agreement": "Reason period"
+      },
+      "docs": {
+        "none": "Document number",
+        "sick": "Sick leave certificate number",
+        "maternity": "Medical document number",
+        "study": "Study summons number",
+        "duty": "Summons document number",
+        "agreement": "Agreement clause"
+      }
+    },
     "vacation_recall": {
       "load_failed": "Leaves could not be loaded",
       "not_on_leave": "Not on leave",

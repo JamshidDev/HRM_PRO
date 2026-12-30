@@ -32,6 +32,11 @@ const _recallable = async (payload) => {
   return await axios.post(`/v1/hr/vacations/recallable`, payload.data, { silentSuccess: true })
 }
 
+// Uzaytirish mumkin bo'lgan ta'tillar, band davrlar va bayramlar (43-buyruq).
+const _extendable = async (payload) => {
+  return await axios.post(`/v1/hr/vacations/extendable`, payload.data, { silentSuccess: true })
+}
+
 const _reasonTypes = async (payload) => {
   return await axios.get(`/v1/hr/enums/reason-types`, { params: payload.params })
 }
@@ -52,6 +57,7 @@ const _lastAnnual = async (payload) => {
 
 export default {
   _recallable,
+  _extendable,
   _schedulePeriods,
   _lastAnnual,
   _vacationCalculate,
