@@ -11,7 +11,7 @@
   } from '@vicons/fluent'
   import Utils from '@/utils/Utils.js'
   import i18n from '@/i18n/index.js'
-  import { MONTH_KEYS, planMonthLabel } from './vacationScheduleUtils.js'
+  import { MONTH_KEYS } from './vacationScheduleUtils.js'
 
   const { t } = i18n.global
   const store = useVacationScheduleStore()
@@ -120,13 +120,12 @@
     { key: 'department', title: t('content.department'), minWidth: 220 },
     { key: 'work_year', title: t('vacationSchedule.list.workYear'), width: 110 },
     { key: 'period', title: t('vacationSchedule.grid.period'), width: 260 },
-    { key: 'all_days', title: t('vacationSchedule.list.days'), width: 110 },
+    { key: 'all_days', title: t('vacationSchedule.list.days'), width: 140 },
     { key: 'used', title: t('vacationSchedule.list.used'), width: 130 },
-    { key: 'left', title: t('vacationSchedule.list.left'), width: 110 },
     { key: 'month', title: t('vacationSchedule.grid.month'), width: 130 }
   ])
-  // period_from store'da timestamp bo'lib keladi.
-  const yearOf = (v) => new Date(v).getFullYear()
+  // «2027-03» → «Mart» (yil alohida ustunda).
+  const monthName = (v) => t(`month.${MONTH_KEYS[Number(v.slice(5, 7)) - 1]}`)
   const dayLabel = (n) => `${n} ${t('vacationSchedule.grid.dayUnit')}`
   // Ro'yxatda shu yilga biriktirilgan davr (biriktirilmagan bo'lsa — joriy davr).
   const totalDays = (row) => row.all_days
@@ -271,7 +270,7 @@
       </div>
     </div>
 
-    <div class="min-h-0 flex-1">
+    <div class="vs-list-table min-h-0 flex-1">
       <UITable
         :columns="columns"
         :data="grid.rows"
@@ -296,7 +295,7 @@
           />
         </template>
         <template #cell-department="{ row }">
-          <span class="line-clamp-2 text-sm text-fig-text-primary">{{ row.department?.name }}</span>
+          <span class="line-clamp-2 text-sm leading-[18px] text-fig-text-primary">{{ row.department?.name }}</span>
         </template>
         <template #cell-period="{ row }">
           <div class="flex flex-col items-start gap-1">
@@ -305,31 +304,38 @@
             </span>
           </div>
         </template>
-        <template #cell-work_year="{ row }">
-          <span v-if="row.period_from" class="text-sm text-fig-text-primary tabular-nums">
-            {{ yearOf(row.period_from) }}
-          </span>
+        <!-- Ish yili — filtrdagi yil, davri kiritilmagan xodimda ham -->
+        <template #cell-work_year>
+          <UIBadge
+            v-if="store.activeYear"
+            class="vs-badge"
+            :show-icon="false"
+            :type="Utils.colorTypes.secondary"
+            :label="String(store.activeYear)"
+          />
         </template>
         <template #cell-used="{ row }">
           <span v-if="row.period_from" class="text-sm tabular-nums" :class="row.used ? 'text-fig-text-primary' : 'text-fig-text-tertiary'">
             {{ dayLabel(row.used ?? 0) }}
           </span>
         </template>
-        <template #cell-left="{ row }">
-          <span v-if="row.period_from" class="text-sm text-fig-text-primary tabular-nums">{{ dayLabel(row.left ?? totalDays(row)) }}</span>
-        </template>
         <template #cell-all_days="{ row }">
-          <UIBadge
-            class="vs-badge"
-            v-if="row.period_from"
-            :show-icon="false"
-            :type="Utils.colorTypes.success"
-            :label="dayLabel(totalDays(row))"
-          />
+          <!-- Jami kun, ostida qolgani -->
+          <div v-if="row.period_from" class="flex flex-col tabular-nums">
+            <span class="text-sm leading-[18px] text-fig-text-primary">{{ dayLabel(totalDays(row)) }}</span>
+            <span class="text-[11px] leading-[14px] text-fig-text-secondary">
+              {{ $t('vacationSchedule.list.left') }}: {{ dayLabel(row.left ?? totalDays(row)) }}
+            </span>
+          </div>
         </template>
         <template #cell-month="{ row }">
-          <span v-if="row.plan_month" class="flex flex-col text-sm text-fig-text-primary">
-            {{ planMonthLabel(row.plan_month) }}
+          <span v-if="row.plan_month" class="flex flex-col items-start gap-0.5">
+            <UIBadge
+              class="vs-badge"
+              :show-icon="false"
+              :type="Utils.colorTypes.secondary"
+              :label="monthName(row.plan_month)"
+            />
             <span v-if="row.moved" class="text-xs text-fig-chip-amber-text">{{ $t('vacationSchedule.changes.moved') }}</span>
           </span>
         </template>
@@ -339,6 +345,15 @@
 </template>
 
 <style>
+  /* Ixcham qatorlar: kichikroq chekka va avatar. */
+  .vs-list-table .n-data-table-tbody .n-data-table-td {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .vs-list-table .n-data-table-tbody .n-avatar {
+    --n-merged-size: 32px !important;
+  }
+
   /* Ro'yxat filtri ixcham: oraliqlar va yorliqlar kichikroq (panel teleport bo'lgani uchun global). */
   .ui-filter-content .ui-filter-grid.vs-filter-compact {
     column-gap: 12px !important;
