@@ -215,6 +215,9 @@ export const appPermissions = {
   hrVacationSchedule: 'hr-vacation-schedule',
   hrVacationScheduleWrite: 'hr-vacation-schedule-write',
   hrVacationScheduleRead: 'hr-vacation-schedule-read',
+  hrVacationScheduleDocsRead: 'hr-vacation-schedule-docs-read',
+  hrVacationScheduleDocsWrite: 'hr-vacation-schedule-docs-write',
+  hrVacationScheduleDocsDelete: 'hr-vacation-schedule-docs-delete',
 
   hrUsers: 'hr-users',
   hrUsersWrite: 'hr-users-write',

@@ -30,6 +30,17 @@ const DRAFT_DOCUMENT_TYPES = ['vacation-schedule']
 export const isDraftDoc = (model, doc) =>
   isDraftModel(model) || (model === Utils.documentModels.documents && DRAFT_DOCUMENT_TYPES.includes(doc?.kind ?? doc?.type))
 
+// Hujjatni yozish ruxsati: ta'til jadvali hujjatida — o'ziniki, qolganida — model bo'yicha.
+export const docWritePerm = (pn, model, doc) => {
+  if (model === Utils.documentModels.documents && isDraftDoc(model, doc)) return pn.hrVacationScheduleDocsWrite
+  return {
+    [Utils.documentModels.command]: pn.hrCommandsWrite,
+    [Utils.documentModels.contract]: pn.hrContractsWrite,
+    [Utils.documentModels.adContract]: pn.hrContractAdditionalWrite,
+    [Utils.documentModels.documents]: pn.hrContractsWrite
+  }[model]
+}
+
 // Jadval: boshqa joydan (masalan ko'rish oynasidan) qilingan amaldan keyin ro'yxatni yangilash.
 export function onDraftChanged(model, cb) {
   const handler = (e) => e?.model === model && cb(e)
@@ -38,18 +49,12 @@ export function onDraftChanged(model, cb) {
 }
 
 // Buyruq, shartnoma, qo'shimcha kelishuv uchun «Imzolashga yuborish» / «Qoralamaga olish»; model — qiymat yoki getter.
-export function useDocumentDraft(model, { onDone } = {}) {
+export function useDocumentDraft(model, { onDone, doc } = {}) {
   const { t } = i18n.global
   const accStore = useAccountStore()
   const notify = useNotify()
   const modelOf = () => toValue(model)
-  const writePerm = () =>
-    ({
-      [Utils.documentModels.command]: accStore.pn.hrCommandsWrite,
-      [Utils.documentModels.contract]: accStore.pn.hrContractsWrite,
-      [Utils.documentModels.adContract]: accStore.pn.hrContractAdditionalWrite,
-      [Utils.documentModels.documents]: accStore.pn.hrContractsWrite
-    })[modelOf()]
+  const writePerm = () => docWritePerm(accStore.pn, modelOf(), toValue(doc))
   const canWrite = () => accStore.checkPermission(writePerm())
   const loading = ref(false)
 

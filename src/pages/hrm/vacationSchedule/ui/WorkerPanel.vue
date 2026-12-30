@@ -447,6 +447,10 @@
             </span>
 
 
+            <span v-if="card?.locked" class="text-xs text-fig-chip-amber-text">
+              {{ $t(card.doc_status === 'approved' ? 'vacationSchedule.docs.lockedApproved' : 'vacationSchedule.docs.lockedSigning') }}
+            </span>
+
             <span v-if="!custom && yearTaken" class="text-xs text-fig-chip-amber-text">
               {{
                 $t('vacationSchedule.work.yearTaken', {

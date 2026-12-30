@@ -38,7 +38,7 @@
   import PdfFileIcon from '@/assets/icons/pdfFileIcon.svg'
   import WordFileIcon from '@/assets/icons/wordFileIcon.svg'
   import PrintFileIcon from '@/assets/icons/printFileIcon.svg'
-  import { useDocumentDraft, isDraftDoc as isDraftFlowDoc } from '@/composables/useDocumentDraft.js'
+  import { docWritePerm, useDocumentDraft, isDraftDoc as isDraftFlowDoc } from '@/composables/useDocumentDraft.js'
   import {
     ArrowDownload20Regular,
     ChevronDown16Regular,
@@ -209,7 +209,7 @@
   const isDocManager = computed(
     () =>
       isRouteDoc.value &&
-      accountStore.checkPermission(ROUTE_WRITE[store.model]) &&
+      accountStore.checkPermission(routeWritePerm.value) &&
       (accountStore.checkPermission(accountStore.pn.systemAdmin) ||
         accountStore.account?.organization?.id === store.document?.document?.organization_id)
   )
@@ -841,17 +841,13 @@
     ].includes(store.model)
   )
   // Marshrutni faqat hujjat turining yozish ruxsati bor (HR) o'zgartiradi — computed'da checkPermission (checkAction modal chiqaradi).
-  const ROUTE_WRITE = {
-    [Utils.documentModels.command]: accountStore.pn.hrCommandsWrite,
-    [Utils.documentModels.contract]: accountStore.pn.hrContractsWrite,
-    [Utils.documentModels.adContract]: accountStore.pn.hrContractAdditionalWrite,
-    [Utils.documentModels.documents]: accountStore.pn.hrContractsWrite
-  }
+  const routeWritePerm = computed(() => docWritePerm(accountStore.pn, store.model, store.document?.document))
   const isRouteRejected = computed(() => isRejected.value && isRouteDoc.value)
   // Buyruqda kelishuvchilar «Ma'lumotlar» tabida tahrirlanadi, boshqalarda — marshrut oynasida.
   const onResendRoute = () => (isCommand.value ? (activeTab.value = 'data') : openDocumentRoute())
   // Qoralama: HR yuboradi / qoralamaga oladi; oyna amaldan keyin yangilanadi.
   const draft = useDocumentDraft(() => store.model, {
+    doc: () => store.document?.document,
     onDone: () => getDocument(store.document_id, store.model)
   })
   const draftModel = computed(() => isDraftFlowDoc(store.model, store.document?.document))
@@ -869,7 +865,7 @@
       !isMyDocs.value &&
       isRouteDoc.value &&
       store.permissions.canEdit &&
-      accountStore.checkPermission(ROUTE_WRITE[store.model])
+      accountStore.checkPermission(routeWritePerm.value)
   )
   // Holat kartasidagi «Kelishuvga yuborish» — faqat HR (marshrut huquqi) va qoralamada.
   const cardSendDraft = computed(
@@ -894,7 +890,7 @@
       !isMyDocs.value &&
       !store.document?.document?.card_only &&
       store.permissions.canEdit &&
-      (!isRouteDoc.value || accountStore.checkPermission(ROUTE_WRITE[store.model]))
+      (!isRouteDoc.value || accountStore.checkPermission(routeWritePerm.value))
   )
   const openDocumentRoute = () =>
     documentRouteStore._openRoute(store.model, store.document_id, hrDirector(), (block) =>

@@ -116,15 +116,25 @@ const _documents = async (payload) => {
   return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents`, { params: payload.params })
 }
 
+// Bo'limlar yoki xodimlar ro'yxati → «1,2,3».
+const targetParams = (target) =>
+  Object.fromEntries(Object.entries(target).map(([k, v]) => [k, v.join(',')]))
+
+const _documentWorkers = async (payload) => {
+  return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents/workers`, {
+    params: payload.params
+  })
+}
+
 const _documentReadiness = async (payload) => {
   return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents/readiness`, {
-    params: { department_ids: payload.department_ids.join(',') }
+    params: targetParams(payload.target)
   })
 }
 
 const _documentRows = async (payload) => {
   return await axios.get(`/v1/hr/vacation-schedule/${payload.id}/documents/rows`, {
-    params: { ...payload.params, department_ids: payload.department_ids.join(',') }
+    params: { ...payload.params, ...targetParams(payload.target) }
   })
 }
 
@@ -145,6 +155,7 @@ const _deleteDocument = async (payload) => {
 export default {
   _documents,
   _documentReadiness,
+  _documentWorkers,
   _documentRows,
   _createDocument,
   _previewDocument,

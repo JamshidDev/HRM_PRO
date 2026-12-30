@@ -23,12 +23,7 @@
   const accStore = useAccountStore()
   const officeAppRef = ref(null)
 
-  const canWrite = computed(() => accStore.checkPermission(accStore.pn.hrVacationScheduleWrite))
-
-  // Hujjat yaratish vaqtincha yopiq — tez orada ishga tushadi.
-  const onCreate = () => {
-    $Toast.info(t('content.comingSoon'))
-  }
+  const canWrite = computed(() => accStore.checkPermission(accStore.pn.hrVacationScheduleDocsWrite))
 
   const filterCount = computed(() => Number(Boolean(store.docs.department_id)))
   const onClear = () => {
@@ -43,17 +38,18 @@
     officeAppRef.value?.openPdf(row.id, Utils.documentModels.documents, undefined, docTitle(row))
   }
   const onDelete = (row) => {
-    if (!accStore.checkAction(accStore.pn.hrVacationScheduleDelete)) return
+    if (!accStore.checkAction(accStore.pn.hrVacationScheduleDocsDelete)) return
     store._deleteDoc(row.id)
   }
 
-  const deptNames = (row) => row.departments.map((d) => d.name).filter(Boolean).join(', ')
+  // Tanishuvchi imzolamaydi — hisobga kirmaydi.
+  const routeSigners = (row) => row.signers.filter((s) => s.type !== 'r')
   const signerGroup = (row) =>
     row.signers.map((s) => ({
       photo: s.worker.photo,
       fullName: `${Utils.combineFullName(s.worker)} — ${s.position ?? ''}`
     }))
-  const signedCount = (row) => row.signers.filter((s) => s.status === 3).length
+  const signedCount = (row) => routeSigners(row).filter((s) => s.status === 3).length
 
   const columns = computed(() => [
     { key: 'departments', title: t('vacationSchedule.docs.departments'), minWidth: 280 },
@@ -62,11 +58,12 @@
     { key: 'electronic_number', title: t('documentSettings.electronicNumber'), width: 130 },
     { key: 'document_date', title: t('vacationSchedule.docs.date'), width: 120 },
     { key: 'confirmation', title: t('content.status'), width: 150 },
-    { key: 'signers', title: t('vacationSchedule.docs.signers'), minWidth: 170 }
+    { key: 'signers', title: t('vacationSchedule.docs.signers'), minWidth: 170 },
+    { key: 'workers_signed', title: t('vacationSchedule.docs.workersSigned'), width: 150, align: 'center' }
   ])
 
   // Qoralama: «Kelishuvga yuborish» / «Qoralamaga qaytarish» (buyruq, shartnomadagi kabi).
-  const draft = useDocumentDraft(Utils.documentModels.documents, { onDone: () => store._docs() })
+  const draft = useDocumentDraft(Utils.documentModels.documents, { doc: { kind: 'vacation-schedule' }, onDone: () => store._docs() })
   onDraftChanged(Utils.documentModels.documents, () => store._docs())
 
   // Yangi qoralama: PDF tayyor bo'lguncha ro'yxat yangilanadi, so'ng ko'rish oynasi ochiladi.
@@ -120,7 +117,7 @@
       :show-search-input="false"
       :show-add-button="Boolean(store.activeId && canWrite)"
       :filter-count="filterCount"
-      @onAdd="onCreate"
+      @onAdd="store.openDocForm()"
       @onClear="onClear"
     >
       <template #filterBefore><div class="vs-switch-gap" /></template>
@@ -169,7 +166,7 @@
     />
     <div v-else class="min-h-0 flex-1">
       <UITable
-        permission-prefix="hr-vacation-schedule"
+        permission-prefix="hr-vacation-schedule-docs"
         :columns="columns"
         :actions="actions"
         :delete-warning="() => $t('vacationSchedule.docs.deleteConfirm')"
@@ -181,10 +178,13 @@
           <NoDataPicture :title="$t('vacationSchedule.docs.emptyTitle')" :hint="$t('vacationSchedule.docs.emptyHint')" />
         </template>
         <template #cell-departments="{ row }">
-          <span class="line-clamp-2 text-sm text-fig-text-primary">{{ deptNames(row) }}</span>
+          <span class="line-clamp-2 text-sm text-fig-text-primary">{{ row.title || '—' }}</span>
         </template>
         <template #cell-workers_count="{ row }">
           <span class="text-sm tabular-nums text-fig-text-primary">{{ row.workers_count }}</span>
+        </template>
+        <template #cell-workers_signed="{ row }">
+          <span class="text-sm tabular-nums text-fig-text-primary">{{ row.workers_signed }}/{{ row.workers_to_sign }}</span>
         </template>
         <template #cell-number="{ row }">
           <span class="text-sm text-fig-text-primary">{{ row.number || '—' }}</span>
@@ -201,7 +201,7 @@
         <template #cell-signers="{ row }">
           <div class="flex items-center gap-2">
             <UIUserGroup :data="signerGroup(row)" :max="4" />
-            <span class="text-xs tabular-nums text-fig-text-secondary">{{ signedCount(row) }}/{{ row.signers.length }}</span>
+            <span class="text-xs tabular-nums text-fig-text-secondary">{{ signedCount(row) }}/{{ routeSigners(row).length }}</span>
           </div>
         </template>
       </UITable>
