@@ -377,33 +377,14 @@ const monthList = [
     id: 12
   }
 ]
-const yearList = [
-  {
-    name: '2023',
-    key: '2023',
-    id: 2023
-  },
-  {
-    name: '2024',
-    key: '2024',
-    id: 2024
-  },
-  {
-    name: '2025',
-    key: '2025',
-    id: 2025
-  },
-  {
-    name: '2026',
-    key: '2026',
-    id: 2026
-  },
-  {
-    name: '2027',
-    key: '2027',
-    id: 2027
-  }
-]
+// Yil tanlovi uchun yagona ro'yxat (2020–2030) — barcha select'lar shundan oladi.
+const YEAR_MIN = 2020
+const YEAR_MAX = 2030
+const yearList = Array.from({ length: YEAR_MAX - YEAR_MIN + 1 }, (_, i) => ({
+  name: `${YEAR_MIN + i}`,
+  key: `${YEAR_MIN + i}`,
+  id: YEAR_MIN + i
+}))
 // Oy nomi chaqirilgan paytda tarjima qilinadi (monthList.name import paytida
 // qotib qoladi, til almashtirilganda o'zgarmaydi).
 const MONTH_I18N_KEYS = [

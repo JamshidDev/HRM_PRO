@@ -27,10 +27,9 @@
 
   const filterCount = computed(() => Number(Boolean(store.docs.department_id)))
   const onClear = () => {
-    const year = new Date().getFullYear() + 1
+    // Yil va korxona tozalanmaydi (boshqa tablardagidek).
     store.docs.department_id = null
-    if (year !== store.activeYear) store.selectYearValue(year)
-    else store._docs()
+    store._docs()
   }
 
   const docTitle = (row) => Utils.documentTitle(row.number, t('vacationSchedule.docs.title'))

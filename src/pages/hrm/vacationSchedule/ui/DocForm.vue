@@ -396,7 +396,7 @@
                   <n-form-item :label="$t('vacationSchedule.docs.scheduleYear')" path="year">
                     <n-select
                       :value="form.year"
-                      :options="store.docYearOptions"
+                      :options="store.yearOptions"
                       @update:value="onYear"
                     />
                   </n-form-item>

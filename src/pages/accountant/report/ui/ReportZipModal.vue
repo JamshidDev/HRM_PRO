@@ -4,6 +4,7 @@
   import { computed } from 'vue'
   import { UIModal } from '@/components/index.js'
   import { useUploadReportStore } from '@/store/modules/index.js'
+  import Utils from '@/utils/Utils.js'
   import { ArrowDownload20Regular } from '@vicons/fluent'
 
   const store = useUploadReportStore()
@@ -16,12 +17,7 @@
     MONTHS.map((label, i) => ({ label, value: i + 1 }))
   )
 
-  const now = new Date()
-  const yearOptions = computed(() => {
-    const y = store.reportZip.year || now.getFullYear()
-    const base = Math.max(y, now.getFullYear())
-    return Array.from({ length: 6 }, (_, i) => ({ label: `${base - i}`, value: base - i }))
-  })
+  const yearOptions = Utils.yearList.map((y) => ({ label: y.name, value: y.id }))
 
   const invalid = computed(
     () =>
