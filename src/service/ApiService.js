@@ -114,7 +114,6 @@ import topicService from '@/service/v1/attestation/topicService.js'
 import examVideoService from '@/service/v1/attestation/examVideoService.js'
 import categoryService from '@/service/v1/attestation/categoryService.js'
 import categoryQuestionService from '@/service/v1/attestation/categoryQuestionService.js'
-import topicExamService from '@/service/v1/attestation/topicExamService.js'
 import topicExamResultService from '@/service/v1/attestation/topicExamResultService.js'
 import examDashboardService from '@/service/v1/attestation/examDashboardService.js'
 import workerExamService from '@/service/v1/attestation/workerExamService.js'
@@ -238,7 +237,6 @@ export default {
   commandService,
   documentChatService,
   topicService,
-  topicExamService,
   topicExamResultService,
   examDashboardService,
   workerExamService,

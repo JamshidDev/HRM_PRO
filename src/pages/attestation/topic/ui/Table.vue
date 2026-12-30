@@ -1,15 +1,17 @@
 <script setup>
   import { UITable, UITableNameCell, UITablePagination } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
-  import { useAccountStore, useTopicStore } from '@/store/modules/index.js'
+  import { useAccountStore, useTopicQuestionStore, useTopicStore } from '@/store/modules/index.js'
   import UIHelper from '@/utils/UIHelper.js'
   import Utils from '@/utils/Utils.js'
   import editRefreshIcon from '@/assets/icons/editRefreshIcon.svg'
+  import { QuestionCircle20Regular } from '@vicons/fluent'
   import trash from '@/assets/icons/trash.svg'
 
   const { t } = i18n.global
 
   const store = useTopicStore()
+  const questionStore = useTopicQuestionStore()
   const accStore = useAccountStore()
 
   const onEdit = (row) => {
@@ -31,10 +33,9 @@
     store._setActive(row, v)
   }
 
-  const onRowClick = (row) => {
+  const onQuestions = (row) => {
     if (!accStore.checkAction(accStore.pn.examTopicsRead)) return
-    store.elementId = row.id
-    store.activeTab = 'detail'
+    questionStore.open(row)
   }
 
   const changePage = (v) => {
@@ -80,6 +81,12 @@
 
   const actions = computed(() => [
     {
+      label: t('topicDetailsPage.questions.name'),
+      key: 'questions',
+      icon: UIHelper.renderIcon(QuestionCircle20Regular),
+      action: onQuestions
+    },
+    {
       label: t('content.edit'),
       key: Utils.ActionTypes.edit,
       icon: UIHelper.renderIcon(editRefreshIcon),
@@ -99,14 +106,13 @@
     permission-prefix="exam-topics"
     :columns="columns"
     :actions="actions"
-    :actions-title="$t('content.action')"
     :data="store.list"
     :loading="store.loading"
     :page="store.params.page"
     :per-page="store.params.per_page"
     :total="store.totalItems"
     @change-page="changePage"
-    @row-click="onRowClick"
+    @row-click="onQuestions"
   >
     <template #cell-name="{ row }">
       <UITableNameCell :name="row.name" />

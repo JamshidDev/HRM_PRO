@@ -96,7 +96,7 @@ export const STORE_PERMISSIONS = {
   //  • confApplicationStore, confCertificateStore, confirmationAdContractStore,
   //    confirmationContractStore, timesheetStore — bular tasdiqlash oqimlari;
   //    `_update` foydalanuvchi yozuvi emas, balki status o'zgarishi bo'lishi mumkin.
-  //  • topicExamStore, topicFileStore, turnstileHikCentralStore — qaysi prefiksga
+  //  • topicFileStore, turnstileHikCentralStore — qaysi prefiksga
   //    tegishli ekani aniq emas (bir necha nomzod).
   //  • Qolgan ~35 store — mos ENFORCED prefiksi topilmadi (backend ularni
   //    enforce qilmaydi), shuning uchun cheklashning ma'nosi yo'q.

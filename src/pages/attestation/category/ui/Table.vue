@@ -128,7 +128,6 @@
     permission-prefix="exam-categories"
     :columns="columns"
     :actions="actions"
-    :actions-title="$t('content.action')"
     :data="store.list"
     :loading="store.loading"
     :page="store.params.page"

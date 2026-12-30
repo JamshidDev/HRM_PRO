@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import i18n from '@/i18n/index.js'
+import { useTopicQuestionStore } from './topicQuestionStore.js'
 const { t } = i18n.global
 export const useTopicStore = defineStore('topicStore', {
   state: () => ({
@@ -10,8 +11,6 @@ export const useTopicStore = defineStore('topicStore', {
     showLoading: false,
     visible: false,
     visibleType: true,
-    detailVisible: false,
-    activeTab: 'list',
     elementId: null,
     totalItems: 0,
     allPermissionList: [],
@@ -27,12 +26,15 @@ export const useTopicStore = defineStore('topicStore', {
       strict_mode: false,
       deadline: null,
       chances: 2,
+      tests_count: 20,
       whom: 1,
       whom_ids: [],
       active: false
     },
     // Tahrirlanayotgan katta imtihonda tayyor imtihonlar soni (faollashtirish sharti).
     examsCount: 0,
+    // Bazadagi muddat — o'zgarmagan eski muddat qayta tekshirilmaydi.
+    savedDeadline: null,
     // «Kimlarga» ro'yxatlari — tanlangan korxonalar va bo'linmalar bo'yicha.
     positionList: [],
     positionLoading: false,
@@ -83,8 +85,10 @@ export const useTopicStore = defineStore('topicStore', {
           this.payload.camera_required = !!d.camera_required
           this.payload.screen_share_required = !!d.screen_share_required
           this.payload.strict_mode = !!d.strict_mode
-          this.payload.deadline = d.deadline ?? null
+          this.payload.deadline = d.deadline?.slice(0, 19) ?? null
+          this.savedDeadline = this.payload.deadline
           this.payload.chances = d.chances ?? 2
+          this.payload.tests_count = d.tests_count ?? null
           // Eski 4/5 turlari formada yo'q — «Barchaga» deb ochiladi.
           const whom = [1, 2, 3].includes(d.whom) ? d.whom : 1
           this.payload.whom = whom
@@ -93,6 +97,11 @@ export const useTopicStore = defineStore('topicStore', {
           this.examsCount = this.list.find((v) => v.id === this.elementId)?.exams_count ?? 0
           if (whom === 2) this._audiencePositions()
           if (whom === 3) this._audienceWorkers(false, this.payload.whom_ids)
+        })
+        // Imtihon o'chirilgan bo'lsa — bo'sh forma emas, yangilangan ro'yxat qoladi.
+        .catch(() => {
+          this.visible = false
+          this._index()
         })
         .finally(() => {
           this.showLoading = false
@@ -106,6 +115,9 @@ export const useTopicStore = defineStore('topicStore', {
         .then((res) => {
           this.visible = false
           this._index()
+          // Yangi imtihonda darhol til va savollar qo'shiladi.
+          const id = res.data.data?.id
+          if (id) useTopicQuestionStore().open({ id, name: data.name })
         })
         .finally(() => {
           this.saveLoading = false
@@ -162,6 +174,7 @@ export const useTopicStore = defineStore('topicStore', {
         strict_mode: p.strict_mode,
         deadline: p.deadline || null,
         chances: p.chances,
+        tests_count: p.tests_count,
         whom: p.whom,
         whom_ids: p.whom === 1 ? [] : p.whom_ids,
         // Yangi katta imtihon doim nofaol yaratiladi.
@@ -254,6 +267,7 @@ export const useTopicStore = defineStore('topicStore', {
       this.payload.strict_mode = false
       this.payload.deadline = null
       this.payload.chances = 2
+      this.payload.tests_count = 20
       this.payload.whom = 1
       this.payload.whom_ids = []
       this.payload.active = false

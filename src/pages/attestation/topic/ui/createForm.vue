@@ -91,6 +91,39 @@
     store._audienceWorkers(true)
   }
 
+  // Muddat majburiy: 30 kundan oshsa ogohlantirish, ko'pi bilan 60 kun (backend ham tekshiradi).
+  const DEADLINE_WARN_DAYS = 30
+  const DEADLINE_MAX_DAYS = 60
+  const DAY = 86400000
+  const startOfDay = (v) => new Date(v).setHours(0, 0, 0, 0)
+  const daysFromToday = (v) => Math.round((startOfDay(v) - startOfDay(Date.now())) / DAY)
+  const isDeadlineDisabled = (ts) => {
+    const days = daysFromToday(ts)
+    return days < 0 || days > DEADLINE_MAX_DAYS
+  }
+  const parseDeadline = (v) => new Date(v.replace(' ', 'T'))
+  const deadlineRule = {
+    trigger: ['change', 'input'],
+    validator: () => {
+      const v = store.payload.deadline
+      if (!v) return new Error(t('rules.requiredField'))
+      if (!store.visibleType && v === store.savedDeadline) return true
+      const date = parseDeadline(v)
+      if (date <= new Date()) return new Error(t('topicPage.deadlinePast'))
+      if (daysFromToday(date) > DEADLINE_MAX_DAYS)
+        return new Error(t('topicPage.deadlineMax', { n: DEADLINE_MAX_DAYS }))
+      return true
+    }
+  }
+  const deadlineWarning = computed(() => {
+    const v = store.payload.deadline
+    if (!v) return null
+    const days = daysFromToday(parseDeadline(v))
+    return days > DEADLINE_WARN_DAYS && days <= DEADLINE_MAX_DAYS
+      ? t('topicPage.deadlineOver', { n: DEADLINE_WARN_DAYS, days })
+      : null
+  })
+
   // Faollashtirish faqat tahrirda va ichida kamida bitta imtihon bo'lsa.
   const canActivate = computed(() => !store.visibleType && store.examsCount > 0)
 
@@ -219,23 +252,50 @@
       </n-form-item>
       <div v-else class="hidden md:block md:col-span-6"></div>
 
-      <n-form-item class="col-span-12 md:col-span-6" :label="$t('topicPage.deadline')">
+      <n-form-item
+        class="col-span-12 md:col-span-6"
+        :label="$t('topicPage.deadline')"
+        path="deadline"
+        :rule="deadlineRule"
+        :feedback="deadlineWarning ?? undefined"
+        :validation-status="deadlineWarning ? 'warning' : undefined"
+        show-require-mark
+      >
         <n-date-picker
           class="w-full"
           type="datetime"
-          clearable
+          :is-date-disabled="isDeadlineDisabled"
           format="dd.MM.yyyy HH:mm"
           value-format="yyyy-MM-dd HH:mm:ss"
           v-model:formatted-value="store.payload.deadline"
-          :placeholder="$t('topicPage.noDeadline')"
+          :placeholder="$t('content.choose')"
         />
       </n-form-item>
       <n-form-item
-        class="col-span-12 md:col-span-6"
+        class="col-span-6 md:col-span-3"
+        :label="$t('topicDetailsPage.exams.tests_count')"
+        path="tests_count"
+      >
+        <n-input-number
+          class="w-full"
+          :min="10"
+          :max="100"
+          :precision="0"
+          v-model:value="store.payload.tests_count"
+        />
+      </n-form-item>
+      <n-form-item
+        class="col-span-6 md:col-span-3"
         :label="$t('topicDetailsPage.exams.chances')"
         path="chances"
       >
-        <n-input-number class="w-full" :min="1" :max="10" v-model:value="store.payload.chances" />
+        <n-input-number
+          class="w-full"
+          :min="1"
+          :max="10"
+          :precision="0"
+          v-model:value="store.payload.chances"
+        />
       </n-form-item>
 
       <div class="col-span-12 rounded-xl border border-surface-line p-3 flex flex-col gap-2.5">
