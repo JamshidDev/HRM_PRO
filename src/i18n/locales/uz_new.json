@@ -43,12 +43,12 @@
     "noEvents": "Bu oraliqda hodisa yöq"
   },
   "examLanguages": {
-    "uz": "Özbek tilida (lotin)",
-    "uz_new": "Özbek tilida (yangi alifbo)",
-    "uz_kr": "Özbek tilida (kirill)",
-    "ru": "Rus tilida",
-    "kaa": "Qoraqalpoq tilida",
-    "en": "Ingliz tilida"
+    "uz": "Özbek tili (lotin)",
+    "uz_new": "Özbek tili (yangi alifbo)",
+    "uz_kr": "Özbek tili (kirill)",
+    "ru": "Rus tili",
+    "kaa": "Qoraqalpoq tili",
+    "en": "Ingliz tili"
   },
   "applicationCommand": {
     "column": "Buyruq",
@@ -3586,7 +3586,7 @@
     },
     "exams": {
       "hidden": "Körinmas",
-      "language": "Savollar tili",
+      "language": "Til",
       "time": "Vaqt",
       "minuteShort": "daq",
       "unlimited": "Çeksiz",
@@ -3630,7 +3630,6 @@
   },
   "topicPage": {
     "setAvailable": "Bazada {n} ta savol",
-    "countSuffix": "ta savol",
     "setsSum": "Jami: {sum} / {total} ta savol",
     "totalMissing": "Imtihonda savollar soni kiritilmagan",
     "setsTotalShort": "{n} ta savol",
@@ -3786,6 +3785,7 @@
     "addQuestion": "Savol qöşiş",
     "editQuestion": "Savolni tahrirlaş",
     "questionCount": "Savollar soni",
+    "count": "Soni",
     "categoryName": "Töplam nomi",
     "clearWarning": "Kategoriyadagi barça savollar öçiriladi. Davom etasizmi?",
     "uploadExcel": "Test savollarini yuklaş",
@@ -3796,13 +3796,10 @@
     "answer": "Javob",
     "correctAnswer": "Töğri javob",
     "warning": "Tanlangan savol va javob ustunlari töğriligini tekşiring!",
-    "scope": "Turi",
+    "scope": "Scope",
     "scopePublic": "Ommaviy",
     "scopeOrganization": "Korxona uçun",
-    "scopePublicHint": "Barça korxonalar köradi va imtihonda işlata oladi",
-    "scopeOrganizationHint": "Faqat öz korxonangiz köradi",
     "createdAt": "Sana",
-    "author": "Yaratgan",
     "downloadTemplate": "Şablonni yuklaş",
     "addByFile": "Fayl orqali",
     "addByForm": "Forma orqali",

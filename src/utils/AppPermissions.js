@@ -537,6 +537,7 @@ export const appPermissions = {
   examExamsDelete: 'exam-exams-delete',
   examTopicsDelete: 'exam-topics-delete',
   professionalTopics: 'professional-topics',
+  examCategoriesPublic: 'exam-categories-public',
   holidayGreetingsDelete: 'holiday-greetings-delete',
   holidaysDelete: 'holidays-delete',
   hrCommandsDelete: 'hr-commands-delete',

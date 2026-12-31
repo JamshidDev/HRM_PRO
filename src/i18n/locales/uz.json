@@ -43,12 +43,12 @@
     "noEvents": "Bu oraliqda hodisa yo'q"
   },
   "examLanguages": {
-    "uz": "O'zbek tilida (lotin)",
-    "uz_new": "O'zbek tilida (yangi alifbo)",
-    "uz_kr": "O'zbek tilida (kirill)",
-    "ru": "Rus tilida",
-    "kaa": "Qoraqalpoq tilida",
-    "en": "Ingliz tilida"
+    "uz": "O'zbek tili (lotin)",
+    "uz_new": "O'zbek tili (yangi alifbo)",
+    "uz_kr": "O'zbek tili (kirill)",
+    "ru": "Rus tili",
+    "kaa": "Qoraqalpoq tili",
+    "en": "Ingliz tili"
   },
   "applicationCommand": {
     "column": "Buyruq",
@@ -3508,7 +3508,7 @@
     },
     "exams": {
       "hidden": "Ko'rinmas",
-      "language": "Savollar tili",
+      "language": "Til",
       "time": "Vaqt",
       "minuteShort": "daq",
       "unlimited": "Cheksiz",
@@ -3552,7 +3552,6 @@
   },
   "topicPage": {
     "setAvailable": "Bazada {n} ta savol",
-    "countSuffix": "ta savol",
     "setsSum": "Jami: {sum} / {total} ta savol",
     "totalMissing": "Imtihonda savollar soni kiritilmagan",
     "setsTotalShort": "{n} ta savol",
@@ -3708,6 +3707,7 @@
     "addQuestion": "Savol qo'shish",
     "editQuestion": "Savolni tahrirlash",
     "questionCount": "Savollar soni",
+    "count": "Soni",
     "categoryName": "To'plam nomi",
     "clearWarning": "Kategoriyadagi barcha savollar o'chiriladi. Davom etasizmi?",
     "uploadExcel": "Test savollarini yuklash",
@@ -3718,13 +3718,10 @@
     "answer": "Javob",
     "correctAnswer": "To'g'ri javob",
     "warning": "Tanlangan savol va javob ustunlari to'g'riligini tekshiring!",
-    "scope": "Turi",
+    "scope": "Scope",
     "scopePublic": "Ommaviy",
     "scopeOrganization": "Korxona uchun",
-    "scopePublicHint": "Barcha korxonalar ko'radi va imtihonda ishlata oladi",
-    "scopeOrganizationHint": "Faqat o'z korxonangiz ko'radi",
     "createdAt": "Sana",
-    "author": "Yaratgan",
     "downloadTemplate": "Shablonni yuklash",
     "addByFile": "Fayl orqali",
     "addByForm": "Forma orqali",

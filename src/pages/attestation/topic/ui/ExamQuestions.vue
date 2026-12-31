@@ -128,37 +128,34 @@
       <div
         v-for="set in store.form.sets"
         :key="set.exam_category_id"
-        class="col-span-12 md:col-span-6 rounded-lg border border-surface-line bg-surface-ground p-3"
+        class="col-span-12 md:col-span-6 flex items-center gap-2 rounded-lg border border-surface-line bg-surface-ground py-1 pl-3 pr-1"
       >
-        <div class="flex items-start gap-2">
-          <div class="min-w-0 flex-1">
-            <n-ellipsis class="text-sm font-medium text-textColor0">{{ set.name }}</n-ellipsis>
-            <p v-if="set.available != null" class="text-xs text-textColor1">
-              {{ $t('topicPage.setAvailable', { n: set.available }) }}
-            </p>
-          </div>
-          <n-button
-            quaternary
-            circle
-            size="small"
-            :disabled="store.saveLoading"
-            :aria-label="$t('content.delete')"
-            @click="store.removeSet(set.exam_category_id)"
-          >
-            <template #icon><n-icon :component="Dismiss16Regular" /></template>
-          </n-button>
+        <div class="min-w-0 flex-1 leading-tight">
+          <n-ellipsis class="text-sm font-medium text-textColor0">{{ set.name }}</n-ellipsis>
+          <p v-if="set.available != null" class="text-xs text-textColor1">
+            {{ $t('topicPage.setAvailable', { n: set.available }) }}
+          </p>
         </div>
         <n-input-number
-          class="mt-2 w-full"
+          class="w-[92px] shrink-0"
+          size="small"
           :min="1"
           :max="set.available"
           :precision="0"
           :status="countError(set)"
           :value="set.count"
           @update:value="(v) => store.setCount(set, v)"
+        />
+        <n-button
+          quaternary
+          circle
+          size="small"
+          :disabled="store.saveLoading"
+          :aria-label="$t('content.delete')"
+          @click="store.removeSet(set.exam_category_id)"
         >
-          <template #suffix>{{ $t('topicPage.countSuffix') }}</template>
-        </n-input-number>
+          <template #icon><n-icon :component="Dismiss16Regular" /></template>
+        </n-button>
       </div>
 
       <div class="col-span-12 flex items-center justify-between gap-3">

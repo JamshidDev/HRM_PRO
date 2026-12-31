@@ -2,8 +2,6 @@ import { defineStore } from 'pinia'
 import { useTopicStore } from './topicStore.js'
 
 const emptyForm = () => ({ language: null, minute: 45, sets: [] })
-// Tilga mos yozuv; ro'yxatda yo'q til (qoraqalpoq) uchun hamma to'plam ko'rinadi.
-const SCRIPTS = { uz: 'latin', uz_new: 'latin', en: 'latin', uz_kr: 'uz_kr', ru: 'ru' }
 // Umumiy sonni to'plamlarga teng bo'ladi; savoli kam to'plam qoldig'ini boshqalari oladi.
 const splitEvenly = (sets, total) => {
   sets.forEach((s) => (s.count = 0))
@@ -50,11 +48,9 @@ export const useTopicQuestionStore = defineStore('topicQuestionStore', {
   getters: {
     target: (state) => state.exams.find((e) => e.id === state.editing),
     sum: (state) => sumOf(state.form.sets),
-    // Tanlangan tilga mos to'plamlar (yozuvi aralash to'plam hamma tilda bor).
-    matching: (state) => {
-      const script = SCRIPTS[state.form.language]
-      return state.categories.filter((c) => !script || !c.script || c.script === script)
-    },
+    // Tanlangan tildagi to'plamlar (tili aniqlanmagani hamma tilda chiqadi).
+    matching: (state) =>
+      state.categories.filter((c) => !c.language || c.language === state.form.language),
     errors() {
       const { language, minute, sets } = this.form
       return {

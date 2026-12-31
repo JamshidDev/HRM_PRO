@@ -989,7 +989,17 @@ export const PERMISSION_GROUPS = [
           { slug: 'professional-topics', label: 'Kasbiy imtihonlar' }
         ]
       },
-      { prefix: 'exam-categories', label: 'categoryPage.name' },
+      {
+        prefix: 'exam-categories',
+        label: 'categoryPage.name',
+        actions: [
+          { slug: 'exam-categories-read', label: "Ko'rish" },
+          { slug: 'exam-categories-write', label: 'Yaratish / Tahrirlash' },
+          { slug: 'exam-categories-delete', label: "O'chirish" },
+          // Barcha korxonalarga ko'rinadigan to'plam yaratish.
+          { slug: 'exam-categories-public', label: "Ommaviy to'plam yaratish" }
+        ]
+      },
       { prefix: 'exam-exams', label: 'examPage.name' },
       { prefix: 'exam-results', label: 'examPage.result' },
       { prefix: 'exam-monitoring', label: 'examMonitoringPage.name' }
