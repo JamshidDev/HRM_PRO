@@ -1,14 +1,18 @@
 <script setup>
   // Filtr qatoridagi tablar va yil tanlovi.
   import { UISegmentTabs } from '@components'
-  import { useVacationScheduleStore } from '@stores'
+  import { useAccountStore, useVacationScheduleStore } from '@stores'
   import i18n from '@/i18n/index.js'
 
   const { t } = i18n.global
   const store = useVacationScheduleStore()
+  const accStore = useAccountStore()
 
   const tabs = computed(() => [
-    { id: 'docs', name: t('vacationSchedule.tabs.docs') },
+    // Hujjatlar — alohida ruxsat bilan.
+    ...(accStore.checkPermission(accStore.pn.hrVacationScheduleDocsRead)
+      ? [{ id: 'docs', name: t('vacationSchedule.tabs.docs') }]
+      : []),
     { id: 'list', name: t('vacationSchedule.tabs.list') },
     { id: 'work', name: t('vacationSchedule.tabs.work') }
   ])

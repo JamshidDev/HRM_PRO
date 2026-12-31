@@ -215,6 +215,9 @@ export const appPermissions = {
   hrVacationSchedule: 'hr-vacation-schedule',
   hrVacationScheduleWrite: 'hr-vacation-schedule-write',
   hrVacationScheduleRead: 'hr-vacation-schedule-read',
+  hrVacationScheduleDocsRead: 'hr-vacation-schedule-docs-read',
+  hrVacationScheduleDocsWrite: 'hr-vacation-schedule-docs-write',
+  hrVacationScheduleDocsDelete: 'hr-vacation-schedule-docs-delete',
 
   hrUsers: 'hr-users',
   hrUsersWrite: 'hr-users-write',
@@ -534,6 +537,7 @@ export const appPermissions = {
   examExamsDelete: 'exam-exams-delete',
   examTopicsDelete: 'exam-topics-delete',
   professionalTopics: 'professional-topics',
+  examCategoriesPublic: 'exam-categories-public',
   holidayGreetingsDelete: 'holiday-greetings-delete',
   holidaysDelete: 'holidays-delete',
   hrCommandsDelete: 'hr-commands-delete',

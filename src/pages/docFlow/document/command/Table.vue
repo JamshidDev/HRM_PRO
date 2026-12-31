@@ -41,6 +41,12 @@
     onOpenFile(row.id)
   }
 
+  // Tahrir — ko'rish oynasining «Ma'lumotlar» tabidagi formada.
+  const onEdit = (row) => {
+    if (!accStore.checkAction(accStore.pn.hrCommandsWrite)) return
+    emits('openOffice', row.id, 'data')
+  }
+
   // Qoralama: imzolashga yuborish / qoralamaga olish (rad etilgan ham shu orqali tuzatiladi).
   const { draftActions } = useDocumentDraft(Utils.documentModels.command)
   onDraftChanged(Utils.documentModels.command, () => store._index())
@@ -148,7 +154,8 @@
       disabled: (row) =>
         Boolean(row?.is_legacy) ||
         !isDraftRow(row) ||
-        !accStore.checkPermission(accStore.pn.hrCommandsWrite)
+        !accStore.checkPermission(accStore.pn.hrCommandsWrite),
+      action: onEdit
     },
     {
       label: t('content.delete'),

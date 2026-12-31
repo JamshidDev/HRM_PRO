@@ -19,14 +19,20 @@ export const useCategoryStore = defineStore('categoryStore', {
     current: null,
     payload: {
       name: null,
+      language: null,
       // 1 — ommaviy, 2 — korxona uchun
       scope: 2
     },
     params: {
       page: 1,
       per_page: 15,
-      search: null
-    }
+      search: null,
+      organizations: [],
+      language: null,
+      scope: null,
+      year: null
+    },
+    filterStructureCheck: []
   }),
   actions: {
     _clear() {
@@ -45,7 +51,16 @@ export const useCategoryStore = defineStore('categoryStore', {
     _index() {
       this.loading = true
       $ApiService.categoryService
-        ._index({ params: this.params })
+        ._index({
+          params: {
+            ...this.params,
+            search: this.params.search || undefined,
+            organizations: this.params.organizations.map((v) => v.id).join(',') || undefined,
+            language: this.params.language ?? undefined,
+            scope: this.params.scope ?? undefined,
+            year: this.params.year ?? undefined
+          }
+        })
         .then((res) => {
           this.list = res.data.data.data
           this.totalItems = res.data.data.total
@@ -101,6 +116,7 @@ export const useCategoryStore = defineStore('categoryStore', {
     resetForm() {
       this.elementId = null
       this.payload.name = null
+      this.payload.language = null
       this.payload.scope = 2
     },
     _template() {

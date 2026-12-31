@@ -1,6 +1,5 @@
 <script setup>
-  import { h } from 'vue'
-  import { UITable, UITablePagination, UIUser } from '@/components/index.js'
+  import { UIBadge, UITable, UITablePagination } from '@/components/index.js'
   import i18n from '@/i18n/index.js'
   import { useAccountStore, useCategoryStore } from '@/store/modules/index.js'
   import { AppPaths } from '@/utils/index.js'
@@ -26,6 +25,7 @@
     if (!accStore.checkAction(accStore.pn.examCategoriesWrite)) return
     store.elementId = row.id
     store.payload.name = row.name
+    store.payload.language = row.language ?? null
     store.payload.scope = row.scope
     store.visibleType = false
     store.visible = true
@@ -43,51 +43,24 @@
     router.push(`${AppPaths.Attestation}${AppPaths.Category}/${row.id}${AppPaths.Questions}`)
   }
 
-  const scopeBadge = (scope) =>
-    h(
-      'span',
-      {
-        class: [
-          'inline-flex rounded-full px-2 py-0.5 text-[12px] leading-[16px] whitespace-nowrap',
-          scope === 1
-            ? 'bg-fig-chip-green text-fig-chip-green-text'
-            : 'bg-fig-chip-brand text-fig-chip-brand-text'
-        ]
-      },
-      t(scope === 1 ? 'categoryPage.scopePublic' : 'categoryPage.scopeOrganization')
-    )
-
   const columns = computed(() => [
     { key: 'name', title: t('categoryPage.categoryName'), minWidth: 240 },
     {
+      key: 'language',
+      title: t('topicDetailsPage.exams.language'),
+      width: 190,
+      render: (row) => (row.language ? t(`examLanguages.${row.language}`) : '—')
+    },
+    {
       key: 'scope',
       title: t('categoryPage.scope'),
-      width: 150,
-      render: (row) => scopeBadge(row.scope)
+      width: 150
     },
     {
       key: 'questions_count',
-      title: t('categoryPage.questionCount'),
-      width: 130,
+      title: t('categoryPage.count'),
+      width: 90,
       align: 'center'
-    },
-    {
-      key: 'user',
-      title: t('categoryPage.author'),
-      minWidth: 260,
-      render: (row) =>
-        row.user
-          ? h(UIUser, {
-              short: false,
-              data: {
-                photo: row.user.photo,
-                lastName: row.user.last_name,
-                firstName: row.user.first_name,
-                middleName: row.user.middle_name,
-                position: row.organization?.name
-              }
-            })
-          : ''
     },
     {
       key: 'created_at',
@@ -128,7 +101,6 @@
     permission-prefix="exam-categories"
     :columns="columns"
     :actions="actions"
-    :actions-title="$t('content.action')"
     :data="store.list"
     :loading="store.loading"
     :page="store.params.page"
@@ -137,7 +109,18 @@
     @change-page="changePage"
   >
     <template #[`cell-questions_count`]="{ row }">
-      <span class="text-sm font-semibold text-textColor0">{{ row.questions_count ?? 0 }}</span>
+      <UIBadge
+        class="justify-center"
+        :label="row.questions_count ?? 0"
+        :type="row.questions_count ? Utils.colorTypes.info : Utils.colorTypes.dark"
+      />
+    </template>
+
+    <template #[`cell-scope`]="{ row }">
+      <UIBadge
+        :label="$t(row.scope === 1 ? 'categoryPage.scopePublic' : 'categoryPage.scopeOrganization')"
+        :type="Utils.colorTypes.dark"
+      />
     </template>
 
     <template #footer>

@@ -26,8 +26,8 @@
     ro = new ResizeObserver(([e]) => (switchW.value = Math.ceil(e.contentRect.width)))
     if (switchRef.value) ro.observe(switchRef.value)
     if (!accStore.checkAction(accStore.pn.hrVacationScheduleRead)) return
-    // Menyudan kirilganda doim «Hujjatlar» tabi ochiladi.
-    store.tab = 'docs'
+    // Menyudan kirilganda «Hujjatlar» tabi; unga ruxsat bo'lmasa — «Ro'yxat».
+    store.tab = store.canReadDocs() ? 'docs' : 'list'
     store._years()
   })
 </script>
@@ -39,7 +39,7 @@
         <ScheduleSwitch />
       </div>
       <Transition :name="slide" mode="out-in">
-        <div v-if="store.tab === 'docs'" key="docs" class="vs-tab">
+        <div v-if="store.tab === 'docs' && store.canReadDocs()" key="docs" class="vs-tab">
           <DocsTab />
         </div>
         <div v-else-if="store.tab === 'work' && !store.yearsLoading && !store.activeId" key="empty" class="vs-tab">

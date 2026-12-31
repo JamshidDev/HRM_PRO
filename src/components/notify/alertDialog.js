@@ -135,6 +135,13 @@ export const confirmDelete = (opts = {}) => confirmDialog({ type: 'delete', ...o
 
 const current = () => alertState.queue[0]
 
+// Navbatdagi xato oynalari tasdiq oynasidan oldin ko'rsatiladi — ortida qolib ketmasin.
+const showErrorsFirst = (item) => {
+  const errors = alertState.queue.filter((a) => a !== item && !a.onConfirm)
+  if (!errors.length) return
+  alertState.queue = [...errors, ...alertState.queue.filter((a) => !errors.includes(a))]
+}
+
 export async function confirmAlert() {
   const item = current()
   if (!item || item.loading) return
@@ -146,6 +153,7 @@ export async function confirmAlert() {
     } catch {
       // Xato — oyna ochiq qoladi, foydalanuvchi qayta urinadi yoki bekor qiladi.
       item.loading = false
+      showErrorsFirst(item)
       return
     }
   }

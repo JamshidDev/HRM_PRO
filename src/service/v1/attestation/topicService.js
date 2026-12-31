@@ -29,13 +29,9 @@ const _audienceWorkers = async (payload) => {
   return await axios.get(`/v1/exam/topic-audience/workers`, { params: payload.params })
 }
 
-// Saqlangan mavzu: «Kimlar uchun» xulosasi va tanlangan xodimlar (ids).
-const _audience = async (payload) => {
-  return await axios.get(`/v1/exam/topics/${payload.id}/audience`)
-}
-
-const _topicWorkers = async (payload) => {
-  return await axios.get(`/v1/exam/topics/${payload.id}/workers`, { params: payload.params })
+// Tillar va savollar to'plamlari — bitta so'rovda.
+const _saveExams = async (payload) => {
+  return await axios.put(`/v1/exam/topics/${payload.id}/exams`, payload.data)
 }
 
 // Faqat holat (faol / ko'rinmas).
@@ -44,9 +40,8 @@ const _setActive = async (payload) => {
 }
 
 export default {
-  _audience,
-  _topicWorkers,
   _setActive,
+  _saveExams,
   _audiencePositions,
   _audienceWorkers,
   _index,

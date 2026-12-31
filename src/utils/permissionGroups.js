@@ -162,6 +162,9 @@ export const ENFORCED = new Set([
   'hr-users-read',
   'hr-users-update',
   'hr-vacation-schedule-delete',
+  'hr-vacation-schedule-docs-delete',
+  'hr-vacation-schedule-docs-read',
+  'hr-vacation-schedule-docs-write',
   'hr-vacation-schedule-read',
   'hr-vacation-schedule-write',
   'hr-vacations-read',
@@ -599,6 +602,9 @@ export const MEANINGFUL = new Set([
   'hr-users-read',
   'hr-users-update',
   'hr-vacation-schedule-delete',
+  'hr-vacation-schedule-docs-delete',
+  'hr-vacation-schedule-docs-read',
+  'hr-vacation-schedule-docs-write',
   'hr-vacation-schedule-read',
   'hr-vacation-schedule-write',
   'hr-vacations',
@@ -924,6 +930,7 @@ export const PERMISSION_GROUPS = [
       { prefix: 'hr-business-trip', label: 'businessTrip.name' },
       { prefix: 'hr-documents', label: 'documentArchive.name' },
       { prefix: 'hr-vacation-schedule', label: 'vacationSchedule.name' },
+      { prefix: 'hr-vacation-schedule-docs', label: 'vacationSchedule.docsPermission' },
       { prefix: 'hr-public-vacancy', label: 'vacancy.name' },
       { prefix: 'hr-discips', label: 'punishment.name' },
       { prefix: 'hr-incentives', label: 'incentive.name' },
@@ -959,6 +966,7 @@ export const PERMISSION_GROUPS = [
       { prefix: 'confirmation-worker-applications', label: 'applicationPage.name' },
       { prefix: 'confirmation-table', label: 'timesheetPage.name' },
       { prefix: 'hr-vacation-schedule', label: 'vacationSchedule.name' },
+      { prefix: 'hr-vacation-schedule-docs', label: 'vacationSchedule.docsPermission' },
       { prefix: 'confirmation-lms-certificate', label: 'lmsCertificate.name' },
       { prefix: 'confirmation-staffing-approval', label: 'staffingApproval.name' }
     ]
@@ -981,7 +989,17 @@ export const PERMISSION_GROUPS = [
           { slug: 'professional-topics', label: 'Kasbiy imtihonlar' }
         ]
       },
-      { prefix: 'exam-categories', label: 'categoryPage.name' },
+      {
+        prefix: 'exam-categories',
+        label: 'categoryPage.name',
+        actions: [
+          { slug: 'exam-categories-read', label: "Ko'rish" },
+          { slug: 'exam-categories-write', label: 'Yaratish / Tahrirlash' },
+          { slug: 'exam-categories-delete', label: "O'chirish" },
+          // Barcha korxonalarga ko'rinadigan to'plam yaratish.
+          { slug: 'exam-categories-public', label: "Ommaviy to'plam yaratish" }
+        ]
+      },
       { prefix: 'exam-exams', label: 'examPage.name' },
       { prefix: 'exam-results', label: 'examPage.result' },
       { prefix: 'exam-monitoring', label: 'examMonitoringPage.name' }

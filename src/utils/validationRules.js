@@ -1825,6 +1825,24 @@ export default {
       message: t(`rules.requiredField`),
       trigger: triggerEvents
     },
+    // Umumiy savollar soni: 10 dan 100 gacha, hamma tilda bir xil.
+    tests_count: {
+      type: 'integer',
+      required: true,
+      min: 10,
+      max: 100,
+      message: t(`rules.requiredField`),
+      trigger: triggerEvents
+    },
+    // Urinishlar soni: 1 dan 10 gacha.
+    chances: {
+      type: 'integer',
+      required: true,
+      min: 1,
+      max: 10,
+      message: t(`rules.requiredField`),
+      trigger: triggerEvents
+    },
     // Lavozim/xodim maydoni faqat «Kimlarga» 2 yoki 3 bo'lganda ko'rinadi.
     whom_ids: {
       type: 'array',
